@@ -218,11 +218,13 @@ BOOST_AUTO_TEST_CASE( ResolveArchiveEntryPath_StaysBelowDestination )
             wxFileName resolved;
 
             BOOST_REQUIRE( WX_FILENAME::ResolveArchiveEntryPath( dest, name, resolved ) );
-            BOOST_CHECK( resolved.GetFullPath().StartsWith( destWithSep ) );
+            BOOST_REQUIRE( resolved.GetFullPath().StartsWith( destWithSep ) );
 
-            wxFileName relative = resolved;
-            relative.MakeRelativeTo( dest );
-            BOOST_CHECK_EQUAL( relative.GetFullPath( wxPATH_UNIX ), expected );
+            // Not MakeRelativeTo(): it expands 8.3 short names only in a path that exists, and TEMP can be one (it is
+            // on GitHub's Windows runners) while the destination is never made
+            wxString relative = resolved.GetFullPath().Mid( destWithSep.length() );
+            relative.Replace( wxString( wxFileName::GetPathSeparator() ), wxT( "/" ) );
+            BOOST_CHECK_EQUAL( relative, expected );
         }
     }
 

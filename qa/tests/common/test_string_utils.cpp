@@ -147,16 +147,21 @@ BOOST_AUTO_TEST_CASE( ConvertPathToFileUri_WindowsRootedPath )
     wxString systemRoot;
     BOOST_REQUIRE( wxGetEnv( wxS( "SystemRoot" ), &systemRoot ) );
 
-    // A rooted path takes the drive of the working directory
-    BOOST_REQUIRE( wxGetCwd().Left( 2 ).IsSameAs( systemRoot.Left( 2 ), false ) );
-
     wxString rooted = systemRoot.Mid( 2 );
     rooted.Replace( wxS( "\\" ), wxS( "/" ) );
 
     wxString expected = wxS( "file:///" ) + systemRoot;
     expected.Replace( wxS( "\\" ), wxS( "/" ) );
 
-    BOOST_TEST( ConvertPathToFileUri( rooted, nullptr ) == expected );
+    // A rooted path takes the drive of the working directory, so work on the system root's: the tests can run from
+    // another drive (a GitHub Windows runner checks out on D:)
+    const wxString previousCwd = wxGetCwd();
+    BOOST_REQUIRE( wxSetWorkingDirectory( systemRoot ) );
+
+    const wxString uri = ConvertPathToFileUri( rooted, nullptr );
+
+    BOOST_REQUIRE( wxSetWorkingDirectory( previousCwd ) );
+    BOOST_TEST( uri == expected );
 }
 #else
 BOOST_AUTO_TEST_CASE( ConvertPathToFileUri_UnixAbsolutePath )

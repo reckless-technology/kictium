@@ -55,8 +55,13 @@ BOOST_AUTO_TEST_CASE( RelativeDestinationResolvesAgainstProject )
 
     wxString resolved = JOBS_OUTPUT_HANDLER::ResolveOutputPath( wxS( "out\\sub/../final.zip" ), &project );
 
-    wxFileName expected( projectDir.GetPath(), wxS( "final.zip" ) );
+    // The path is resolved to long names, and TEMP can be an 8.3 short path (it is on GitHub's Windows runners).  Long
+    // names are only found for a path that exists, and the project directory is never made, so take the temp dir's.
+    wxFileName expected = wxFileName::DirName( wxFileName::GetTempDir() );
+    expected.Normalize( wxPATH_NORM_LONG );
+    expected.AppendDir( wxS( "kicad_qa_resolve_project" ) );
     expected.AppendDir( wxS( "out" ) );
+    expected.SetFullName( wxS( "final.zip" ) );
 
     BOOST_CHECK_EQUAL( resolved, expected.GetFullPath() );
 }

@@ -416,7 +416,8 @@ wxString FILENAME_RESOLVER::ResolvePath( const wxString& aFileName, const wxStri
         tmp.Append( tname );
         tmpFN.Assign( tmp );
 
-        if( tmpFN.MakeAbsolute() && tmpFN.FileExists() )
+        // Normalized like every other match, so an 8.3 short working path gives the same long name
+        if( tmpFN.Normalize( FN_NORMALIZE_FLAGS ) && tmpFN.FileExists() )
         {
             tname = tmpFN.GetFullPath();
             return tname;

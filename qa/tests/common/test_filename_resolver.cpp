@@ -51,7 +51,9 @@ BOOST_AUTO_TEST_CASE( ResolveAbsoluteAndWorkingPath )
     wxString   absFile = KI_TEST::ToWxPath( file );
     wxString   resolved = resolver.ResolvePath( absFile, wxEmptyString, {} );
     wxFileName fn( absFile );
-    fn.Normalize( wxPATH_NORM_ABSOLUTE | wxPATH_NORM_DOTS );
+
+    // The resolver gives long names, and TEMP can be an 8.3 short path (it is on GitHub's Windows runners)
+    fn.Normalize( wxPATH_NORM_ABSOLUTE | wxPATH_NORM_DOTS | wxPATH_NORM_LONG );
     BOOST_CHECK_EQUAL( resolved, fn.GetFullPath() );
 
     wxString working = KI_TEST::ToWxPath( work );
@@ -74,13 +76,16 @@ BOOST_AUTO_TEST_CASE( ResolveAliasAndErrors )
     std::vector<SEARCH_PATH> paths = { sp };
     resolver.UpdatePathList( paths );
 
+    // The resolver gives long names, and TEMP can be an 8.3 short path
+    const wxString expected = wxFileName( KI_TEST::ToWxPath( file ) ).GetLongPath();
+
     // canonical ALIAS:path format (no leading colon)
     wxString resolved = resolver.ResolvePath( wxS( "ALIAS:a.txt" ), wxEmptyString, {} );
-    BOOST_CHECK_EQUAL( resolved, KI_TEST::ToWxPath( file ) );
+    BOOST_CHECK_EQUAL( resolved, expected );
 
     // legacy :ALIAS:path format (leading colon)
     wxString resolvedLeadingColon = resolver.ResolvePath( wxS( ":ALIAS:a.txt" ), wxEmptyString, {} );
-    BOOST_CHECK_EQUAL( resolvedLeadingColon, KI_TEST::ToWxPath( file ) );
+    BOOST_CHECK_EQUAL( resolvedLeadingColon, expected );
 
     // unknown alias returns empty
     wxString missing = resolver.ResolvePath( wxS( "MISSING:a.txt" ), wxEmptyString, {} );
@@ -103,7 +108,9 @@ BOOST_AUTO_TEST_CASE( ShortenPathRoundTrip )
     sp.m_Pathvar = tempDir.PathStr();
     resolver.UpdatePathList( { sp } );
 
-    wxString full = KI_TEST::ToWxPath( file );
+    // The resolver keeps the alias in long names, and ShortenPath() matches the file's path against it as a string,
+    // so give it the long form a file dialog would.  TEMP can be an 8.3 short path.
+    wxString full = wxFileName( KI_TEST::ToWxPath( file ) ).GetLongPath();
     wxString shortened = resolver.ShortenPath( full );
 
     // ShortenPath produces ${ALIAS}/path for user-defined aliases
@@ -135,7 +142,7 @@ BOOST_AUTO_TEST_CASE( ResolveBackCompatColonAlias )
     // :MYLIB:model.wrl is the legacy format produced by KiCad before e7d6c84aef
     wxString resolved = resolver.ResolvePath( wxS( ":MYLIB:model.wrl" ), wxEmptyString, {} );
     wxFileName fn( KI_TEST::ToWxPath( file ) );
-    fn.Normalize( wxPATH_NORM_ABSOLUTE | wxPATH_NORM_DOTS );
+    fn.Normalize( wxPATH_NORM_ABSOLUTE | wxPATH_NORM_DOTS | wxPATH_NORM_LONG );
     BOOST_CHECK_EQUAL( resolved, fn.GetFullPath() );
 }
 

@@ -458,6 +458,10 @@ wxFileName EnsureDefaultProjectTemplate( const wxString& aBaseDir )
     if( !templatePath.DirExists() && !templatePath.Mkdir( wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL ) )
         return wxFileName();
 
+    // Long names are only found for a directory that exists, so an 8.3 short base directory made just now would
+    // otherwise come back in its short form the first time and in its long form every time after
+    templatePath.Normalize( wxPATH_NORM_LONG );
+
     wxFileName metaDir = templatePath;
     metaDir.AppendDir( METADIR );
 

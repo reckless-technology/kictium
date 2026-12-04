@@ -3801,6 +3801,12 @@ void SCHEMATIC::SaveToHistory( const wxString& aProjectPath, std::vector<HISTORY
     if( !projPath.EndsWith( wxFILE_SEP_PATH ) )
         projPath += wxFILE_SEP_PATH;
 
+    // PROJECT::AbsolutePath() normalizes a relative sheet name against the project directory, which can respell the
+    // directory (an 8.3 short name becomes its long one), so a sheet may sit under either spelling
+    wxFileName normalizedProjDir = wxFileName::DirName( projPath );
+    normalizedProjDir.Normalize( FN_NORMALIZE_FLAGS );
+    const wxString normalizedProjPath = normalizedProjDir.GetPathWithSep();
+
     SCH_SHEET_LIST sheetList = Hierarchy();
 
     SCH_IO_KICAD_SEXPR pi;
@@ -3832,13 +3838,17 @@ void SCHEMATIC::SaveToHistory( const wxString& aProjectPath, std::vector<HISTORY
         if( !abs.IsOk() )
             continue;
 
-        wxString absPath = abs.GetFullPath();
+        wxString   absPath = abs.GetFullPath();
+        wxString   rel;
+        const bool caseSensitive = wxFileName::IsCaseSensitive();
 
-        if( absPath.IsEmpty()
-            || !absPath.Left( projPath.length() ).IsSameAs( projPath, wxFileName::IsCaseSensitive() ) )
+        if( absPath.Left( projPath.length() ).IsSameAs( projPath, caseSensitive ) )
+            rel = absPath.Mid( projPath.length() );
+        else if( absPath.Left( normalizedProjPath.length() ).IsSameAs( normalizedProjPath, caseSensitive ) )
+            rel = absPath.Mid( normalizedProjPath.length() );
+
+        if( rel.IsEmpty() )
             continue;
-
-        wxString rel = absPath.Mid( projPath.length() );
 
         try
         {
