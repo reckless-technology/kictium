@@ -205,6 +205,12 @@ COLOR_SETTINGS::COLOR_SETTINGS( const wxString& aFilename, bool aAbsolutePath ) 
     EMPLACE_COLOR_PARAM( "board.plated_hole",              LAYER_NON_PLATEDHOLES    );
     EMPLACE_COLOR_PARAM( "board.ratsnest",                 LAYER_RATSNEST           );
     EMPLACE_COLOR_PARAM( "board.via_hole",                 LAYER_VIA_HOLES          );
+
+    // No color unless a theme names one: through-hole pads and through vias then keep their copper layers' colors
+    // (Kictium's 2D themes name Multi-Layer, #199)
+    m_params.emplace_back(
+            new COLOR_MAP_PARAM( "board.multi_layer", LAYER_VIA_THROUGH, COLOR4D( 0.0, 0.0, 0.0, 0.0 ), &m_colors ) );
+
     EMPLACE_COLOR_PARAM( "board.via_hole_walls",           LAYER_VIA_HOLEWALLS      );
     EMPLACE_COLOR_PARAM( "board.worksheet",                LAYER_DRAWINGSHEET       );
     EMPLACE_COLOR_PARAM( "board.page_limits",              LAYER_PAGE_LIMITS        );

@@ -170,7 +170,9 @@ void PCB_RENDER_SETTINGS::LoadColors( const COLOR_SETTINGS* aSettings )
         m_layerColors[DRILL_SYMBOL_LAYER_FOR( i )] = m_layerColors[i];
 
     // Colors for layers that aren't theme-able
-    m_layerColors[LAYER_PAD_PLATEDHOLES] = aSettings->GetColor( LAYER_PCB_BACKGROUND );
+    // A pad's hole is the board color unless the theme draws through-hole pads in a Multi-Layer color (#199)
+    m_layerColors[LAYER_PAD_PLATEDHOLES] = HasMultiLayerColor() ? aSettings->GetColor( LAYER_PAD_PLATEDHOLES )
+                                                                : aSettings->GetColor( LAYER_PCB_BACKGROUND );
     m_layerColors[LAYER_PAD_NETNAMES]    = aSettings->GetColor( NETNAMES_LAYER_ID_START );
 
     // Netnames for copper layers
@@ -230,6 +232,14 @@ void PCB_RENDER_SETTINGS::LoadDisplayOptions( const PCB_DISPLAY_OPTIONS& aOption
 COLOR4D PCB_RENDER_SETTINGS::GetColor( const VIEW_ITEM* aItem, int aLayer ) const
 {
     return GetColor( dynamic_cast<const BOARD_ITEM*>( aItem ), aLayer );
+}
+
+
+bool PCB_RENDER_SETTINGS::HasMultiLayerColor() const
+{
+    auto it = m_layerColors.find( LAYER_VIA_THROUGH );
+
+    return it != m_layerColors.end() && it->second.a > 0.0;
 }
 
 
@@ -434,6 +444,17 @@ COLOR4D PCB_RENDER_SETTINGS::GetColor( const BOARD_ITEM* aItem, int aLayer ) con
     if( IsPointsLayer( aLayer ) )
         aLayer = LAYER_POINTS;
 
+    // A through-hole pad and a through via are drawn in the theme's Multi-Layer color, when it has one
+    bool isMultiLayer = false;
+
+    if( aItem && HasMultiLayerColor() )
+    {
+        if( IsPadCopperLayer( aLayer ) && aItem->Type() == PCB_PAD_T )
+            isMultiLayer = static_cast<const PAD*>( aItem )->GetAttribute() == PAD_ATTRIB::PTH;
+        else if( IsViaCopperLayer( aLayer ) && aItem->Type() == PCB_VIA_T )
+            isMultiLayer = static_cast<const PCB_VIA*>( aItem )->GetViaType() == VIATYPE::THROUGH;
+    }
+
     // Pad and via copper and clearance outlines take their color from the copper layer
     if( IsPadCopperLayer( aLayer ) )
     {
@@ -493,7 +514,10 @@ COLOR4D PCB_RENDER_SETTINGS::GetColor( const BOARD_ITEM* aItem, int aLayer ) con
     }
 
     // Normal path: get the layer base color
-    auto it = m_layerColors.find( aLayer );
+    // The layer whose colors the item takes: its selected, highlighted and dimmed variants follow the base color
+    const int colorLayer = isMultiLayer ? LAYER_VIA_THROUGH : aLayer;
+
+    auto    it = m_layerColors.find( colorLayer );
     COLOR4D color = it == m_layerColors.end() ? COLOR4D::WHITE : it->second;
 
     if( !aItem )
@@ -520,7 +544,7 @@ COLOR4D PCB_RENDER_SETTINGS::GetColor( const BOARD_ITEM* aItem, int aLayer ) con
         // so we just get the "normal" (un-selected/un-brightened) color for the borders.
         if( BaseType( aItem->Type() ) != PCB_TABLE_T && aItem->Type() != PCB_TABLECELL_T )
         {
-            auto it_selected = m_layerColorsSel.find( aLayer );
+            auto it_selected = m_layerColorsSel.find( colorLayer );
             color = it_selected == m_layerColorsSel.end() ? color.Brightened( 0.8 ) : it_selected->second;
         }
     }
@@ -540,7 +564,7 @@ COLOR4D PCB_RENDER_SETTINGS::GetColor( const BOARD_ITEM* aItem, int aLayer ) con
     bool selected    = aItem->IsSelected();
 
     // Apply net color overrides
-    if( conItem && IsNetColorOverrideApplied( netCode ) && IsCopperLayer( aLayer ) )
+    if( conItem && !isMultiLayer && IsNetColorOverrideApplied( netCode ) && IsCopperLayer( aLayer ) )
     {
         COLOR4D netColor = COLOR4D::UNSPECIFIED;
 
@@ -582,12 +606,12 @@ COLOR4D PCB_RENDER_SETTINGS::GetColor( const BOARD_ITEM* aItem, int aLayer ) con
         // Single net highlight mode
         if( m_highlightNetcodes.contains( netCode ) )
         {
-            auto it_hi = m_layerColorsHi.find( aLayer );
+            auto it_hi = m_layerColorsHi.find( colorLayer );
             color = it_hi == m_layerColorsHi.end() ? color.Brightened( m_highlightFactor ) : it_hi->second;
         }
         else if( !IsCanvasFadedLayer( originalLayer ) )
         {
-            auto it_dark = m_layerColorsDark.find( aLayer );
+            auto it_dark = m_layerColorsDark.find( colorLayer );
             color = it_dark == m_layerColorsDark.end() ? color.Darkened( 1.0 - m_highlightDimFactor ) : it_dark->second;
         }
     }

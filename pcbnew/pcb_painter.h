@@ -181,6 +181,13 @@ public:
     bool IsCanvasFadedLayer( int aLayer ) const;
 
     /**
+     * Whether the color theme names a Multi-Layer color (#199). Then a through-hole pad and a through via are drawn in
+     * that color on every copper layer, and a pad's hole in the theme's pad hole color. A theme that does not name
+     * one draws them as KiCad does.
+     */
+    bool HasMultiLayerColor() const;
+
+    /**
      * Whether high contrast leaves \a aItem undimmed and shown for being a through-hole pad or a through via, which
      * stays fully visible in the dimmed and hidden single-layer modes, as in Altium (5.7).
      */

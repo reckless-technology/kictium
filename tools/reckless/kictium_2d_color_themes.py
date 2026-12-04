@@ -206,6 +206,9 @@ def board_colors(is_transparent):
         "drc_exclusion": with_alpha(ALTIUM_DRC_WAIVED, 0.8),
         "drc_highlighted": ALTIUM_SELECTION,
         "ratsnest": ALTIUM_CONNECTION_LINES,
+        # Altium's Multi-Layer: the color of a through-hole pad and of a through via (#199). A theme that does not name
+        # it keeps the copper layers' colors for them, and keeps the hole in the board color.
+        "multi_layer": ALTIUM_MULTI_LAYER,
         "pad_plated_hole": ALTIUM_PAD_HOLES,
         "plated_hole": ALTIUM_PAD_HOLES,
         "via_hole": ALTIUM_VIA_HOLES,
@@ -331,6 +334,12 @@ def render_table():
 
     for name, value in zip(names, colors):
         lines.append("  board.%-18s %-26s %.2f" % (name, css(value), contrast(value, BOARD_CANVAS)))
+
+    lines += ["", "Multi-Layer against what it is drawn beside (WCAG 2 luminance ratio, #199):"]
+    for name, value in [("pad holes", ALTIUM_PAD_HOLES), ("via holes", ALTIUM_VIA_HOLES),
+                        ("top copper", ALTIUM_TOP_COPPER), ("bottom copper", ALTIUM_BOTTOM_COPPER),
+                        ("board area", ALTIUM_BOARD_AREA)]:
+        lines.append("  multi_layer / %-14s %.2f" % (name, contrast(ALTIUM_MULTI_LAYER, value)))
 
     lines += ["", "Schematic on white:"]
     for key, value in SCHEMATIC.items():

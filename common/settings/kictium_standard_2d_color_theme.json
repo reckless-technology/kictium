@@ -76,6 +76,7 @@
     "drc_exclusion": "rgba(176, 224, 32, 0.800)",
     "drc_highlighted": "rgb(255, 255, 255)",
     "ratsnest": "rgb(158, 161, 117)",
+    "multi_layer": "rgb(192, 192, 192)",
     "pad_plated_hole": "rgb(0, 145, 144)",
     "plated_hole": "rgb(0, 145, 144)",
     "via_hole": "rgb(129, 98, 0)",
