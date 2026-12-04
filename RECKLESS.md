@@ -332,7 +332,8 @@ Every Linux job's apt calls retry (`Acquire::Retries=5`, 60-second timeouts), be
 | `windows`, `reckless/main` | last 5 completed | 204.3 min | 132.1 to 204.4 (one passed, four failed) |
 | `macos`, `reckless/main` | last 5 completed | 86.7 min | 76.0 to 92.2 (all failed) |
 
-None of the last 50 runs on `reckless/main` passed as a whole; the Windows test step is `continue-on-error` (#207).
+None of the last 50 runs on `reckless/main` passed as a whole, while the Windows test step was `continue-on-error`.
+Since #426 it gates `windows`, as the test step gates `linux`.
 
 The UI smoke suite gates pull requests on hosted Linux: its step has no `continue-on-error`, so a failing picture fails
 `linux`. The differences are uploaded as the `linux-ui-output` artifact.
