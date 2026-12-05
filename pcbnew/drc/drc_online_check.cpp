@@ -244,24 +244,9 @@ DRC_ONLINE_RESULT DRC_ONLINE_CHECK::Collect( BOARD* aBoard, DRC_ENGINE& aEngine,
     // to be checked, and its markers go below because their violations name its id.
     std::vector<BOARD_ITEM*> scopeItems;
 
-    if( aPending.IsWholeBoard() )
-    {
-        for( FOOTPRINT* footprint : aBoard->Footprints() )
-            scopeItems.push_back( footprint );
-
-        for( PCB_TRACK* track : aBoard->Tracks() )
-            scopeItems.push_back( track );
-
-        for( ZONE* zone : aBoard->Zones() )
-            scopeItems.push_back( zone );
-
-        for( BOARD_ITEM* drawing : aBoard->Drawings() )
-        {
-            if( DRC_ONLINE_PENDING::IsRelevant( drawing ) )
-                scopeItems.push_back( drawing );
-        }
-    }
-    else
+    // A run over the whole board is run without a scope: the providers test every item, as a batch run does, and no
+    // list of items and no reach of it is built
+    if( !aPending.IsWholeBoard() )
     {
         for( const KIID& id : aPending.GetRootIds() )
         {
@@ -349,7 +334,10 @@ DRC_ONLINE_RESULT DRC_ONLINE_CHECK::Collect( BOARD* aBoard, DRC_ENGINE& aEngine,
 
     try
     {
-        aEngine.RunScopedTests( aUnits, scopeItems, false, aCodes );
+        if( aPending.IsWholeBoard() )
+            aEngine.RunWholeBoardTests( aUnits, false, aCodes );
+        else
+            aEngine.RunScopedTests( aUnits, scopeItems, false, aCodes );
     }
     catch( ... )
     {

@@ -19,6 +19,7 @@
 
 #pragma once
 
+#include <atomic>
 #include <memory>
 #include <optional>
 #include <mutex>
@@ -162,6 +163,13 @@ struct DRC_CLEARANCE_BATCH
  * Note that EvalRules() has yet another optional REPORTER for reporting resolution info to
  * the user.
  */
+/**
+ * The longest a run waits for its worker tasks before it reports progress again, and so reads a cancel.  The steps a
+ * run takes on its own thread report as often (DRC_ENGINE::PulseProgress()).
+ */
+inline constexpr int DRC_PROGRESS_INTERVAL_MS = 25;
+
+
 class DRC_ENGINE : public UNITS_PROVIDER
 {
     // They need to change / restore the violation handler
@@ -256,6 +264,14 @@ public:
      */
     void RunScopedTests( EDA_UNITS aUnits, const std::vector<BOARD_ITEM*>& aItems, bool aReportAllTrackErrors,
                          const std::unordered_set<int>& aOnlyCodes );
+
+    /**
+     * As RunScopedTests() with every item of the board in the scope, but as a run without a scope: the providers that
+     * take a scope test everything, as in a batch run, and neither the list of items nor what reaches them is built.
+     * The result is the same as a scoped run over all the items.  Only the violation codes of \a aOnlyCodes are tested
+     * and reported.
+     */
+    void RunWholeBoardTests( EDA_UNITS aUnits, bool aReportAllTrackErrors, const std::unordered_set<int>& aOnlyCodes );
 
     /// The scope of the scoped run in progress, or nullptr outside one
     const DRC_ITEM_SCOPE* GetItemScope() const { return m_itemScope.get(); }
@@ -371,6 +387,16 @@ public:
     void AdvanceProgress();
     void SetMaxProgress( int aSize );
     bool ReportProgress( double aProgress );
+
+    /**
+     * For a step that does not report on its own: report progress, so that a click or a cancel is seen, if
+     * DRC_PROGRESS_INTERVAL_MS have passed since the last report, or at once with @a aForce.  Call it from the thread
+     * that runs, never from a worker task; it is cheap enough to call for every item.
+     *
+     * @return false if the run was cancelled.
+     */
+    bool PulseProgress( bool aForce = false );
+
     bool ReportPhase( const wxString& aMessage );
     bool IsCancelled() const;
 
@@ -511,6 +537,12 @@ protected:
     bool                                          m_isBufferingViolations = false;
     REPORTER*                  m_logReporter;
     PROGRESS_REPORTER*         m_progressReporter;
+
+    /// When PulseProgress() last reported, in the steady clock's milliseconds
+    std::atomic<long long> m_lastPulseMilliseconds = 0;
+
+    /// The providers of a run over a scope, or over the whole board when @a aItems is null, after its caches
+    void runScopedProviders( EDA_UNITS aUnits, const std::vector<BOARD_ITEM*>* aItems );
 
     std::shared_ptr<KIGFX::VIEW_OVERLAY> m_debugOverlay;
 

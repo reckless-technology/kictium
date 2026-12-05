@@ -229,6 +229,12 @@ struct KEPT_TREES_FIXTURE
 
             for( const auto& [zone, tree] : m_board->m_CopperZoneRTreeCache )
                 BOOST_CHECK( zones.contains( zone ) );
+
+            // Every footprint with covered holes kept is still on the board
+            std::set<const BOARD_ITEM*> footprints( m_board->Footprints().begin(), m_board->Footprints().end() );
+
+            for( const auto& [footprint, holes] : m_board->m_DRCCoveredHoles )
+                BOOST_CHECK( footprints.contains( footprint ) );
         }
     }
 
@@ -626,6 +632,72 @@ BOOST_FIXTURE_TEST_CASE( EditsUndoAndRedoKeepTheTreeFresh, KEPT_TREES_FIXTURE )
 
     BOOST_TEST_MESSAGE( m_editsWithViolations << " checked scopes with violations" );
     BOOST_CHECK_GE( m_editsWithViolations, 3 );
+}
+
+
+// The pads whose copper covers an unplated hole are kept with the tree, a footprint's at a time: an edit of the
+// footprint drops its entry, anything that drops the tree drops them all, and the run that follows makes them again.
+// The nets are read when a run starts, so that a net changed in place needs no edit to be seen.
+BOOST_FIXTURE_TEST_CASE( CoveredHolesAreKeptWithTheTreeAndFollowEdits, KEPT_TREES_FIXTURE )
+{
+    load( "npth_own_copper/npth_own_copper" );
+
+    FOOTPRINT* ringed = m_board->FindFootprintByReference( wxS( "H1" ) );
+    FOOTPRINT* bottomOnly = m_board->FindFootprintByReference( wxS( "H4" ) );
+
+    BOOST_REQUIRE( ringed && bottomOnly );
+
+    auto coveredBy = [&]( const FOOTPRINT* aFootprint ) -> const std::vector<BOARD::DRC_COVERED_HOLE>*
+    {
+        auto it = m_board->m_DRCCoveredHoles.find( aFootprint );
+        return it == m_board->m_DRCCoveredHoles.end() ? nullptr : &it->second;
+    };
+
+    for( bool reportAllTrackErrors : { true, false } )
+    {
+        std::string context = reportAllTrackErrors ? "all track errors" : "first error per track";
+
+        // A run of one footprint keeps the holes of every footprint, not only of the ones it reaches
+        engine().RunScopedTests( EDA_UNITS::MM, { m_board->Footprints().front() }, reportAllTrackErrors );
+
+        BOOST_REQUIRE_MESSAGE( coveredBy( ringed ), context << ": H1's holes are not kept" );
+        BOOST_CHECK_MESSAGE( !coveredBy( ringed )->empty(), context << ": H1's hole is covered by its rings" );
+        BOOST_CHECK_MESSAGE( coveredBy( bottomOnly ), context << ": H4's holes are not kept" );
+
+        size_t keptFootprints = m_board->m_DRCCoveredHoles.size();
+        checkTreeIsFresh( context + ": before an edit" );
+
+        // An edit of H1 drops H1's entry and no other
+        move( ringed, VECTOR2I( pcbIUScale.mmToIU( 0.3 ), 0 ) );
+
+        BOOST_CHECK_MESSAGE( !coveredBy( ringed ), context << ": H1's entry survived an edit of H1" );
+        BOOST_CHECK_MESSAGE( coveredBy( bottomOnly ), context << ": H4's entry went with H1's" );
+        BOOST_CHECK_EQUAL( m_board->m_DRCCoveredHoles.size(), keptFootprints - 1 );
+
+        checkScopedEqualsBatch( { ringed }, reportAllTrackErrors, context + ": after moving H1" );
+        checkScopedEqualsBatch( { bottomOnly }, reportAllTrackErrors, context + ": H4 after moving H1" );
+
+        // A net changed in place, with no edit reported: the run reads it again
+        buildTrees();
+
+        for( PAD* pad : ringed->Pads() )
+        {
+            if( pad->GetAttribute() != PAD_ATTRIB::NPTH )
+                pad->SetNetCode( 0 );
+        }
+
+        checkScopedEqualsBatch( { ringed }, reportAllTrackErrors, context + ": H1's rings lost their net" );
+
+        // What drops the trees drops the holes
+        buildTrees();
+        BOOST_CHECK( !m_board->m_DRCCoveredHoles.empty() );
+        m_board->IncrementTimeStamp();
+        BOOST_CHECK_MESSAGE( m_board->m_DRCCoveredHoles.empty(), context << ": the holes outlived the trees" );
+
+        load( "npth_own_copper/npth_own_copper" );
+        ringed = m_board->FindFootprintByReference( wxS( "H1" ) );
+        bottomOnly = m_board->FindFootprintByReference( wxS( "H4" ) );
+    }
 }
 
 

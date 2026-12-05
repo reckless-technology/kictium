@@ -1856,6 +1856,26 @@ public:
     std::unordered_map< wxString, LSET >                  m_LayerExpressionCache;
     std::unordered_map<ZONE*, std::unique_ptr<DRC_RTREE>> m_CopperZoneRTreeCache;
     std::shared_ptr<DRC_COPPER_ITEM_TREE>                 m_CopperItemRTreeCache;
+
+    /**
+     * A hole drilled through copper of a pad of its own footprint, on a layer: the pads of that footprint, in order,
+     * whose copper covers the hole there, whatever their nets.  The net is read when a run starts, so that a net
+     * change needs no entry to change.
+     */
+    struct DRC_COVERED_HOLE
+    {
+        const PAD*              m_hole = nullptr;
+        PCB_LAYER_ID            m_layer = UNDEFINED_LAYER;
+        std::vector<const PAD*> m_copper;
+    };
+
+    /**
+     * The covered holes of each footprint that has an unplated hole, kept with the copper item tree: it lives as long
+     * as the tree does, and a footprint an edit reports (DRC_TREES_EDIT) loses its entry, which the next run makes
+     * again.  A footprint with an entry is complete, one without is not known.  Only the thread that runs DRC
+     * reads or writes it.  A key is only compared, never dereferenced.
+     */
+    std::unordered_map<const BOARD_ITEM*, std::vector<DRC_COVERED_HOLE>> m_DRCCoveredHoles;
     mutable std::unordered_map<const ZONE*, BOX2I>        m_ZoneBBoxCache;
     mutable std::optional<int>                            m_maxClearanceValue;
 

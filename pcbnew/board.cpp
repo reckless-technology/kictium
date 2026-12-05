@@ -505,7 +505,10 @@ void BOARD::incrementTimeStamp( bool aKeepDrcTrees )
         m_ZoneBBoxCache.clear();
 
         if( !aKeepDrcTrees )
+        {
             m_CopperItemRTreeCache = nullptr;
+            m_DRCCoveredHoles.clear();
+        }
 
         // These are always regenerated before use, but still probably safer to clear them
         // while we're here.
@@ -595,12 +598,16 @@ void BOARD::NoteDrcTreesChange( const BOARD_ITEM* aItem )
 void BOARD::InvalidateDrcTrees()
 {
     if( !m_CopperItemRTreeCache && m_CopperZoneRTreeCache.empty() )
+    {
+        m_DRCCoveredHoles.clear();
         return;
+    }
 
     std::unique_lock<std::shared_mutex> writeLock( m_CachesMutex );
 
     m_CopperItemRTreeCache = nullptr;
     m_CopperZoneRTreeCache.clear();
+    m_DRCCoveredHoles.clear();
 }
 
 
@@ -608,6 +615,9 @@ void BOARD::applyDrcTreesEdit()
 {
     std::unordered_set<const BOARD_ITEM*> owners;
     owners.swap( m_drcTreesEditOwners );
+
+    for( const BOARD_ITEM* owner : owners )
+        m_DRCCoveredHoles.erase( owner );
 
     if( owners.empty() || ( !m_CopperItemRTreeCache && m_CopperZoneRTreeCache.empty() ) )
         return;
@@ -619,6 +629,7 @@ void BOARD::applyDrcTreesEdit()
         && ( m_CopperItemRTreeCache.use_count() > 1 || !m_CopperItemRTreeCache->Update( this, owners ) ) )
     {
         m_CopperItemRTreeCache = nullptr;
+        m_DRCCoveredHoles.clear();
     }
 
     if( m_CopperZoneRTreeCache.empty() )

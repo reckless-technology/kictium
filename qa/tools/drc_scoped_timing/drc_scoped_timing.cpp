@@ -43,6 +43,7 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <numeric>
 #include <set>
 #include <string>
 #include <vector>
@@ -110,6 +111,7 @@ struct SUMMARY
     double median = 0.0;
     double minimum = 0.0;
     double maximum = 0.0;
+    double percentile95 = 0.0; ///< Nearest rank
 };
 
 
@@ -127,6 +129,7 @@ SUMMARY summarize( std::vector<double> aValues )
     summary.median = ( count % 2 ) ? aValues[count / 2] : 0.5 * ( aValues[count / 2 - 1] + aValues[count / 2] );
     summary.minimum = aValues.front();
     summary.maximum = aValues.back();
+    summary.percentile95 = aValues[static_cast<size_t>( std::ceil( 0.95 * count ) ) - 1];
 
     return summary;
 }
@@ -136,8 +139,8 @@ void printRow( const char* aLabel, const std::vector<double>& aSamples, double a
 {
     SUMMARY summary = summarize( aSamples );
 
-    std::printf( "%-52s median %10.2f ms  min %10.2f  max %10.2f  (n=%zu, load %.2f)\n", aLabel, summary.median,
-                 summary.minimum, summary.maximum, aSamples.size(), aLoad );
+    std::printf( "%-52s median %10.2f ms  min %10.2f  p95 %10.2f  max %10.2f  (n=%zu, load %.2f)\n", aLabel,
+                 summary.median, summary.minimum, summary.percentile95, summary.maximum, aSamples.size(), aLoad );
 }
 
 
@@ -387,6 +390,9 @@ std::vector<FOOTPRINT*> chooseFootprints( BOARD* aBoard, const std::vector<wxStr
 } // namespace
 
 
+#include "online_measure.inc"
+
+
 int main( int argc, char** argv )
 {
     wxInitialize( argc, argv );
@@ -410,6 +416,9 @@ int main( int argc, char** argv )
           wxCMD_LINE_PARAM_OPTIONAL },
         { wxCMD_LINE_SWITCH, nullptr, "named-only", "move only the footprints named with --footprint",
           wxCMD_LINE_VAL_NONE, wxCMD_LINE_PARAM_OPTIONAL },
+        { wxCMD_LINE_SWITCH, nullptr, "online",
+          "only the on-line runs: (g) and (h), or with --named-only (k) for each --footprint", wxCMD_LINE_VAL_NONE,
+          wxCMD_LINE_PARAM_OPTIONAL },
         { wxCMD_LINE_PARAM, nullptr, nullptr, "board.kicad_pcb", wxCMD_LINE_VAL_STRING, 0 },
         { wxCMD_LINE_NONE, nullptr, nullptr, nullptr, wxCMD_LINE_VAL_NONE, 0 }
     };
@@ -471,6 +480,27 @@ int main( int argc, char** argv )
 
     std::printf( "tracks and vias %zu, footprints %zu, zones %zu, copper layers %d\n", board->Tracks().size(),
                  board->Footprints().size(), board->Zones().size(), board->GetCopperLayerCount() );
+
+    if( parser.Found( "online" ) )
+    {
+        wxFileName rules = rulesName.Exists() ? rulesName : wxFileName();
+        engine->ClearViolationHandler();
+
+        if( parser.Found( "named-only" ) )
+        {
+            for( FOOTPRINT* footprint : chooseFootprints( board.get(), references, true ) )
+                measureCollectFootprint( board.get(), *engine, footprint, static_cast<int>( repeat ) );
+        }
+        else
+        {
+            double median = 0.0;
+            measureWholeBoard( board.get(), *engine, static_cast<int>( batchRepeat ), rules, median );
+            measureCancelLatency( board.get(), *engine, median, static_cast<int>( repeat ) );
+        }
+
+        std::printf( "\nload average at the end: %.2f\n", readOneMinuteLoad() );
+        return finish( 0 );
+    }
 
     // (a) the full batch run, with each provider's time
     if( !parser.Found( "skip-batch" ) )

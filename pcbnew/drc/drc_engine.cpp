@@ -1100,13 +1100,35 @@ void DRC_ENGINE::RunScopedTests( EDA_UNITS aUnits, const std::vector<BOARD_ITEM*
 }
 
 
+void DRC_ENGINE::RunWholeBoardTests( EDA_UNITS aUnits, bool aReportAllTrackErrors,
+                                     const std::unordered_set<int>& aOnlyCodes )
+{
+    m_onlyCodes = aOnlyCodes;
+
+    struct CODES_GUARD
+    {
+        ~CODES_GUARD() { codes.reset(); }
+        std::optional<std::unordered_set<int>>& codes;
+    } codesGuard{ m_onlyCodes };
+
+    m_reportAllTrackErrors = aReportAllTrackErrors;
+    runScopedProviders( aUnits, nullptr );
+}
+
+
 void DRC_ENGINE::RunScopedTests( EDA_UNITS aUnits, const std::vector<BOARD_ITEM*>& aItems, bool aReportAllTrackErrors )
+{
+    m_reportAllTrackErrors = aReportAllTrackErrors;
+    runScopedProviders( aUnits, &aItems );
+}
+
+
+void DRC_ENGINE::runScopedProviders( EDA_UNITS aUnits, const std::vector<BOARD_ITEM*>* aItems )
 {
     PROF_TIMER timer;
 
     SetUserUnits( aUnits );
 
-    m_reportAllTrackErrors = aReportAllTrackErrors;
     m_testFootprints = false;
 
     resetErrorLimits();
@@ -1120,18 +1142,22 @@ void DRC_ENGINE::RunScopedTests( EDA_UNITS aUnits, const std::vector<BOARD_ITEM*
         std::unique_ptr<DRC_ITEM_SCOPE>& scope;
     } scopeGuard{ m_itemScope };
 
-    m_itemScope = std::make_unique<DRC_ITEM_SCOPE>( aItems );
+    if( aItems )
+        m_itemScope = std::make_unique<DRC_ITEM_SCOPE>( *aItems );
 
     DRC_CACHE_GENERATOR cacheGenerator;
     cacheGenerator.SetDRCEngine( this );
 
-    if( !cacheGenerator.RunScoped( *m_itemScope ) )
+    if( !cacheGenerator.RunScoped( m_itemScope.get() ) )
         return;
 
     // As in RunTests(): conditions read component classes, and fromTo() conditions the from-to cache
     PROF_TIMER stepTimer;
     m_board->GetComponentClassManager().ForceComponentClassRecalculation();
     wxLogTrace( traceDrcProfile, "Scoped DRC cache step 'component classes' took %0.3f ms", stepTimer.msecs() );
+
+    if( !PulseProgress( true ) )
+        return;
 
     stepTimer.Start();
 
@@ -1140,6 +1166,9 @@ void DRC_ENGINE::RunScopedTests( EDA_UNITS aUnits, const std::vector<BOARD_ITEM*
 
     wxLogTrace( traceDrcProfile, "Scoped DRC cache step 'from-to cache' took %0.3f ms", stepTimer.msecs() );
     wxLogTrace( traceDrcProfile, "Scoped DRC caches took %0.3f ms", timer.msecs() );
+
+    if( !PulseProgress( true ) )
+        return;
 
     int timestamp = m_board->GetTimeStamp();
 
@@ -2724,6 +2753,25 @@ bool DRC_ENGINE::ReportProgress( double aProgress )
 
     m_progressReporter->SetCurrentProgress( aProgress );
     return m_progressReporter->KeepRefreshing( false );
+}
+
+
+bool DRC_ENGINE::PulseProgress( bool aForce )
+{
+    if( !m_progressReporter )
+        return true;
+
+    const long long now =
+            std::chrono::duration_cast<std::chrono::milliseconds>( std::chrono::steady_clock::now().time_since_epoch() )
+                    .count();
+
+    if( aForce || now - m_lastPulseMilliseconds.load( std::memory_order_relaxed ) >= DRC_PROGRESS_INTERVAL_MS )
+    {
+        m_lastPulseMilliseconds.store( now, std::memory_order_relaxed );
+        return m_progressReporter->KeepRefreshing( false );
+    }
+
+    return !m_progressReporter->IsCancelled();
 }
 
 

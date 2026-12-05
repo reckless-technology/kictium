@@ -139,9 +139,12 @@ bool DRC_TEST_PROVIDER::reportProgress( size_t aCount, size_t aSize, size_t aDel
     {
         if( !m_drcEngine->ReportProgress( static_cast<double>( aCount ) / aSize ) )
             return false;
+
+        return true;
     }
 
-    return true;
+    // Between two reports a long step is still given back, and a cancel seen, every DRC_PROGRESS_INTERVAL_MS
+    return m_drcEngine->PulseProgress();
 }
 
 
