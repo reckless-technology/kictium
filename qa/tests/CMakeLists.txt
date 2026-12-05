@@ -49,6 +49,22 @@ foreach( guarded_suite qa_common qa_eeschema qa_pcbnew qa_gerbview qa_diff_merge
     endif()
 endforeach()
 
+# Guard: no test may change the committed QA settings (qa/data/config).  The suites work on a temporary copy of it
+# (KI_TEST::SetMockConfigDir), so a write to the tracked files means a path escaped that copy.  The snapshot runs before
+# every test in the directories below and the comparison after the last of them (see check_qa_config_unchanged.cmake).
+set( qa_config_snapshot "${CMAKE_CURRENT_BINARY_DIR}/qa_config_snapshot.txt" )
+
+add_test( NAME qa_config_snapshot
+    COMMAND ${CMAKE_COMMAND} -DMODE=snapshot -DCONFIG_DIR=${CMAKE_SOURCE_DIR}/qa/data/config
+        -DSNAPSHOT_FILE=${qa_config_snapshot} -P ${CMAKE_CURRENT_SOURCE_DIR}/check_qa_config_unchanged.cmake
+)
+add_test( NAME qa_config_unchanged
+    COMMAND ${CMAKE_COMMAND} -DMODE=verify -DCONFIG_DIR=${CMAKE_SOURCE_DIR}/qa/data/config
+        -DSNAPSHOT_FILE=${qa_config_snapshot} -P ${CMAKE_CURRENT_SOURCE_DIR}/check_qa_config_unchanged.cmake
+)
+set_tests_properties( qa_config_snapshot PROPERTIES FIXTURES_SETUP qa_config_pristine )
+set_tests_properties( qa_config_unchanged PROPERTIES FIXTURES_CLEANUP qa_config_pristine )
+
 if( KICAD_TEST_XML_OUTPUT )
     # To do this, you will need xmlrunner
     set( PYTEST_ARGS_QAPYTHON --junitxml=${CMAKE_CURRENT_BINARY_DIR}/qapython.junit-results.xml )
@@ -114,3 +130,27 @@ setup_qa_env( qa_cli )
 add_custom_target( qa_python_deps
         COMMAND ${PYTHON_EXECUTABLE} -m ensurepip
         COMMAND ${PYTHON_EXECUTABLE} -m pip install -r ${CMAKE_CURRENT_SOURCE_DIR}/requirements.txt )
+# Wrap every test of this directory tree in the qa_config_pristine fixture (defined above), so the snapshot runs first and
+# the comparison last whichever subset of tests is selected.  Setting a property on a test of another directory needs
+# CMake 3.28; with an older one only the tests of this directory are wrapped.
+function( kicad_require_qa_config_fixture aDirectory )
+    get_property( directory_tests DIRECTORY "${aDirectory}" PROPERTY TESTS )
+
+    foreach( test_name ${directory_tests} )
+        if( NOT test_name MATCHES "^qa_config_(snapshot|unchanged)$" )
+            if( CMAKE_VERSION VERSION_GREATER_EQUAL 3.28 )
+                set_property( TEST ${test_name} DIRECTORY "${aDirectory}" APPEND PROPERTY FIXTURES_REQUIRED qa_config_pristine )
+            elseif( aDirectory STREQUAL CMAKE_CURRENT_SOURCE_DIR )
+                set_property( TEST ${test_name} APPEND PROPERTY FIXTURES_REQUIRED qa_config_pristine )
+            endif()
+        endif()
+    endforeach()
+
+    get_property( subdirectories DIRECTORY "${aDirectory}" PROPERTY SUBDIRECTORIES )
+
+    foreach( subdirectory ${subdirectories} )
+        kicad_require_qa_config_fixture( "${subdirectory}" )
+    endforeach()
+endfunction()
+
+kicad_require_qa_config_fixture( "${CMAKE_CURRENT_SOURCE_DIR}" )
