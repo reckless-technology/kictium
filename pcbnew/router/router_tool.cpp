@@ -62,6 +62,7 @@ using namespace std::placeholders;
 #include <pcb_base_edit_frame.h>
 #include <tools/pcb_axis_alignment.h>
 #include <tools/pcb_move_modes.h>
+#include <widgets/pcb_snap_toggles.h>
 #include <memory>
 #include <unordered_set>
 #include <connectivity/connectivity_data.h>
@@ -3537,6 +3538,26 @@ int ROUTER_TOOL::InlineDrag( const TOOL_EVENT& aEvent )
     std::vector<PNS::ITEM*>             leaderSegments;
     bool                                singleFootprintDrag = false;
 
+    // A part rotated or flipped in the move that handed over is turned the same here, before the router reads the
+    // board. It is put back as it was when this drag does not commit, and the undo step keeps how it was picked up.
+    BOARD_COMMIT                                     turnedFootprints( frame() );
+    std::map<FOOTPRINT*, std::unique_ptr<FOOTPRINT>> turnedOriginals;
+
+    if( handOver )
+    {
+        for( const MOVE_HAND_OVER_POSE& pose : handOver->poses )
+        {
+            if( !footprints.count( pose.footprint ) )
+                continue;
+
+            turnedFootprints.Modify( pose.footprint );
+            turnedOriginals[pose.footprint].reset( static_cast<FOOTPRINT*>( pose.footprint->Clone() ) );
+            ApplyMoveHandOverPose( pose );
+            connectivityData->Update( pose.footprint );
+            view()->Update( pose.footprint );
+        }
+    }
+
     // The PNS world may be stale if the board has been modified since the last sync (e.g. by
     // a Move operation). Sync it now so that FindItemByParent and joint lookups work correctly.
     m_router->SyncWorld();
@@ -3553,6 +3574,19 @@ int ROUTER_TOOL::InlineDrag( const TOOL_EVENT& aEvent )
 
         if( !hasSolid )
             carriedFootprints.push_back( footprint );
+    }
+
+    // The router's own commit keeps the undo image of the footprints it moves; the others are kept here
+    {
+        std::map<FOOTPRINT*, std::unique_ptr<FOOTPRINT>> routerImages;
+
+        for( auto& [footprint, image] : turnedOriginals )
+        {
+            if( std::find( carriedFootprints.begin(), carriedFootprints.end(), footprint ) == carriedFootprints.end() )
+                routerImages[footprint] = std::move( image );
+        }
+
+        m_iface->SetFootprintUndoImages( std::move( routerImages ) );
     }
 
     // Snapping uses ViewGetLOD(), which uses the layerVisibilityCache.  Make sure it's up-to-date.
@@ -3737,6 +3771,8 @@ int ROUTER_TOOL::InlineDrag( const TOOL_EVENT& aEvent )
     if( !dragStarted )
     {
         m_iface->SetIndependentPads( {} );
+        m_iface->SetFootprintUndoImages( {} );
+        turnedFootprints.Revert();
 
         if( blockDrag )
             frame()->ShowInfoBarMsg( _( "Nothing in the selection can be dragged." ) );
@@ -3805,22 +3841,25 @@ int ROUTER_TOOL::InlineDrag( const TOOL_EVENT& aEvent )
     // Axes (Ctrl+E) apply to the move this drag is carrying on
     std::unique_ptr<AXIS_ALIGNMENT_TRACKER> axisAlignment;
 
+    const auto startAxisAlignment = [&]()
+    {
+        std::unordered_set<const BOARD_ITEM*> moving;
+
+        for( FOOTPRINT* footprint : footprints )
+        {
+            moving.insert( footprint );
+
+            for( PAD* pad : footprint->Pads() )
+                moving.insert( pad );
+        }
+
+        axisAlignment = std::make_unique<AXIS_ALIGNMENT_TRACKER>( dragFrame, view(), *board(), moving );
+    };
+
     if( handOver )
     {
         if( dragFrame->IsAxisAlignmentOn() )
-        {
-            std::unordered_set<const BOARD_ITEM*> moving;
-
-            for( FOOTPRINT* footprint : footprints )
-            {
-                moving.insert( footprint );
-
-                for( PAD* pad : footprint->Pads() )
-                    moving.insert( pad );
-            }
-
-            axisAlignment = std::make_unique<AXIS_ALIGNMENT_TRACKER>( dragFrame, view(), *board(), moving );
-        }
+            startAxisAlignment();
 
         // The move's picture first, before the mouse moves
         m_toolMgr->PostAction( ACTIONS::refreshPreview );
@@ -3982,6 +4021,33 @@ int ROUTER_TOOL::InlineDrag( const TOOL_EVENT& aEvent )
             isHandedBack = true;
             break;
         }
+        else if( handOver && evt->IsAction( &PCB_ACTIONS::snapOptionsWhileMoving ) )
+        {
+            // Ctrl+E as in the move: a small panel of snap toggles, modal, so the part waits for the mouse until Esc
+            SNAP_TOGGLE_SETTINGS toggles;
+            toggles.m_isGridSnapping = getView()->GetGAL()->GetGridSnapping();
+            toggles.m_magnetic = *dragFrame->GetMagneticItemsSettings();
+            toggles.m_isAxisAlignment = dragFrame->IsAxisAlignmentOn();
+
+            const SNAP_TOGGLE_SETTINGS opened = toggles;
+
+            ShowSnapTogglePanel( dragFrame, toggles );
+
+            *dragFrame->GetMagneticItemsSettings() = toggles.m_magnetic;
+            dragFrame->SetAxisAlignmentOn( toggles.m_isAxisAlignment );
+
+            if( !toggles.m_isAxisAlignment && axisAlignment )
+                axisAlignment->Clear();
+            else if( toggles.m_isAxisAlignment && !axisAlignment )
+                startAxisAlignment();
+
+            if( toggles.m_isGridSnapping != opened.m_isGridSnapping )
+            {
+                dragFrame->GetGalDisplayOptions().m_gridSnapping =
+                        toggles.m_isGridSnapping ? KIGFX::GRID_SNAPPING::ALWAYS : KIGFX::GRID_SNAPPING::NEVER;
+                dragFrame->GetGalDisplayOptions().NotifyChanged();
+            }
+        }
         else if( evt->IsUndoRedo() )
         {
             // We're in an UndoRedoBlock.  If we get here, something's broken.
@@ -4045,6 +4111,7 @@ int ROUTER_TOOL::InlineDrag( const TOOL_EVENT& aEvent )
         view()->Hide( pad, false );
 
     m_iface->SetIndependentPads( {} );
+    m_iface->SetFootprintUndoImages( {} );
 
     // Clear temporary COURTYARD_CONFLICT flag and ensure the conflict shadow is cleared
     courtyardClearanceDRC.ClearConflicts( getView() );
@@ -4052,19 +4119,35 @@ int ROUTER_TOOL::InlineDrag( const TOOL_EVENT& aEvent )
     if( m_router->RoutingInProgress() )
         m_router->StopRouting();
 
-    if( committed && !carriedFootprints.empty() && m_endSnapPoint != p )
+    // Turned for this drag and not committed (Esc, or handed back): the parts are as they were picked up
+    if( !committed )
+        turnedFootprints.Revert();
+
+    if( committed && !carriedFootprints.empty() )
     {
         BOARD_COMMIT commit( frame() );
         VECTOR2I     offset = m_endSnapPoint - p;
 
         for( FOOTPRINT* footprint : carriedFootprints )
         {
-            commit.Modify( footprint );
-            footprint->Move( offset );
+            auto original = turnedOriginals.find( footprint );
+
+            if( original != turnedOriginals.end() && original->second )
+            {
+                // Turned before it was moved: it undoes to how it was picked up
+                footprint->Move( offset );
+                commit.Modified( footprint, original->second.release() );
+            }
+            else if( offset != VECTOR2I() )
+            {
+                commit.Modify( footprint );
+                footprint->Move( offset );
+            }
         }
 
         // Appending keeps the whole drag in one undo step
-        commit.Push( _( "Drag" ), APPEND_UNDO );
+        if( !commit.Empty() )
+            commit.Push( _( "Drag" ), APPEND_UNDO );
     }
 
     if( itemsToDrag.Size() && hasMultidragCancelled )
@@ -4107,6 +4190,7 @@ int ROUTER_TOOL::InlineDrag( const TOOL_EVENT& aEvent )
             MOVE_HAND_OVER handBack;
             handBack.offset = m_endSnapPoint - p;
             handBack.isComponentMove = handOver->isComponentMove;
+            handBack.poses = handOver->poses;
 
             dragFrame->SetMoveHandOver( handBack );
             m_toolMgr->PostAction( PCB_ACTIONS::move );

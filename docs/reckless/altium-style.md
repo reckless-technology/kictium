@@ -908,9 +908,12 @@ have it.
   the reference point. **Nothing is committed in either hand-over, so the drop (a click) is one undo step whichever loop it
   ends in**, and Esc in either puts everything back (Move Component asks for another part, as before). The setting
   lasts for the session, on the frame: with it On a move of footprints starts on the router's drag at once. It applies
-  to footprints with copper pads, in the board editor, moved as they are: a part already rotated or flipped in this
-  move refuses (the drag has no rotation to carry; the display says so), and rotating or flipping inside the router's drag
-  is not offered. Move Individually and moves with Shift+Tab's carried copper stay plain moves.
+  to footprints with copper pads, in the board editor, moved as they are. A part rotated or flipped in the move
+  is handed over as it is turned (#424): the hand-over carries each such footprint's pose at the pick-up (`MOVE_HAND_OVER::poses`),
+  and the receiving loop applies it once, before the offset, so the drag starts from the orientation and the move that
+  follows keeps it, in both directions. In the drag, which routes the part as it is, the footprints' undo images are
+  how they were picked up, so the drop is still one undo step and Esc puts them back unturned. Rotating or flipping
+  inside the router's drag is not offered, and **Ctrl+E opens there too** (the router's `snapOptionsWhileDragging` alias). Move Individually and moves with Shift+Tab's carried copper stay plain moves.
 - **Axes (Ctrl+E) is an alignment of the pick point** (#295, `pcb_axis_alignment.{h,cpp}`): with it on, the point being
   carried takes the x of the nearest hotspot column and the y of the nearest row within ten screen pixels, each
   axis on its own. Hotspots are the centers of the pads and vias and the ends of the tracks on visible layers that
@@ -965,7 +968,8 @@ and the global action that held the key idle stays where it was.
   `9` `ContinueFromEnd`, `Ctrl+L` `SelLayerAndPlaceVia`, `Tab` `CustomTrackViaSize` (step 4). `Backspace` (`UndoLastSegment`) and
   `Enter` (`cursorClick`, which the loop handles as a click) are the keys KiCad has, and the table does not touch them.
 - *Aliases (step 4's `ForwardTo`) owned by the router tool,* each running the global action it forwards to:
-  `cycleRouterModeWhileRouting` (`Shift+R` to `CycleRouterMode`, which has no key of its own), `trackWidthIncWhileRouting` (`3`),
+  `cycleRouterModeWhileRouting` (`Shift+R` to `CycleRouterMode`, which has no key of its own), `snapOptionsWhileDragging` (`Ctrl+E` to
+  `snapOptionsWhileMoving`, for Component Re-route's footprint drag, #424), `trackWidthIncWhileRouting` (`3`),
   `viaSizeIncWhileRouting` (`4`), and `layerNextWhileRouting` and `layerPrevWhileRouting` (numpad `+` and `-`, and `+` and `-`).
   **Widths** (the owner, 2026-11-28): `3` and `4` step to the next track width and the next via size, as `W` and `'` do in stock
   KiCad; they do not cycle where the width comes from. The sources are chosen in the width menu (`Shift+W`), and the display shows

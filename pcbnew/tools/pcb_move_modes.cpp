@@ -20,6 +20,7 @@
 #include "pcb_move_modes.h"
 
 #include <limits>
+#include <footprint.h>
 
 #include <i18n_utility.h>
 #include <wx/intl.h>
@@ -93,4 +94,17 @@ int NearestPointIndex( const std::vector<VECTOR2I>& aPoints, const VECTOR2I& aPo
     }
 
     return nearest;
+}
+
+
+void ApplyMoveHandOverPose( const MOVE_HAND_OVER_POSE& aPose )
+{
+    FOOTPRINT* footprint = aPose.footprint;
+
+    // The flip's own turn is overwritten by the orientation set after it, so the direction does not matter
+    if( footprint->IsFlipped() != aPose.isFlipped )
+        footprint->Flip( footprint->GetPosition(), FLIP_DIRECTION::TOP_BOTTOM );
+
+    footprint->SetOrientation( aPose.orientation );
+    footprint->SetPosition( aPose.position );
 }

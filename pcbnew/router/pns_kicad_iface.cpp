@@ -3011,6 +3011,12 @@ void PNS_KICAD_IFACE::AddItem( PNS::ITEM* aItem )
 }
 
 
+void PNS_KICAD_IFACE::SetFootprintUndoImages( std::map<FOOTPRINT*, std::unique_ptr<FOOTPRINT>> aImages )
+{
+    m_footprintUndoImages = std::move( aImages );
+}
+
+
 void PNS_KICAD_IFACE::Commit()
 {
     PCB_SELECTION_TOOL*  selTool = m_tool->GetManager()->GetTool<PCB_SELECTION_TOOL>();
@@ -3037,9 +3043,25 @@ void PNS_KICAD_IFACE::Commit()
             continue;
 
         processedFootprints.insert( footprint );
-        m_commit->Modify( footprint );
-        footprint->SetPosition( p_new );
+
+        if( auto image = m_footprintUndoImages.find( footprint ); image != m_footprintUndoImages.end() )
+        {
+            footprint->SetPosition( p_new );
+            m_commit->Modified( footprint, image->second.release() );
+            m_footprintUndoImages.erase( image );
+        }
+        else
+        {
+            m_commit->Modify( footprint );
+            footprint->SetPosition( p_new );
+        }
     }
+
+    // A turned footprint the router did not move still undoes to how it was
+    for( auto& [footprint, image] : m_footprintUndoImages )
+        m_commit->Modified( footprint, image.release() );
+
+    m_footprintUndoImages.clear();
 
     m_fpOffsets.clear();
     m_independentPads.clear();

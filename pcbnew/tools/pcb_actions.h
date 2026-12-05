@@ -346,6 +346,11 @@ public:
     /// Router keys of the Altium-style profile (note 5.8): context aliases of the router tool that run the global
     /// action they forward to, so that the key means something else idle, and toggles and menus that are new
     static TOOL_ACTION cycleRouterModeWhileRouting;
+
+    /// Ctrl+E in the router's footprint drag that Component Re-route (#295) hands a move to: the router's alias of
+    /// snapOptionsWhileMoving, because a key goes to the tool that owns the action, and the move's tool is no longer
+    /// on the stack once it has handed over
+    static TOOL_ACTION snapOptionsWhileDragging;
     static TOOL_ACTION trackWidthIncWhileRouting;
     static TOOL_ACTION viaSizeIncWhileRouting;
     static TOOL_ACTION layerNextWhileRouting;

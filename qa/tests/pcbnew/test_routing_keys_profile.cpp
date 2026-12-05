@@ -152,6 +152,7 @@ BOOST_AUTO_TEST_CASE( EveryNewActionIsRegisteredBoundUnderTheProfileAndUnboundIn
         { PCB_ACTIONS::layerNextWhileRouting, NUMPAD_PLUS, '+' },
         { PCB_ACTIONS::layerPrevWhileRouting, NUMPAD_MINUS, '-' },
         { PCB_ACTIONS::cycleRouterModeWhileRouting, MD_SHIFT + 'R', 0 },
+        { PCB_ACTIONS::snapOptionsWhileDragging, MD_CTRL + 'E', 0 },
         { PCB_ACTIONS::trackWidthIncWhileRouting, '3', 0 },
         { PCB_ACTIONS::viaSizeIncWhileRouting, '4', 0 },
         { PCB_ACTIONS::routerToggleLookAhead, '1', 0 },

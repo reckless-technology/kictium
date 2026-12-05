@@ -220,6 +220,7 @@ pcbnew.InteractiveRouter.SwapTargetSubnet	Shift+T
 pcbnew.InteractiveRouter.CycleDiffPairGap	Shift+6
 pcbnew.InteractiveRouter.CycleDiffPairSizes	Shift+B
 pcbnew.InteractiveRouter.cycleRouterModeWhileRouting	Shift+R
+pcbnew.InteractiveRouter.snapOptionsWhileDragging	Ctrl+E
 pcbnew.InteractiveRouter.trackWidthIncWhileRouting	3
 pcbnew.InteractiveRouter.viaSizeIncWhileRouting	4
 pcbnew.InteractiveRouter.layerNextWhileRouting	Num Pad +	+

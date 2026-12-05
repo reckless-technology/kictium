@@ -22,6 +22,8 @@
 #ifndef __PNS_KICAD_IFACE_H
 #define __PNS_KICAD_IFACE_H
 
+#include <map>
+#include <memory>
 #include <set>
 #include <unordered_set>
 #include <unordered_map>
@@ -186,6 +188,12 @@ public:
     /// Pads that move on their own. A moved pad otherwise carries its footprint.
     void SetIndependentPads( const std::set<PAD*>& aPads ) { m_independentPads = aPads; }
 
+    /**
+     * Footprints that were turned before the router took them, each with a copy of how it was beforehand, which
+     * the undo step keeps in place of how the router found it. Consumed by Commit().
+     */
+    void SetFootprintUndoImages( std::map<FOOTPRINT*, std::unique_ptr<FOOTPRINT>> aImages );
+
 protected:
     BOARD_CONNECTED_ITEM* createBoardItem( PNS::ITEM* aItem );
     void                  modifyBoardItem( PNS::ITEM* aItem, BOARD_COMMIT& aCommit );
@@ -204,6 +212,7 @@ protected:
 
     std::map<PAD*, OFFSET>          m_fpOffsets;
     std::set<PAD*>                  m_independentPads;
+    std::map<FOOTPRINT*, std::unique_ptr<FOOTPRINT>> m_footprintUndoImages;
     KIGFX::VIEW*                    m_view;
 
     /** Each preview item is in the view directly so it draws at its own layer's place */

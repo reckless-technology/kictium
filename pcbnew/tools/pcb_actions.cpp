@@ -3878,6 +3878,13 @@ TOOL_ACTION PCB_ACTIONS::cycleRouterModeWhileRouting( TOOL_ACTION_ARGS()
         .FriendlyName( _( "Cycle Router Mode While Routing" ) )
         .ForwardTo( PCB_ACTIONS::cycleRouterMode ) );
 
+TOOL_ACTION PCB_ACTIONS::snapOptionsWhileDragging( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InteractiveRouter.snapOptionsWhileDragging" )
+        .Scope( AS_CONTEXT )
+        .FriendlyName( _( "Snap Options While Dragging" ) )
+        .Tooltip( _( "Choose what the part Component Re-route is carrying snaps to" ) )
+        .ForwardTo( PCB_ACTIONS::snapOptionsWhileMoving ) );
+
 TOOL_ACTION PCB_ACTIONS::trackWidthIncWhileRouting( TOOL_ACTION_ARGS()
         .Name( "pcbnew.InteractiveRouter.trackWidthIncWhileRouting" )
         .Scope( AS_CONTEXT )
