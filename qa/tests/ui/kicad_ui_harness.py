@@ -127,6 +127,17 @@ def program_name( build_dir, stock_name ):
     return 'kictium-' + stock_name
 
 
+class CanvasTop( tuple ):
+    """
+    A region ( x, y, width, height ) of the PCB editor that hangs from the top edge of the canvas (the heads-up display,
+    the old-format bar), given as it was measured when the canvas began 104 pixels down. The session moves it down by how
+    far the canvas's top is from there now.
+    """
+
+    def __new__( cls, x, y, width, height ):
+        return super().__new__( cls, ( x, y, width, height ) )
+
+
 class UiSession:
     """
     One scratch environment: a private Xvfb, a scratch configuration and a copy of a demo project, and (after
@@ -423,7 +434,7 @@ gtk-xft-dpi=98304
         'properties_panel_full': ( -542, 66, 542, 872 ),  # everything docked on the right, Properties included
         'pcbnew_board': ( 35, 105, 985, 515 ),       # the canvas, with the Messages panel shown under it
         'pcbnew_messages': ( 35, 625, 985, 300 ),    # the Messages panel, docked under the canvas
-        'pcbnew_hud': ( 38, 110, 400, 100 ),     # the heads-up display, at the canvas's top left
+        'pcbnew_hud': CanvasTop( 38, 110, 400, 100 ),     # the heads-up display, at the canvas's top left
         'pcbnew_tab_bar': ( 36, 906, 984, 36 ),  # the layer tab bar under the canvas
         'pcbnew_right_panels': ( 1058, 66, 542, 872 ),  # Properties, Appearance and the selection filter
         'pcbnew_search_box': ( 35, 804, 955, 36 ),      # the Search panel's text box, docked under the canvas
@@ -437,17 +448,56 @@ gtk-xft-dpi=98304
         'pcbnew_tool_message': ( -420, -24, 420, 24 ),  # the tool message at the right end of the status bar
     }
 
+    # The top of the PCB editor's canvas when the positions above were measured, before the document tabs put a strip over
+    # it. A position that hangs from the canvas's top edge (the old-format bar) is given as measured and moved by how far
+    # the canvas's top is from here now, which is read from the window, not assumed.
+    PCBNEW_MEASURED_CANVAS_TOP = 104
+
+    # The positions that hang from the top edge of the canvas
+    CANVAS_TOP_ANCHORED = { ( 'pcbnew', 'infobar_close' ) }
+
+    def canvas_rectangle( self, window = None ):
+        """
+        The editor's drawing canvas as ( x, y, width, height ) in screen coordinates: the largest child X window of the
+        editor's window, which is the GL canvas (the other widgets are not X windows of their own).
+        """
+        text = self._run( [ 'xwininfo', '-id', str( window or self.window_id ), '-children' ], check = False ).stdout.decode()
+        best = None
+
+        for found in re.finditer( r'(\d+)x(\d+)\+(-?\d+)\+(-?\d+)\s+\+(-?\d+)\+(-?\d+)', text ):
+            width, height, _, _, x, y = ( int( value ) for value in found.groups() )
+
+            if best is None or width * height > best[2] * best[3]:
+                best = ( x, y, width, height )
+
+        if best is None:
+            raise CaseFailure( 'cannot read the canvas of the editor window from: ' + text.strip() )
+
+        return best
+
+    def canvas_shift( self, editor ):
+        """How far down the editor's canvas is from where the positions were measured (zero in the schematic editor)."""
+        if editor != 'pcbnew':
+            return 0
+
+        return self.canvas_rectangle()[1] - self.PCBNEW_MEASURED_CANVAS_TOP
+
     def position( self, editor, name ):
         """A point of POSITIONS, with a negative coordinate counted back from the window's right or bottom edge."""
         x, y = self.POSITIONS[editor][name]
         width, height = self.window_size( self.window_id )
+
+        if ( editor, name ) in self.CANVAS_TOP_ANCHORED:
+            y += self.canvas_shift( editor )
+
         return ( x + width if x < 0 else x ), ( y + height if y < 0 else y )
 
     def region( self, name ):
         """A region of REGIONS, resolved against the window's size (a negative x or y counts from the far edge)."""
         x, y, width, height = self.REGIONS[name]
         window_width, window_height = self.window_size( self.window_id )
-        return ( x + window_width if x < 0 else x ), ( y + window_height if y < 0 else y ), width, height
+        resolved = ( x + window_width if x < 0 else x ), ( y + window_height if y < 0 else y ), width, height
+        return CanvasTop( *resolved ) if isinstance( self.REGIONS[name], CanvasTop ) else resolved
 
     def write_settings( self, extra_common = None, extra_editor = None, editor = None ):
         """
@@ -637,8 +687,32 @@ gtk-xft-dpi=98304
             self.close_infobar( editor )
 
         # Zoom to fit with the toolbar's own button: the key for it is not stock KiCad's (Home pans to the cursor)
-        self.click( *self.position( editor, 'zoom_fit' ) )
+        self.zoom_to_fit( editor )
         self.move( *self.position( editor, 'canvas_center' ) )
+        self.wait_idle()
+
+    def zoom_to_fit( self, editor ):
+        """Zoom to fit with the toolbar's own button, and put the drawing where the positions were measured."""
+        self.click( *self.position( editor, 'zoom_fit' ) )
+        self.restore_measured_view( editor )
+
+    def restore_measured_view( self, editor ):
+        """
+        Put the fitted drawing where it was when the positions were measured. The document tabs shrink the PCB editor's
+        canvas from the top, so a fit centers the drawing lower by half of that, with the same scale; a pan of that many
+        pixels up (the right button's drag) puts every object back at the position the cases name, and the cases need not
+        know the strip is there.
+        """
+        pan = ( self.canvas_shift( editor ) + 1 ) // 2
+
+        if pan <= 0:
+            return
+
+        # The pointer goes back to where it was, so that a picture taken after shows it as it would without the pan
+        parked = self.pointer()
+        x, y = self.position( editor, 'canvas_center' )
+        self.drag( x, y, x, y - pan, button = 3 )
+        self.move( *parked )
         self.wait_idle()
 
     # The color of the "older version" bar across the top of the canvas, read 100 pixels left of its close button.
@@ -825,6 +899,9 @@ gtk-xft-dpi=98304
         self.window_id = pcb
         self.editor_name = 'pcbnew'
         self.close_infobar( 'pcbnew' )
+
+        # The editor fitted the board when it opened; the drawing goes where the positions were measured
+        self.restore_measured_view( 'pcbnew' )
 
         self.windows = { 'eeschema': schematic, 'pcbnew': pcb }
         self.menu_strips = {}
@@ -1035,6 +1112,9 @@ gtk-xft-dpi=98304
         command = [ 'import', '-window', 'root' ]
 
         if region:
+            if isinstance( region, CanvasTop ):
+                region = ( region[0], region[1] + self.canvas_shift( 'pcbnew' ), region[2], region[3] )
+
             x, y, width, height = region
             command += [ '-crop', '%dx%d+%d+%d' % ( width, height, x, y ), '+repage' ]
 

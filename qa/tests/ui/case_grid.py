@@ -25,7 +25,7 @@ sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
 
-HUD_REGION = ( 38, 108, 390, 100 )
+HUD_REGION = harness.CanvasTop( 38, 108, 390, 100 )
 MENU_REGION = ( 380, 280, 330, 600 )
 MENU_POINT = ( 500, 300 )
 

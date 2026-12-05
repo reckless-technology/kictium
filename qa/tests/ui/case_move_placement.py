@@ -31,9 +31,9 @@ import kicad_ui_harness as harness
 
 # the heads-up display with its move lines, and the row of it that names the pushing mode (the rest of it holds the
 # pointer's position, which a part carried free of the grid does not repeat to the pixel)
-HUD_REGION = ( 38, 108, 520, 200 )
-BOARD_REGION = ( 36, 205, 984, 600 )
-PUSH_ROW = ( 38, 198, 200, 18 )
+HUD_REGION = harness.CanvasTop( 38, 108, 520, 200 )
+BOARD_REGION = harness.CanvasTop( 36, 205, 984, 600 )
+PUSH_ROW = harness.CanvasTop( 38, 198, 200, 18 )
 # the column of resistors R4 (top) to R5 (bottom) at the board's lower left, 3.4 mm apart, and R2 in it
 COLUMN_REGION = ( 110, 590, 190, 140 )
 R2_POINT = ( 167, 649 )

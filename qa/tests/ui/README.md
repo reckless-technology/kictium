@@ -102,6 +102,7 @@ slower), and `-DKICAD_QA_TIMEOUT_SCALE=<factor>` the cases' own ctest time limit
 | `ui_drc_dialog` | `T` `D` opens the Design Rule Checker (the title carries the unit). Captured: Report Options, then the Electrical page of Rules To Check (a row for each kind, with Online, Batch and Severity; Online is a dash for a kind that cannot run on-line yet and ticked for the others). A click on the Batch box of Un-Routed Net and on the Online box of Clearance, then OK, and after a save the project holds `unconnected_items` as `ignore` and `rule_online.Clearance` as false; the dialog opened again shows both. Run Design Rule Check... closes the dialog, runs the batch against a 100 mil clearance rule and shows the Messages panel with the rows of the violations (captured). `T` `M` clears the violations, so the panel empties (captured), and `C` `C` runs the check again without a dialog and shows the same rows. |
 | `ui_browse_violations` | `Shift+V` with nothing running shows the Messages panel (captured). With Route Single Track running, the same key opens the via-size popup at the pointer, which `Esc` closes. |
 | `ui_panel_keys` | `F12` hides and shows the selection filter, `F4` hides every pane and shows them again, the panel column captured each time. |
+| `ui_document_tabs` | The PCB editor's strip of document tabs with the board alone: one tab with the file name over the canvas, `Ctrl+Tab` leaving the view as it was, the modified mark on the tab after a part is nudged and off after saving, and `Ctrl+F4` closing the board's tab and so the editor. |
 | `ui_panel_focus` | `Shift+F12` opens Search; a click in its box, a click on the canvas, `Shift+F5` and "R1" fill the box. A second `Shift+F5` and `Q` toggle the units (the status bar) and leave the box reading "R1". |
 | `ui_schematic_wire_menu` | A right-click on a wire in `pic_programmer` selects it (Properties panel) and opens a context menu with Wire Actions, found as a new window at the pointer and captured. |
 | `ui_schematic_nudge` | Select a symbol, press `Ctrl+Right`: the Properties panel shows X moved by 50 mils, the title shows it modified, and after a save exactly one symbol in the file moved, by 1.27 mm in X. |
@@ -152,6 +153,11 @@ The screen positions and regions the cases use are in two tables in `kicad_ui_ha
 They assume the Altium-style layout of the 1600x1000 window; a negative coordinate counts back from the window's right
 or bottom edge, so a panel docked on an edge follows the window. The child widgets are not X windows, so the rest
 cannot be found from the server: a change of layout is a change to those tables, and the references that follow it.
+
+The one thing that can be read from the server is the PCB editor's canvas, which is a GL window of its own:
+`session.canvas_rectangle()` returns it, and `session.canvas_shift( 'pcbnew' )` how far down it is from where the positions
+were measured. The strip of document tabs sits over the canvas, so the positions that hang from the canvas's top edge (the
+old-format bar) follow it through that shift rather than through a number.
 
 ## Writing a case
 

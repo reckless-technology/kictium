@@ -39,7 +39,7 @@ EDITOR_TITLE = r'^PCB Rules and Constraints Editor'
 TRACK = ( 301, 480 )
 
 # the heads-up display with its violation line, which is wider than the display usually is
-HUD_REGION = ( 38, 110, 910, 120 )
+HUD_REGION = harness.CanvasTop( 38, 110, 910, 120 )
 
 # the right-click menu opened at the track: its Violations entry, and the first entry of the submenu beside it
 VIOLATIONS_ENTRY = ( 365, 928 )

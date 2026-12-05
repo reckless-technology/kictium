@@ -30,7 +30,7 @@ sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
 
-HUD_REGION = ( 38, 108, 700, 130 )
+HUD_REGION = harness.CanvasTop( 38, 108, 700, 130 )
 BOX_TITLE = r'^Measure Distance'
 
 START = ( 500, 400 )

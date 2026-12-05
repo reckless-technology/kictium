@@ -28,7 +28,7 @@ sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
 
-HUD_REGION = ( 38, 108, 700, 130 )
+HUD_REGION = harness.CanvasTop( 38, 108, 700, 130 )
 BOX_TITLE = r'^Clearance'
 
 # the first pad of R10, a pad of C5 beside it, and a place with nothing to measure
@@ -38,6 +38,9 @@ NOTHING = ( 500, 840 )
 EMPTY_CANVAS = ( 900, 850 )
 # the tag between the two pads and what is around it; the cursor's crosshair is clear of it
 TAG_REGION = ( 230, 225, 300, 90 )
+
+# The bottom of the heads-up display, which reaches into the top left of the tag's region and changes with the prompt
+HUD_ROWS = [ ( 0, 0, 200, 50 ) ]
 
 
 def case( session, arguments ):
@@ -73,7 +76,7 @@ def case( session, arguments ):
     # The command asks for a first primitive again, and the tag stays on the board
     session.check_picture( 'repeat_hud', HUD_REGION )
     tagged = session.capture( 'tagged', TAG_REGION )
-    session.check( session.pictures_differ( plain, tagged ), 'the measurement left nothing on the board' )
+    session.check( session.pictures_differ( plain, tagged, masks = HUD_ROWS ), 'the measurement left nothing on the board' )
     session.check_picture( 'tag', TAG_REGION )
 
     # Esc ends the command; the tag stays
@@ -81,13 +84,13 @@ def case( session, arguments ):
     session.wait_idle( HUD_REGION )
     session.check_picture( 'ended_hud', HUD_REGION )
     ended = session.capture( 'ended', TAG_REGION )
-    session.check( not session.pictures_differ( tagged, ended ), 'ending the command changed the tag' )
+    session.check( not session.pictures_differ( tagged, ended, masks = HUD_ROWS ), 'ending the command changed the tag' )
 
     # Shift+C takes it away
     session.key( 'shift+c' )
     session.wait_idle( TAG_REGION )
     cleared = session.capture( 'cleared', TAG_REGION )
-    session.check( not session.pictures_differ( plain, cleared ), 'Shift+C did not clear the tag' )
+    session.check( not session.pictures_differ( plain, cleared, masks = HUD_ROWS ), 'Shift+C did not clear the tag' )
 
 
 if __name__ == '__main__':

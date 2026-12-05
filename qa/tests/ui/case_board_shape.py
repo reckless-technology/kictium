@@ -28,8 +28,8 @@ sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
 
-BOARD_REGION = ( 36, 150, 980, 760 )
-INFOBAR_REGION = ( 36, 100, 1000, 100 )
+BOARD_REGION = harness.CanvasTop( 36, 150, 980, 728 )
+INFOBAR_REGION = harness.CanvasTop( 36, 100, 1000, 100 )
 
 # Screen positions on the zoomed-to-fit test board in the 1600x1000 window
 RECTANGLE_EDGE = ( 126, 500 )    # on the left edge of the drawn rectangle (Dwgs.User), clear of everything else

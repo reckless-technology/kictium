@@ -25,7 +25,7 @@ sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
 
-HUD_REGION = ( 38, 108, 390, 100 )
+HUD_REGION = harness.CanvasTop( 38, 108, 390, 100 )
 STATUS_REGION = ( 1200, 975, 400, 25 )   # the status bar's tool message
 
 ORIGIN_POINT = ( 300, 400 )

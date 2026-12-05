@@ -27,8 +27,8 @@ sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
 
-BOARD_REGION = ( 36, 205, 984, 600 )
-HUD_REGION = ( 38, 108, 390, 150 )
+BOARD_REGION = harness.CanvasTop( 36, 205, 984, 600 )
+HUD_REGION = harness.CanvasTop( 38, 108, 390, 150 )
 LIST_REGION = ( 640, 270, 330, 480 )
 ZOOM_REGION = ( 425, 978, 60, 22 )
 PROPERTIES_REGION = ( 1300, 66, 300, 60 )

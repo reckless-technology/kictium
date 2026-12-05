@@ -27,8 +27,8 @@ sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 import kicad_ui_harness as harness
 
 # the heads-up display with its move lines, wide enough for the net line mode's row
-HUD_REGION = ( 38, 108, 520, 200 )
-BOARD_REGION = ( 36, 205, 984, 600 )
+HUD_REGION = harness.CanvasTop( 38, 108, 520, 200 )
+BOARD_REGION = harness.CanvasTop( 36, 205, 984, 600 )
 # U4, a part with several pads on shared nets, so Pad To Pad and Breaks draw differently, and a point to carry it to;
 # the lines are read below the heads-up display, which covers the top of the board
 U4_POINT = ( 293, 335 )
@@ -49,7 +49,7 @@ UNCHECKED = ( 27, 26, 29 )
 JOINED_PARTS_POINT = ( 170, 620 )
 JOINED_REGION = ( 40, 600, 360, 260 )
 # the display's "Moving N Object(s)" row
-COUNT_ROW = ( 38, 196, 200, 18 )
+COUNT_ROW = harness.CanvasTop( 38, 196, 200, 18 )
 
 
 def carry( session, start, end ):

@@ -32,7 +32,7 @@ import kicad_ui_harness as harness
 # Points on the zoomed-to-fit test board in the 1600x1000 window
 SIG_TRACK = ( 350, 386 )      # on the long horizontal track of SIG
 OTHER_TRACK = ( 350, 621 )    # on the track of OTHER
-HEADS_UP_REGION = ( 40, 110, 380, 110 )
+HEADS_UP_REGION = harness.CanvasTop( 40, 110, 380, 110 )
 BOARD_REGION = ( 35, 105, 985, 800 )
 
 # The color the project gives SIG. The theme draws tracks a little transparent, so a pixel is compared by luminance.

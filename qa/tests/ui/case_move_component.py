@@ -27,14 +27,18 @@ sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 import kicad_ui_harness as harness
 
 # the heads-up display with its move lines, at the canvas's top left
-HUD_REGION = ( 38, 108, 390, 220 )
+HUD_REGION = harness.CanvasTop( 38, 108, 390, 220 )
 # the display's last row, which reads "Moving Component" while the command waits for a part
-PROMPT_ROW = ( 38, 197, 200, 20 )
+PROMPT_ROW = harness.CanvasTop( 38, 197, 200, 20 )
 # the board's top left, where R10 sits, and the board at large
 PART_REGION = ( 250, 225, 300, 180 )
-BOARD_REGION = ( 36, 205, 984, 600 )
+BOARD_REGION = harness.CanvasTop( 36, 205, 984, 600 )
 # the part of it kept as a reference picture: the dimmed board, and R10 beside where it was
 DIMMED_REGION = ( 36, 205, 600, 400 )
+
+# The bottom of the heads-up display's lines about the object under the pointer, which reaches into the top left of the
+# part's region and names whatever was last under the pointer
+HUD_ROWS = [ ( 0, 0, 180, 30 ) ]
 # R10, and a point to carry it to
 R10_POINT = ( 325, 262 )
 CARRIED_TO = ( 380, 330 )
@@ -78,14 +82,14 @@ def case( session, arguments ):
     session.wait_idle( BOARD_REGION )
     session.move( 800, 500 )
     placed = session.capture( 'placed', PART_REGION )
-    session.check( session.pictures_differ( before, placed ), 'the click did not place the part anywhere new' )
+    session.check( session.pictures_differ( before, placed, masks = HUD_ROWS ), 'the click did not place the part anywhere new' )
 
     session.key( 'ctrl+z' )
     session.key( 'Escape' )  # the part stays selected after an undo, which draws it differently
     session.move( 801, 500 )
     session.move( 800, 500 )
     undone = session.capture( 'undone', PART_REGION )
-    session.check( not session.pictures_differ( before, undone ), 'one undo did not put the part back' )
+    session.check( not session.pictures_differ( before, undone, masks = HUD_ROWS ), 'one undo did not put the part back' )
 
     # Esc puts it back at once and leaves the command asking for a part; a second Esc ends it
     pick_up_and_carry( session )
@@ -97,7 +101,7 @@ def case( session, arguments ):
     session.move( 801, 500 )
     session.move( 800, 500 )
     escaped = session.capture( 'escaped', PART_REGION )
-    session.check( not session.pictures_differ( before, escaped ), 'Esc did not put the part back' )
+    session.check( not session.pictures_differ( before, escaped, masks = HUD_ROWS ), 'Esc did not put the part back' )
 
 
 if __name__ == '__main__':

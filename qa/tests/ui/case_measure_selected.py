@@ -34,7 +34,7 @@ SECOND = ( 383, 265 )
 EMPTY_CANVAS = ( 900, 850 )
 # the tag between the two parts and what is around it; the cursor's crosshair is clear of it
 TAG_REGION = ( 230, 225, 300, 90 )
-INFOBAR_REGION = ( 36, 100, 984, 60 )
+INFOBAR_REGION = harness.CanvasTop( 36, 100, 984, 60 )
 
 
 def case( session, arguments ):

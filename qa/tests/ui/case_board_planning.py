@@ -28,7 +28,7 @@ sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
 
-BOARD_REGION = ( 36, 150, 980, 760 )
+BOARD_REGION = harness.CanvasTop( 36, 150, 980, 728 )
 TABS_REGION = ( 36, 905, 1000, 36 )
 LAYER_BOX_REGION = ( 700, 66, 260, 38 )
 
