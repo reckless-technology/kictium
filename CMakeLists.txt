@@ -688,7 +688,10 @@ if( MSVC )
     string( APPEND CMAKE_CXX_FLAGS " /utf-8" )
 
     # cmake 3.25 or higher requried for MSVC, should be fine
-    if( USE_CCACHE AND CCACHE_FOUND )
+    # A format given on the command line is kept; an empty one builds with no debug information (the hosted Windows CI)
+    if( DEFINED CACHE{CMAKE_MSVC_DEBUG_INFORMATION_FORMAT} )
+        message( STATUS "MSVC debug information format: '${CMAKE_MSVC_DEBUG_INFORMATION_FORMAT}'" )
+    elseif( USE_CCACHE AND CCACHE_FOUND )
         # Equivalent to /Z7, ensures cmake doesn't fight over the default
         # ccache may encounter external PDB file write errors due to paralleism
         # Using the embedded PDB mode is ok for development use of ccache
@@ -744,8 +747,16 @@ if( MSVC )
     endif()
 
     foreach( type EXE SHARED MODULE)
-        # /DEBUG: create PDB
-        string( APPEND CMAKE_${type}_LINKER_FLAGS " /DEBUG /MANIFEST:NO" )
+        if( CMAKE_MSVC_DEBUG_INFORMATION_FORMAT )
+            # /DEBUG: create PDB
+            string( APPEND CMAKE_${type}_LINKER_FLAGS " /DEBUG /MANIFEST:NO" )
+        else()
+            # No debug information to put in a PDB, so no /DEBUG, CMake's own included
+            string( APPEND CMAKE_${type}_LINKER_FLAGS " /MANIFEST:NO" )
+            string( REGEX REPLACE "(^| )/debug( |$)" " " CMAKE_${type}_LINKER_FLAGS_RELWITHDEBINFO
+                    "${CMAKE_${type}_LINKER_FLAGS_RELWITHDEBINFO}" )
+        endif()
+
         # /PDBPAGESIZE: the default 4 KiB pages cap a PDB at 4 GiB, which an incrementally linked
         # debug eeschema reaches
         string( APPEND CMAKE_${type}_LINKER_FLAGS_DEBUG " /PDBPAGESIZE:8192" )

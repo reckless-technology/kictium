@@ -307,9 +307,8 @@ Toolchains:
 
 - `linux`: Ubuntu 24.04, clang 20, ccache, `-g1`. `KICAD_WERROR` defaults on under clang, so warnings are errors.
 - `windows`: Windows Server 2025, MSVC `/W4` with warnings as errors (the MSVC default), vcpkg in manifest mode with
-  binary archives kept in the Actions cache, ccache. It configures with `USE_CCACHE=ON`, which is what makes
-  `CMakeLists.txt` compile with `/Z7`; with only a compiler launcher it compiled with `/Zi`, which ccache refuses, and
-  until #426 not one Windows compile was cached.
+  binary archives kept in the Actions cache, ccache. It builds `RelWithDebInfo`'s optimization with no debug
+  information (`CMAKE_MSVC_DEBUG_INFORMATION_FORMAT` empty: no `/Z7` or `/Zi`, no `/DEBUG` link); see "Caches" below.
 - `macos`: macOS 15 on arm64, Apple clang, Homebrew dependencies, ccache, `-g1`. It sets `KICAD_WERROR=ON` explicitly.
   Its deployment target is 15.0 (`MACOS_MIN_VERSION`), not the runner's own version.
 
@@ -323,6 +322,15 @@ a cache saved by a pull request is visible to that branch alone. Each push run p
 Linux, 1 GB for macOS and 3 GB for Windows. Linux and macOS objects use `-g1`, about a tenth of `-g`'s size. On
 2026-11-30 a pull request restored a full 1 GB Linux ccache and hit only 43 % of calls, so 2 GB is the size to try
 next; not yet changed.
+
+Windows debug information (#426). Until 2026-12-05 the job compiled with `/Zi`, which ccache refuses, so not one
+Windows compile was cached and a cold build ran past its step limit. With `/Z7`, which ccache takes, the object set
+filled the 3 GB cache before the build ended (run 47467673346: 3.0 of 3.0 GB, 268 cleanups, an estimated 8 GB in all),
+and links running side by side failed with LNK1102, out of memory. The Windows share of the 10 GB is about 3.7 GB:
+the Linux, macOS and vcpkg entries take about 2.5 GB, and an old and a new Windows ccache coexist until the prune.
+Only a build with no debug information fits a warm cache in that share, and with no debug information for the
+linker to merge there is no LNK1102 risk. The price is symbols: a Windows crash stack comes from stackdbg on a local
+build, not from CI.
 
 Every Linux job's apt calls retry (`Acquire::Retries=5`, 60-second timeouts), because run 46425132873 failed in
 "Install dependencies" on 503s from the Ubuntu security mirror.

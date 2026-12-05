@@ -262,16 +262,13 @@ jobs:
           cl 2>&1 | Select-Object -First 1
           # The vcpkg triplet is the repository's own plus release libraries only (.github/vcpkg-triplets), which halves a
           # cold dependency build and the disk it needs; the product's own flags are the house build's.
-          # USE_CCACHE, not a compiler launcher alone: CMakeLists.txt sets the debug format to /Z7 only when it finds
-          # ccache itself, and to /Zi otherwise, over any -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT. ccache refuses /Zi, so
-          # with only the launcher every compile was uncacheable (48514 of 48514 in run 47329236921, #426).
-          # One link at a time: /Z7 leaves the debug information for the linker to merge, and three links side by side
-          # ran out of memory in run 47467673346 (LNK1102)
+          # RelWithDebInfo's optimization with no debug information (the empty format: no /Z7 or /Zi, no /DEBUG link),
+          # so that ccache caches every compile and the object set fits its 3 GB (RECKLESS.md, "CI", #426)
           cmake -S . -B build -G Ninja `
-            -DCMAKE_BUILD_TYPE=RelWithDebInfo `
+            -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT= `
             -DKICAD_VERSION_EXTRA=reckless -DKICAD_DRC_PROTO=ON `
             -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl `
-            -DUSE_CCACHE=ON -DCMAKE_JOB_POOLS=link=1 -DCMAKE_JOB_POOL_LINK=link `
+            -DUSE_CCACHE=ON `
             "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" `
             "-DVCPKG_OVERLAY_TRIPLETS=$env:GITHUB_WORKSPACE/.github/vcpkg-triplets" `
             "-DVCPKG_INSTALL_OPTIONS=--x-abi-tools-use-exact-versions;--x-buildtrees-root=C:/vb;--clean-buildtrees-after-build" `
