@@ -414,6 +414,8 @@ bool DRAWING_TOOL::Init()
     ctxMenu.AddItem( ACTIONS::cycleArcDrawMode,          arcToolActive, 200 );
     ctxMenu.AddItem( PCB_ACTIONS::spacingIncrease,       tuningToolActive, 200 );
     ctxMenu.AddItem( PCB_ACTIONS::spacingDecrease,       tuningToolActive, 200 );
+    ctxMenu.AddItem( PCB_ACTIONS::miterIncrease, tuningToolActive, 200 );
+    ctxMenu.AddItem( PCB_ACTIONS::miterDecrease, tuningToolActive, 200 );
     ctxMenu.AddItem( PCB_ACTIONS::amplIncrease,          tuningToolActive, 200 );
     ctxMenu.AddItem( PCB_ACTIONS::amplDecrease,          tuningToolActive, 200 );
     ctxMenu.AddItem( PCB_ACTIONS::lengthTunerSettings,   tuningToolActive, 200 );

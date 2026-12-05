@@ -273,6 +273,35 @@ public:
     bool GetNearestRatnestAnchor( VECTOR2I& aOtherEnd, PNS_LAYER_RANGE& aOtherEndLayers,
                                   ITEM*& aOtherEndItem );
 
+    /**
+     * Subnet swapping (Altium's Shift+C and Shift+T): the route heads for the nearest unconnected item of its net, and
+     * with swapping on, the target can be changed to the next nearest, as often as wanted, wrapping round. It is
+     * the item the leading ratsnest line is drawn to and the one an attempt to finish routes to. Swapping is on
+     * unless it is turned off, which also brings the nearest item back; a new route starts at the nearest.
+     */
+    bool IsSubnetSwappingEnabled() const { return m_isSubnetSwappingEnabled; }
+
+    void SetSubnetSwappingEnabled( bool aEnabled )
+    {
+        m_isSubnetSwappingEnabled = aEnabled;
+
+        if( !aEnabled )
+            m_targetSubnetShift = 0;
+    }
+
+    /// Choose the next nearest unconnected item as the target; false when swapping is off
+    bool SwapTargetSubnet()
+    {
+        if( !m_isSubnetSwappingEnabled )
+            return false;
+
+        m_targetSubnetShift++;
+        return true;
+    }
+
+    /// 0 when the target is the nearest unconnected item
+    int TargetSubnetRank() const { return m_isSubnetSwappingEnabled ? m_targetSubnetShift : 0; }
+
 
 private:
 
@@ -298,6 +327,9 @@ private:
 private:
     BOX2I                           m_visibleViewArea;
     RouterState                     m_state;
+
+    bool m_isSubnetSwappingEnabled = true;
+    int  m_targetSubnetShift = 0;
 
     std::unique_ptr<NODE>           m_world;
     NODE*                           m_lastNode;

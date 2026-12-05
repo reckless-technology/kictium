@@ -472,6 +472,21 @@ public:
     int GetNextDiffPairIndex( int aIndex, bool aForward ) const;
 
     /**
+     * Step the differential pair width and gap together to the next entry of the list, as Altium's Shift+B steps
+     * both sources. The netclass values come round again after the last entry.
+     */
+    void CycleDiffPairDimensions();
+
+    /**
+     * Step the differential pair gap alone, as Altium's Shift+6 steps the gap source: the gap of the netclass, then
+     * each different gap of the list, round again. The width and via gap stay what they are, which makes the
+     * dimensions custom unless they are the netclass's own again.
+     *
+     * @return false when there is no other gap to step to.
+     */
+    bool CycleDiffPairGap();
+
+    /**
      * Sets custom track width for differential pairs (i.e. not available in netclasses or
      * preset list).
      *

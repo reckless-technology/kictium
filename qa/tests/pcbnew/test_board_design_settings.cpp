@@ -26,6 +26,7 @@
 #include <drc/drc_engine.h>
 #include <drc/drc_item.h>
 #include <drc/drc_rule.h>
+#include <project/net_settings.h>
 #include <settings/json_settings.h>
 #include <settings/json_settings_internals.h>
 #include <settings/settings_manager.h>
@@ -272,6 +273,88 @@ BOOST_AUTO_TEST_CASE( PredefinedDiffPairCyclingMonotonic )
     BOOST_CHECK_EQUAL( bds.GetNextDiffPairIndex( 0, false ), 0 );
     bds.SetDiffPairIndex( bds.GetNextDiffPairIndex( 0, false ) );
     BOOST_CHECK_EQUAL( bds.GetDiffPairIndex(), 0 );
+}
+
+
+// Altium's Shift+B steps the differential pair's width and gap together, through the list and round to the netclass
+BOOST_AUTO_TEST_CASE( DiffPairWidthAndGapStepTogetherThroughTheList )
+{
+    BOARD_DESIGN_SETTINGS& bds = m_board->GetDesignSettings();
+
+    bds.m_DiffPairDimensionsList = { { 0, 0, 0 },
+                                     { pcbIUScale.mmToIU( 0.2 ), pcbIUScale.mmToIU( 0.15 ), 0 },
+                                     { pcbIUScale.mmToIU( 0.3 ), pcbIUScale.mmToIU( 0.25 ), 0 } };
+
+    bds.SetDiffPairIndex( 0 );
+    bds.CycleDiffPairDimensions();
+    BOOST_CHECK_EQUAL( bds.GetDiffPairIndex(), 1 );
+    BOOST_CHECK_EQUAL( bds.GetCurrentDiffPairWidth(), pcbIUScale.mmToIU( 0.2 ) );
+    BOOST_CHECK_EQUAL( bds.GetCurrentDiffPairGap(), pcbIUScale.mmToIU( 0.15 ) );
+
+    bds.CycleDiffPairDimensions();
+    BOOST_CHECK_EQUAL( bds.GetCurrentDiffPairWidth(), pcbIUScale.mmToIU( 0.3 ) );
+    BOOST_CHECK_EQUAL( bds.GetCurrentDiffPairGap(), pcbIUScale.mmToIU( 0.25 ) );
+
+    // Round again, skipping the netclass placeholder as the stock key does
+    bds.CycleDiffPairDimensions();
+    BOOST_CHECK_EQUAL( bds.GetDiffPairIndex(), 1 );
+    BOOST_CHECK( !bds.UseCustomDiffPairDimensions() );
+
+    // A custom size is left for the list
+    bds.UseCustomDiffPairDimensions( true );
+    bds.CycleDiffPairDimensions();
+    BOOST_CHECK( !bds.UseCustomDiffPairDimensions() );
+}
+
+
+// Altium's Shift+6 steps the gap alone: the netclass gap, then each other gap of the list, with the width kept
+BOOST_AUTO_TEST_CASE( DiffPairGapStepsAloneThroughTheGapsOnOffer )
+{
+    BOARD_DESIGN_SETTINGS& bds = m_board->GetDesignSettings();
+    const int              ruleWidth = pcbIUScale.mmToIU( 0.2 );
+    const int              ruleGap = pcbIUScale.mmToIU( 0.18 );
+
+    bds.m_NetSettings->GetDefaultNetclass()->SetDiffPairWidth( ruleWidth );
+    bds.m_NetSettings->GetDefaultNetclass()->SetDiffPairGap( ruleGap );
+    bds.m_DiffPairDimensionsList = { { 0, 0, 0 },
+                                     { pcbIUScale.mmToIU( 0.3 ), pcbIUScale.mmToIU( 0.15 ), 0 },
+                                     { pcbIUScale.mmToIU( 0.3 ), pcbIUScale.mmToIU( 0.25 ), 0 },
+                                     { pcbIUScale.mmToIU( 0.4 ), pcbIUScale.mmToIU( 0.15 ), 0 } };
+    bds.SetDiffPairIndex( 0 );
+
+    // The gaps are 0.18 (the netclass), 0.15 and 0.25: the repeated 0.15 is offered once
+    BOOST_REQUIRE( bds.CycleDiffPairGap() );
+    BOOST_CHECK_EQUAL( bds.GetCurrentDiffPairGap(), pcbIUScale.mmToIU( 0.15 ) );
+    BOOST_CHECK_EQUAL( bds.GetCurrentDiffPairWidth(), ruleWidth );
+    BOOST_CHECK( bds.UseCustomDiffPairDimensions() );
+
+    BOOST_REQUIRE( bds.CycleDiffPairGap() );
+    BOOST_CHECK_EQUAL( bds.GetCurrentDiffPairGap(), pcbIUScale.mmToIU( 0.25 ) );
+    BOOST_CHECK_EQUAL( bds.GetCurrentDiffPairWidth(), ruleWidth );
+
+    // Round to the netclass gap with the netclass width is the netclass again, not a custom size
+    BOOST_REQUIRE( bds.CycleDiffPairGap() );
+    BOOST_CHECK_EQUAL( bds.GetCurrentDiffPairGap(), ruleGap );
+    BOOST_CHECK( !bds.UseCustomDiffPairDimensions() );
+    BOOST_CHECK_EQUAL( bds.GetDiffPairIndex(), 0 );
+
+    // The width of a list entry is kept while the gap steps
+    bds.SetDiffPairIndex( 3 );
+    BOOST_REQUIRE( bds.CycleDiffPairGap() );
+    BOOST_CHECK_EQUAL( bds.GetCurrentDiffPairWidth(), pcbIUScale.mmToIU( 0.4 ) );
+    BOOST_CHECK_EQUAL( bds.GetCurrentDiffPairGap(), pcbIUScale.mmToIU( 0.25 ) );
+
+    // Back at the netclass gap with a width that is not the netclass's stays a custom size
+    BOOST_REQUIRE( bds.CycleDiffPairGap() );
+    BOOST_CHECK_EQUAL( bds.GetCurrentDiffPairGap(), ruleGap );
+    BOOST_CHECK_EQUAL( bds.GetCurrentDiffPairWidth(), pcbIUScale.mmToIU( 0.4 ) );
+    BOOST_CHECK( bds.UseCustomDiffPairDimensions() );
+
+    // With nothing else on offer there is nothing to step to, and nothing moves
+    bds.m_DiffPairDimensionsList = { { 0, 0, 0 } };
+    bds.SetDiffPairIndex( 0 );
+    BOOST_CHECK( !bds.CycleDiffPairGap() );
+    BOOST_CHECK_EQUAL( bds.GetCurrentDiffPairGap(), ruleGap );
 }
 
 

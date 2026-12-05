@@ -21,7 +21,9 @@
 
 #include <wx/log.h>
 
+#include <algorithm>
 #include <chrono>
+#include <optional>
 #include <stack>
 
 #include <advanced_config.h>
@@ -150,6 +152,7 @@ bool TOPOLOGY::NearestUnconnectedAnchorPoint( const LINE* aTrack, VECTOR2I& aPoi
         int anchor;
 
         TOPOLOGY topo( tmpNode.get(), m_iface );
+        topo.SetTargetRank( m_targetRank );
         ITEM* it = topo.NearestUnconnectedItem( jt, &anchor );
 
         if( !it )
@@ -204,31 +207,60 @@ ITEM* TOPOLOGY::NearestUnconnectedItem( const JOINT* aStart, int* aAnchor, int a
     if( m_iface )
         m_iface->RemoveBoardConnected( joined, disconnected );
 
-    int best_dist = INT_MAX;
-    ITEM* best = nullptr;
+    // Each unconnected item is a candidate at its nearest anchor; the ranking is by distance, then by place, so that
+    // the order does not depend on where the items are in memory
+    struct TARGET_CANDIDATE
+    {
+        int      m_distance;
+        VECTOR2I m_anchorPoint;
+        ITEM*    m_item;
+        int      m_anchor;
+    };
+
+    std::vector<TARGET_CANDIDATE> candidates;
 
     for( ITEM* item : disconnected )
     {
-        if( item->OfKind( aKindMask ) )
+        if( !item->OfKind( aKindMask ) )
+            continue;
+
+        std::optional<TARGET_CANDIDATE> nearest;
+
+        for( int i = 0; i < item->AnchorCount(); i++ )
         {
-            for( int i = 0; i < item->AnchorCount(); i++ )
-            {
-                VECTOR2I p = item->Anchor( i );
-                int d = ( p - aStart->Pos() ).EuclideanNorm();
+            VECTOR2I p = item->Anchor( i );
+            int      d = ( p - aStart->Pos() ).EuclideanNorm();
 
-                if( d < best_dist )
-                {
-                    best_dist = d;
-                    best = item;
-
-                    if( aAnchor )
-                        *aAnchor = i;
-                }
-            }
+            if( !nearest || d < nearest->m_distance )
+                nearest = TARGET_CANDIDATE{ d, p, item, i };
         }
+
+        if( nearest )
+            candidates.push_back( *nearest );
     }
 
-    return best;
+    if( candidates.empty() )
+        return nullptr;
+
+    std::sort( candidates.begin(), candidates.end(),
+               []( const TARGET_CANDIDATE& aLeft, const TARGET_CANDIDATE& aRight )
+               {
+                   if( aLeft.m_distance != aRight.m_distance )
+                       return aLeft.m_distance < aRight.m_distance;
+
+                   if( aLeft.m_anchorPoint.x != aRight.m_anchorPoint.x )
+                       return aLeft.m_anchorPoint.x < aRight.m_anchorPoint.x;
+
+                   return aLeft.m_anchorPoint.y < aRight.m_anchorPoint.y;
+               } );
+
+    const int               count = static_cast<int>( candidates.size() );
+    const TARGET_CANDIDATE& chosen = candidates[( ( m_targetRank % count ) + count ) % count];
+
+    if( aAnchor )
+        *aAnchor = chosen.m_anchor;
+
+    return chosen.m_item;
 }
 
 

@@ -91,6 +91,14 @@ public:
     int ToggleLengthGauge( const TOOL_EVENT& aEvent );
     int CycleGlossEffort( const TOOL_EVENT& aEvent );
 
+    /// Subnet swapping: allow or forbid the change of target, and head for the next nearest unconnected item (5.8)
+    int ToggleSubnetSwapping( const TOOL_EVENT& aEvent );
+    int SwapTargetSubnet( const TOOL_EVENT& aEvent );
+
+    /// The differential pair's gap alone, and its width and gap together, through the sizes on offer (5.8)
+    int CycleDiffPairGap( const TOOL_EVENT& aEvent );
+    int CycleDiffPairSizes( const TOOL_EVENT& aEvent );
+
     /// Pop up the track widths or the via sizes at the cursor
     int ShowTrackWidthMenu( const TOOL_EVENT& aEvent );
     int ShowViaSizeMenu( const TOOL_EVENT& aEvent );

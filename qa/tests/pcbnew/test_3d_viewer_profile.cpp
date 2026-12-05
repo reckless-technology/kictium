@@ -182,7 +182,9 @@ BOOST_AUTO_TEST_CASE( TheTunerHasItsOwnKeysAndIdleThreeIsTheViewer )
     for( const ALIAS& entry : { ALIAS{ PCB_ACTIONS::amplDecreaseWhileTuning, PCB_ACTIONS::amplDecrease, ',' },
                                 ALIAS{ PCB_ACTIONS::amplIncreaseWhileTuning, PCB_ACTIONS::amplIncrease, '.' },
                                 ALIAS{ PCB_ACTIONS::spacingDecreaseWhileTuning, PCB_ACTIONS::spacingDecrease, '3' },
-                                ALIAS{ PCB_ACTIONS::spacingIncreaseWhileTuning, PCB_ACTIONS::spacingIncrease, '4' } } )
+                                ALIAS{ PCB_ACTIONS::spacingIncreaseWhileTuning, PCB_ACTIONS::spacingIncrease, '4' },
+                                ALIAS{ PCB_ACTIONS::miterDecreaseWhileTuning, PCB_ACTIONS::miterDecrease, '1' },
+                                ALIAS{ PCB_ACTIONS::miterIncreaseWhileTuning, PCB_ACTIONS::miterIncrease, '2' } } )
     {
         BOOST_TEST_CONTEXT( entry.alias.GetName() )
         {

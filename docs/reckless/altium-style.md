@@ -999,13 +999,42 @@ and the global action that held the key idle stays where it was.
   Ctrl alone, Altium-style profile only). Right-click and `Esc` are step 4's.
 - *Length tuning* has its own keys (6.7). The drawing tool runs the tuner, so the aliases are its (`pcbnew.InteractiveDrawing.`):
   `,` and `.` step the amplitude down and up (`amplDecreaseWhileTuning`, `amplIncreaseWhileTuning`), `3` and `4` the spacing down and
-  up (`spacingDecreaseWhileTuning`, `spacingIncreaseWhileTuning`). KiCad's tuner has **no corner or miter action**, so Altium's
-  `1` and `2` of the tuner (the miter) are not bound and stay free for the router's keys. The stock `1` to `4` (global) have no key
-  under the profile. They replace step 10's `amplIncreaseWhileTuning` on `3`. The drawing tool is on the stack for its other
-  drawing commands too, so these keys are inert there, and idle `3` is still the 3D viewer.
-- *Differential-pair extras.* None of `5` (via pattern), `Shift+6` (gap source) and `Shift+B` (width and gap sources together) has
-  an action in KiCad: the pair's dimensions are chosen in `DIFF_PAIR_MENU` and its dialog, which have no key. Not bound. Likewise
-  not bound is `6` (change via type); the length gauge, the gloss effort and the accordion are in the next item.
+  up (`spacingDecreaseWhileTuning`, `spacingIncreaseWhileTuning`). **`1` and `2` are the miter** (#218, piece 2): Altium's
+  Decrease and Increase Miter by Increment. KiCad's tuner has no miter of that name but it has the corner radius, the "Corner
+  radius" percentage of the meander settings (`PNS::MEANDER_SETTINGS::m_cornerRadiusPercentage`, 0 to 100, 80 by default,
+  the dialog's own setting and the pattern's own property), so the miter is that: `1` and `2` (`miterDecreaseWhileTuning`,
+  `miterIncreaseWhileTuning`, aliases of the new global actions `pcbnew.lengthTuner.MiterDecrease` and `MiterIncrease`, which
+  have no key in stock KiCad) step it by ten points, clamped (`PNS::SteppedCornerRadiusPercentage`), set it on the pattern being
+  sized and store it as the tuner's default as the spacing does, so the preview redraws at once and the next pattern starts with
+  it. It is the rounded corner's radius (or the chamfer's cut), as the tuner draws it; a pattern too tight to round further
+  looks the same. The stock `1` to `4` (global) have no key under the profile. They replace step 10's `amplIncreaseWhileTuning`
+  on `3`. The drawing tool is on the stack for its other drawing commands too, so these keys are inert there, and idle `3` is
+  still the 3D viewer.
+- *Differential-pair extras* (#218, piece 2). **`Shift+B` and `Shift+6` are built; `5` is not.** KiCad's pair has one list of
+  dimensions (width, gap, via gap) beside the net class's and a custom pair, and no separate sources for the width and the gap, so
+  Altium's three source keys are two: `Shift+B` (both sources) is `CycleDiffPairSizes`, which steps the list as `3` does while a
+  pair is routed (`BOARD_DESIGN_SETTINGS::CycleDiffPairDimensions`: net class, each entry, round again), and `Shift+6` (the gap
+  source) is `CycleDiffPairGap` (`CycleDiffPairGap`): the net class's gap, then each different gap the list offers, round again,
+  with the width and via gap kept as they are, which is a custom pair unless it is the net class's own width and gap again.
+  Both are context actions of the router that do something only while a pair is routed (idle they mean nothing, bar that
+  `Shift+B` was Place Design Block, which the table binds again so that idle it still is), and they appear in the router's context
+  menu while a pair is. The routing line of the heads-up display says the pair's gap and its source, `[Gap 0.1800 mm From: Net
+  Class]`, as Altium's does. **`5` (cycle via pattern) is not built**: Altium's pattern is the arrangement of the two vias of a
+  pair where it changes layer; KiCad's router places a pair's two vias as one fixed shape next to each other, set by the pair's
+  gap and via gap, and has no other arrangement to cycle to, so a key would have nothing to do. A second arrangement is a
+  change of the pair placer's via geometry, and not made. Not bound either is `6` (change via type); the length gauge, the
+  gloss effort and the accordion are in the next item.
+- *Subnet swapping* (#218, piece 2). KiCad's router does have Altium's "target": the ratsnest line from the end of the route to
+  the nearest unconnected item of its net, which is also where an attempt to finish (`Ctrl`+click, `/`) goes. `Shift+T` (Swap
+  Target Subnet, `SwapTargetSubnet`) makes the target the next nearest unconnected item, as often as pressed and round again
+  (`PNS::TOPOLOGY::SetTargetRank`, the router's `TargetSubnetRank`), and the ratsnest line and the attempt to finish follow it.
+  `Shift+C` (Enable Subnet Swapping, `ToggleSubnetSwapping`) is a check item, on by default as in the capture's popup; with it
+  off, `Shift+T` does nothing and the target is the nearest. A new route starts at the nearest. The candidates are the unconnected
+  items of the net, each at its nearest anchor, ranked by distance and then by place, so the order does not depend on memory.
+  Where Altium's subnet means a group of pins that its net topology joins, KiCad's means an unconnected item, as its ratsnest has
+  it: for a net of pads that is the same. Both are context actions of the router. Idle, `Shift+C` is clear highlight, which the
+  table binds already, so with the router on the stack and no route running `Shift+C` runs that itself, and `Shift+T` (stock
+  Optimize Selected, moved to Ctrl+Alt+G by the table) has no meaning. Both are in the router's context menu while routing.
 - *Gauge, gloss and accordion* (#218, piece 1), three context actions of the router tool, none with a key in stock KiCad:
   `Shift+G` is `ToggleLengthGauge`, `Ctrl+Shift+G` (Altium's Shift+Ctrl+G) is `CycleGlossEffort` and `Shift+A` is `StartAccordion`.
   **Which key means what:** `Shift+G` is idle the heads-up display following the cursor (5.7) and `Ctrl+Shift+G` the grid overrides;
@@ -1821,7 +1850,13 @@ Routing, from the list in section 3.4:
 | `Shift+G` | length gauge: show or hide the net length in the heads-up display's routing line | `InteractiveRouter.ToggleLengthGauge` | new (#218), while routing only; idle it follows the cursor |
 | `Ctrl+Shift+G` | gloss effort: off, weak, strong | `InteractiveRouter.CycleGlossEffort` | new (#218), while routing only; idle it toggles the grid overrides |
 | `Shift+A` | accordion: finish the route and tune its length | `InteractiveRouter.StartAccordion` | new (#218): hands over to `tuneSingleTrack` or `tuneDiffPair` with the track just laid picked (5.8) |
-| `L`, `/`, `7`, `8`, `Shift+F`, `Shift+T`, `Ctrl+W` | switch layer of trace, fanout via, next target, select transition, follow mode, subnet swap, clearance boundaries | - | - |
+| `Shift+C` | subnet swapping on and off | `InteractiveRouter.ToggleSubnetSwapping` | new (#218), while routing only; idle it clears the highlight |
+| `Shift+T` | swap target subnet: the next nearest unconnected item | `InteractiveRouter.SwapTargetSubnet` | new (#218), while routing |
+| `Shift+6` | pair gap: net class, then each other gap on offer | `InteractiveRouter.CycleDiffPairGap` | new (#218), while a pair is routed |
+| `Shift+B` | pair width and gap together: the pair sizes | `InteractiveRouter.CycleDiffPairSizes` | new (#218), while a pair is routed; idle it is Place Design Block still |
+| `1` / `2` | length tuner: decrease / increase the miter (corner radius) | `InteractiveDrawing.miterDecreaseWhileTuning` / `miterIncreaseWhileTuning` | new (#218), while tuning |
+| `5` | cycle the pair's via pattern | - | not built: the pair placer has one via arrangement (5.8) |
+| `L`, `/`, `7`, `8`, `Shift+F`, `Ctrl+W` | switch layer of trace, fanout via, next target, select transition, follow mode, clearance boundaries | - | - |
 
 ### 6.5 3D viewer
 

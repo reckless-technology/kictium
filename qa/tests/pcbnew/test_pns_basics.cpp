@@ -1916,6 +1916,90 @@ BOOST_FIXTURE_TEST_CASE( PNSFinishAnchorNoDanglingBranchItem, PNS_TEST_FIXTURE )
 }
 
 
+// Subnet swapping (Altium's Shift+T): the target is the nearest unconnected item, and each swap makes it the next
+// nearest, wrapping round the items there are
+BOOST_FIXTURE_TEST_CASE( PNSTargetSubnetSwapsToTheNextNearest, PNS_TEST_FIXTURE )
+{
+    NETCODE_RULE_RESOLVER resolver;
+
+    PNS::NODE world;
+    world.SetMaxClearance( 10000000 );
+    world.SetRuleResolver( &resolver );
+
+    PNS::NET_HANDLE net = (PNS::NET_HANDLE) 1;
+
+    // Three unconnected pieces of the net at 6, 9 and 14 mm from the end of the track, added out of order
+    std::vector<PNS::SEGMENT*> targets;
+
+    for( int x : { 9000000, 14000000, 6000000 } )
+    {
+        PNS::SEGMENT* target = new PNS::SEGMENT( SEG( VECTOR2I( x, 0 ), VECTOR2I( x + 1000000, 0 ) ), net );
+        target->SetWidth( 250000 );
+        target->SetLayers( PNS_LAYER_RANGE( F_Cu ) );
+        world.AddRaw( target );
+        targets.push_back( target );
+    }
+
+    PNS::LINE track;
+    track.SetLayers( PNS_LAYER_RANGE( F_Cu ) );
+    track.SetNet( net );
+    track.SetWidth( 250000 );
+    track.Line().Append( VECTOR2I( -3000000, 0 ) );
+    track.Line().Append( VECTOR2I( 0, 0 ) );
+
+    PNS::SEGMENT* nearest = targets[2];
+    PNS::SEGMENT* second = targets[0];
+    PNS::SEGMENT* third = targets[1];
+
+    auto anchorForRank = [&]( int aRank )
+    {
+        PNS::TOPOLOGY   topo( &world );
+        VECTOR2I        anchorPoint;
+        PNS_LAYER_RANGE anchorLayers;
+        PNS::ITEM*      anchorItem = nullptr;
+
+        topo.SetTargetRank( aRank );
+        BOOST_REQUIRE( topo.NearestUnconnectedAnchorPoint( &track, anchorPoint, anchorLayers, anchorItem ) );
+        return anchorItem;
+    };
+
+    BOOST_CHECK_EQUAL( anchorForRank( 0 ), nearest );
+    BOOST_CHECK_EQUAL( anchorForRank( 1 ), second );
+    BOOST_CHECK_EQUAL( anchorForRank( 2 ), third );
+    BOOST_CHECK_EQUAL( anchorForRank( 3 ), nearest );
+    BOOST_CHECK_EQUAL( anchorForRank( 4 ), second );
+
+    // The leading ratsnest line goes to the chosen target
+    PNS::TOPOLOGY topo( &world );
+    topo.SetTargetRank( 1 );
+
+    SHAPE_LINE_CHAIN ratLine;
+    BOOST_REQUIRE( topo.LeadingRatLine( &track, ratLine ) );
+    BOOST_CHECK_EQUAL( ratLine.CLastPoint().x, 9000000 );
+}
+
+
+// The router keeps the choice: swapping is on by default, a swap moves the rank on, turning it off puts the nearest back,
+// and a new route starts at the nearest
+BOOST_FIXTURE_TEST_CASE( PNSRouterTargetSubnetState, PNS_TEST_FIXTURE )
+{
+    BOOST_CHECK( m_router->IsSubnetSwappingEnabled() );
+    BOOST_CHECK_EQUAL( m_router->TargetSubnetRank(), 0 );
+
+    BOOST_CHECK( m_router->SwapTargetSubnet() );
+    BOOST_CHECK( m_router->SwapTargetSubnet() );
+    BOOST_CHECK_EQUAL( m_router->TargetSubnetRank(), 2 );
+
+    m_router->SetSubnetSwappingEnabled( false );
+    BOOST_CHECK_EQUAL( m_router->TargetSubnetRank(), 0 );
+    BOOST_CHECK( !m_router->SwapTargetSubnet() );
+    BOOST_CHECK_EQUAL( m_router->TargetSubnetRank(), 0 );
+
+    m_router->SetSubnetSwappingEnabled( true );
+    BOOST_CHECK_EQUAL( m_router->TargetSubnetRank(), 0 );
+}
+
+
 // ConnectedJoints must cross arcs when subtracting the track; stopping at an arc left
 // temporary primitives beyond it selectable as the anchor, reviving the dangling pointer
 //

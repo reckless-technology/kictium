@@ -223,6 +223,8 @@ public:
     static TOOL_ACTION amplIncreaseWhileTuning;
     static TOOL_ACTION spacingDecreaseWhileTuning;
     static TOOL_ACTION spacingIncreaseWhileTuning;
+    static TOOL_ACTION miterDecreaseWhileTuning;
+    static TOOL_ACTION miterIncreaseWhileTuning;
     static TOOL_ACTION propertiesWhilePlacing;
     static TOOL_ACTION matchProperties;
     static TOOL_ACTION matchPropertiesSettings;
@@ -275,6 +277,8 @@ public:
     static TOOL_ACTION spacingDecrease;
     static TOOL_ACTION amplIncrease;
     static TOOL_ACTION amplDecrease;
+    static TOOL_ACTION        miterIncrease;
+    static TOOL_ACTION        miterDecrease;
     static TOOL_ACTION lengthTunerSettings;
     static TOOL_ACTION drawAlignedDimension;
     static TOOL_ACTION drawCenterDimension;
@@ -351,6 +355,10 @@ public:
     static TOOL_ACTION routerToggleLengthGauge;
     static TOOL_ACTION routerCycleGloss;
     static TOOL_ACTION routerStartAccordion;
+    static TOOL_ACTION routerToggleSubnetSwapping;
+    static TOOL_ACTION routerSwapTargetSubnet;
+    static TOOL_ACTION routerCycleDiffPairGap;
+    static TOOL_ACTION routerCycleDiffPairSizes;
     static TOOL_ACTION routerShowTrackWidthMenu;
     static TOOL_ACTION routerShowViaSizeMenu;
     static TOOL_ACTION routerRouteSelected;

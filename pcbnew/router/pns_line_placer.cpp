@@ -1931,6 +1931,7 @@ void LINE_PLACER::updateLeadingRatLine()
     LINE current = Trace();
     SHAPE_LINE_CHAIN ratLine;
     TOPOLOGY topo( m_lastNode, m_router->GetInterface() );
+    topo.SetTargetRank( m_router->TargetSubnetRank() );
 
     if( topo.LeadingRatLine( &current, ratLine ) )
         m_router->GetInterface()->DisplayRatline( ratLine, m_currentNet );

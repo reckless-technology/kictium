@@ -154,6 +154,9 @@ struct HEADS_UP_ROUTE
     long long             netLength = 0;             ///< internal units: the net as routed, with what is being laid
     long long             segmentLength = 0;         ///< internal units: the segment on the cursor
     bool                  isLengthGaugeShown = true; ///< the net length is said (Shift+G while routing toggles it)
+    bool                  isDiffPair = false;        ///< a differential pair is being routed, which adds its gap
+    int                   diffPairGap = 0;           ///< internal units: the gap between the pair's tracks
+    HEADS_UP_WIDTH_SOURCE gapSource = HEADS_UP_WIDTH_SOURCE::NET_CLASS; ///< where the pair's gap came from
 
     bool operator==( const HEADS_UP_ROUTE& aOther ) const = default;
 };
@@ -175,7 +178,8 @@ HEADS_UP_ROUTE_LENGTHS HeadsUpRouteLengths( const PNS::ITEM_SET& aTraces );
 /**
  * Build the routing lines' state from the router's own settings.
  *
- * @param aIsDiffPair the router is laying a differential pair, so the width is the pair's.
+ * @param aIsDiffPair the router is laying a differential pair, so the width is the pair's and its gap and where that
+ *                    came from (the same source as the width) are said too.
  * @param aNetName the net being routed.
  * @param aRoutedNetLength the length of the net before this route, internal units; the route being laid is added.
  * @param aLengths the route being laid.

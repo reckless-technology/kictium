@@ -15,8 +15,8 @@
 #   - Right-click and Esc in a command: right-click is the input.right_click_cancels setting, Esc is KiCad's own.
 #   - The in-command keys (Space, Shift+Space, L, X, Y and Tab, and the router's and the length tuner's) are bound below to
 #     context actions and aliases, which act only while the command they belong to runs; with no command running, those keys mean what they mean idle.
-#   - Routing keys that Altium has and KiCad's router has no action for: `6` (via type), `5`, `Shift+6` and `Shift+B` (the
-#     differential pair's via pattern and sources), and the subnet swap (5.8, as built).
+#   - Routing keys that Altium has and KiCad's router has no action for: `6` (via type) and `5` (the differential pair's via
+#     pattern) (5.8, as built).
 #   - Anything that needs a new action and is not built yet: in-place editing.
 #   - Ctrl+Space, the flip of the corner of the wires being dragged: the drag builds its corners as the pointer moves and
 #     keeps no posture to flip (docs/reckless/altium-style.md, 5.9, as built).
@@ -177,14 +177,16 @@ pcbnew.InteractiveDrawing.rotateCcwWhilePlacing	Space
 pcbnew.InteractiveDrawing.rotateCwWhilePlacing	Shift+Space
 pcbnew.InteractiveDrawing.flipWhilePlacing	L
 pcbnew.InteractiveDrawing.propertiesWhilePlacing	Tab
-# The length tuner's keys (5.8, step 5): `,` and `.` step the amplitude down and up, `3` and `4` the spacing down and up.
-# KiCad's tuner has no miter or corner action, so Altium's `1` and `2` of the tuner are not bound. The aliases are context
+# The length tuner's keys (5.8, step 5): `,` and `.` step the amplitude down and up, `3` and `4` the spacing down and up, and
+# `1` and `2` the miter, which is the corner radius percentage of the meander settings, down and up. The aliases are context
 # actions of the drawing tool, which runs the tuner, and act while it is on the stack; the keys of the stock tuner actions
 # (`1` to `4`, global) are taken by this table and by the router's keys below. Idle, 3 is the 3D viewer.
 pcbnew.InteractiveDrawing.amplDecreaseWhileTuning	,
 pcbnew.InteractiveDrawing.amplIncreaseWhileTuning	.
 pcbnew.InteractiveDrawing.spacingDecreaseWhileTuning	3
 pcbnew.InteractiveDrawing.spacingIncreaseWhileTuning	4
+pcbnew.InteractiveDrawing.miterDecreaseWhileTuning	1
+pcbnew.InteractiveDrawing.miterIncreaseWhileTuning	2
 # The router's keys while routing (5.8, step 5). The first group is bound to the router's own context actions, which act
 # only while the router is on the stack and so leave the key what it means idle: Space and Shift+Space turn the corner
 # (the posture and the corner mode), 2 places a via and stays on the layer, as Altium's does (the via's other side is not followed; V and Ctrl+L
@@ -209,6 +211,14 @@ pcbnew.InteractiveRouter.ShowViaSizeMenu	Shift+V
 pcbnew.InteractiveRouter.ToggleLengthGauge	Shift+G
 pcbnew.InteractiveRouter.CycleGlossEffort	Ctrl+Shift+G
 pcbnew.InteractiveRouter.StartAccordion	Shift+A
+# Subnet swapping (5.8, #218 piece 2): Shift+C turns it on and off and Shift+T makes the route head for the next nearest
+# unconnected item of its net. Idle, Shift+C is clear highlight (bound again above) and Shift+T has no meaning, so with the
+# router on the stack and no route running Shift+C does the idle thing. Shift+6 steps the differential pair's gap and
+# Shift+B its width and gap together, while a pair is routed; neither means anything idle
+pcbnew.InteractiveRouter.ToggleSubnetSwapping	Shift+C
+pcbnew.InteractiveRouter.SwapTargetSubnet	Shift+T
+pcbnew.InteractiveRouter.CycleDiffPairGap	Shift+6
+pcbnew.InteractiveRouter.CycleDiffPairSizes	Shift+B
 pcbnew.InteractiveRouter.cycleRouterModeWhileRouting	Shift+R
 pcbnew.InteractiveRouter.trackWidthIncWhileRouting	3
 pcbnew.InteractiveRouter.viaSizeIncWhileRouting	4
@@ -226,6 +236,8 @@ pcbnew.InteractiveEdit.rotateCw	Shift+R
 pcbnew.EditorControl.trackWidthDec	Shift+W
 pcbnew.LengthTuner.Settings	Ctrl+L
 pcbnew.LengthTuner.TuneDiffPairSkew	9
+# Shift+B was Place Design Block, which keeps it idle while the router's Shift+B (the pair's width and gap) acts only in a route
+pcbnew.InteractiveDrawing.placeDesignBlock	Shift+B
 pcbnew.InteractiveRouter.CustomTrackViaSize	Tab
 # Tab held "skip" while moving footprints one by one; it is in that command's right-click menu
 pcbnew.InteractiveEdit.skip	

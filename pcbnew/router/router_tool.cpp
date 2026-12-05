@@ -755,6 +755,27 @@ bool ROUTER_TOOL::Init()
     menu.AddItem( PCB_ACTIONS::routerUndoLastSegment, SELECTION_CONDITIONS::ShowAlways );
     menu.AddItem( PCB_ACTIONS::routerContinueFromEnd, hasOtherEnd );
     menu.AddItem( PCB_ACTIONS::routerAttemptFinish,   hasOtherEnd );
+
+    auto routingCond = [this]( const SELECTION& )
+    {
+        return m_router->RoutingInProgress();
+    };
+
+    auto pairRoutingCond = [this]( const SELECTION& )
+    {
+        return m_router->RoutingInProgress() && m_router->Mode() == PNS::PNS_MODE_ROUTE_DIFF_PAIR;
+    };
+
+    menu.AddCheckItem( PCB_ACTIONS::routerToggleSubnetSwapping, routingCond );
+    menu.AddItem( PCB_ACTIONS::routerSwapTargetSubnet, routingCond );
+    menu.AddItem( PCB_ACTIONS::routerCycleDiffPairGap, pairRoutingCond );
+    menu.AddItem( PCB_ACTIONS::routerCycleDiffPairSizes, pairRoutingCond );
+
+    mgr->SetConditions( PCB_ACTIONS::routerToggleSubnetSwapping, ACTION_CONDITIONS().Check(
+                                                                         [this]( const SELECTION& )
+                                                                         {
+                                                                             return m_router->IsSubnetSwappingEnabled();
+                                                                         } ) );
     menu.AddItem( PCB_ACTIONS::routerAutorouteSelected, notRoutingCond
                                                             && SELECTION_CONDITIONS::NotEmpty );
     menu.AddItem( PCB_ACTIONS::routerOptimizeSelected, notRoutingCond
@@ -2381,6 +2402,69 @@ int ROUTER_TOOL::CycleGlossEffort( const TOOL_EVENT& aEvent [[maybe_unused]] )
     updateEndItem( aEvent );
     m_router->Move( m_endSnapPoint, m_endItem );
     UpdateMessagePanel();
+
+    return 0;
+}
+
+
+int ROUTER_TOOL::ToggleSubnetSwapping( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    // Idle, the key clears the highlight, and the router is on the tool stack with no route running too
+    if( !m_router->RoutingInProgress() )
+    {
+        m_toolMgr->RunAction( PCB_ACTIONS::clearHighlight );
+        return 0;
+    }
+
+    m_router->SetSubnetSwappingEnabled( !m_router->IsSubnetSwappingEnabled() );
+
+    // Turning it off brings the nearest item back as the target
+    updateEndItem( aEvent );
+    m_router->Move( m_endSnapPoint, m_endItem );
+    UpdateMessagePanel();
+
+    return 0;
+}
+
+
+int ROUTER_TOOL::SwapTargetSubnet( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    if( !m_router->RoutingInProgress() )
+        return 0;
+
+    // With swapping off the target stays the nearest item
+    if( !m_router->SwapTargetSubnet() )
+        return 0;
+
+    // The leading ratsnest line and an attempt to finish follow the new target
+    updateEndItem( aEvent );
+    m_router->Move( m_endSnapPoint, m_endItem );
+    UpdateMessagePanel();
+
+    return 0;
+}
+
+
+int ROUTER_TOOL::CycleDiffPairGap( const TOOL_EVENT& aEvent )
+{
+    if( !m_router->RoutingInProgress() || m_router->Mode() != PNS::ROUTER_MODE::PNS_MODE_ROUTE_DIFF_PAIR )
+        return 0;
+
+    // The change of sizes is this tool's own handler, run here: the action would queue behind this one
+    if( board()->GetDesignSettings().CycleDiffPairGap() )
+        onTrackViaSizeChanged( aEvent );
+
+    return 0;
+}
+
+
+int ROUTER_TOOL::CycleDiffPairSizes( const TOOL_EVENT& aEvent )
+{
+    if( !m_router->RoutingInProgress() || m_router->Mode() != PNS::ROUTER_MODE::PNS_MODE_ROUTE_DIFF_PAIR )
+        return 0;
+
+    board()->GetDesignSettings().CycleDiffPairDimensions();
+    onTrackViaSizeChanged( aEvent );
 
     return 0;
 }
@@ -4183,9 +4267,15 @@ void ROUTER_TOOL::updateHeadsUpRoute()
 
     const BOARD_DESIGN_SETTINGS& bds = board()->GetDesignSettings();
 
+    const bool isDiffPair = m_router->Mode() == PNS::ROUTER_MODE::PNS_MODE_ROUTE_DIFF_PAIR;
+
+    // A pair's width and gap come from its own sizes: the net class, the list or the custom pair
+    const HEADS_UP_WIDTH_SOURCE widthSource =
+            isDiffPair ? HeadsUpWidthSource( bds.UseCustomDiffPairDimensions(), bds.UseNetClassDiffPair() )
+                       : HeadsUpWidthSource( bds.UseCustomTrackViaSize(), bds.UseNetClassTrack() );
+
     frame()->SetHeadsUpRoute( HeadsUpRouteFromRouter(
-            m_router->Settings(), sizes, m_router->Mode() == PNS::ROUTER_MODE::PNS_MODE_ROUTE_DIFF_PAIR,
-            HeadsUpWidthSource( bds.UseCustomTrackViaSize(), bds.UseNetClassTrack() ),
+            m_router->Settings(), sizes, isDiffPair, widthSource,
             HeadsUpWidthSource( bds.UseCustomTrackViaSize(), bds.UseNetClassVia() ),
             board()->GetLayerName( m_iface->GetBoardLayerFromPNSLayer( currentLayer ) ),
             board()->GetLayerName( m_iface->GetBoardLayerFromPNSLayer( otherLayer ) ), netName, m_measuredNetLength,
@@ -4359,6 +4449,10 @@ void ROUTER_TOOL::setTransitions()
     Go( &ROUTER_TOOL::ToggleLoopRemoval, PCB_ACTIONS::routerToggleLoopRemoval.MakeEvent() );
     Go( &ROUTER_TOOL::ToggleLengthGauge, PCB_ACTIONS::routerToggleLengthGauge.MakeEvent() );
     Go( &ROUTER_TOOL::CycleGlossEffort, PCB_ACTIONS::routerCycleGloss.MakeEvent() );
+    Go( &ROUTER_TOOL::ToggleSubnetSwapping, PCB_ACTIONS::routerToggleSubnetSwapping.MakeEvent() );
+    Go( &ROUTER_TOOL::SwapTargetSubnet, PCB_ACTIONS::routerSwapTargetSubnet.MakeEvent() );
+    Go( &ROUTER_TOOL::CycleDiffPairGap, PCB_ACTIONS::routerCycleDiffPairGap.MakeEvent() );
+    Go( &ROUTER_TOOL::CycleDiffPairSizes, PCB_ACTIONS::routerCycleDiffPairSizes.MakeEvent() );
     Go( &ROUTER_TOOL::ShowTrackWidthMenu, PCB_ACTIONS::routerShowTrackWidthMenu.MakeEvent() );
     Go( &ROUTER_TOOL::ShowViaSizeMenu, PCB_ACTIONS::routerShowViaSizeMenu.MakeEvent() );
     Go( &ROUTER_TOOL::InlineDrag,             PCB_ACTIONS::routerInlineDrag.MakeEvent() );

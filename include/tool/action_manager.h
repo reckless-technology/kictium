@@ -162,6 +162,11 @@ public:
     bool RunHotKey( int aHotKey ) const;
 
     /**
+     * @return the digit whose Shift symbol on a US keyboard is \a aKey (6 for ^), or 0 when it is none.
+     */
+    static int DigitOfShiftedSymbol( int aKey );
+
+    /**
      * Run an action as if its hotkey had been pressed: it is run only if the action's hotkey condition holds for the
      * current selection. A key sequence reaches its action this way.
      *

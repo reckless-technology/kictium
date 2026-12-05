@@ -476,6 +476,7 @@ bool ROUTER::isStartingPointRoutable( const VECTOR2I& aWhere, ITEM* aStartItem, 
 bool ROUTER::StartRouting( const VECTOR2I& aP, ITEM* aStartItem, int aLayer, const ITEM_SET& aAuxItems )
 {
     GetRuleResolver()->ClearCaches();
+    m_targetSubnetShift = 0;
 
     if( m_mode == PNS_MODE_SPREAD_TRACKS )
     {
@@ -600,6 +601,7 @@ bool ROUTER::GetNearestRatnestAnchor( VECTOR2I& aOtherEnd, PNS_LAYER_RANGE& aOth
 
     PNS::NODE*    lastNode = placer->CurrentNode( true );
     PNS::TOPOLOGY topo( lastNode, m_iface );
+    topo.SetTargetRank( TargetSubnetRank() );
 
     // If the user has drawn a line, get the anchor nearest to the line end
     if( trace->SegmentCount() > 0 )

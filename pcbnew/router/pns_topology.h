@@ -63,6 +63,13 @@ public:
 
     ~TOPOLOGY() {};
 
+    /**
+     * Choose which unconnected item the search for the nearest one answers with: 0 is the nearest, 1 the next
+     * nearest, and so on, wrapping round the items there are (Altium's swap of the target subnet).
+     */
+    void SetTargetRank( int aRank ) { m_targetRank = aRank; }
+    int  TargetRank() const { return m_targetRank; }
+
     bool SimplifyLine( LINE *aLine );
     ITEM* NearestUnconnectedItem( const JOINT* aStart, int* aAnchor = nullptr,
                                   int aKindMask = ITEM::ANY_T );
@@ -148,6 +155,7 @@ private:
                                 bool aFollowLockedSegments = false );
 
     NODE*         m_world;
+    int           m_targetRank = 0;
     ROUTER_IFACE* m_iface;
 };
 

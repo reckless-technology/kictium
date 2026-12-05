@@ -1420,6 +1420,18 @@ TOOL_ACTION PCB_ACTIONS::spacingIncreaseWhileTuning( TOOL_ACTION_ARGS()
         .FriendlyName( _( "Increase Spacing While Tuning" ) )
         .ForwardTo( PCB_ACTIONS::spacingIncrease ) );
 
+TOOL_ACTION PCB_ACTIONS::miterDecreaseWhileTuning( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InteractiveDrawing.miterDecreaseWhileTuning" )
+        .Scope( AS_CONTEXT )
+        .FriendlyName( _( "Decrease Miter While Tuning" ) )
+        .ForwardTo( PCB_ACTIONS::miterDecrease ) );
+
+TOOL_ACTION PCB_ACTIONS::miterIncreaseWhileTuning( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InteractiveDrawing.miterIncreaseWhileTuning" )
+        .Scope( AS_CONTEXT )
+        .FriendlyName( _( "Increase Miter While Tuning" ) )
+        .ForwardTo( PCB_ACTIONS::miterIncrease ) );
+
 TOOL_ACTION PCB_ACTIONS::propertiesWhilePlacing( TOOL_ACTION_ARGS()
         .Name( "pcbnew.InteractiveDrawing.propertiesWhilePlacing" )
         .Scope( AS_CONTEXT )
@@ -3883,6 +3895,33 @@ TOOL_ACTION PCB_ACTIONS::routerStartAccordion( TOOL_ACTION_ARGS()
         .Tooltip( _( "Finish the route as laid so far and hand over to the length tuner, with the track just laid "
                      "under the cursor ready to be tuned" ) ) );
 
+TOOL_ACTION PCB_ACTIONS::routerToggleSubnetSwapping( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InteractiveRouter.ToggleSubnetSwapping" )
+        .Scope( AS_CONTEXT )
+        .FriendlyName( _( "Toggle Subnet Swapping" ) )
+        .Tooltip( _( "Allow or forbid changing the subnet the route heads for. With no route running, the key does "
+                     "what it does with no command: it clears the highlight." ) ) );
+
+TOOL_ACTION PCB_ACTIONS::routerSwapTargetSubnet( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InteractiveRouter.SwapTargetSubnet" )
+        .Scope( AS_CONTEXT )
+        .FriendlyName( _( "Swap Target Subnet" ) )
+        .Tooltip( _( "Make the route head for the next nearest unconnected item of its net" ) ) );
+
+TOOL_ACTION PCB_ACTIONS::routerCycleDiffPairGap( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InteractiveRouter.CycleDiffPairGap" )
+        .Scope( AS_CONTEXT )
+        .FriendlyName( _( "Cycle Differential Pair Gap" ) )
+        .Tooltip( _( "Step the gap of the differential pair being routed through the gaps the net class and the "
+                     "differential pair sizes offer, keeping the width" ) ) );
+
+TOOL_ACTION PCB_ACTIONS::routerCycleDiffPairSizes( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InteractiveRouter.CycleDiffPairSizes" )
+        .Scope( AS_CONTEXT )
+        .FriendlyName( _( "Cycle Differential Pair Width and Gap" ) )
+        .Tooltip( _( "Step the width and gap of the differential pair being routed together, through the "
+                     "differential pair sizes" ) ) );
+
 TOOL_ACTION PCB_ACTIONS::routerShowTrackWidthMenu( TOOL_ACTION_ARGS()
         .Name( "pcbnew.InteractiveRouter.ShowTrackWidthMenu" )
         .Scope( AS_CONTEXT )
@@ -4036,6 +4075,18 @@ TOOL_ACTION PCB_ACTIONS::clearStitchViaExclusions( TOOL_ACTION_ARGS()
 
 // LENGTH_TUNER_TOOL
 //
+TOOL_ACTION PCB_ACTIONS::miterIncrease( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.lengthTuner.MiterIncrease" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Increase Miter" ) )
+        .Tooltip( _( "Round the corners of the tuning pattern more, by one step of the corner radius." ) ) );
+
+TOOL_ACTION PCB_ACTIONS::miterDecrease( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.lengthTuner.MiterDecrease" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Decrease Miter" ) )
+        .Tooltip( _( "Round the corners of the tuning pattern less, by one step of the corner radius." ) ) );
+
 TOOL_ACTION PCB_ACTIONS::lengthTunerSettings( TOOL_ACTION_ARGS()
         .Name( "pcbnew.LengthTuner.Settings" )
         .ToolbarState( TOOLBAR_STATE::HIDDEN )
