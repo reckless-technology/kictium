@@ -1992,6 +1992,36 @@ void BOARD::Remove( BOARD_ITEM* aBoardItem, REMOVE_MODE aRemoveMode )
 }
 
 
+void BOARD::MoveToIndex( BOARD_ITEM* aItem, size_t aIndex )
+{
+    auto move = [&]( auto& aList, auto* aTyped )
+    {
+        auto it = std::find( aList.begin(), aList.end(), aTyped );
+
+        if( it == aList.end() )
+            return;
+
+        aList.erase( it );
+        aList.insert( aList.begin() + std::min( aIndex, aList.size() ), aTyped );
+    };
+
+    switch( aItem->Type() )
+    {
+    case PCB_TRACE_T:
+    case PCB_ARC_T:
+    case PCB_VIA_T: move( m_tracks, static_cast<PCB_TRACK*>( aItem ) ); break;
+    case PCB_FOOTPRINT_T: move( m_footprints, static_cast<FOOTPRINT*>( aItem ) ); break;
+    case PCB_ZONE_T: move( m_zones, static_cast<ZONE*>( aItem ) ); break;
+    case PCB_GROUP_T: move( m_groups, static_cast<PCB_GROUP*>( aItem ) ); break;
+    case PCB_GENERATOR_T: move( m_generators, static_cast<PCB_GENERATOR*>( aItem ) ); break;
+    case PCB_CONSTRAINT_T: move( m_constraints, static_cast<PCB_CONSTRAINT*>( aItem ) ); break;
+    case PCB_POINT_T: move( m_points, static_cast<PCB_POINT*>( aItem ) ); break;
+    case PCB_MARKER_T: move( m_markers, static_cast<PCB_MARKER*>( aItem ) ); break;
+    default: move( m_drawings, aItem ); break;
+    }
+}
+
+
 void BOARD::RemoveAll( std::initializer_list<KICAD_T> aTypes )
 {
     std::vector<BOARD_ITEM*>   removed;

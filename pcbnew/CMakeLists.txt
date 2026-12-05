@@ -389,6 +389,7 @@ set( PCBNEW_DRC_SRCS
     drc/rule_editor/drc_rule_kinds.cpp
     drc/rule_editor/drc_rule_texts.cpp
     drc/drc_check_settings.cpp
+    drc/drc_check_board.cpp
     drc/drc_online_check.cpp
     drc/drc_violation_index.cpp
     drc/drc_violation_overlay.cpp
