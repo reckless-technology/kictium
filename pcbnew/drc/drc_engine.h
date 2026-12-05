@@ -19,6 +19,8 @@
 
 #pragma once
 
+#include <atomic>
+#include <cstdint>
 #include <memory>
 #include <optional>
 #include <mutex>
@@ -162,6 +164,13 @@ struct DRC_CLEARANCE_BATCH
  * Note that EvalRules() has yet another optional REPORTER for reporting resolution info to
  * the user.
  */
+/**
+ * The longest a run waits for its worker tasks before it reports progress again, and so reads a cancel.  The steps a
+ * run takes on its own thread report as often (DRC_ENGINE::PulseProgress()).
+ */
+inline constexpr int DRC_PROGRESS_INTERVAL_MS = 25;
+
+
 class DRC_ENGINE : public UNITS_PROVIDER
 {
     // They need to change / restore the violation handler
@@ -214,6 +223,19 @@ public:
     void SetProgressReporter( PROGRESS_REPORTER* aProgRep ) { m_progressReporter = aProgRep; }
     PROGRESS_REPORTER* GetProgressReporter() const { return m_progressReporter; }
 
+    /**
+     * Set the priority at which this engine's providers and cache generator submit tasks to the shared thread pool.
+     *
+     * A task at a higher priority than the queued ones of this engine is taken first, so an engine set to a low
+     * priority (the on-line check uses BS::pr::low) does not hold up other users of the pool, such as the connectivity
+     * work of the interface thread, which submit at the default 0. A task already running is not interrupted. Set it
+     * before a run starts; it is not meant to change during one.
+     *
+     * @param aPriority is a value of BS::pr or any value of BS::priority_t (a signed 8-bit integer); the default is 0.
+     */
+    void        SetPoolPriority( std::int8_t aPriority ) { m_poolPriority = aPriority; }
+    std::int8_t GetPoolPriority() const { return m_poolPriority; }
+
     /*
      * Set an optional reporter for rule parse/compile/run-time errors and log-level progress
      * information.
@@ -256,6 +278,14 @@ public:
      */
     void RunScopedTests( EDA_UNITS aUnits, const std::vector<BOARD_ITEM*>& aItems, bool aReportAllTrackErrors,
                          const std::unordered_set<int>& aOnlyCodes );
+
+    /**
+     * As RunScopedTests() with every item of the board in the scope, but as a run without a scope: the providers that
+     * take a scope test everything, as in a batch run, and neither the list of items nor what reaches them is built.
+     * The result is the same as a scoped run over all the items.  Only the violation codes of \a aOnlyCodes are tested
+     * and reported.
+     */
+    void RunWholeBoardTests( EDA_UNITS aUnits, bool aReportAllTrackErrors, const std::unordered_set<int>& aOnlyCodes );
 
     /// The scope of the scoped run in progress, or nullptr outside one
     const DRC_ITEM_SCOPE* GetItemScope() const { return m_itemScope.get(); }
@@ -371,6 +401,16 @@ public:
     void AdvanceProgress();
     void SetMaxProgress( int aSize );
     bool ReportProgress( double aProgress );
+
+    /**
+     * For a step that does not report on its own: report progress, so that a click or a cancel is seen, if
+     * DRC_PROGRESS_INTERVAL_MS have passed since the last report, or at once with @a aForce.  Call it from the thread
+     * that runs, never from a worker task; it is cheap enough to call for every item.
+     *
+     * @return false if the run was cancelled.
+     */
+    bool PulseProgress( bool aForce = false );
+
     bool ReportPhase( const wxString& aMessage );
     bool IsCancelled() const;
 
@@ -420,6 +460,9 @@ public:
                             const VECTOR2I& aCollisionPos, BOARD_ITEM* aCollidingItem );
 
 private:
+    /// Destroy this engine's provider instances, first clearing the pointers to them in its board's markers
+    void resetOwnedProviders();
+
     /// Run one provider, holding its violations back and reporting them in a fixed order afterwards
     bool runProviderBuffered( DRC_TEST_PROVIDER* aProvider, EDA_UNITS aUnits );
 
@@ -472,6 +515,9 @@ protected:
     std::vector<std::shared_ptr<DRC_RULE>>  m_rules;
     std::vector<std::shared_ptr<DRC_RULE>>  m_rejectedRules;
     bool                                    m_rulesValid;
+    /// This engine's own provider instances (never shared with another engine), and the way they are listed
+    std::vector<std::unique_ptr<DRC_TEST_PROVIDER>> m_ownedProviders;
+    bool                                            m_ownedAreShowMatches = false;
     std::vector<DRC_TEST_PROVIDER*>         m_testProviders;
 
     std::optional<int>         m_violationLimit;
@@ -511,6 +557,13 @@ protected:
     bool                                          m_isBufferingViolations = false;
     REPORTER*                  m_logReporter;
     PROGRESS_REPORTER*         m_progressReporter;
+    std::int8_t                                   m_poolPriority = 0; ///< The priority of this engine's pool tasks
+
+    /// When PulseProgress() last reported, in the steady clock's milliseconds
+    std::atomic<long long> m_lastPulseMilliseconds = 0;
+
+    /// The providers of a run over a scope, or over the whole board when @a aItems is null, after its caches
+    void runScopedProviders( EDA_UNITS aUnits, const std::vector<BOARD_ITEM*>* aItems );
 
     std::shared_ptr<KIGFX::VIEW_OVERLAY> m_debugOverlay;
 

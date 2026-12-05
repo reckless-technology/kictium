@@ -98,7 +98,7 @@ bool DRC_CACHE_GENERATOR::Run()
 }
 
 
-bool DRC_CACHE_GENERATOR::RunScoped( const DRC_ITEM_SCOPE& aScope )
+bool DRC_CACHE_GENERATOR::RunScoped( const DRC_ITEM_SCOPE* aScope )
 {
     PROF_TIMER stepTimer;
 
@@ -119,11 +119,21 @@ bool DRC_CACHE_GENERATOR::RunScoped( const DRC_ITEM_SCOPE& aScope )
 
     std::shared_ptr<DRC_COPPER_ITEM_TREE> keptTree = m_board->m_CopperItemRTreeCache;
 
+    // The run can be called off between any two steps, as well as in the loops that report progress
+    if( !m_drcEngine->PulseProgress( true ) )
+        return false;
+
     computeLargestClearances( keptTree.get() );
     traceStep( wxT( "largest clearances" ) );
 
+    if( !m_drcEngine->PulseProgress( true ) )
+        return false;
+
     std::vector<ZONE*> allZones = collectZones();
     traceStep( wxT( "zone lists" ) );
+
+    if( !m_drcEngine->PulseProgress( true ) )
+        return false;
 
     LSET boardCopperLayers = LSET::AllCuMask( m_board->GetCopperLayerCount() );
     bool isTreeUsable = keptTree && keptTree->GetLargestClearance() == m_board->m_DRCMaxClearance
@@ -136,21 +146,30 @@ bool DRC_CACHE_GENERATOR::RunScoped( const DRC_ITEM_SCOPE& aScope )
 
     traceStep( isTreeUsable ? wxT( "copper item tree (kept)" ) : wxT( "copper item tree" ) );
 
+    if( !m_drcEngine->PulseProgress( true ) )
+        return false;
+
     // A courtyard follows its footprint's moves and is built when first asked for, so only the
     // scope's footprints need theirs again.  A net tie's cache is read for every item near it.
     std::set<FOOTPRINT*> scopeFootprints;
 
-    for( BOARD_ITEM* item : aScope.GetItems() )
+    if( aScope )
     {
-        if( item->Type() == PCB_FOOTPRINT_T )
-            scopeFootprints.insert( static_cast<FOOTPRINT*>( item ) );
-        else if( FOOTPRINT* parent = item->GetParentFootprint() )
-            scopeFootprints.insert( parent );
+        for( BOARD_ITEM* item : aScope->GetItems() )
+        {
+            if( item->Type() == PCB_FOOTPRINT_T )
+                scopeFootprints.insert( static_cast<FOOTPRINT*>( item ) );
+            else if( FOOTPRINT* parent = item->GetParentFootprint() )
+                scopeFootprints.insert( parent );
+        }
     }
 
     for( FOOTPRINT* footprint : m_board->Footprints() )
     {
-        if( scopeFootprints.contains( footprint ) )
+        if( !m_drcEngine->PulseProgress() )
+            return false;
+
+        if( !aScope || scopeFootprints.contains( footprint ) )
         {
             footprint->BuildCourtyardCaches();
             footprint->BuildNetTieCache();
@@ -170,7 +189,7 @@ bool DRC_CACHE_GENERATOR::RunScoped( const DRC_ITEM_SCOPE& aScope )
     std::vector<ZONE*> zones;
     std::vector<ZONE*> reachedZones;
 
-    if( aScope.HasZones() )
+    if( !aScope || aScope->HasZones() )
     {
         reachedZones = allZones;
     }
@@ -178,7 +197,7 @@ bool DRC_CACHE_GENERATOR::RunScoped( const DRC_ITEM_SCOPE& aScope )
     {
         std::vector<BOX2I> reach;
 
-        for( BOARD_ITEM* item : aScope.GetItems() )
+        for( BOARD_ITEM* item : aScope->GetItems() )
         {
             BOX2I box = item->GetBoundingBox();
             box.Inflate( m_board->m_DRCMaxClearance );
@@ -208,6 +227,9 @@ bool DRC_CACHE_GENERATOR::RunScoped( const DRC_ITEM_SCOPE& aScope )
 
     for( ZONE* zone : reachedZones )
     {
+        if( !m_drcEngine->PulseProgress() )
+            return false;
+
         if( !zone->GetIsRuleArea() && zone->IsOnCopperLayer() && m_board->GetCopperZoneRTree( zone ) )
             zone->CacheBoundingBox();
         else
@@ -216,7 +238,7 @@ bool DRC_CACHE_GENERATOR::RunScoped( const DRC_ITEM_SCOPE& aScope )
 
     bool finished = cacheZones( zones );
     traceStep( wxT( "zone caches" ) );
-    return finished;
+    return finished && m_drcEngine->PulseProgress( true );
 }
 
 
@@ -427,19 +449,20 @@ bool DRC_CACHE_GENERATOR::cacheZones( const std::vector<ZONE*>& aZones )
                 [cache_zones, zone]
                 {
                     return cache_zones( zone );
-                } ) );
+                },
+                m_drcEngine->GetPoolPriority() ) );
     }
 
     done.store( 1 );
 
     for( const std::future<size_t>& ret : returns )
     {
-        status = ret.wait_for( std::chrono::milliseconds( 250 ) );
+        status = ret.wait_for( std::chrono::milliseconds( DRC_PROGRESS_INTERVAL_MS ) );
 
         while( status != std::future_status::ready )
         {
             reportProgress( done, aZones.size() );
-            status = ret.wait_for( std::chrono::milliseconds( 250 ) );
+            status = ret.wait_for( std::chrono::milliseconds( DRC_PROGRESS_INTERVAL_MS ) );
         }
     }
 
@@ -474,14 +497,15 @@ bool DRC_CACHE_GENERATOR::RebuildCopperItemTree()
                             return m_drcEngine->IsCancelled();
                         },
                         &done );
-            } );
+            },
+            m_drcEngine->GetPoolPriority() );
 
-    std::future_status status = retn.wait_for( std::chrono::milliseconds( 250 ) );
+    std::future_status status = retn.wait_for( std::chrono::milliseconds( DRC_PROGRESS_INTERVAL_MS ) );
 
     while( status != std::future_status::ready )
     {
         reportProgress( done, count );
-        status = retn.wait_for( std::chrono::milliseconds( 250 ) );
+        status = retn.wait_for( std::chrono::milliseconds( DRC_PROGRESS_INTERVAL_MS ) );
     }
 
     bool isBuilt = retn.get();

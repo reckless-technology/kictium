@@ -697,6 +697,13 @@ public:
     void Remove( BOARD_ITEM* aBoardItem, REMOVE_MODE aMode = REMOVE_MODE::NORMAL ) override;
 
     /**
+     * Move @a aItem, which is on the board itself, to position @a aIndex of the list that holds it (the tracks, the
+     * footprints, the drawings and so on), or to its end when the list is shorter.  Nothing else changes: a private
+     * copy of a board (DRC_CHECK_BOARD) uses it to keep its lists in the board's order, which checks report in.
+     */
+    void MoveToIndex( BOARD_ITEM* aItem, size_t aIndex );
+
+    /**
      * An efficient way to remove all items of a certain type from the board.
      * Because of how items are stored, this method has some limitations in order to preserve
      * performance: tracks, vias, and arcs are all removed together by PCB_TRACE_T, and all graphics
@@ -1190,6 +1197,9 @@ public:
      * @return false if the index was out of range.
      */
     bool SetLayerDescr( PCB_LAYER_ID aIndex, const LAYER& aLayer );
+
+    /// The description of every layer the board has one for, by layer id
+    const std::map<int, LAYER>& GetLayerDescrs() const { return m_layers; }
 
     /**
      * @return true if the layer is a front layer, or a user layer designated "Off-board, front"
@@ -1856,6 +1866,26 @@ public:
     std::unordered_map< wxString, LSET >                  m_LayerExpressionCache;
     std::unordered_map<ZONE*, std::unique_ptr<DRC_RTREE>> m_CopperZoneRTreeCache;
     std::shared_ptr<DRC_COPPER_ITEM_TREE>                 m_CopperItemRTreeCache;
+
+    /**
+     * A hole drilled through copper of a pad of its own footprint, on a layer: the pads of that footprint, in order,
+     * whose copper covers the hole there, whatever their nets.  The net is read when a run starts, so that a net
+     * change needs no entry to change.
+     */
+    struct DRC_COVERED_HOLE
+    {
+        const PAD*              m_hole = nullptr;
+        PCB_LAYER_ID            m_layer = UNDEFINED_LAYER;
+        std::vector<const PAD*> m_copper;
+    };
+
+    /**
+     * The covered holes of each footprint that has an unplated hole, kept with the copper item tree: it lives as long
+     * as the tree does, and a footprint an edit reports (DRC_TREES_EDIT) loses its entry, which the next run makes
+     * again.  A footprint with an entry is complete, one without is not known.  Only the thread that runs DRC
+     * reads or writes it.  A key is only compared, never dereferenced.
+     */
+    std::unordered_map<const BOARD_ITEM*, std::vector<DRC_COVERED_HOLE>> m_DRCCoveredHoles;
     mutable std::unordered_map<const ZONE*, BOX2I>        m_ZoneBBoxCache;
     mutable std::optional<int>                            m_maxClearanceValue;
 

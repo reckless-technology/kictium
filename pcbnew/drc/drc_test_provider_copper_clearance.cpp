@@ -114,9 +114,13 @@ private:
 
     /**
      * Find the NPTH holes without a net that are drilled wholly through copper of a pad of their
-     * own footprint, and the net of that copper on each layer, into m_coveredHoleNets.
+     * own footprint, and the net of that copper on each layer, into m_coveredHoleNets.  Which pads
+     * cover which hole is kept on the board with its copper item tree (BOARD::m_DRCCoveredHoles), so
+     * that a run works out only the footprints an edit changed.
+     *
+     * @return false if the run was cancelled.
      */
-    void collectCoveredHoles();
+    bool collectCoveredHoles();
 
     /**
      * The net \a aItem is tested as on \a aLayer: its own, except that an NPTH hole without a net
@@ -221,7 +225,9 @@ bool DRC_TEST_PROVIDER_COPPER_CLEARANCE::Run()
         std::map<std::pair<const PAD*, PCB_LAYER_ID>, int>& holes;
     } coveredHolesGuard{ m_coveredHoleNets };
 
-    collectCoveredHoles();
+    if( !collectCoveredHoles() )
+        return false; // DRC cancelled
+
     traceStep( wxT( "zone index and covered holes" ) );
 
     if( !m_drcEngine->IsErrorLimitExceeded( DRCE_CLEARANCE ) )
@@ -823,6 +829,10 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testTrackClearances()
 
     auto testTrack = [&]( const int trackIdx )
     {
+        // A cancelled run drains the tasks it submitted: each must cost nothing
+        if( m_drcEngine->IsCancelled() )
+            return;
+
         PCB_TRACK*         track = tracks[trackIdx];
         std::vector<ZONE*> zones;
         bool               isOwn = isScopeItem( track );
@@ -915,7 +925,10 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testTrackClearances()
 
     thread_pool& tp = GetKiCadThreadPool();
 
-    auto track_futures = tp.submit_loop( 0, tracks.size(), testTrack, tracks.size() );
+    // Handing a task to the pool for each of tens of thousands of tracks takes the thread that submits them longer than
+    // the interval between two reports of progress, and a block of tracks balances as well
+    const size_t blocks = std::min<size_t>( tracks.size(), 16 * tp.get_thread_count() );
+    auto         track_futures = tp.submit_loop( 0, tracks.size(), testTrack, blocks, m_drcEngine->GetPoolPriority() );
 
     while( done < count )
     {
@@ -928,7 +941,7 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testTrackClearances()
             break;
         }
 
-        track_futures.wait_for( std::chrono::milliseconds( 250 ) );
+        track_futures.wait_for( std::chrono::milliseconds( DRC_PROGRESS_INTERVAL_MS ) );
     }
 }
 
@@ -961,41 +974,110 @@ static bool isHoleUnderOwnCopper( const PAD* aHole, const PAD* aCopper, PCB_LAYE
 }
 
 
-void DRC_TEST_PROVIDER_COPPER_CLEARANCE::collectCoveredHoles()
+bool DRC_TEST_PROVIDER_COPPER_CLEARANCE::collectCoveredHoles()
 {
     m_coveredHoleNets.clear();
 
     LSET boardCopperLayers = LSET::AllCuMask( m_board->GetCopperLayerCount() );
 
+    // The kept holes are the ones of the tree the run reads: with none, nothing is kept
+    const bool isKept = m_board->m_CopperItemRTreeCache != nullptr;
+
     for( FOOTPRINT* footprint : m_board->Footprints() )
     {
-        for( PAD* hole : footprint->Pads() )
+        if( !m_drcEngine->PulseProgress() )
+            return false;
+
+        std::vector<BOARD::DRC_COVERED_HOLE>        computed;
+        const std::vector<BOARD::DRC_COVERED_HOLE>* covered = nullptr;
+
+        if( auto kept = m_board->m_DRCCoveredHoles.find( footprint );
+            isKept && kept != m_board->m_DRCCoveredHoles.end() )
+            covered = &kept->second;
+
+        if( !covered )
         {
-            if( hole->GetAttribute() != PAD_ATTRIB::NPTH || !hole->HasHole() || hole->GetNetCode() != 0 )
+            bool hasHole = false;
+
+            for( PAD* hole : footprint->Pads() )
+            {
+                if( hole->GetAttribute() == PAD_ATTRIB::NPTH && hole->HasHole() )
+                {
+                    hasHole = true;
+                    break;
+                }
+            }
+
+            if( !hasHole )
+                continue;
+
+            // Whatever the net: a hole's net and its copper's are read below, when the run starts
+            for( PAD* hole : footprint->Pads() )
+            {
+                if( hole->GetAttribute() != PAD_ATTRIB::NPTH || !hole->HasHole() )
+                    continue;
+
+                for( PAD* copper : footprint->Pads() )
+                {
+                    if( copper == hole )
+                        continue;
+
+                    for( PCB_LAYER_ID layer : LSET( copper->GetLayerSet() & boardCopperLayers ) )
+                    {
+                        if( !isHoleUnderOwnCopper( hole, copper, layer ) )
+                            continue;
+
+                        auto entry = std::find_if( computed.begin(), computed.end(),
+                                                   [&]( const BOARD::DRC_COVERED_HOLE& aEntry )
+                                                   {
+                                                       return aEntry.m_hole == hole && aEntry.m_layer == layer;
+                                                   } );
+
+                        if( entry == computed.end() )
+                        {
+                            computed.push_back( { hole, layer, {} } );
+                            entry = std::prev( computed.end() );
+                        }
+
+                        entry->m_copper.push_back( copper );
+                    }
+                }
+            }
+
+            if( isKept )
+            {
+                covered = &( m_board->m_DRCCoveredHoles[footprint] = std::move( computed ) );
+            }
+            else
+            {
+                covered = &computed;
+            }
+        }
+
+        for( const BOARD::DRC_COVERED_HOLE& entry : *covered )
+        {
+            if( entry.m_hole->GetNetCode() != 0 )
                 continue;
 
             // A scoped run reads the net of no hole beyond the scope's reach: an item outside the
             // scope reads only the nets of the scope's items, and an item of the scope only those
             // of the items its own queries find.  Not so for a track that stops at its first error,
             // which looks at everything near it.
-            if( m_drcEngine->GetReportAllTrackErrors() && !canReachScope( hole ) )
+            if( m_drcEngine->GetReportAllTrackErrors() && !canReachScope( entry.m_hole ) )
                 continue;
 
-            for( PAD* copper : footprint->Pads() )
+            for( const PAD* copper : entry.m_copper )
             {
-                if( copper == hole || copper->GetNetCode() == 0 )
-                    continue;
-
-                for( PCB_LAYER_ID layer : LSET( copper->GetLayerSet() & boardCopperLayers ) )
+                if( copper->GetNetCode() != 0 )
                 {
-                    if( !m_coveredHoleNets.contains( { hole, layer } ) && isHoleUnderOwnCopper( hole, copper, layer ) )
-                    {
-                        m_coveredHoleNets[{ hole, layer }] = copper->GetNetCode();
-                    }
+                    m_coveredHoleNets[{ entry.m_hole, entry.m_layer }] = copper->GetNetCode();
+                    break;
                 }
             }
         }
     }
+
+    return true;
 }
 
 
@@ -1256,80 +1338,82 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testPadClearances( )
 
     LSET boardCopperLayers = LSET::AllCuMask( m_board->GetCopperLayerCount() );
 
-    const auto fp_check =
-            [&]( size_t ii )
-            {
-                FOOTPRINT*         footprint = m_board->Footprints()[ ii ];
-                std::vector<ZONE*> zones;
+    const auto fp_check = [&]( size_t ii )
+    {
+        if( m_drcEngine->IsCancelled() )
+            return;
 
-                for( PAD* pad : footprint->Pads() )
+        FOOTPRINT*         footprint = m_board->Footprints()[ii];
+        std::vector<ZONE*> zones;
+
+        for( PAD* pad : footprint->Pads() )
+        {
+            if( !canReachScope( pad ) )
+                continue;
+
+            // Outside the scope a pad looks only for the scope's items
+            bool isOwn = isScopeItem( pad );
+
+            // Through-hole pads are tested per-layer, so overlapping TH pads
+            // may produce one violation per shared copper layer. This is
+            // intentional for parallelized DRC to avoid cross-layer shared state.
+            for( PCB_LAYER_ID layer : LSET( pad->GetLayerSet() & boardCopperLayers ) )
+            {
+                if( m_drcEngine->IsCancelled() )
+                    return;
+
+                std::shared_ptr<SHAPE> padShape = pad->GetEffectiveShape( layer );
+
+                m_board->m_CopperItemRTreeCache->QueryCollidingPreparedCopper(
+                        pad, padShape, layer,
+                        // Filter:
+                        [&]( BOARD_ITEM* other ) -> bool
+                        {
+                            if( !isOwn && !m_scope->Contains( other ) )
+                                return false;
+
+                            // Dedup on UUID, not heap address, so that exclusion
+                            // checking against previously-generated violations will work
+                            if( other->Type() == PCB_PAD_T && pad->m_Uuid > other->m_Uuid )
+                            {
+                                return false;
+                            }
+
+                            return true;
+                        },
+                        // Visitor
+                        [&]( BOARD_ITEM* other, const std::shared_ptr<SHAPE>& aPreparedOther ) -> bool
+                        {
+                            testPadAgainstItem( pad, padShape, layer, other, aPreparedOther.get() );
+                            return !m_drcEngine->IsCancelled();
+                        },
+                        m_board->m_DRCMaxClearance, true );
+
+                collectZonesNear( pad, layer, zones );
+
+                for( ZONE* zone : zones )
                 {
-                    if( !canReachScope( pad ) )
+                    if( !testsZone( isOwn, zone ) )
                         continue;
 
-                    // Outside the scope a pad looks only for the scope's items
-                    bool isOwn = isScopeItem( pad );
+                    testItemAgainstZone( pad, zone, layer );
 
-                    // Through-hole pads are tested per-layer, so overlapping TH pads
-                    // may produce one violation per shared copper layer. This is
-                    // intentional for parallelized DRC to avoid cross-layer shared state.
-                    for( PCB_LAYER_ID layer : LSET( pad->GetLayerSet() & boardCopperLayers ) )
-                    {
-                        if( m_drcEngine->IsCancelled() )
-                            return;
-
-                        std::shared_ptr<SHAPE> padShape = pad->GetEffectiveShape( layer );
-
-                        m_board->m_CopperItemRTreeCache->QueryCollidingPreparedCopper(
-                                pad, padShape, layer,
-                                // Filter:
-                                [&]( BOARD_ITEM* other ) -> bool
-                                {
-                                    if( !isOwn && !m_scope->Contains( other ) )
-                                        return false;
-
-                                    // Dedup on UUID, not heap address, so that exclusion
-                                    // checking against previously-generated violations will work
-                                    if( other->Type() == PCB_PAD_T && pad->m_Uuid > other->m_Uuid )
-                                    {
-                                        return false;
-                                    }
-
-                                    return true;
-                                },
-                                // Visitor
-                                [&]( BOARD_ITEM* other, const std::shared_ptr<SHAPE>& aPreparedOther ) -> bool
-                                {
-                                    testPadAgainstItem( pad, padShape, layer, other, aPreparedOther.get() );
-                                    return !m_drcEngine->IsCancelled();
-                                },
-                                m_board->m_DRCMaxClearance, true );
-
-                        collectZonesNear( pad, layer, zones );
-
-                        for( ZONE* zone : zones )
-                        {
-                            if( !testsZone( isOwn, zone ) )
-                                continue;
-
-                            testItemAgainstZone( pad, zone, layer );
-
-                            if( m_drcEngine->IsCancelled() )
-                                return;
-                        }
-                    }
+                    if( m_drcEngine->IsCancelled() )
+                        return;
                 }
+            }
+        }
 
-                done.fetch_add( 1 );
-            };
+        done.fetch_add( 1 );
+    };
 
     size_t numFootprints = m_board->Footprints().size();
-    auto returns = tp.submit_loop( 0, numFootprints, fp_check, numFootprints );
+    auto   returns = tp.submit_loop( 0, numFootprints, fp_check, numFootprints, m_drcEngine->GetPoolPriority() );
 
     // Wait for all threads to finish
     for( const std::future<void>& ret : returns )
     {
-        while( ret.wait_for( std::chrono::milliseconds( 250 ) ) != std::future_status::ready )
+        while( ret.wait_for( std::chrono::milliseconds( DRC_PROGRESS_INTERVAL_MS ) ) != std::future_status::ready )
             reportProgress( done, numFootprints );
     }
 }
@@ -1484,6 +1568,8 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testGraphicClearances()
 
     for( BOARD_ITEM* item : m_board->Drawings() )
     {
+        m_drcEngine->PulseProgress();
+
         if( !isTested( item ) )
         {
             done.fetch_add( 1 );
@@ -1505,11 +1591,14 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testGraphicClearances()
 
                         done.fetch_add( 1 );
                     }
-                } ) );
+                },
+                m_drcEngine->GetPoolPriority() ) );
     }
 
     for( FOOTPRINT* footprint : m_board->Footprints() )
     {
+        m_drcEngine->PulseProgress();
+
         graphic_futures.push_back( tp.submit_task(
                 [this, footprint, &done, testGraphicAgainstZone, testCopperGraphic, isTested]()
                 {
@@ -1545,7 +1634,8 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testGraphicClearances()
                             done.fetch_add( 1 );
                         }
                     }
-                } ) );
+                },
+                m_drcEngine->GetPoolPriority() ) );
     }
 
     // Wait on our own futures, not the pool; the tasks hold done by reference until they return.
@@ -1555,7 +1645,8 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testGraphicClearances()
         do
         {
             reportProgress( done, count );
-        } while( future.wait_for( std::chrono::milliseconds( 250 ) ) != std::future_status::ready );
+        } while( future.wait_for( std::chrono::milliseconds( DRC_PROGRESS_INTERVAL_MS ) )
+                 != std::future_status::ready );
     }
 }
 
@@ -1584,9 +1675,9 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testTeardropClearances()
                 if( zone == teardrop )
                     continue;
 
-                // For teardrop-vs-teardrop pairs, use pointer ordering so each
-                // pair is tested only once.
-                if( zone->IsTeardropArea() && zone < teardrop )
+                // Each teardrop-vs-teardrop pair is tested once, from the one with the lower id: ordering by
+                // address made which of the two was reported first, and where, differ from one load to the next
+                if( zone->IsTeardropArea() && zone->m_Uuid < teardrop->m_Uuid )
                     continue;
 
                 if( !testsZone( isOwn, zone ) )
@@ -1835,7 +1926,8 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testZonesToZones()
                 [checkZones, pair]()
                 {
                     checkZones( pair.first, pair.second, pair.layer );
-                } ) );
+                },
+                m_drcEngine->GetPoolPriority() ) );
     }
 
     // Wait on our own futures, not the pool; checkZones holds done and poly_segments by reference.
@@ -1845,7 +1937,8 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testZonesToZones()
         do
         {
             reportProgress( done, count );
-        } while( future.wait_for( std::chrono::milliseconds( 250 ) ) != std::future_status::ready );
+        } while( future.wait_for( std::chrono::milliseconds( DRC_PROGRESS_INTERVAL_MS ) )
+                 != std::future_status::ready );
     }
 }
 

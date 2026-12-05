@@ -1119,7 +1119,7 @@ void PAD::SetChamferRectRatio( PCB_LAYER_ID aLayer, double aChamferScale )
 
 const std::shared_ptr<SHAPE_POLY_SET>& PAD::GetEffectivePolygon( PCB_LAYER_ID aLayer, ERROR_LOC aErrorLoc ) const
 {
-    if( m_polyDirty[ aErrorLoc ] )
+    if( m_polyDirty[ aErrorLoc ].load( std::memory_order_acquire ) )
         BuildEffectivePolygon( aErrorLoc );
 
     aLayer = Padstack().EffectiveLayerFor( aLayer );
@@ -1175,7 +1175,7 @@ std::shared_ptr<SHAPE> PAD::GetEffectiveShape( PCB_LAYER_ID aLayer, FLASHING aFl
         }
     }
 
-    if( m_shapesDirty )
+    if( m_shapesDirty.load( std::memory_order_acquire ) )
         BuildEffectiveShapes();
 
     // A normal padstack keeps one shape, under ALL_LAYERS, so the cache accepts only the remapped
@@ -1241,7 +1241,7 @@ std::shared_ptr<SHAPE_COMPOUND> PAD::getMaskShape( PCB_LAYER_ID aLayer, int aExp
 
 std::shared_ptr<SHAPE> PAD::GetEffectiveHoleShape( PCB_LAYER_ID aLayer, DRC_CONSTRAINT_T aUsage ) const
 {
-    if( m_shapesDirty )
+    if( m_shapesDirty.load( std::memory_order_acquire ) )
         BuildEffectiveShapes();
 
     const std::shared_ptr<SHAPE>& hole = getDrawCache().m_effectiveHoleShape;
@@ -1282,7 +1282,7 @@ std::shared_ptr<SHAPE> PAD::GetEffectiveHoleShape( PCB_LAYER_ID aLayer, DRC_CONS
 
 int PAD::GetBoundingRadius() const
 {
-    if( m_polyDirty[ ERROR_OUTSIDE ] )
+    if( m_polyDirty[ ERROR_OUTSIDE ].load( std::memory_order_acquire ) )
         BuildEffectivePolygon( ERROR_OUTSIDE );
 
     return m_effectiveBoundingRadius;
@@ -1304,7 +1304,7 @@ void PAD::BuildEffectiveShapes() const
 
     // If we had to wait for the lock then we were probably waiting for someone else to
     // finish rebuilding the shapes.  So check to see if they're clean now.
-    if( !m_shapesDirty )
+    if( !m_shapesDirty.load( std::memory_order_acquire ) )
         return;
 
     PAD_DRAW_CACHE_DATA& drawCache = getDrawCache();
@@ -1377,7 +1377,7 @@ void PAD::BuildEffectiveShapes() const
     }
 
     // All done
-    m_shapesDirty = false;
+    m_shapesDirty.store( false, std::memory_order_release );
 }
 
 
@@ -1545,7 +1545,7 @@ void PAD::BuildEffectivePolygon( ERROR_LOC aErrorLoc ) const
 
     // If we had to wait for the lock then we were probably waiting for someone else to
     // finish rebuilding the shapes.  So check to see if they're clean now.
-    if( !m_polyDirty[ aErrorLoc ] )
+    if( !m_polyDirty[ aErrorLoc ].load( std::memory_order_acquire ) )
         return;
 
     PAD_DRAW_CACHE_DATA& drawCache = getDrawCache();
@@ -1588,13 +1588,13 @@ void PAD::BuildEffectivePolygon( ERROR_LOC aErrorLoc ) const
     }
 
     // All done
-    m_polyDirty[ aErrorLoc ] = false;
+    m_polyDirty[ aErrorLoc ].store( false, std::memory_order_release );
 }
 
 
 const BOX2I PAD::GetBoundingBox() const
 {
-    if( m_shapesDirty )
+    if( m_shapesDirty.load( std::memory_order_acquire ) )
         BuildEffectiveShapes();
 
     return getDrawCache().m_effectiveBoundingBox;

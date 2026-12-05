@@ -26,6 +26,7 @@
 #include <pcb_marker.h>
 
 #include <functional>
+#include <memory>
 #include <set>
 #include <vector>
 
@@ -36,12 +37,15 @@ class PCB_TRACK;
 class DRC_RULE;
 class DRC_CONSTRAINT;
 
+/**
+ * The providers an engine can run, as factories: every #DRC_ENGINE creates its own instances, because a
+ * provider keeps the state of the run it is in (scope, caches, counters) and two runs by two engines
+ * at once would corrupt each other if they shared one.
+ */
 class DRC_TEST_PROVIDER_REGISTRY
 {
 public:
-    DRC_TEST_PROVIDER_REGISTRY() {}
-
-    ~DRC_TEST_PROVIDER_REGISTRY();
+    using FACTORY = std::function<std::unique_ptr<DRC_TEST_PROVIDER>()>;
 
     static DRC_TEST_PROVIDER_REGISTRY& Instance()
     {
@@ -49,11 +53,13 @@ public:
         return self;
     }
 
-    void RegisterTestProvider( DRC_TEST_PROVIDER* provider ) { m_providers.push_back( provider ); }
-    std::vector<DRC_TEST_PROVIDER*> GetTestProviders() const { return m_providers; }
+    void RegisterTestProvider( FACTORY aFactory ) { m_factories.push_back( std::move( aFactory ) ); }
+
+    /// A new instance of every registered provider, in registration order.
+    std::vector<std::unique_ptr<DRC_TEST_PROVIDER>> CreateTestProviders() const;
 
 private:
-    std::vector<DRC_TEST_PROVIDER*> m_providers;
+    std::vector<FACTORY> m_factories;
 };
 
 template<class T> class DRC_REGISTER_TEST_PROVIDER
@@ -61,18 +67,20 @@ template<class T> class DRC_REGISTER_TEST_PROVIDER
 public:
     DRC_REGISTER_TEST_PROVIDER()
     {
-        T* provider = new T;
-        DRC_TEST_PROVIDER_REGISTRY::Instance().RegisterTestProvider( provider );
+        DRC_TEST_PROVIDER_REGISTRY::Instance().RegisterTestProvider(
+                []() -> std::unique_ptr<DRC_TEST_PROVIDER>
+                {
+                    return std::make_unique<T>();
+                } );
     }
 };
 
 
+/// The same as #DRC_TEST_PROVIDER_REGISTRY, for the providers that match items against a rule condition
 class DRC_SHOWMATCHES_PROVIDER_REGISTRY
 {
 public:
-    DRC_SHOWMATCHES_PROVIDER_REGISTRY() {}
-
-    ~DRC_SHOWMATCHES_PROVIDER_REGISTRY();
+    using FACTORY = DRC_TEST_PROVIDER_REGISTRY::FACTORY;
 
     static DRC_SHOWMATCHES_PROVIDER_REGISTRY& Instance()
     {
@@ -80,11 +88,13 @@ public:
         return self;
     }
 
-    void RegisterShowMatchesProvider( DRC_TEST_PROVIDER* provider ) { m_providers.push_back( provider ); }
-    std::vector<DRC_TEST_PROVIDER*> GetShowMatchesProviders() const { return m_providers; }
+    void RegisterShowMatchesProvider( FACTORY aFactory ) { m_factories.push_back( std::move( aFactory ) ); }
+
+    /// A new instance of every registered provider, in registration order.
+    std::vector<std::unique_ptr<DRC_TEST_PROVIDER>> CreateShowMatchesProviders() const;
 
 private:
-    std::vector<DRC_TEST_PROVIDER*> m_providers;
+    std::vector<FACTORY> m_factories;
 };
 
 template<class T> class DRC_REGISTER_SHOWMATCHES_PROVIDER
@@ -92,8 +102,11 @@ template<class T> class DRC_REGISTER_SHOWMATCHES_PROVIDER
 public:
     DRC_REGISTER_SHOWMATCHES_PROVIDER()
     {
-        T* provider = new T;
-        DRC_SHOWMATCHES_PROVIDER_REGISTRY::Instance().RegisterShowMatchesProvider( provider );
+        DRC_SHOWMATCHES_PROVIDER_REGISTRY::Instance().RegisterShowMatchesProvider(
+                []() -> std::unique_ptr<DRC_TEST_PROVIDER>
+                {
+                    return std::make_unique<T>();
+                } );
     }
 };
 
@@ -108,6 +121,7 @@ public:
     DRC_TEST_PROVIDER();
     virtual ~DRC_TEST_PROVIDER() = default;
 
+    /// Fill the tables every provider shares. Safe to call from several threads and from every engine; fills once.
     static void Init();
 
     void SetDRCEngine( DRC_ENGINE *engine )
