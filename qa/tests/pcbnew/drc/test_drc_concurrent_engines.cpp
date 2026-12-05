@@ -141,12 +141,15 @@ BOOST_AUTO_TEST_SUITE( DRCConcurrentEngines )
 // Each engine has its own provider instances, made when it starts
 BOOST_AUTO_TEST_CASE( EnginesOwnTheirProviders )
 {
-    SETTINGS_MANAGER       settingsManager;
+    // A manager per board: loading a second project into one manager unloads the first, and the
+    // first board would keep a pointer to the freed project
+    SETTINGS_MANAGER       firstSettingsManager;
+    SETTINGS_MANAGER       secondSettingsManager;
     std::unique_ptr<BOARD> first;
     std::unique_ptr<BOARD> second;
 
-    KI_TEST::LoadBoard( settingsManager, "../../../demos/pic_programmer/pic_programmer", first );
-    KI_TEST::LoadBoard( settingsManager, "../../../demos/stickhub/StickHub", second );
+    KI_TEST::LoadBoard( firstSettingsManager, "../../../demos/pic_programmer/pic_programmer", first );
+    KI_TEST::LoadBoard( secondSettingsManager, "../../../demos/stickhub/StickHub", second );
 
     std::vector<DRC_TEST_PROVIDER*> firstProviders = engineOf( *first ).GetTestProviders();
     std::vector<DRC_TEST_PROVIDER*> secondProviders = engineOf( *second ).GetTestProviders();
@@ -166,12 +169,14 @@ BOOST_AUTO_TEST_CASE( EnginesOwnTheirProviders )
 // one after the other.
 BOOST_AUTO_TEST_CASE( BatchAndScopedRunsAtOnceEqualOneAfterTheOther )
 {
-    SETTINGS_MANAGER       settingsManager;
+    // A manager per board, as above
+    SETTINGS_MANAGER       batchSettingsManager;
+    SETTINGS_MANAGER       scopedSettingsManager;
     std::unique_ptr<BOARD> batchBoard;
     std::unique_ptr<BOARD> scopedBoard;
 
-    KI_TEST::LoadBoard( settingsManager, "../../../demos/stickhub/StickHub", batchBoard );
-    KI_TEST::LoadBoard( settingsManager, "../../../demos/pic_programmer/pic_programmer", scopedBoard );
+    KI_TEST::LoadBoard( batchSettingsManager, "../../../demos/stickhub/StickHub", batchBoard );
+    KI_TEST::LoadBoard( scopedSettingsManager, "../../../demos/pic_programmer/pic_programmer", scopedBoard );
 
     // No cap, so that neither run stops counting at a limit the other has not reached
     engineOf( *batchBoard ).SetViolationLimit( 10000000 );
