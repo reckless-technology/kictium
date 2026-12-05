@@ -209,6 +209,8 @@ set( QA_PCBNEW_SRCS
     test_pcb_move_modes.cpp
     test_pcb_axis_alignment.cpp
     test_pcb_move_placement.cpp
+    test_footprint_menu_tree.cpp
+    test_pcb_library_model.cpp
     test_pcb_menu_tree.cpp
     test_pcb_select_scopes.cpp
     test_pcb_measure.cpp

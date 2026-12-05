@@ -34,6 +34,7 @@
 class PCB_LAYER_BOX_SELECTOR;
 class FP_LIB_TABLE;
 class FOOTPRINT_TREE_PANE;
+class PANEL_PCB_LIBRARY;
 class SYMBOL_LIBRARY_MANAGER;
 class FOOTPRINT_EDITOR_SETTINGS;
 class EDA_LIST_DIALOG;
@@ -207,6 +208,13 @@ public:
     void OnSaveFootprintAsPng( wxCommandEvent& event );
 
     bool IsLibraryTreeShown() const override;
+
+    /// The PCB Library panel (Altium-style note, 5.11): the footprints of the current library and the primitives of one.
+    PANEL_PCB_LIBRARY* GetPcbLibraryPanel() const { return m_pcbLibraryPanel; }
+    void               TogglePcbLibraryPanel();
+    bool               IsPcbLibraryPanelShown() const;
+
+    bool GetKeySequenceSpec( KEY_SEQUENCE_SPEC& aSpec ) const override;
     void ToggleLibraryTree() override;
     void FocusLibraryTreeInput() override;
 
@@ -585,6 +593,7 @@ private:
     bool activeBoardOwnedByTab() const;
 
     FOOTPRINT_TREE_PANE*        m_treePane;
+    PANEL_PCB_LIBRARY*          m_pcbLibraryPanel;
     LIB_ID                      m_centerItemOnIdle;
 
     wxObjectDataPtr<LIB_TREE_MODEL_ADAPTER> m_adapter;

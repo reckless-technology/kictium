@@ -700,6 +700,13 @@ public:
     static TOOL_ACTION loadFpFromBoard;
     static TOOL_ACTION saveFpToBoard;
 
+    /// Footprint editor: the PCB Library panel (Altium-style note, 5.11), and the Tools commands of Altium's PcbLib
+    /// editor that KiCad has an equivalent of
+    static TOOL_ACTION showPcbLibraryPanel;
+    static TOOL_ACTION manage3DBodies;
+    static TOOL_ACTION updatePcbFromCurrentFootprint;
+    static TOOL_ACTION updatePcbFromAllFootprints;
+
     static TOOL_ACTION previousFootprint;
     static TOOL_ACTION nextFootprint;
 

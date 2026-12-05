@@ -1601,6 +1601,33 @@ TOOL_ACTION PCB_ACTIONS::saveFpToBoard( TOOL_ACTION_ARGS()
         .Tooltip( _( "Insert footprint into current board" ) )
         .Icon( BITMAPS::insert_module_board) );
 
+TOOL_ACTION PCB_ACTIONS::showPcbLibraryPanel( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.ModuleEditor.showPcbLibraryPanel" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "PCB Library" ) )
+        .Tooltip( _( "Show or hide the PCB Library panel: the footprints of the library and the primitives of one" ) )
+        .ToolbarState( TOOLBAR_STATE::TOGGLE ) );
+
+TOOL_ACTION PCB_ACTIONS::manage3DBodies( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.ModuleEditor.manage3DBodies" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Manage 3D Bodies for Current Footprint..." ) )
+        .Tooltip( _( "Open the footprint's properties on the 3D Models tab: its 3D models and extruded 3D bodies" ) )
+        .Icon( BITMAPS::three_d ) );
+
+TOOL_ACTION PCB_ACTIONS::updatePcbFromCurrentFootprint( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.ModuleEditor.updatePcbFromCurrentFootprint" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Update PCB With Current Footprint" ) )
+        .Tooltip( _( "Select the footprints in the board editor that use this footprint and update them from the "
+                     "library" ) ) );
+
+TOOL_ACTION PCB_ACTIONS::updatePcbFromAllFootprints( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.ModuleEditor.updatePcbFromAllFootprints" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Update PCB With All Footprints" ) )
+        .Tooltip( _( "Update the footprints of the board in the board editor from their libraries" ) ) );
+
 TOOL_ACTION PCB_ACTIONS::previousFootprint( TOOL_ACTION_ARGS()
         .Name( "pcbnew.Control.previousFootprint" )
         .Scope( AS_GLOBAL )

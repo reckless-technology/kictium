@@ -1,0 +1,54 @@
+/*
+ * This program source code file is part of KiCad, a free EDA CAD application.
+ *
+ * Copyright The KiCad Developers, see AUTHORS.txt for contributors.
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License
+ * as published by the Free Software Foundation; either version 3
+ * of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+#ifndef FOOTPRINT_MENUS_H
+#define FOOTPRINT_MENUS_H
+
+#include <utility>
+#include <vector>
+
+#include <menu_def.h>
+
+/**
+ * The footprint editor's menu bar as a tree (Altium-style note, 5.4 and 5.11): Altium's PcbLib editor has File, Edit,
+ * View, Project, Place, Tools, Reports, Window and Help, with no Design and no Route menu. The frame adds Help. Built
+ * on each call, so the labels follow the language.
+ */
+MENU_DEF FootprintMenuBar();
+
+/**
+ * Entries of Altium's PcbLib editor that have no counterpart in KiCad, or that are a later piece of the work (the IPC
+ * Compliant Footprint Wizard and its batch generator need IPC-7351 land patterns), so a test can tell a decision from
+ * a loss.
+ */
+const std::vector<MENU_OMISSION>& FootprintMenuOmissions();
+
+/// The key-sequence roots of the footprint editor: each root action and the mnemonic of the menu it opens
+const std::vector<std::pair<const TOOL_ACTION*, wxUniChar>>& FootprintSequenceRoots();
+
+/// The slots in the tree that the frame fills in (see MENU_SLOT_FILLER).
+namespace FOOTPRINT_MENU_SLOT
+{
+constexpr const char* EXPORT_PNG = "export-png";
+constexpr const char* CLOSE = "close";
+constexpr const char* PLUGINS = "plugins";
+constexpr const char* LANGUAGES = "languages";
+} // namespace FOOTPRINT_MENU_SLOT
+
+#endif // FOOTPRINT_MENUS_H

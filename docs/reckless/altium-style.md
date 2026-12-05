@@ -1601,6 +1601,80 @@ that the board does not know as anything. Altium's Multi-Layer tab is the layer 
 KiCad has no such layer to make active, and in planning mode these objects are already drawn as ghosts on the board.
 
 
+### 5.18 The footprint editor (#303, piece 1)
+
+Altium Designer 21.7.2's PcbLib editor, as captured (issue 303). Built here: its menu bar, the Tools entries KiCad can
+do and the PCB Library panel. Not built, and a later piece of the same issue: the IPC Compliant Footprint Wizard and its
+batch generator, which need IPC-7351 land patterns.
+
+**Menu bar.** `FootprintMenuBar()` (`pcbnew/interaction/footprint_menus.{h,cpp}`) is a `MENU_DEF` tree like the PCB
+editor's, built into the bar by `BuildMenuBar` in `menubar_footprint_editor.cpp` and read by the key-sequence engine
+through `FOOTPRINT_EDIT_FRAME::GetKeySequenceSpec`: File (`F`), Edit (`E`), View (`V`), Project (`C`), Place (`P`),
+Tools (`T`), Reports (`R`), Window and Help, with no Design, Route or Options menu. The letters are the PCB editor's
+wherever the entry is the same (`V` `F`, `V` `D`, `E` `S` ..., `P` `L`, `P` `A` `E`), the roots are the PCB editor's
+sequence actions (`P`, `E`, `M`, `S`, `X`, `A`, `V`, `C`, `T`, `R`, `F`), and a test types every row of the table below
+into the engine. Altium's Options entries went where its PcbLib editor has them: Preferences, the language and the
+plugins are in Tools, the library tables in Project.
+
+| Sequence | Entry | KiCad action |
+|---|---|---|
+| `P` `P` | Place > Pad | `PadTool.placePad` |
+| `P` `K` | Rule Area (Keepout) | `InteractiveDrawing.ruleArea` |
+| `P` `L` / `S` / `F` / `R` | Line, Text String, Fill (Rectangle), Solid Region (Polygon) | `line`, `text`, `rectangle`, `graphicPolygon` |
+| `P` `A` `A` / `E` / `U`, `P` `D` `L` / `R` / `E` / `C` | Arcs and dimensions | as in the PCB editor |
+| `P` `B` | 3D Body... | `ModuleEditor.manage3DBodies` |
+| `C` `C` | Project > Compile (Footprint Checker) | `ModuleEditor.checkFootprint` |
+| `T` `N` | New Blank Footprint | `ModuleEditor.newFootprint` |
+| `T` `W` | Footprint Wizard... | `ModuleEditor.createFootprint` (KiCad's Python wizards) |
+| `T` `M` | Remove Footprint | `ModuleEditor.deleteFootprint` |
+| `T` `R` | Footprint Properties... | `ModuleEditor.footprintProperties` |
+| `T` `B` | Manage 3D Bodies for Current Footprint... | `ModuleEditor.manage3DBodies` |
+| `T` `U` | Update PCB With Current Footprint | `ModuleEditor.updatePcbFromCurrentFootprint` |
+| `T` `A` | Update PCB With All Footprints | `ModuleEditor.updatePcbFromAllFootprints` |
+| `T` `P` | Preferences | `openPreferences` |
+| `R` `M` | Measure Distance | `measureTool` |
+
+Tools also keeps what KiCad's footprint editor had: Load Footprint from PCB, Insert Footprint into PCB, Cleanup
+Graphics, Repair Footprint, and an Edit Objects submenu (Extend and Trim Graphic, Text and Graphics, Mirror, the
+Footprint Fields Table, the Pad Table, Enumerate Pads). Reports has Footprint Users and Show Datasheet.
+
+*New actions.* `showPcbLibraryPanel` (View > Panels > PCB Library), `manage3DBodies` (the footprint properties dialog
+opened on its 3D Models tab, which holds the models and the extruded bodies; the page the user had is put back when it
+closes), `updatePcbFromCurrentFootprint` and `updatePcbFromAllFootprints`. Both Update commands need the board editor
+and a saved footprint (they read the library): the first selects the board footprints that use the loaded footprint's
+library item and opens Update Footprints from Library on them, the second opens it with nothing selected. `P` `B`
+and `T` `B` both land on the 3D Models tab; a body is not created ahead of the dialog.
+
+*In the capture, no KiCad counterpart (listed in `FootprintMenuOmissions()`, with a test).* IPC Compliant Footprint
+Wizard and IPC Compliant Footprints Batch generator (a later piece); Manage 3D Bodies for Library, Extract 3D Models and
+3D Body Placement (KiCad edits the 3D models of one footprint); Convert; Add Designators for Assembly Drawing; Clear
+Server Links, Library Splitter Wizard and SVN Database Library Maker; Layer Stack Manager and Import Mechanical Layers
+(a footprint has no layer stack); `P` `O`, the 3D Model entry (the same tab as `P` `B`).
+
+**PCB Library panel** (`pcbnew/widgets/panel_pcb_library.{h,cpp}`, its lists in `pcb_library_model.{h,cpp}`). An AUI
+pane on the left under the library tree, shown when the editor opens, and in View > Panels. It follows the library of
+the footprint the editor works on (the tree's selection, else the loaded footprint), looking twice a second, and is read
+again whenever the tree is synchronized.
+
+- *Mask*: a box, **Apply**, **Clear** and **Magnify**. The mask is case-insensitive, `*` and `?` are wildcards, and a
+  mask with none matches anywhere in the name. The mode drop-down is **Normal** (list only the footprints that match) or
+  Mask (list them all and grey the others, a difference in lightness only). **Magnify** shows the preview at twice its
+  height; Altium's magnifier has no equivalent.
+- **Select**, **Zoom** and **Clear Existing** act when a row of Footprint Primitives is chosen: it is selected on the
+  canvas, the canvas zooms to it, and the old selection is cleared first (Select and Clear Existing are on by default).
+  A footprint that is not the one open is opened first.
+- *Footprints*: Name, Pads, Primitives, a row per footprint of the library, drawn as the list scrolls, so a library of
+  thousands costs no more than ten. Pads are the pads; primitives are the pads, the drawing items (lines, arcs,
+  rectangles, polygons, text, tables, dimensions), the points, the rule areas and the 3D bodies, and not the footprint's
+  fields. **Place** puts the footprint in the board editor (it needs one); **Add** starts a new footprint in the library;
+  **Delete** removes it from the library after asking; **Edit** opens its properties. Double-click opens it in the
+  editor.
+- *Footprint Primitives*: Type, Name, X-Size, Y-Size and Layer, in the frame's units. Altium's names: a line is a
+  Track, a circle an Arc, a polygon a Region, a rule area a Keepout, a text a String; a pad's name is its number and its
+  layer MultiLayer when it is on both outer copper layers. The footprint that is open is listed as it stands, with
+  edits not yet saved.
+- *Preview*: KiCad's footprint preview (`FOOTPRINT_PREVIEW_WIDGET`), also used by the footprint chooser.
+
 ## 6. Mapping tables
 
 "=" means the KiCad action exists and only its binding or menu place changes. "new" needs code, described in

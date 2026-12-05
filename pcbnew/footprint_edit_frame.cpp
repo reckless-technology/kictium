@@ -90,6 +90,7 @@
 #include <widgets/editor_tabs_panel.h>
 #include <widgets/lib_tree.h>
 #include <widgets/panel_selection_filter.h>
+#include <widgets/panel_pcb_library.h>
 #include <widgets/pcb_properties_panel.h>
 #include <wildcards_and_files_ext.h>
 #include <widgets/wx_aui_utils.h>
@@ -123,6 +124,7 @@ END_EVENT_TABLE()
 FOOTPRINT_EDIT_FRAME::FOOTPRINT_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
         PCB_BASE_EDIT_FRAME( aKiway, aParent, FRAME_FOOTPRINT_EDITOR, _( "Footprint Editor" ), wxDefaultPosition,
                              wxDefaultSize, KICAD_DEFAULT_DRAWFRAME_STYLE, GetFootprintEditorFrameName() ),
+        m_pcbLibraryPanel( nullptr ),
         m_show_layer_manager_tools( true ),
         m_tabsPanel( nullptr ),
         m_activeTab( nullptr ),
@@ -261,6 +263,20 @@ FOOTPRINT_EDIT_FRAME::FOOTPRINT_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
                       // Don't use -1 for don't-change-height on a growable panel; it has side-effects.
                       .MinSize( FromDIP( 250 ), FromDIP( 80 ) )
                       .BestSize( FromDIP( 250 ), -1 ) );
+    m_pcbLibraryPanel = new PANEL_PCB_LIBRARY( this );
+    m_auimgr.AddPane( m_pcbLibraryPanel, EDA_PANE()
+                                                 .Palette()
+                                                 .Name( "PcbLibrary" )
+                                                 .Left()
+                                                 .Layer( 4 )
+                                                 .Position( 1 )
+                                                 .Caption( _( "PCB Library" ) )
+                                                 .MinSize( FromDIP( 250 ), FromDIP( 80 ) )
+                                                 .BestSize( FromDIP( 250 ), FromDIP( 520 ) ) );
+
+    // The library tree and this panel share the left column: the panel, with five parts to show, gets most of it
+    m_auimgr.GetPane( m_treePane ).dock_proportion = 100;
+    m_auimgr.GetPane( m_pcbLibraryPanel ).dock_proportion = 220;
     m_auimgr.AddPane( m_propertiesPanel, EDA_PANE()
                                                  .Name( PropertiesPaneName() )
                                                  .Direction( wxAUI_DOCK_RIGHT )
@@ -575,6 +591,19 @@ void FOOTPRINT_EDIT_FRAME::ToggleLayersManager()
 bool FOOTPRINT_EDIT_FRAME::IsLibraryTreeShown() const
 {
     return const_cast<wxAuiManager&>( m_auimgr ).GetPane( m_treePane ).IsShown();
+}
+
+
+void FOOTPRINT_EDIT_FRAME::TogglePcbLibraryPanel()
+{
+    m_auimgr.GetPane( m_pcbLibraryPanel ).Show( !IsPcbLibraryPanelShown() );
+    m_auimgr.Update();
+}
+
+
+bool FOOTPRINT_EDIT_FRAME::IsPcbLibraryPanelShown() const
+{
+    return m_pcbLibraryPanel && const_cast<wxAuiManager&>( m_auimgr ).GetPane( m_pcbLibraryPanel ).IsShown();
 }
 
 
@@ -2145,6 +2174,10 @@ void FOOTPRINT_EDIT_FRAME::SyncLibraryTree( [[maybe_unused]] bool aProgress )
         }
     }
 
+    // The footprints the library holds may have changed
+    if( m_pcbLibraryPanel )
+        m_pcbLibraryPanel->ReloadLibrary();
+
     wxLogTrace( wxT( "KICAD_TABS_DBG" ), wxT( "FOOTPRINT_EDIT_FRAME::SyncLibraryTree exit" ) );
 }
 
@@ -2317,6 +2350,8 @@ void FOOTPRINT_EDIT_FRAME::setupUIConditions()
 
     mgr->SetConditions( PCB_ACTIONS::saveFpToBoard,      ENABLE( boardFootprintExistsCond ) );
     mgr->SetConditions( PCB_ACTIONS::loadFpFromBoard,    ENABLE( pcbFrameExistsCond ) );
+    mgr->SetConditions( PCB_ACTIONS::updatePcbFromCurrentFootprint, ENABLE( pcbFrameExistsCond ) );
+    mgr->SetConditions( PCB_ACTIONS::updatePcbFromAllFootprints,    ENABLE( pcbFrameExistsCond ) );
 
     mgr->SetConditions( ACTIONS::undo,                   ENABLE( cond.UndoAvailable() ) );
     mgr->SetConditions( ACTIONS::redo,                   ENABLE( cond.RedoAvailable() ) );
@@ -2382,6 +2417,11 @@ void FOOTPRINT_EDIT_FRAME::setupUIConditions()
                 return m_auimgr.GetPane( "LayersManager" ).IsShown();
             };
 
+    auto pcbLibraryPanelCond = [this]( const SELECTION& )
+    {
+        return IsPcbLibraryPanelShown();
+    };
+
     auto layerTabBarCond =
             [this] ( const SELECTION& )
             {
@@ -2404,6 +2444,7 @@ void FOOTPRINT_EDIT_FRAME::setupUIConditions()
     mgr->SetConditions( ACTIONS::toggleBoundingBoxes,       CHECK( cond.BoundingBoxes() ) );
 
     mgr->SetConditions( ACTIONS::showLibraryTree,           CHECK( libraryTreeCond ) );
+    mgr->SetConditions( PCB_ACTIONS::showPcbLibraryPanel, CHECK( pcbLibraryPanelCond ) );
     mgr->SetConditions( PCB_ACTIONS::showLayersManager,     CHECK( layerManagerCond ) );
     mgr->SetConditions( PCB_ACTIONS::showLayerTabBar,       CHECK( layerTabBarCond ) );
     mgr->SetConditions( PCB_ACTIONS::toggleHeadsUp, CHECK( headsUpCond ) );
@@ -2415,6 +2456,7 @@ void FOOTPRINT_EDIT_FRAME::setupUIConditions()
 
     mgr->SetConditions( PCB_ACTIONS::footprintProperties,   ENABLE( footprintSelectedInTreeCond || haveFootprintCond ) );
     mgr->SetConditions( PCB_ACTIONS::padTable,              ENABLE( haveFootprintCond ) );
+    mgr->SetConditions( PCB_ACTIONS::manage3DBodies, ENABLE( haveFootprintCond ) );
     mgr->SetConditions( PCB_ACTIONS::editTextAndGraphics,   ENABLE( haveFootprintCond ) );
     mgr->SetConditions( PCB_ACTIONS::checkFootprint,        ENABLE( haveFootprintCond ) );
     mgr->SetConditions( PCB_ACTIONS::repairFootprint,       ENABLE( haveFootprintCond ) );

@@ -507,6 +507,7 @@ set( PCBNEW_CLASS_SRCS
     net_chain_bridging.cpp
     menubar_footprint_editor.cpp
     interaction/pcb_context_menu.cpp
+    interaction/footprint_menus.cpp
     interaction/pcb_menus.cpp
     menubar_pcb_editor.cpp
     padstack.cpp
@@ -614,6 +615,7 @@ set( PCBNEW_CLASS_SRCS
     widgets/appearance_controls_base.cpp
     widgets/pcb_layer_tab_bar.cpp
     widgets/pcb_layer_tab_bar_model.cpp
+    widgets/pcb_library_model.cpp
     widgets/pcb_drc_run_box.cpp
     widgets/pcb_heads_up.cpp
     widgets/pcb_heads_up_model.cpp
@@ -625,6 +627,7 @@ set( PCBNEW_CLASS_SRCS
     widgets/pcb_messages_source.cpp
     widgets/panel_constraints_base.cpp
     widgets/panel_footprint_chooser.cpp
+    widgets/panel_pcb_library.cpp
     widgets/panel_selection_filter.cpp
     widgets/panel_selection_filter_base.cpp
     widgets/pcb_design_block_pane.cpp
