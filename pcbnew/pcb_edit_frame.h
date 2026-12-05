@@ -72,6 +72,7 @@ class PANEL_CONSTRAINTS;
 class MESSAGES_PANE;
 class PCB_MESSAGES_SOURCE;
 class WX_INFOBAR;
+class PCB_DOCUMENT_HOST;
 
 class KICAD_API_SERVER;
 class API_HANDLER_PCB;
@@ -326,6 +327,15 @@ public:
      * to update auxiliary information.
      */
     void OnModify() override;
+
+    /// The text of the board's document tab: the board's file name.
+    wxString GetBoardTabTitle() const;
+
+    /// The strip of document tabs over the editor's center.
+    PCB_DOCUMENT_HOST* GetDocumentHost() const { return m_documentHost; }
+
+    /// Show the board's tab first, whatever document was active, then note the tool as the base does.
+    void PushTool( const TOOL_EVENT& aEvent ) override;
 
     /**
      * Keep the selection and view in step with generated tables rebuilt outside a commit.
@@ -911,6 +921,15 @@ public:
     void UpdateProperties() override;
 
 private:
+    /// Raise the bars overlaid on the canvas once its drawing window exists, which is created above them.
+    void onIdleRaiseOverlays( wxIdleEvent& aEvent );
+
+    /// Ctrl+Tab and Ctrl+F4 step through and close the document tabs.
+    void onDocumentTabKey( wxKeyEvent& aEvent );
+
+    /// The center of the editor: the document tabs and the active document's content.
+    PCB_DOCUMENT_HOST* m_documentHost = nullptr;
+
     /// Recompile the design rules, reporting a parse error in the infobar.
     void recompileDesignRules();
 

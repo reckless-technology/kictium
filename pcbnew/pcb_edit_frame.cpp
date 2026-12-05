@@ -43,6 +43,8 @@
 #include <pgm_base.h>
 #include <executable_names.h>
 #include <pcb_edit_frame.h>
+#include <widgets/pcb_document.h>
+#include <widgets/pcb_document_host.h>
 #include <3d_viewer/eda_3d_viewer_frame.h>
 #include <api/api_handler_common.h>
 #include <api/api_handler_libraries.h>
@@ -222,6 +224,52 @@ BEGIN_EVENT_TABLE( PCB_EDIT_FRAME, PCB_BASE_FRAME )
 END_EVENT_TABLE()
 
 
+namespace
+{
+/// The board: the first and, for now, only document of the PCB editor, shown as the 2D canvas.
+class PCB_BOARD_DOCUMENT : public PCB_DOCUMENT
+{
+public:
+    static const wxString KEY;
+
+    explicit PCB_BOARD_DOCUMENT( PCB_EDIT_FRAME* aFrame ) :
+            m_frame( aFrame )
+    {
+    }
+
+    wxString  GetKey() const override { return KEY; }
+    wxString  GetTitle() const override { return m_frame->GetBoardTabTitle(); }
+    bool      IsModified() const override { return m_frame->IsContentModified(); }
+    wxWindow* GetWindow() override { return m_frame->GetCanvas(); }
+    bool      UsesBoardUndo() const override { return true; }
+
+    void OnDeactivate() override
+    {
+        // Leaving the board ends the command in progress, so no tool ever runs against a hidden canvas
+        m_frame->GetToolManager()->RunAction( ACTIONS::cancelInteractive );
+    }
+
+    bool RequestClose() override
+    {
+        // Closing the board closes the editor, which asks about unsaved changes and then destroys this document with
+        // the host, so the tab itself stays until then
+        m_frame->CallAfter(
+                [frame = m_frame]()
+                {
+                    frame->Close();
+                } );
+
+        return false;
+    }
+
+private:
+    PCB_EDIT_FRAME* m_frame;
+};
+
+const wxString PCB_BOARD_DOCUMENT::KEY = wxS( "board" );
+} // namespace
+
+
 PCB_EDIT_FRAME::PCB_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
         PCB_BASE_EDIT_FRAME( aKiway, aParent, FRAME_PCB_EDITOR, _( "PCB Editor" ), wxDefaultPosition, wxDefaultSize,
                              KICAD_DEFAULT_DRAWFRAME_STYLE, PCB_EDIT_FRAME_NAME ),
@@ -333,6 +381,11 @@ PCB_EDIT_FRAME::PCB_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
 
     m_auimgr.SetManagedWindow( this );
 
+    // The center: the strip of document tabs over the content of the active document, the board first. The host takes
+    // the canvas (once; it is only shown and hidden afterwards), and the infobars are made over it after that.
+    m_documentHost = new PCB_DOCUMENT_HOST( this );
+    m_documentHost->AddDocument( std::make_unique<PCB_BOARD_DOCUMENT>( this ) );
+
     CreateInfoBar();
 
     // Secondary infobar stacked above the main one.  Load-time notices (such as
@@ -412,9 +465,14 @@ PCB_EDIT_FRAME::PCB_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
                                                  .FloatingSize( wxSize( 300, 200 ) )
                                                  .CloseButton( true ) );
 
-    // Center
-    m_auimgr.AddPane( GetCanvas(), EDA_PANE().Canvas().Name( wxS( "DrawFrame" ) )
-                      .Center() );
+    // The canvas's drawing window is made at its first frame and lies above what was overlaid on it before then
+    Bind( wxEVT_IDLE, &PCB_EDIT_FRAME::onIdleRaiseOverlays, this );
+
+    // GTK rejects WXK_TAB as a menu accelerator, so Ctrl+Tab is taken from the key stream. Bound after the panel
+    // focus handler, so it runs first and can take the keys it needs ahead of it.
+    Bind( wxEVT_CHAR_HOOK, &PCB_EDIT_FRAME::onDocumentTabKey, this );
+
+    m_auimgr.AddPane( m_documentHost, EDA_PANE().Canvas().Name( wxS( "DrawFrame" ) ).Center() );
 
     m_auimgr.AddPane( m_netInspectorPanel, EDA_PANE().Name( NetInspectorPanelName() )
                       .Bottom()
@@ -843,6 +901,10 @@ void PCB_EDIT_FRAME::OnCrossProbeFlashTimer( wxTimerEvent& aEvent [[maybe_unused
 
 PCB_EDIT_FRAME::~PCB_EDIT_FRAME()
 {
+    // The canvas belongs to the frame: hand it back before the host is torn down with its parent
+    if( m_documentHost && GetCanvas() )
+        m_documentHost->ReleaseWindow( GetCanvas(), this );
+
     // Always ensure that we are unregistered even in a close without graceful doCloseWindow()
     if( GetBoard() )
         Kiway().LocalHistory().UnregisterSaver( GetBoard() );
@@ -1258,6 +1320,19 @@ void PCB_EDIT_FRAME::setupUIConditions()
     ACTION_MANAGER*       mgr = m_toolManager->GetActionManager();
     PCB_EDITOR_CONDITIONS cond( this );
 
+    // Undo and Redo act on the board: they are off while a document with edits of its own is shown
+    auto boardIsShown = [this]()
+    {
+        const PCB_DOCUMENT* document = m_documentHost ? m_documentHost->GetActiveDocument() : nullptr;
+
+        return !document || document->UsesBoardUndo();
+    };
+
+    auto boardShownCond = [boardIsShown]( const SELECTION& )
+    {
+        return boardIsShown();
+    };
+
     auto undoCond =
             [ this ] (const SELECTION& aSel [[maybe_unused]] )
             {
@@ -1303,8 +1378,10 @@ void PCB_EDIT_FRAME::setupUIConditions()
 // clang-format off
 
     mgr->SetConditions( ACTIONS::save,         ENABLE( SELECTION_CONDITIONS::ShowAlways ) );
-    mgr->SetConditions( ACTIONS::undo,         ENABLE( undoCond ) );
-    mgr->SetConditions( ACTIONS::redo,         ENABLE( cond.RedoAvailable() ) );
+    mgr->SetConditions( ACTIONS::undo,         ENABLE( SELECTION_CONDITION( undoCond )
+                                                       && SELECTION_CONDITION( boardShownCond ) ) );
+    mgr->SetConditions( ACTIONS::redo,         ENABLE( cond.RedoAvailable()
+                                                       && SELECTION_CONDITION( boardShownCond ) ) );
 
     mgr->SetConditions( ACTIONS::toggleGrid,          CHECK( cond.GridVisible() ) );
     mgr->SetConditions( ACTIONS::toggleGridOverrides, CHECK( cond.GridOverrides() ) );
@@ -2773,6 +2850,92 @@ void PCB_EDIT_FRAME::UpdateTitle()
     title += wxT( " \u2014 " ) + _( "PCB Editor" );
 
     SetTitle( title );
+
+    if( m_documentHost )
+        m_documentHost->RefreshDocument( PCB_BOARD_DOCUMENT::KEY );
+}
+
+
+wxString PCB_EDIT_FRAME::GetBoardTabTitle() const
+{
+    wxString name = GetBoard()->GetFileName();
+
+    if( !name.IsEmpty() )
+        name = wxFileName( name ).GetFullName();
+
+    return name.IsEmpty() ? _( "[Unsaved]" ) : name;
+}
+
+
+void PCB_EDIT_FRAME::PushTool( const TOOL_EVENT& aEvent )
+{
+    // A command always runs against the board, so the board's tab is shown first
+    if( m_documentHost )
+        m_documentHost->RaiseDocument( PCB_BOARD_DOCUMENT::KEY );
+
+    PCB_BASE_EDIT_FRAME::PushTool( aEvent );
+}
+
+
+void PCB_EDIT_FRAME::onIdleRaiseOverlays( wxIdleEvent& aEvent )
+{
+    aEvent.Skip();
+
+    KIGFX::GAL* gal = GetCanvas() ? GetCanvas()->GetGAL() : nullptr;
+
+    if( !gal || !gal->IsInitialized() )
+        return;
+
+    // A bar shown before the drawing window existed is under it now (the old-format bar of a board opened while the
+    // editor starts in the project manager), and raising it is not enough: it has to be mapped again. One shown later
+    // raises itself.
+    for( wxWindow* child : GetCanvas()->GetChildren() )
+    {
+        if( dynamic_cast<WX_INFOBAR*>( child ) && child->IsShown() )
+        {
+            child->Hide();
+            child->Show();
+            child->Raise();
+        }
+    }
+
+    Unbind( wxEVT_IDLE, &PCB_EDIT_FRAME::onIdleRaiseOverlays, this );
+}
+
+
+void PCB_EDIT_FRAME::onDocumentTabKey( wxKeyEvent& aEvent )
+{
+    const int  keyCode = aEvent.GetKeyCode();
+    const bool isControlOnly = aEvent.ControlDown() && !aEvent.AltDown() && !aEvent.MetaDown();
+
+    if( !m_documentHost || !isControlOnly || ( keyCode != WXK_TAB && keyCode != WXK_F4 ) )
+    {
+        aEvent.Skip();
+        return;
+    }
+
+    if( keyCode == WXK_F4 )
+    {
+        m_documentHost->CloseActiveDocument();
+        return;
+    }
+
+    // The Appearance panel uses Ctrl+Tab to cycle its presets while it has the focus
+    if( m_appearancePanel )
+    {
+        for( wxWindow* focus = wxWindow::FindFocus(); focus; focus = focus->GetParent() )
+        {
+            if( focus == m_appearancePanel )
+            {
+                aEvent.Skip();
+                return;
+            }
+        }
+    }
+
+    m_documentHost->AdvanceDocument( !aEvent.ShiftDown() );
+
+    // Not skipped, so the default focus traversal on Tab does not also run
 }
 
 

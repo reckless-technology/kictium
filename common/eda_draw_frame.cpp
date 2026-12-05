@@ -1494,7 +1494,10 @@ void EDA_DRAW_FRAME::onPanelFocusKey( wxKeyEvent& aEvent )
     // DispatchWxEvent() lets a key through that no action takes and one typed into an editable control.
     const int keyCode = aEvent.GetKeyCode();
 
-    if( focused != GetCanvas() && keyCode >= WXK_F1 && keyCode <= WXK_F24 && m_toolDispatcher )
+    // The tools only act on a canvas the person can see: with another document's content shown instead, the key keeps
+    // its menu meaning
+    if( focused != GetCanvas() && keyCode >= WXK_F1 && keyCode <= WXK_F24 && m_toolDispatcher && GetCanvas()
+        && GetCanvas()->IsShownOnScreen() )
     {
         m_toolDispatcher->DispatchWxEvent( aEvent );
         return;

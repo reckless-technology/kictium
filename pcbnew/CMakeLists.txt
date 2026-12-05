@@ -622,6 +622,7 @@ set( PCBNEW_CLASS_SRCS
     widgets/pcb_layer_tab_bar.cpp
     widgets/pcb_layer_tab_bar_model.cpp
     widgets/pcb_library_model.cpp
+    widgets/pcb_document_host.cpp
     widgets/pcb_drc_run_box.cpp
     widgets/pcb_heads_up.cpp
     widgets/pcb_heads_up_model.cpp
