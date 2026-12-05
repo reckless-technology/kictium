@@ -407,7 +407,7 @@ protected:
     std::unique_ptr<PCB_HEADS_UP>        m_hoverBox; ///< Board Insight's hover mode: a second display, at the cursor
     wxTimer                              m_hoverTimer;
     std::optional<wxPoint>               m_hoverRestPointer; ///< where the canvas last saw the pointer move, if it has
-    bool                                   m_isHoverLearningPointer = true; ///< the next motion only learns the pointer
+    bool                                 m_isHoverLearningPointer = true; ///< the next motion only learns the pointer
     std::unique_ptr<PCB_DRC_RUN_BOX>       m_drcRunBox;
     std::unique_ptr<DRC_VIOLATION_OVERLAY> m_drcOverlay;
     std::optional<HEADS_UP_ROUTE>        m_headsUpRoute;
