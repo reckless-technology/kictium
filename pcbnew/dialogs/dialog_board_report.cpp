@@ -45,7 +45,7 @@ DIALOG_BOARD_REPORT::DIALOG_BOARD_REPORT( PCB_EDIT_FRAME* aFrame ) :
     for( BOARD_REPORT_ITEM item : AllBoardReportItems() )
         names.Add( BoardReportItemName( item ) );
 
-    m_checklist = new wxCheckListBox( this, wxID_ANY, wxDefaultPosition, wxSize( 360, 190 ), names );
+    m_checklist = new wxCheckListBox( this, wxID_ANY, wxDefaultPosition, wxSize( 360, 290 ), names );
     top->Add( m_checklist, 1, wxEXPAND | wxALL, 10 );
 
     wxBoxSizer* allRow = new wxBoxSizer( wxHORIZONTAL );

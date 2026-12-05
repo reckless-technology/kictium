@@ -25,6 +25,7 @@ include_directories(
 
 set( PCBNEW_DIALOGS
     dialogs/default_font_choices.cpp
+    dialogs/dialog_cartesian_grid_editor.cpp
     dialogs/dialog_constraint_value.cpp
     dialogs/dialog_constraint_value_base.cpp
     dialogs/dialog_constraint_list.cpp
@@ -458,6 +459,7 @@ set( PCBNEW_CLASS_SRCS
     tools/pcb_board_shape.cpp
     tools/pcb_planning_mode.cpp
     tools/pcb_grid_menu.cpp
+    tools/pcb_snap_grid.cpp
     tools/pcb_jump_targets.cpp
     tools/pcb_select_scopes.cpp
     tools/pcb_move_modes.cpp
@@ -505,6 +507,12 @@ set( PCBNEW_CLASS_SRCS
     net_chain_bridging.cpp
     menubar_footprint_editor.cpp
     interaction/pcb_context_menu.cpp
+    interaction/footprint_menus.cpp
+    ipc_land_pattern/ipc_footprint_builder.cpp
+    ipc_land_pattern/ipc_land_pattern.cpp
+    ipc_land_pattern/ipc_package_diagram.cpp
+    ipc_land_pattern/ipc_wizard_model.cpp
+    dialogs/dialog_ipc_footprint_wizard.cpp
     interaction/pcb_menus.cpp
     menubar_pcb_editor.cpp
     padstack.cpp
@@ -558,6 +566,7 @@ set( PCBNEW_CLASS_SRCS
     tools/board_inspection_tool.cpp
     tools/board_measure_tool.cpp
     tools/pcb_board_report.cpp
+    tools/pcb_netlist_status.cpp
     tools/pcb_measure_model.cpp
     tools/live_highlight.cpp
     tools/live_highlight_ramp.cpp
@@ -611,6 +620,7 @@ set( PCBNEW_CLASS_SRCS
     widgets/appearance_controls_base.cpp
     widgets/pcb_layer_tab_bar.cpp
     widgets/pcb_layer_tab_bar_model.cpp
+    widgets/pcb_library_model.cpp
     widgets/pcb_drc_run_box.cpp
     widgets/pcb_heads_up.cpp
     widgets/pcb_heads_up_model.cpp
@@ -622,6 +632,7 @@ set( PCBNEW_CLASS_SRCS
     widgets/pcb_messages_source.cpp
     widgets/panel_constraints_base.cpp
     widgets/panel_footprint_chooser.cpp
+    widgets/panel_pcb_library.cpp
     widgets/panel_selection_filter.cpp
     widgets/panel_selection_filter_base.cpp
     widgets/pcb_design_block_pane.cpp

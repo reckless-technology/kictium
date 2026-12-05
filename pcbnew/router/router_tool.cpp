@@ -62,6 +62,7 @@ using namespace std::placeholders;
 #include <pcb_base_edit_frame.h>
 #include <tools/pcb_axis_alignment.h>
 #include <tools/pcb_move_modes.h>
+#include <widgets/pcb_snap_toggles.h>
 #include <memory>
 #include <unordered_set>
 #include <connectivity/connectivity_data.h>
@@ -755,6 +756,27 @@ bool ROUTER_TOOL::Init()
     menu.AddItem( PCB_ACTIONS::routerUndoLastSegment, SELECTION_CONDITIONS::ShowAlways );
     menu.AddItem( PCB_ACTIONS::routerContinueFromEnd, hasOtherEnd );
     menu.AddItem( PCB_ACTIONS::routerAttemptFinish,   hasOtherEnd );
+
+    auto routingCond = [this]( const SELECTION& )
+    {
+        return m_router->RoutingInProgress();
+    };
+
+    auto pairRoutingCond = [this]( const SELECTION& )
+    {
+        return m_router->RoutingInProgress() && m_router->Mode() == PNS::PNS_MODE_ROUTE_DIFF_PAIR;
+    };
+
+    menu.AddCheckItem( PCB_ACTIONS::routerToggleSubnetSwapping, routingCond );
+    menu.AddItem( PCB_ACTIONS::routerSwapTargetSubnet, routingCond );
+    menu.AddItem( PCB_ACTIONS::routerCycleDiffPairGap, pairRoutingCond );
+    menu.AddItem( PCB_ACTIONS::routerCycleDiffPairSizes, pairRoutingCond );
+
+    mgr->SetConditions( PCB_ACTIONS::routerToggleSubnetSwapping, ACTION_CONDITIONS().Check(
+                                                                         [this]( const SELECTION& )
+                                                                         {
+                                                                             return m_router->IsSubnetSwappingEnabled();
+                                                                         } ) );
     menu.AddItem( PCB_ACTIONS::routerAutorouteSelected, notRoutingCond
                                                             && SELECTION_CONDITIONS::NotEmpty );
     menu.AddItem( PCB_ACTIONS::routerOptimizeSelected, notRoutingCond
@@ -2386,6 +2408,69 @@ int ROUTER_TOOL::CycleGlossEffort( const TOOL_EVENT& aEvent [[maybe_unused]] )
 }
 
 
+int ROUTER_TOOL::ToggleSubnetSwapping( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    // Idle, the key clears the highlight, and the router is on the tool stack with no route running too
+    if( !m_router->RoutingInProgress() )
+    {
+        m_toolMgr->RunAction( PCB_ACTIONS::clearHighlight );
+        return 0;
+    }
+
+    m_router->SetSubnetSwappingEnabled( !m_router->IsSubnetSwappingEnabled() );
+
+    // Turning it off brings the nearest item back as the target
+    updateEndItem( aEvent );
+    m_router->Move( m_endSnapPoint, m_endItem );
+    UpdateMessagePanel();
+
+    return 0;
+}
+
+
+int ROUTER_TOOL::SwapTargetSubnet( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    if( !m_router->RoutingInProgress() )
+        return 0;
+
+    // With swapping off the target stays the nearest item
+    if( !m_router->SwapTargetSubnet() )
+        return 0;
+
+    // The leading ratsnest line and an attempt to finish follow the new target
+    updateEndItem( aEvent );
+    m_router->Move( m_endSnapPoint, m_endItem );
+    UpdateMessagePanel();
+
+    return 0;
+}
+
+
+int ROUTER_TOOL::CycleDiffPairGap( const TOOL_EVENT& aEvent )
+{
+    if( !m_router->RoutingInProgress() || m_router->Mode() != PNS::ROUTER_MODE::PNS_MODE_ROUTE_DIFF_PAIR )
+        return 0;
+
+    // The change of sizes is this tool's own handler, run here: the action would queue behind this one
+    if( board()->GetDesignSettings().CycleDiffPairGap() )
+        onTrackViaSizeChanged( aEvent );
+
+    return 0;
+}
+
+
+int ROUTER_TOOL::CycleDiffPairSizes( const TOOL_EVENT& aEvent )
+{
+    if( !m_router->RoutingInProgress() || m_router->Mode() != PNS::ROUTER_MODE::PNS_MODE_ROUTE_DIFF_PAIR )
+        return 0;
+
+    board()->GetDesignSettings().CycleDiffPairDimensions();
+    onTrackViaSizeChanged( aEvent );
+
+    return 0;
+}
+
+
 int ROUTER_TOOL::ShowTrackWidthMenu( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
     showTrackViaSizePopup( static_cast<int>( TRACK_WIDTH_MENU::PART::TRACK_WIDTHS ) );
@@ -3453,6 +3538,26 @@ int ROUTER_TOOL::InlineDrag( const TOOL_EVENT& aEvent )
     std::vector<PNS::ITEM*>             leaderSegments;
     bool                                singleFootprintDrag = false;
 
+    // A part rotated or flipped in the move that handed over is turned the same here, before the router reads the
+    // board. It is put back as it was when this drag does not commit, and the undo step keeps how it was picked up.
+    BOARD_COMMIT                                     turnedFootprints( frame() );
+    std::map<FOOTPRINT*, std::unique_ptr<FOOTPRINT>> turnedOriginals;
+
+    if( handOver )
+    {
+        for( const MOVE_HAND_OVER_POSE& pose : handOver->poses )
+        {
+            if( !footprints.count( pose.footprint ) )
+                continue;
+
+            turnedFootprints.Modify( pose.footprint );
+            turnedOriginals[pose.footprint].reset( static_cast<FOOTPRINT*>( pose.footprint->Clone() ) );
+            ApplyMoveHandOverPose( pose );
+            connectivityData->Update( pose.footprint );
+            view()->Update( pose.footprint );
+        }
+    }
+
     // The PNS world may be stale if the board has been modified since the last sync (e.g. by
     // a Move operation). Sync it now so that FindItemByParent and joint lookups work correctly.
     m_router->SyncWorld();
@@ -3469,6 +3574,19 @@ int ROUTER_TOOL::InlineDrag( const TOOL_EVENT& aEvent )
 
         if( !hasSolid )
             carriedFootprints.push_back( footprint );
+    }
+
+    // The router's own commit keeps the undo image of the footprints it moves; the others are kept here
+    {
+        std::map<FOOTPRINT*, std::unique_ptr<FOOTPRINT>> routerImages;
+
+        for( auto& [footprint, image] : turnedOriginals )
+        {
+            if( std::find( carriedFootprints.begin(), carriedFootprints.end(), footprint ) == carriedFootprints.end() )
+                routerImages[footprint] = std::move( image );
+        }
+
+        m_iface->SetFootprintUndoImages( std::move( routerImages ) );
     }
 
     // Snapping uses ViewGetLOD(), which uses the layerVisibilityCache.  Make sure it's up-to-date.
@@ -3653,6 +3771,8 @@ int ROUTER_TOOL::InlineDrag( const TOOL_EVENT& aEvent )
     if( !dragStarted )
     {
         m_iface->SetIndependentPads( {} );
+        m_iface->SetFootprintUndoImages( {} );
+        turnedFootprints.Revert();
 
         if( blockDrag )
             frame()->ShowInfoBarMsg( _( "Nothing in the selection can be dragged." ) );
@@ -3721,22 +3841,25 @@ int ROUTER_TOOL::InlineDrag( const TOOL_EVENT& aEvent )
     // Axes (Ctrl+E) apply to the move this drag is carrying on
     std::unique_ptr<AXIS_ALIGNMENT_TRACKER> axisAlignment;
 
+    const auto startAxisAlignment = [&]()
+    {
+        std::unordered_set<const BOARD_ITEM*> moving;
+
+        for( FOOTPRINT* footprint : footprints )
+        {
+            moving.insert( footprint );
+
+            for( PAD* pad : footprint->Pads() )
+                moving.insert( pad );
+        }
+
+        axisAlignment = std::make_unique<AXIS_ALIGNMENT_TRACKER>( dragFrame, view(), *board(), moving );
+    };
+
     if( handOver )
     {
         if( dragFrame->IsAxisAlignmentOn() )
-        {
-            std::unordered_set<const BOARD_ITEM*> moving;
-
-            for( FOOTPRINT* footprint : footprints )
-            {
-                moving.insert( footprint );
-
-                for( PAD* pad : footprint->Pads() )
-                    moving.insert( pad );
-            }
-
-            axisAlignment = std::make_unique<AXIS_ALIGNMENT_TRACKER>( dragFrame, view(), *board(), moving );
-        }
+            startAxisAlignment();
 
         // The move's picture first, before the mouse moves
         m_toolMgr->PostAction( ACTIONS::refreshPreview );
@@ -3898,6 +4021,33 @@ int ROUTER_TOOL::InlineDrag( const TOOL_EVENT& aEvent )
             isHandedBack = true;
             break;
         }
+        else if( handOver && evt->IsAction( &PCB_ACTIONS::snapOptionsWhileDragging ) )
+        {
+            // Ctrl+E as in the move: a small panel of snap toggles, modal, so the part waits for the mouse until Esc
+            SNAP_TOGGLE_SETTINGS toggles;
+            toggles.m_isGridSnapping = getView()->GetGAL()->GetGridSnapping();
+            toggles.m_magnetic = *dragFrame->GetMagneticItemsSettings();
+            toggles.m_isAxisAlignment = dragFrame->IsAxisAlignmentOn();
+
+            const SNAP_TOGGLE_SETTINGS opened = toggles;
+
+            ShowSnapTogglePanel( dragFrame, toggles );
+
+            *dragFrame->GetMagneticItemsSettings() = toggles.m_magnetic;
+            dragFrame->SetAxisAlignmentOn( toggles.m_isAxisAlignment );
+
+            if( !toggles.m_isAxisAlignment && axisAlignment )
+                axisAlignment->Clear();
+            else if( toggles.m_isAxisAlignment && !axisAlignment )
+                startAxisAlignment();
+
+            if( toggles.m_isGridSnapping != opened.m_isGridSnapping )
+            {
+                dragFrame->GetGalDisplayOptions().m_gridSnapping =
+                        toggles.m_isGridSnapping ? KIGFX::GRID_SNAPPING::ALWAYS : KIGFX::GRID_SNAPPING::NEVER;
+                dragFrame->GetGalDisplayOptions().NotifyChanged();
+            }
+        }
         else if( evt->IsUndoRedo() )
         {
             // We're in an UndoRedoBlock.  If we get here, something's broken.
@@ -3961,6 +4111,7 @@ int ROUTER_TOOL::InlineDrag( const TOOL_EVENT& aEvent )
         view()->Hide( pad, false );
 
     m_iface->SetIndependentPads( {} );
+    m_iface->SetFootprintUndoImages( {} );
 
     // Clear temporary COURTYARD_CONFLICT flag and ensure the conflict shadow is cleared
     courtyardClearanceDRC.ClearConflicts( getView() );
@@ -3968,19 +4119,35 @@ int ROUTER_TOOL::InlineDrag( const TOOL_EVENT& aEvent )
     if( m_router->RoutingInProgress() )
         m_router->StopRouting();
 
-    if( committed && !carriedFootprints.empty() && m_endSnapPoint != p )
+    // Turned for this drag and not committed (Esc, or handed back): the parts are as they were picked up
+    if( !committed )
+        turnedFootprints.Revert();
+
+    if( committed && !carriedFootprints.empty() )
     {
         BOARD_COMMIT commit( frame() );
         VECTOR2I     offset = m_endSnapPoint - p;
 
         for( FOOTPRINT* footprint : carriedFootprints )
         {
-            commit.Modify( footprint );
-            footprint->Move( offset );
+            auto original = turnedOriginals.find( footprint );
+
+            if( original != turnedOriginals.end() && original->second )
+            {
+                // Turned before it was moved: it undoes to how it was picked up
+                footprint->Move( offset );
+                commit.Modified( footprint, original->second.release() );
+            }
+            else if( offset != VECTOR2I() )
+            {
+                commit.Modify( footprint );
+                footprint->Move( offset );
+            }
         }
 
         // Appending keeps the whole drag in one undo step
-        commit.Push( _( "Drag" ), APPEND_UNDO );
+        if( !commit.Empty() )
+            commit.Push( _( "Drag" ), APPEND_UNDO );
     }
 
     if( itemsToDrag.Size() && hasMultidragCancelled )
@@ -4023,6 +4190,7 @@ int ROUTER_TOOL::InlineDrag( const TOOL_EVENT& aEvent )
             MOVE_HAND_OVER handBack;
             handBack.offset = m_endSnapPoint - p;
             handBack.isComponentMove = handOver->isComponentMove;
+            handBack.poses = handOver->poses;
 
             dragFrame->SetMoveHandOver( handBack );
             m_toolMgr->PostAction( PCB_ACTIONS::move );
@@ -4183,9 +4351,15 @@ void ROUTER_TOOL::updateHeadsUpRoute()
 
     const BOARD_DESIGN_SETTINGS& bds = board()->GetDesignSettings();
 
+    const bool isDiffPair = m_router->Mode() == PNS::ROUTER_MODE::PNS_MODE_ROUTE_DIFF_PAIR;
+
+    // A pair's width and gap come from its own sizes: the net class, the list or the custom pair
+    const HEADS_UP_WIDTH_SOURCE widthSource =
+            isDiffPair ? HeadsUpWidthSource( bds.UseCustomDiffPairDimensions(), bds.UseNetClassDiffPair() )
+                       : HeadsUpWidthSource( bds.UseCustomTrackViaSize(), bds.UseNetClassTrack() );
+
     frame()->SetHeadsUpRoute( HeadsUpRouteFromRouter(
-            m_router->Settings(), sizes, m_router->Mode() == PNS::ROUTER_MODE::PNS_MODE_ROUTE_DIFF_PAIR,
-            HeadsUpWidthSource( bds.UseCustomTrackViaSize(), bds.UseNetClassTrack() ),
+            m_router->Settings(), sizes, isDiffPair, widthSource,
             HeadsUpWidthSource( bds.UseCustomTrackViaSize(), bds.UseNetClassVia() ),
             board()->GetLayerName( m_iface->GetBoardLayerFromPNSLayer( currentLayer ) ),
             board()->GetLayerName( m_iface->GetBoardLayerFromPNSLayer( otherLayer ) ), netName, m_measuredNetLength,
@@ -4359,6 +4533,10 @@ void ROUTER_TOOL::setTransitions()
     Go( &ROUTER_TOOL::ToggleLoopRemoval, PCB_ACTIONS::routerToggleLoopRemoval.MakeEvent() );
     Go( &ROUTER_TOOL::ToggleLengthGauge, PCB_ACTIONS::routerToggleLengthGauge.MakeEvent() );
     Go( &ROUTER_TOOL::CycleGlossEffort, PCB_ACTIONS::routerCycleGloss.MakeEvent() );
+    Go( &ROUTER_TOOL::ToggleSubnetSwapping, PCB_ACTIONS::routerToggleSubnetSwapping.MakeEvent() );
+    Go( &ROUTER_TOOL::SwapTargetSubnet, PCB_ACTIONS::routerSwapTargetSubnet.MakeEvent() );
+    Go( &ROUTER_TOOL::CycleDiffPairGap, PCB_ACTIONS::routerCycleDiffPairGap.MakeEvent() );
+    Go( &ROUTER_TOOL::CycleDiffPairSizes, PCB_ACTIONS::routerCycleDiffPairSizes.MakeEvent() );
     Go( &ROUTER_TOOL::ShowTrackWidthMenu, PCB_ACTIONS::routerShowTrackWidthMenu.MakeEvent() );
     Go( &ROUTER_TOOL::ShowViaSizeMenu, PCB_ACTIONS::routerShowViaSizeMenu.MakeEvent() );
     Go( &ROUTER_TOOL::InlineDrag,             PCB_ACTIONS::routerInlineDrag.MakeEvent() );

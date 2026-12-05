@@ -1384,6 +1384,7 @@ void DIFF_PAIR_PLACER::updateLeadingRatLine()
 {
     SHAPE_LINE_CHAIN ratLineN, ratLineP;
     TOPOLOGY topo( m_lastNode, m_router->GetInterface() );
+    topo.SetTargetRank( m_router->TargetSubnetRank() );
 
     if( topo.LeadingRatLine( &m_currentTrace.PLine(), ratLineP ) )
         m_router->GetInterface()->DisplayRatline( ratLineP, m_netP );

@@ -203,14 +203,19 @@ set( QA_PCBNEW_SRCS
     test_pcb_board_shape.cpp
     test_pcb_planning_mode.cpp
     test_pcb_grid_menu.cpp
+    test_pcb_snap_grid.cpp
     test_polygon_pours.cpp
     test_pcb_jump_targets.cpp
     test_pcb_move_modes.cpp
     test_pcb_axis_alignment.cpp
     test_pcb_move_placement.cpp
+    test_footprint_menu_tree.cpp
+    test_ipc_land_pattern.cpp
+    test_pcb_library_model.cpp
     test_pcb_menu_tree.cpp
     test_pcb_select_scopes.cpp
     test_pcb_measure.cpp
+    test_pcb_reports.cpp
     test_edit_options_search.cpp
     test_pcb_toolbar.cpp
     test_altium_views.cpp
@@ -245,6 +250,7 @@ set( QA_PCBNEW_SRCS
     drc/test_drc_online_check.cpp
     drc/test_drc_violation_record.cpp
     drc/test_drc_scoped_run.cpp
+    drc/test_drc_concurrent_engines.cpp
     drc/test_drc_kept_trees.cpp
     drc/test_drc_violation_overlay.cpp
     drc/test_drc_violation_text.cpp

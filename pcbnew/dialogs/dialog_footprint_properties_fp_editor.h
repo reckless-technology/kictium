@@ -41,7 +41,8 @@ enum class NOTEBOOK_PAGES
     PAGE_GENERAL = 0,
     PAGE_LAYERS = 1,
     PAGE_CLEARANCES = 2,
-    PAGE_3D_MODELS = 3
+    PAGE_PAD_CONNECTIONS = 3,
+    PAGE_3D_MODELS = 4 ///< after the Pad Connections page the form builder makes; the notebook has it before this one
 };
 
 class DIALOG_FOOTPRINT_PROPERTIES_FP_EDITOR : public DIALOG_FOOTPRINT_PROPERTIES_FP_EDITOR_BASE
@@ -51,6 +52,11 @@ public:
     ~DIALOG_FOOTPRINT_PROPERTIES_FP_EDITOR() override;
 
     bool Validate() override;
+
+    /// The page the next dialog opens on: the one the last was closed on, so a command that wants a page (Tools >
+    /// Manage 3D Bodies) sets it and puts the earlier one back.
+    static NOTEBOOK_PAGES GetNextPage() { return m_page; }
+    static void           SetNextPage( NOTEBOOK_PAGES aPage ) { m_page = aPage; }
 
     bool TransferDataToWindow() override;
     bool TransferDataFromWindow() override;

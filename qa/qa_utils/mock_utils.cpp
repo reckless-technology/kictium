@@ -19,9 +19,14 @@
 
 #include "qa_utils/mock_utils.h"
 
+#include <filesystem>
+#include <memory>
+#include <system_error>
+
 #include <wx/filename.h>
 #include <wx/utils.h>
 
+#include <qa_utils/file_utils.h>
 #include <qa_utils/wx_utils/unit_test_utils.h>
 
 
@@ -31,14 +36,29 @@ void KI_TEST::SetMockConfigDir()
     {
         wxString path( GetTestDataRootDir() );
         path += wxT( "/config/" );
-        wxSetEnv( wxT( "KICAD_CONFIG_HOME" ), path );
-        wxSetEnv( wxT( "KICAD_CONFIG_HOME_IS_QA" ), wxT( "1" ) );
 
-        if( wxFileName fn( path ); fn.DirExists() )
+        const std::filesystem::path committed = ToFsPath( path );
+        wxString                    configHome = path;
+
+        if( std::error_code error; std::filesystem::is_directory( committed, error ) )
         {
-            // Under normal circumstances, don't let QA test runs write back to the config dir
-            // to avoid churn.  Disable this if you want to update the QA schema.
+            // The suites read the committed settings but must never write them: a suite that saves a settings file
+            // would rewrite a tracked file.  Work on a copy that is removed when the process exits.
+            static std::unique_ptr<SCOPED_TEMP_DIR> s_configCopy;
+
+            s_configCopy = std::make_unique<SCOPED_TEMP_DIR>( wxT( "kicad_qa_config" ) );
+
+            const std::filesystem::path copy = s_configCopy->Path() / "config";
+            std::filesystem::copy( committed, copy, std::filesystem::copy_options::recursive, error );
+
+            if( !error )
+                configHome = ToWxPath( copy ) + wxT( "/" );
+
+            // Keep implicit migration writes out of the copy too, so each run starts from the same files
             wxSetEnv( wxT( "KICAD_INHIBIT_SETTINGS_WRITES" ), wxT( "1" ) );
         }
+
+        wxSetEnv( wxT( "KICAD_CONFIG_HOME" ), configHome );
+        wxSetEnv( wxT( "KICAD_CONFIG_HOME_IS_QA" ), wxT( "1" ) );
     }
 }

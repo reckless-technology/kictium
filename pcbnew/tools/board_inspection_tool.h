@@ -52,6 +52,9 @@ public:
     /// Board Information: the Board Report checklist and its report
     int ShowBoardReport( const TOOL_EVENT& aEvent );
 
+    /// Netlist Status: each net's routed length and what is left to route, in a report box
+    int ShowNetlistStatus( const TOOL_EVENT& aEvent );
+
     /// Highlight net belonging to the item under the cursor.
     int HighlightNet( const TOOL_EVENT& aEvent );
     int HighlightNetChain( const TOOL_EVENT& aEvent );

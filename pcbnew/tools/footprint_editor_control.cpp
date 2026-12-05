@@ -35,8 +35,12 @@
 #include <tool/library_editor_control.h>
 #include <tools/pcb_actions.h>
 #include <footprint_editor_settings.h>
+#include <dialogs/dialog_ipc_footprint_wizard.h>
+#include <ipc_land_pattern/ipc_footprint_builder.h>
 #include <eda_doc.h>
 #include <footprint_edit_frame.h>
+#include <pcb_edit_frame.h>
+#include <tool/actions.h>
 #include <generate_footprint_info.h>
 #include <pcbnew_settings.h>
 #include <pcbnew_id.h>
@@ -1093,6 +1097,131 @@ int FOOTPRINT_EDITOR_CONTROL::Properties( const TOOL_EVENT& aEvent )
 }
 
 
+int FOOTPRINT_EDITOR_CONTROL::Manage3DBodies( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    // The 3D Models tab holds the footprint's models and extruded bodies; the dialog remembers the page it closed on,
+    // so the one the user had is put back afterwards
+    NOTEBOOK_PAGES previousPage = DIALOG_FOOTPRINT_PROPERTIES_FP_EDITOR::GetNextPage();
+
+    DIALOG_FOOTPRINT_PROPERTIES_FP_EDITOR::SetNextPage( NOTEBOOK_PAGES::PAGE_3D_MODELS );
+    Properties( PCB_ACTIONS::footprintProperties.MakeEvent() );
+    DIALOG_FOOTPRINT_PROPERTIES_FP_EDITOR::SetNextPage( previousPage );
+
+    return 0;
+}
+
+
+int FOOTPRINT_EDITOR_CONTROL::IpcFootprintWizard( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    const LIB_ID   selected = m_frame->GetTargetFPID();
+    const wxString libraryName = selected.GetUniStringLibNickname();
+
+    DIALOG_IPC_FOOTPRINT_WIZARD wizard( m_frame );
+
+    if( wizard.ShowModal() != wxID_OK )
+        return 0;
+
+    const IPC7351::LAND_PATTERN& pattern = wizard.GetLandPattern();
+
+    if( !m_frame->BeginNewFootprint( libraryName ) )
+        return 0;
+
+    FOOTPRINT* newFootprint = m_frame->CreateNewFootprint( wxString::FromUTF8( pattern.m_name.c_str() ), libraryName );
+
+    if( !newFootprint )
+        return 0;
+
+    PopulateFootprintFromLandPattern( *newFootprint, pattern );
+
+    // Give the new footprint a resolvable identity so it opens in its own tab, as a new blank footprint does
+    if( !libraryName.IsEmpty() )
+    {
+        newFootprint->SetFPID( LIB_ID( libraryName, newFootprint->GetFPID().GetLibItemName() ) );
+    }
+    else
+    {
+        newFootprint->SetParent( nullptr );
+        m_frame->CreateUnsavedFootprintTab();
+    }
+
+    canvas()->GetViewControls()->SetCrossHairCursorPosition( VECTOR2D( 0, 0 ), false );
+    m_frame->AddFootprintToBoard( newFootprint );
+
+    board()->BuildListOfNets();
+    newFootprint->SetPosition( VECTOR2I( 0, 0 ) );
+    newFootprint->ClearFlags();
+
+    m_frame->Zoom_Automatique( false );
+    m_frame->GetScreen()->SetContentModified();
+    m_frame->OnModify();
+
+    tryToSaveFootprintInLibrary( *newFootprint, selected );
+
+    m_frame->UpdateView();
+    m_frame->GetCanvas()->ForceRefresh();
+    m_frame->Update3DView( true, true );
+
+    m_frame->SyncLibraryTree( false );
+    return 0;
+}
+
+
+int FOOTPRINT_EDITOR_CONTROL::TogglePcbLibraryPanel( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    m_frame->TogglePcbLibraryPanel();
+    return 0;
+}
+
+
+int FOOTPRINT_EDITOR_CONTROL::UpdatePcbFromFootprints( const TOOL_EVENT& aEvent )
+{
+    FOOTPRINT_EDIT_FRAME* frame = getEditFrame<FOOTPRINT_EDIT_FRAME>();
+    PCB_EDIT_FRAME*       pcbFrame = dynamic_cast<PCB_EDIT_FRAME*>( frame->Kiway().Player( FRAME_PCB_EDITOR, false ) );
+
+    if( !pcbFrame )
+    {
+        frame->ShowInfoBarError( _( "The board editor is not open." ) );
+        return 0;
+    }
+
+    // The board editor reads the libraries, so what is open here and not saved is not in what it updates from
+    if( frame->IsContentModified() )
+    {
+        frame->ShowInfoBarError( _( "Save the footprint first: the board is updated from the library." ) );
+        return 0;
+    }
+
+    TOOL_MANAGER* pcbToolManager = pcbFrame->GetToolManager();
+
+    pcbToolManager->RunAction( ACTIONS::selectionClear );
+
+    if( aEvent.IsAction( &PCB_ACTIONS::updatePcbFromCurrentFootprint ) )
+    {
+        LIB_ID    current = frame->GetLoadedFPID();
+        EDA_ITEMS users;
+
+        for( FOOTPRINT* footprint : pcbFrame->GetBoard()->Footprints() )
+        {
+            if( footprint->GetFPID() == current )
+                users.push_back( footprint );
+        }
+
+        if( users.empty() )
+        {
+            frame->ShowInfoBarError( _( "No footprint of the board uses this footprint." ) );
+            return 0;
+        }
+
+        pcbToolManager->RunAction<EDA_ITEMS*>( ACTIONS::selectItems, &users );
+    }
+
+    pcbFrame->Raise();
+    pcbToolManager->PostAction( PCB_ACTIONS::updateFootprints );
+
+    return 0;
+}
+
+
 void FOOTPRINT_EDITOR_CONTROL::editFootprintPropertiesFromLibrary( const LIB_ID& aLibId )
 {
     // Load the footprint from the library (without adding it to the canvas)
@@ -1393,6 +1522,11 @@ void FOOTPRINT_EDITOR_CONTROL::setTransitions()
     Go( &FOOTPRINT_EDITOR_CONTROL::CloseTab,             PCB_ACTIONS::closeFootprintTab.MakeEvent() );
 
     Go( &FOOTPRINT_EDITOR_CONTROL::Properties,           PCB_ACTIONS::footprintProperties.MakeEvent() );
+    Go( &FOOTPRINT_EDITOR_CONTROL::Manage3DBodies,       PCB_ACTIONS::manage3DBodies.MakeEvent() );
+    Go( &FOOTPRINT_EDITOR_CONTROL::IpcFootprintWizard,   PCB_ACTIONS::ipcFootprintWizard.MakeEvent() );
+    Go( &FOOTPRINT_EDITOR_CONTROL::TogglePcbLibraryPanel, PCB_ACTIONS::showPcbLibraryPanel.MakeEvent() );
+    Go( &FOOTPRINT_EDITOR_CONTROL::UpdatePcbFromFootprints, PCB_ACTIONS::updatePcbFromCurrentFootprint.MakeEvent() );
+    Go( &FOOTPRINT_EDITOR_CONTROL::UpdatePcbFromFootprints, PCB_ACTIONS::updatePcbFromAllFootprints.MakeEvent() );
     Go( &FOOTPRINT_EDITOR_CONTROL::ToggleLayersManager,  PCB_ACTIONS::showLayersManager.MakeEvent() );
     Go( &FOOTPRINT_EDITOR_CONTROL::ToggleLayerTabBar,    PCB_ACTIONS::showLayerTabBar.MakeEvent() );
     Go( &FOOTPRINT_EDITOR_CONTROL::ToggleHeadsUp,        PCB_ACTIONS::toggleHeadsUp.MakeEvent() );

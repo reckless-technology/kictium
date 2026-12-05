@@ -275,6 +275,28 @@ BOOST_AUTO_TEST_CASE( TheRoutingLinesAreBuiltFromTheRoutersOwnSettings )
 }
 
 
+BOOST_AUTO_TEST_CASE( ADifferentialPairSaysItsGapAndWhereItCameFrom )
+{
+    PNS::ROUTING_SETTINGS settings( nullptr, "" );
+    PNS::SIZES_SETTINGS   sizes;
+    sizes.SetTrackWidth( pcbIUScale.mmToIU( 0.25 ) );
+    sizes.SetDiffPairWidth( pcbIUScale.mmToIU( 0.15 ) );
+    sizes.SetDiffPairGap( pcbIUScale.mmToIU( 0.18 ) );
+
+    const HEADS_UP_ROUTE netClass = routeFrom( settings, sizes, true, HEADS_UP_WIDTH_SOURCE::NET_CLASS );
+    const HEADS_UP_ROUTE user = routeFrom( settings, sizes, true, HEADS_UP_WIDTH_SOURCE::USER );
+
+    BOOST_CHECK( netClass.isDiffPair );
+    BOOST_CHECK_EQUAL( netClass.diffPairGap, pcbIUScale.mmToIU( 0.18 ) );
+    BOOST_CHECK( joinedModesLine( netClass ).Contains( wxS( "[Gap 0.1800 mm From: Net Class]" ) ) );
+    BOOST_CHECK( joinedModesLine( user ).Contains( wxS( "[Gap 0.1800 mm From: User Choice]" ) ) );
+
+    // A single track says nothing of a gap
+    BOOST_CHECK( !routeFrom( settings, sizes ).isDiffPair );
+    BOOST_CHECK( !joinedModesLine( routeFrom( settings, sizes ) ).Contains( wxS( "Gap" ) ) );
+}
+
+
 BOOST_AUTO_TEST_CASE( TheLengthGaugeHidesTheNetLengthAndKeepsTheTrack )
 {
     PNS::ROUTING_SETTINGS settings( nullptr, "" );

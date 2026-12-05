@@ -211,9 +211,9 @@ BOOST_AUTO_TEST_CASE( TheContextAliasesAreBoundOnlyByTheTable )
     for( const std::string& prefix : std::vector<std::string>( { HOTKEY_DEFAULTS_QA_PREFIXES } ) )
     {
         // The schematic editor's move and placement loops have five aliases each, the PCB editor's six for moving (rotate both ways, flip, mirror both ways, properties) and four for placing, the length
-        // tuner four (amplitude and spacing, down and up) and the router five (the router mode, the next track width and
+        // tuner six (amplitude, spacing and miter, down and up) and the router five (the router mode, the next track width and
         // via size, and the next and previous layer)
-        expected += prefix == "eeschema." ? 10 : prefix == "pcbnew." ? 19 : 0;
+        expected += prefix == "eeschema." ? 10 : prefix == "pcbnew." ? 21 : 0;
     }
 
     for( const TOOL_ACTION* alias : ACTION_MANAGER::GetActionList() )

@@ -104,6 +104,9 @@ namespace KIGFX
         /// Whether or not to show major grid lines
         bool m_gridShowMajor;
 
+        /// Every this-many-th grid line is a major one (2 to 100)
+        int m_gridMajorMultiplier;
+
         /// Whether or not to draw the coordinate system axes
         bool m_axesEnabled;
 

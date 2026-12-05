@@ -414,6 +414,8 @@ bool DRAWING_TOOL::Init()
     ctxMenu.AddItem( ACTIONS::cycleArcDrawMode,          arcToolActive, 200 );
     ctxMenu.AddItem( PCB_ACTIONS::spacingIncrease,       tuningToolActive, 200 );
     ctxMenu.AddItem( PCB_ACTIONS::spacingDecrease,       tuningToolActive, 200 );
+    ctxMenu.AddItem( PCB_ACTIONS::miterIncrease, tuningToolActive, 200 );
+    ctxMenu.AddItem( PCB_ACTIONS::miterDecrease, tuningToolActive, 200 );
     ctxMenu.AddItem( PCB_ACTIONS::amplIncrease,          tuningToolActive, 200 );
     ctxMenu.AddItem( PCB_ACTIONS::amplDecrease,          tuningToolActive, 200 );
     ctxMenu.AddItem( PCB_ACTIONS::lengthTunerSettings,   tuningToolActive, 200 );
@@ -3869,7 +3871,9 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
     if( aEvent.IsAction( &PCB_ACTIONS::drawRuleArea ) )
         drawMode = MODE::KEEPOUT;
 
-    if( aEvent.IsAction( &PCB_ACTIONS::drawPolygon ) )
+    const bool redefiningBoardShape = aEvent.IsAction( &PCB_ACTIONS::redefineBoardShape );
+
+    if( aEvent.IsAction( &PCB_ACTIONS::drawPolygon ) || redefiningBoardShape )
         drawMode = MODE::GRAPHIC_POLYGON;
 
     const bool drawingThieving = aEvent.IsAction( &PCB_ACTIONS::drawCopperThievingZone );
@@ -3896,7 +3900,8 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
     params.m_thieving = drawingThieving;
     params.m_mode = zoneMode;
     params.m_sourceZone = sourceZone;
-    params.m_layer = m_frame->GetActiveLayer();
+    params.m_layer = redefiningBoardShape ? Edge_Cuts : m_frame->GetActiveLayer();
+    params.m_replaceBoardShape = redefiningBoardShape;
 
     // Place > Polygon Pour starts at once, with no dialog, and stays active after each pour (Altium style)
     const bool isPour = aEvent.IsAction( &PCB_ACTIONS::drawZone ) && zoneMode == ZONE_MODE::ADD;
@@ -3957,8 +3962,9 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
 
     showPourPrompt( GetAngleSnapMode() );
 
-    // A pour waits for its first click, as Altium's does, instead of taking the cursor as its first corner
-    if( aEvent.HasPosition() && !isPour )
+    // A pour waits for its first click, as Altium's does, instead of taking the cursor as its first corner; so does
+    // the new board shape
+    if( aEvent.HasPosition() && !isPour && !redefiningBoardShape )
         m_toolMgr->PrimeTool( aEvent.Position() );
 
     // Main loop: keep receiving events
@@ -4024,7 +4030,7 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
         }
         else if( evt->IsAction( &PCB_ACTIONS::layerChanged ) )
         {
-            if( zoneMode != ZONE_MODE::SIMILAR )
+            if( zoneMode != ZONE_MODE::SIMILAR && !redefiningBoardShape )
                 params.m_layer = frame()->GetActiveLayer();
 
             if( !m_view->IsLayerVisible( params.m_layer ) )
@@ -5060,6 +5066,7 @@ void DRAWING_TOOL::setTransitions()
     // clang-format off
     Go( &DRAWING_TOOL::DrawLine,              PCB_ACTIONS::drawLine.MakeEvent() );
     Go( &DRAWING_TOOL::DrawZone,              PCB_ACTIONS::drawPolygon.MakeEvent() );
+    Go( &DRAWING_TOOL::DrawZone,              PCB_ACTIONS::redefineBoardShape.MakeEvent() );
     Go( &DRAWING_TOOL::DrawRectangle,         PCB_ACTIONS::drawRectangle.MakeEvent() );
     Go( &DRAWING_TOOL::DrawCircle,            PCB_ACTIONS::drawCircle.MakeEvent() );
     Go( &DRAWING_TOOL::DrawEllipse,           PCB_ACTIONS::drawEllipse.MakeEvent() );

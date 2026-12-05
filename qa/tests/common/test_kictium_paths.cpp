@@ -372,4 +372,37 @@ BOOST_AUTO_TEST_CASE( ImportDropsVariablesThatNameKiCadsDocuments )
 }
 
 
+BOOST_AUTO_TEST_CASE( QaConfigHomeIsACopyOfTheCommittedSettings )
+{
+    wxString configHome;
+
+    if( !wxGetEnv( wxS( "KICAD_CONFIG_HOME_IS_QA" ), nullptr ) || !wxGetEnv( wxS( "KICAD_CONFIG_HOME" ), &configHome ) )
+        return; // The caller chose the configuration home, so the suite did not make a copy
+
+    const std::filesystem::path committed = std::filesystem::path( KI_TEST::GetTestDataRootDir() ) / "config";
+    const std::filesystem::path home = std::filesystem::path( configHome.ToStdString() );
+
+    BOOST_REQUIRE( std::filesystem::is_directory( committed ) );
+    BOOST_CHECK( !std::filesystem::equivalent( committed, home ) );
+
+    // Reads see the committed values; a write lands in the copy and leaves the tracked file alone
+    const std::filesystem::path file = std::filesystem::path( "10.99" ) / "pcbnew.json";
+    BOOST_REQUIRE( std::filesystem::exists( home / file ) );
+
+    auto contents = []( const std::filesystem::path& aPath )
+    {
+        std::ifstream stream( aPath, std::ios::binary );
+        return std::string( std::istreambuf_iterator<char>( stream ), std::istreambuf_iterator<char>() );
+    };
+
+    const std::string original = contents( committed / file );
+    BOOST_CHECK( contents( home / file ) == original );
+
+    std::ofstream( home / file, std::ios::binary | std::ios::app ) << " ";
+    BOOST_CHECK( contents( committed / file ) == original );
+
+    std::ofstream( home / file, std::ios::binary | std::ios::trunc ) << original;
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()

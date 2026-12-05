@@ -1140,6 +1140,10 @@ bool PCB_EDIT_FRAME::SavePcbFile( const wxString& aFileName, bool addToHistory,
     }
 
     GetScreen()->SetContentModified( false );
+
+    // The saved board holds the shelved pours now: the project's local settings no longer list them
+    Prj().GetLocalSettings().m_ShelvedPours.clear();
+
     UpdateTitle();
     UpdateStatusBar();
 

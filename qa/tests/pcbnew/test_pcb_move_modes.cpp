@@ -17,6 +17,9 @@
 
 #include <qa_utils/wx_utils/unit_test_utils.h>
 
+#include <board.h>
+#include <footprint.h>
+#include <pad.h>
 #include <tools/pcb_move_modes.h>
 #include <widgets/pcb_heads_up_model.h>
 
@@ -85,6 +88,47 @@ BOOST_AUTO_TEST_CASE( TheMoveLinesNameTheNetLineMode )
 
     BOOST_REQUIRE_EQUAL( lines.size(), 3u );
     BOOST_CHECK_EQUAL( lines[2], wxS( "Net Line Connect Mode: Breaks (Press N to change mode)" ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( AHandOverPoseTurnsAFootprintToTheFlipOrientationAndPositionItNames )
+{
+    BOARD     board;
+    FOOTPRINT footprint( &board );
+    PAD*      pad = new PAD( &footprint );
+
+    pad->SetPosition( VECTOR2I( 1000000, 0 ) );
+    footprint.Add( pad );
+    footprint.SetPosition( VECTOR2I( 5000000, 5000000 ) );
+
+    // Rotated: the orientation and the pads' places follow, about the footprint's own position
+    MOVE_HAND_OVER_POSE pose;
+    pose.footprint = &footprint;
+    pose.position = VECTOR2I( 6000000, 4000000 );
+    pose.orientation = EDA_ANGLE( 90, DEGREES_T );
+    pose.isFlipped = false;
+
+    ApplyMoveHandOverPose( pose );
+
+    BOOST_CHECK( footprint.GetPosition() == pose.position );
+    BOOST_CHECK_CLOSE( footprint.GetOrientation().AsDegrees(), 90.0, 1e-6 );
+    BOOST_CHECK( !footprint.IsFlipped() );
+    BOOST_CHECK_LE( std::abs( pad->GetPosition().x - pose.position.x ), 2 );
+    BOOST_CHECK_CLOSE( static_cast<double>( pad->GetPosition().y - pose.position.y ), -1000000.0, 1e-3 );
+
+    // Flipped to the back as well, then applied a second time: it is a pose, not a turn, so nothing doubles
+    pose.isFlipped = true;
+    pose.orientation = EDA_ANGLE( 270, DEGREES_T );
+
+    ApplyMoveHandOverPose( pose );
+    const VECTOR2I padOnce = pad->GetPosition();
+
+    ApplyMoveHandOverPose( pose );
+
+    BOOST_CHECK( footprint.IsFlipped() );
+    BOOST_CHECK_SMALL( ( footprint.GetOrientation() - EDA_ANGLE( 270, DEGREES_T ) ).Normalize180().AsDegrees(), 1e-6 );
+    BOOST_CHECK( footprint.GetPosition() == pose.position );
+    BOOST_CHECK( pad->GetPosition() == padOnce );
 }
 
 

@@ -17,8 +17,9 @@
 Measure Distance (Ctrl+M), issue 302: the prompts in the status bar and the heads-up display, the distance line while
 the end point moves (in the current unit first, and in the other after Q), the result box after the second click, the
 tags that stay on the board until Shift+C, and the command asking for a start point again until the right button ends
-it. The tags' colors are read from the screen and their luminance contrast measured: the line and the dimensions must
-differ from each other, and from the canvas, by at least the ratios below.
+it. The tags' colors are read from the screen (the commonest pixel color near each palette color) and their
+luminance contrast measured: the line and the dimensions must differ from each other, and from the canvas, by at least
+3:1.
 """
 
 import os
@@ -39,11 +40,12 @@ EMPTY_CANVAS = ( 900, 850 )
 # the tags and what is around them; the cursor's crosshair, which reaches across the canvas, is clear of it
 TAG_REGION = ( 400, 320, 360, 260 )
 
-# the Kictium palette's amber and cream ink, which the tags take on a dark canvas (kiplatform/reckless_palette.h)
-AMBER = ( 0xe0, 0xa0, 0x38 )
+# the Kictium palette's cream ink (the line tag) and grayed text (the dimension tags), which the tags take on a dark
+# canvas (kiplatform/reckless_palette.h)
 INK = ( 0xe8, 0xdc, 0xc8 )
+DISABLED_TEXT = ( 0x78, 0x72, 0x6a )
 
-MINIMUM_BETWEEN_TAGS = 1.5
+MINIMUM_BETWEEN_TAGS = 3.0
 MINIMUM_AGAINST_CANVAS = 3.0
 
 
@@ -73,6 +75,20 @@ def count_near( path, color, tolerance = 14 ):
             count += 1
 
     return count
+
+
+def dominant_near( path, color, tolerance = 14 ):
+    """The commonest exact pixel color of a picture among those within the tolerance of a color, or None."""
+    raw = subprocess.run( [ 'convert', path, '-depth', '8', 'rgb:-' ], check = True, capture_output = True ).stdout
+    counts = {}
+
+    for offset in range( 0, len( raw ) - 2, 3 ):
+        pixel = ( raw[offset], raw[offset + 1], raw[offset + 2] )
+
+        if all( abs( pixel[channel] - color[channel] ) <= tolerance for channel in range( 3 ) ):
+            counts[pixel] = counts.get( pixel, 0 ) + 1
+
+    return max( counts, key = counts.get ) if counts else None
 
 
 def close_box( session ):
@@ -126,20 +142,25 @@ def case( session, arguments ):
     session.check( session.pictures_differ( plain, tagged ), 'the measurement left nothing on the board' )
     session.check_picture( 'tags', TAG_REGION )
 
-    line_pixels = count_near( tagged, AMBER )
-    dimension_pixels = count_near( tagged, INK )
-    session.check( line_pixels >= 20, 'the line tag has %d pixels of the palette amber' % line_pixels )
-    session.check( dimension_pixels >= 20, 'the dimension tags have %d pixels of the palette ink' % dimension_pixels )
+    line_pixels = count_near( tagged, INK )
+    dimension_pixels = count_near( tagged, DISABLED_TEXT )
+    session.check( line_pixels >= 20, 'the line tag has %d pixels of the palette ink' % line_pixels )
+    session.check( dimension_pixels >= 20, 'the dimension tags have %d pixels of the palette grayed text'
+                   % dimension_pixels )
 
-    between = contrast( AMBER, INK )
-    against_amber = contrast( AMBER, canvas_color )
-    against_ink = contrast( INK, canvas_color )
-    print( 'tag contrast: amber:ink %.2f, amber:canvas %.2f, ink:canvas %.2f (canvas %s)'
-           % ( between, against_amber, against_ink, canvas_color ) )
+    # What is on the screen, not the constants: the commonest color of each tag
+    line_color = dominant_near( tagged, INK )
+    dimension_color = dominant_near( tagged, DISABLED_TEXT )
+    session.check( line_color is not None and dimension_color is not None, 'a tag color could not be read' )
+    between = contrast( line_color, dimension_color )
+    against_line = contrast( line_color, canvas_color )
+    against_dimension = contrast( dimension_color, canvas_color )
+    print( 'tag contrast: line %s, dimensions %s, line:dimensions %.2f, line:canvas %.2f, dimensions:canvas %.2f '
+           '(canvas %s)' % ( line_color, dimension_color, between, against_line, against_dimension, canvas_color ) )
     session.check( between >= MINIMUM_BETWEEN_TAGS, 'the two tags differ by %.2f:1 in luminance' % between )
-    session.check( against_amber >= MINIMUM_AGAINST_CANVAS, 'the line tag has %.2f:1 against the canvas' % against_amber )
-    session.check( against_ink >= MINIMUM_AGAINST_CANVAS, 'the dimension tags have %.2f:1 against the canvas'
-                   % against_ink )
+    session.check( against_line >= MINIMUM_AGAINST_CANVAS, 'the line tag has %.2f:1 against the canvas' % against_line )
+    session.check( against_dimension >= MINIMUM_AGAINST_CANVAS, 'the dimension tags have %.2f:1 against the canvas'
+                   % against_dimension )
 
     # The right button ends the command and takes the prompt away; the tags stay
     session.click( *EMPTY_CANVAS, button = 3 )
@@ -147,7 +168,7 @@ def case( session, arguments ):
     session.check_picture( 'ended_hud', HUD_REGION )
     ended = session.capture( 'ended', TAG_REGION )
     session.check( session.pictures_differ( plain, ended ), 'ending the command took the tags away' )
-    session.check( count_near( ended, AMBER ) >= 20 and count_near( ended, INK ) >= 20,
+    session.check( count_near( ended, INK ) >= 20 and count_near( ended, DISABLED_TEXT ) >= 20,
                    'ending the command changed the colors of the tags' )
 
     # Shift+C takes them away

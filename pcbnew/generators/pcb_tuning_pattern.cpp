@@ -3191,6 +3191,26 @@ int DRAWING_TOOL::PlaceTuningPattern( const TOOL_EVENT& aEvent )
                 m_frame->ShowInfoBarWarning( _( "Select a track to tune first." ) );
             }
         }
+        else if( evt->IsAction( &PCB_ACTIONS::miterIncrease ) || evt->IsAction( &PCB_ACTIONS::miterDecrease ) )
+        {
+            if( m_tuningPattern )
+            {
+                // The corner rounding is the tuner's miter: more of it is a larger radius at the corners
+                const int percentage =
+                        PNS::SteppedCornerRadiusPercentage( m_tuningPattern->GetCornerRadiusPercentage(),
+                                                            evt->IsAction( &PCB_ACTIONS::miterIncrease ) ? 1 : -1 );
+
+                m_tuningPattern->SetCornerRadiusPercentage( percentage );
+                meanderSettings.m_cornerRadiusPercentage = percentage;
+                PCB_TUNING_PATTERN::StoreDefaults( bds, mode, meanderSettings, false );
+
+                updateTuningPattern();
+            }
+            else
+            {
+                m_frame->ShowInfoBarWarning( _( "Select a track to tune first." ) );
+            }
+        }
         else if( evt->IsAction( &PCB_ACTIONS::amplIncrease )
                  || evt->IsAction( &PCB_ACTIONS::amplDecrease ) )
         {

@@ -224,4 +224,94 @@ BOOST_FIXTURE_TEST_CASE( PrimitivesTargetLayerFollowsTheActiveUserLayer, SHAPE_F
     BOOST_CHECK_EQUAL( PrimitivesTargetLayer( F_Cu ), Dwgs_User );
 }
 
+BOOST_FIXTURE_TEST_CASE( RedefineReplacesEveryShapeOnEdgeCuts, SHAPE_FIXTURE )
+{
+    addRectangle( Edge_Cuts, 0, 0, 10, 10 );
+    add( SHAPE_T::CIRCLE, Edge_Cuts, VECTOR2I( 5 * MM, 5 * MM ), VECTOR2I( 6 * MM, 5 * MM ) );
+    PCB_SHAPE* other = addRectangle( Dwgs_User, 0, 0, 3, 3 );
+
+    PCB_SHAPE* outline = new PCB_SHAPE( &board, SHAPE_T::POLY );
+    outline->SetLayer( Edge_Cuts );
+    outline->SetPolyPoints( { VECTOR2I( 0, 0 ), VECTOR2I( 40 * MM, 0 ), VECTOR2I( 40 * MM, 20 * MM ),
+                              VECTOR2I( 20 * MM, 30 * MM ), VECTOR2I( 0, 20 * MM ) } );
+
+    BOARD_COMMIT       commit( dummyTool );
+    BOARD_SHAPE_RESULT result = RedefineBoardShape( board, outline, commit );
+    commit.Push( wxT( "Redefine" ) );
+
+    BOOST_CHECK( result.IsOk() );
+    BOOST_CHECK_EQUAL( result.m_removed, 2 );
+    BOOST_CHECK_EQUAL( result.m_changed, 1 );
+
+    // The new outline is the whole board shape; the drawing on another layer is untouched
+    const std::vector<PCB_SHAPE*> shape = BoardShapeItems( board );
+
+    BOOST_REQUIRE_EQUAL( shape.size(), 1u );
+    BOOST_CHECK( shape[0] == outline );
+    BOOST_CHECK( other->GetParent() == &board );
+    BOOST_CHECK_EQUAL( countOn( Dwgs_User ), 1 );
+}
+
+
+BOOST_FIXTURE_TEST_CASE( RedefineStagesItsChangesOnTheCommit, SHAPE_FIXTURE )
+{
+    addRectangle( Edge_Cuts, 0, 0, 10, 10 );
+
+    PCB_SHAPE* outline = new PCB_SHAPE( &board, SHAPE_T::RECTANGLE );
+    outline->SetLayer( Edge_Cuts );
+    outline->SetStart( VECTOR2I( 0, 0 ) );
+    outline->SetEnd( VECTOR2I( 30 * MM, 20 * MM ) );
+
+    BOARD_COMMIT commit( dummyTool );
+    RedefineBoardShape( board, outline, commit );
+
+    // Staged, not yet pushed: the board still has its old shape until the caller pushes
+    BOOST_CHECK_EQUAL( BoardShapeItems( board ).size(), 1u );
+    BOOST_CHECK( BoardShapeItems( board )[0] != outline );
+}
+
+
+BOOST_FIXTURE_TEST_CASE( RedefineRefusesAShapeThatIsNotClosedOrNotOnEdgeCuts, SHAPE_FIXTURE )
+{
+    PCB_SHAPE* oldOutline = addRectangle( Edge_Cuts, 0, 0, 10, 10 );
+
+    PCB_SHAPE* line = new PCB_SHAPE( &board, SHAPE_T::SEGMENT );
+    line->SetLayer( Edge_Cuts );
+    line->SetStart( VECTOR2I( 0, 0 ) );
+    line->SetEnd( VECTOR2I( 10 * MM, 0 ) );
+
+    PCB_SHAPE* wrongLayer = new PCB_SHAPE( &board, SHAPE_T::RECTANGLE );
+    wrongLayer->SetLayer( Dwgs_User );
+    wrongLayer->SetStart( VECTOR2I( 0, 0 ) );
+    wrongLayer->SetEnd( VECTOR2I( 10 * MM, 10 * MM ) );
+
+    BOARD_COMMIT commit( dummyTool );
+
+    BOOST_CHECK( !RedefineBoardShape( board, line, commit ).IsOk() );
+    BOOST_CHECK( !RedefineBoardShape( board, wrongLayer, commit ).IsOk() );
+    BOOST_CHECK( !RedefineBoardShape( board, nullptr, commit ).IsOk() );
+    BOOST_CHECK( commit.Empty() );
+    BOOST_CHECK( BoardShapeItems( board ).size() == 1 && BoardShapeItems( board )[0] == oldOutline );
+
+    delete line;
+    delete wrongLayer;
+}
+
+
+BOOST_FIXTURE_TEST_CASE( BoardShapeItemsAreTheEdgeCutsShapesOfTheBoard, SHAPE_FIXTURE )
+{
+    BOOST_CHECK( BoardShapeItems( board ).empty() );
+
+    PCB_SHAPE* first = addRectangle( Edge_Cuts, 0, 0, 10, 10 );
+    PCB_SHAPE* second = add( SHAPE_T::SEGMENT, Edge_Cuts, VECTOR2I( 0, 0 ), VECTOR2I( MM, 0 ) );
+    addRectangle( Dwgs_User, 0, 0, 3, 3 );
+    addRectangle( F_SilkS, 0, 0, 3, 3 );
+
+    const std::vector<PCB_SHAPE*> shape = BoardShapeItems( board );
+
+    BOOST_REQUIRE_EQUAL( shape.size(), 2u );
+    BOOST_CHECK( ( shape[0] == first && shape[1] == second ) || ( shape[0] == second && shape[1] == first ) );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()

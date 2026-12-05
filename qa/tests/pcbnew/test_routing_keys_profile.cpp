@@ -152,6 +152,7 @@ BOOST_AUTO_TEST_CASE( EveryNewActionIsRegisteredBoundUnderTheProfileAndUnboundIn
         { PCB_ACTIONS::layerNextWhileRouting, NUMPAD_PLUS, '+' },
         { PCB_ACTIONS::layerPrevWhileRouting, NUMPAD_MINUS, '-' },
         { PCB_ACTIONS::cycleRouterModeWhileRouting, MD_SHIFT + 'R', 0 },
+        { PCB_ACTIONS::snapOptionsWhileDragging, MD_CTRL + 'E', 0 },
         { PCB_ACTIONS::trackWidthIncWhileRouting, '3', 0 },
         { PCB_ACTIONS::viaSizeIncWhileRouting, '4', 0 },
         { PCB_ACTIONS::routerToggleLookAhead, '1', 0 },
@@ -166,6 +167,12 @@ BOOST_AUTO_TEST_CASE( EveryNewActionIsRegisteredBoundUnderTheProfileAndUnboundIn
         { PCB_ACTIONS::amplIncreaseWhileTuning, '.', 0 },
         { PCB_ACTIONS::spacingDecreaseWhileTuning, '3', 0 },
         { PCB_ACTIONS::spacingIncreaseWhileTuning, '4', 0 },
+        { PCB_ACTIONS::miterDecreaseWhileTuning, '1', 0 },
+        { PCB_ACTIONS::miterIncreaseWhileTuning, '2', 0 },
+        { PCB_ACTIONS::routerToggleSubnetSwapping, MD_SHIFT + 'C', 0 },
+        { PCB_ACTIONS::routerSwapTargetSubnet, MD_SHIFT + 'T', 0 },
+        { PCB_ACTIONS::routerCycleDiffPairGap, MD_SHIFT + '6', 0 },
+        { PCB_ACTIONS::routerCycleDiffPairSizes, MD_SHIFT + 'B', 0 },
     };
 
     for( const EXPECTED& entry : expected )
@@ -189,7 +196,9 @@ BOOST_AUTO_TEST_CASE( EveryNewActionIsRegisteredBoundUnderTheProfileAndUnboundIn
     for( const TOOL_ACTION* routerAction :
          { &PCB_ACTIONS::routerToggleLookAhead, &PCB_ACTIONS::routerToggleLoopRemoval,
            &PCB_ACTIONS::routerShowTrackWidthMenu, &PCB_ACTIONS::routerShowViaSizeMenu,
-           &PCB_ACTIONS::routerToggleLengthGauge, &PCB_ACTIONS::routerCycleGloss, &PCB_ACTIONS::routerStartAccordion } )
+           &PCB_ACTIONS::routerToggleLengthGauge, &PCB_ACTIONS::routerCycleGloss, &PCB_ACTIONS::routerStartAccordion,
+           &PCB_ACTIONS::routerToggleSubnetSwapping, &PCB_ACTIONS::routerSwapTargetSubnet,
+           &PCB_ACTIONS::routerCycleDiffPairGap, &PCB_ACTIONS::routerCycleDiffPairSizes } )
     {
         BOOST_CHECK( routerAction->GetScope() == AS_CONTEXT );
         BOOST_CHECK_EQUAL( routerAction->GetToolName(), ROUTER );
@@ -271,6 +280,10 @@ BOOST_AUTO_TEST_CASE( EachRoutingKeyReachesItsActionWhileTheRouterIsOnTheStack )
                  { MD_SHIFT + 'G', "pcbnew.InteractiveRouter.ToggleLengthGauge" },
                  { MD_CTRL + MD_SHIFT + 'G', "pcbnew.InteractiveRouter.CycleGlossEffort" },
                  { MD_SHIFT + 'A', "pcbnew.InteractiveRouter.StartAccordion" },
+                 { MD_SHIFT + 'C', "pcbnew.InteractiveRouter.ToggleSubnetSwapping" },
+                 { MD_SHIFT + 'T', "pcbnew.InteractiveRouter.SwapTargetSubnet" },
+                 { MD_SHIFT + '6', "pcbnew.InteractiveRouter.CycleDiffPairGap" },
+                 { MD_SHIFT + 'B', "pcbnew.InteractiveRouter.CycleDiffPairSizes" },
                  { MD_CTRL + 'L', "pcbnew.InteractiveRouter.SelLayerAndPlaceVia" },
                  { NUMPAD_PLUS, "pcbnew.Control.layerNext" },
                  { '+', "pcbnew.Control.layerNext" },
@@ -370,7 +383,13 @@ BOOST_AUTO_TEST_CASE( EachRoutingKeyIsWhatItWasIdleWithNoCommandRunning )
     BOOST_CHECK( idleGlobals( MD_SHIFT + 'A' ).contextAction.empty() );
     BOOST_CHECK( idleGlobals( MD_SHIFT + 'A' ).globalActions.empty() );
 
-    for( int key : std::vector<int>{ '4', ',', '.', MD_SHIFT + 'D' } )
+    // Shift+C clears the highlight and Shift+B places a design block, as they did; Shift+T and Shift+6 mean nothing
+    BOOST_CHECK( isAmong( idleGlobals( MD_SHIFT + 'C' ), PCB_ACTIONS::clearHighlight.GetName() ) );
+    BOOST_CHECK( idleGlobals( MD_SHIFT + 'C' ).contextAction.empty() );
+    BOOST_CHECK( isAmong( idleGlobals( MD_SHIFT + 'B' ), PCB_ACTIONS::placeDesignBlock.GetName() ) );
+    BOOST_CHECK( idleGlobals( MD_SHIFT + 'B' ).contextAction.empty() );
+
+    for( int key : std::vector<int>{ '4', ',', '.', MD_SHIFT + 'D', MD_SHIFT + 'T', MD_SHIFT + '6' } )
     {
         BOOST_TEST_CONTEXT( KeyNameFromKeyCode( key ) )
         {
@@ -402,12 +421,14 @@ BOOST_AUTO_TEST_CASE( TheLengthTunerKeysReachTheTunerWhileTheDrawingToolIsOnTheS
         const char* action;
     };
 
-    // Comma and period step the amplitude down and up, 3 and 4 the spacing down and up
+    // Comma and period step the amplitude down and up, 3 and 4 the spacing down and up, 1 and 2 the miter down and up
     for( const EXPECTED& entry : std::vector<EXPECTED>( {
                  { ',', "pcbnew.lengthTuner.AmplDecrease" },
                  { '.', "pcbnew.lengthTuner.AmplIncrease" },
                  { '3', "pcbnew.lengthTuner.SpacingDecrease" },
                  { '4', "pcbnew.lengthTuner.SpacingIncrease" },
+                 { '1', "pcbnew.lengthTuner.MiterDecrease" },
+                 { '2', "pcbnew.lengthTuner.MiterIncrease" },
          } ) )
     {
         BOOST_TEST_CONTEXT( KeyNameFromKeyCode( entry.key ) )
@@ -434,17 +455,22 @@ BOOST_AUTO_TEST_CASE( TheLengthTunerKeysReachTheTunerWhileTheDrawingToolIsOnTheS
         BOOST_CHECK_MESSAGE( keys.first == 0 && keys.second == 0, stockAction->GetName() << " keeps a key" );
     }
 
-    // KiCad's tuner has no corner or miter action, so Altium's 1 and 2 of the tuner have nothing to run
-    for( const TOOL_ACTION* action : ACTION_MANAGER::GetActionList() )
-    {
-        const std::string& name = action->GetName();
+    // The tuner's miter actions have no key of their own in stock KiCad
+    BOOST_CHECK_EQUAL( PCB_ACTIONS::miterIncrease.GetDefaultHotKey(), 0 );
+    BOOST_CHECK_EQUAL( PCB_ACTIONS::miterDecrease.GetDefaultHotKey(), 0 );
+}
 
-        if( name.rfind( "pcbnew.lengthTuner.", 0 ) == 0 )
-        {
-            BOOST_CHECK_MESSAGE( name.find( "iter" ) == std::string::npos && name.find( "orner" ) == std::string::npos,
-                                 name << " is a corner or miter action" );
-        }
-    }
+
+BOOST_AUTO_TEST_CASE( AShiftedDigitIsReachedByTheSymbolItTypes )
+{
+    // Shift+6 types ^ on a US keyboard, and the table binds the 6 with Shift
+    BOOST_CHECK_EQUAL( ACTION_MANAGER::DigitOfShiftedSymbol( '^' ), '6' );
+    BOOST_CHECK_EQUAL( ACTION_MANAGER::DigitOfShiftedSymbol( '!' ), '1' );
+    BOOST_CHECK_EQUAL( ACTION_MANAGER::DigitOfShiftedSymbol( ')' ), '0' );
+    BOOST_CHECK_EQUAL( ACTION_MANAGER::DigitOfShiftedSymbol( '(' ), '9' );
+    BOOST_CHECK_EQUAL( ACTION_MANAGER::DigitOfShiftedSymbol( 'a' ), 0 );
+    BOOST_CHECK_EQUAL( ACTION_MANAGER::DigitOfShiftedSymbol( '6' ), 0 );
+    BOOST_CHECK_EQUAL( ACTION_MANAGER::DigitOfShiftedSymbol( 0 ), 0 );
 }
 
 

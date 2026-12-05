@@ -61,9 +61,12 @@ public:
      * The copper item tree and the zone fill trees a commit kept (BOARD::DRC_TREES_EDIT) are used as
      * they are, unless the tree was grown by another clearance or for other copper layers.
      *
+     * With no scope (nullptr) the caches are those of a run over the whole board, which the providers that take a
+     * scope read: every footprint's, every zone's.  What a commit kept is used as well.
+     *
      * @return false if the run was cancelled.
      */
-    bool RunScoped( const DRC_ITEM_SCOPE& aScope );
+    bool RunScoped( const DRC_ITEM_SCOPE* aScope );
 
 private:
     /**

@@ -724,4 +724,180 @@ BOOST_AUTO_TEST_CASE( TheProgressReportsItsPhasesAndStopsWhenCancelled )
 }
 
 
+// A run over the whole board has no scope: the providers test every item as a batch run does, and the markers are
+// the batch run's, whichever way the all-track-errors flag was.
+BOOST_FIXTURE_TEST_CASE( AWholeBoardRunHasNoScopeAndEqualsABatchRun, ONLINE_DRC_FIXTURE )
+{
+    load();
+    engine().SetViolationLimit( 10000000 );
+
+    std::unordered_set<int> codes = DRC_ONLINE_CHECK::OnlineCodes( m_board->GetDesignSettings() );
+
+    // What a batch run reports of the on-line codes
+    std::multiset<std::string> expected;
+
+    engine().SetViolationHandler(
+            [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I&, int,
+                 const std::function<void( PCB_MARKER* )>& )
+            {
+                if( !codes.contains( aItem->GetErrorCode() ) )
+                    return;
+
+                std::vector<std::string> ids;
+
+                for( const KIID& id : aItem->GetIDs() )
+                    ids.push_back( id.AsStdString() );
+
+                std::sort( ids.begin(), ids.end() );
+
+                std::string key = std::to_string( aItem->GetErrorCode() );
+
+                for( const std::string& id : ids )
+                    key += " " + id;
+
+                expected.insert( key );
+            } );
+
+    engine().RunTests( EDA_UNITS::MM, false, false );
+    engine().ClearViolationHandler();
+
+    BOOST_REQUIRE( !expected.empty() );
+
+    DRC_ONLINE_PENDING everything;
+    everything.AddWholeBoard();
+
+    bool                hadScope = false;
+    DRC_ONLINE_PROGRESS progress;
+    progress.SetRefreshHandler(
+            [&]()
+            {
+                hadScope |= engine().GetItemScope() != nullptr;
+            } );
+
+    DRC_ONLINE_RESULT result =
+            DRC_ONLINE_CHECK::Collect( m_board.get(), engine(), EDA_UNITS::MM, everything, codes, progress, nullptr );
+
+    std::multiset<std::string> found;
+
+    for( const std::unique_ptr<PCB_MARKER>& marker : result.m_newMarkers )
+        found.insert( markerKey( marker.get() ) );
+
+    BOOST_CHECK( !hadScope );
+    BOOST_CHECK( !result.m_isIncomplete );
+    BOOST_CHECK( found == expected );
+    BOOST_TEST_MESSAGE( found.size() << " markers" );
+}
+
+
+// A run is given back between its cache steps and in the loops of each, not only where a provider reports: a cancel
+// at any call of the refresh handler stops the run, leaves the engine and the board's caches fit for the next, and the
+// next run finds what a run that was never cancelled finds.
+BOOST_FIXTURE_TEST_CASE( ARunCancelledAtAnyProgressCallLeavesTheNextRunWhole, ONLINE_DRC_FIXTURE )
+{
+    load();
+
+    DRC_ONLINE_PENDING everything;
+    everything.AddWholeBoard();
+
+    std::unordered_set<int> codes = DRC_ONLINE_CHECK::OnlineCodes( m_board->GetDesignSettings() );
+
+    // The whole run, counting its progress calls
+    int                 calls = 0;
+    DRC_ONLINE_PROGRESS reference;
+    reference.SetRefreshHandler(
+            [&]()
+            {
+                ++calls;
+            } );
+
+    m_board->IncrementTimeStamp();
+
+    DRC_ONLINE_RESULT whole =
+            DRC_ONLINE_CHECK::Collect( m_board.get(), engine(), EDA_UNITS::MM, everything, codes, reference, nullptr );
+
+    std::multiset<std::string> expected;
+
+    for( const std::unique_ptr<PCB_MARKER>& marker : whole.m_newMarkers )
+        expected.insert( markerKey( marker.get() ) );
+
+    // Seven are the steps every run takes, whatever the time: the cache steps' ends, then each provider's phase
+    BOOST_REQUIRE_GE( calls, 7 );
+    BOOST_TEST_MESSAGE( calls << " progress calls in a whole-board run" );
+
+    std::vector<int> cancelAt = { 1, 2, 3, 4, 5, 6, 7 };
+    int              cancelled = 0;
+
+    for( int point : cancelAt )
+    {
+        int                 seen = 0;
+        DRC_ONLINE_PROGRESS interrupted;
+        interrupted.SetRefreshHandler(
+                [&]()
+                {
+                    if( ++seen == point )
+                        interrupted.RequestCancel();
+                } );
+
+        m_board->IncrementTimeStamp();
+
+        DRC_ONLINE_RESULT partial = DRC_ONLINE_CHECK::Collect( m_board.get(), engine(), EDA_UNITS::MM, everything,
+                                                               codes, interrupted, nullptr );
+
+        BOOST_CHECK_MESSAGE( partial.m_isIncomplete, "a cancel at call " << point << " did not stop the run" );
+        BOOST_CHECK( engine().GetItemScope() == nullptr );
+        cancelled += partial.m_isIncomplete ? 1 : 0;
+
+        // The next run starts from what the cancelled one left: its trees and its kept holes, if it built them
+        DRC_ONLINE_PROGRESS next;
+        DRC_ONLINE_RESULT   again =
+                DRC_ONLINE_CHECK::Collect( m_board.get(), engine(), EDA_UNITS::MM, everything, codes, next, nullptr );
+
+        std::multiset<std::string> found;
+
+        for( const std::unique_ptr<PCB_MARKER>& marker : again.m_newMarkers )
+            found.insert( markerKey( marker.get() ) );
+
+        BOOST_CHECK_MESSAGE( found == expected, "the run after a cancel at call " << point << " found " << found.size()
+                                                                                  << " markers, not "
+                                                                                  << expected.size() );
+    }
+
+    BOOST_CHECK_EQUAL( cancelled, static_cast<int>( cancelAt.size() ) );
+}
+
+
+// A step that does not report on its own reports through the engine at most every DRC_PROGRESS_INTERVAL_MS, at once
+// when asked, and says so when the run has been cancelled.
+BOOST_FIXTURE_TEST_CASE( PulsesAreRateLimitedAndSeeACancel, ONLINE_DRC_FIXTURE )
+{
+    load();
+
+    int                 calls = 0;
+    DRC_ONLINE_PROGRESS progress;
+    progress.SetRefreshHandler(
+            [&]()
+            {
+                ++calls;
+            } );
+
+    engine().SetProgressReporter( &progress );
+
+    BOOST_CHECK( engine().PulseProgress( true ) );
+    BOOST_CHECK_EQUAL( calls, 1 );
+
+    // Called in a loop that takes far less than the interval, it reports once at the most
+    for( int ii = 0; ii < 1000; ++ii )
+        BOOST_CHECK( engine().PulseProgress() );
+
+    BOOST_CHECK_LE( calls, 2 );
+
+    progress.RequestCancel();
+    BOOST_CHECK( !engine().PulseProgress() );
+    BOOST_CHECK( !engine().PulseProgress( true ) );
+
+    engine().SetProgressReporter( nullptr );
+    BOOST_CHECK( engine().PulseProgress() );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()

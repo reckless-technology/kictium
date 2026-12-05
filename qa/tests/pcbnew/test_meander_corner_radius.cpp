@@ -134,4 +134,30 @@ BOOST_AUTO_TEST_CASE( GeometricConstraints )
     }
 }
 
+/**
+ * Altium's keys 1 and 2 of the length tuner step the miter: the corner radius percentage, ten at a time, within 0 and 100.
+ */
+BOOST_AUTO_TEST_CASE( MiterStepsTheCornerRadiusPercentage )
+{
+    BOOST_CHECK_EQUAL( PNS::SteppedCornerRadiusPercentage( 80, 1 ), 90 );
+    BOOST_CHECK_EQUAL( PNS::SteppedCornerRadiusPercentage( 80, -1 ), 70 );
+    BOOST_CHECK_EQUAL( PNS::SteppedCornerRadiusPercentage( 95, 1 ), 100 );
+    BOOST_CHECK_EQUAL( PNS::SteppedCornerRadiusPercentage( 100, 1 ), 100 );
+    BOOST_CHECK_EQUAL( PNS::SteppedCornerRadiusPercentage( 5, -1 ), 0 );
+    BOOST_CHECK_EQUAL( PNS::SteppedCornerRadiusPercentage( 0, -1 ), 0 );
+
+    // From the default to the ends and back
+    int percentage = PNS::MEANDER_SETTINGS().m_cornerRadiusPercentage;
+
+    for( int step = 0; step < 20; ++step )
+        percentage = PNS::SteppedCornerRadiusPercentage( percentage, 1 );
+
+    BOOST_CHECK_EQUAL( percentage, 100 );
+
+    for( int step = 0; step < 20; ++step )
+        percentage = PNS::SteppedCornerRadiusPercentage( percentage, -1 );
+
+    BOOST_CHECK_EQUAL( percentage, 0 );
+}
+
 BOOST_AUTO_TEST_SUITE_END()

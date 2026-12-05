@@ -624,9 +624,9 @@ Altium layer, are marked.
 | Drill drawing | #FF002A | `Eco1.User` | no counterpart: the nearest free user layer |
 | Drill guide | #800000 | `Eco2.User` | as above |
 | Keep-out | #FF00FF | `Edge.Cuts` | Altium draws a board outline on the keep-out layer; alpha 0.80 in Transparent |
-| Multi-layer | #C0C0C0 | `LAYER_VIA_HOLEWALLS` | KiCad has no multi-layer color: a through pad or via is drawn in the color of each copper layer it reaches, so the silver goes to the via barrel |
-| Pad holes | #009190 | `LAYER_NON_PLATEDHOLES` and `LAYER_PAD_PLATEDHOLES` | the painter draws a plated pad's hole in the background color whatever the theme says, so the theme's value shows only in the theme editor |
-| Via holes | #816200 | `LAYER_VIA_HOLES` | |
+| Multi-layer | #C0C0C0 | `board.multi_layer` (`LAYER_VIA_THROUGH`), and `LAYER_VIA_HOLEWALLS` | the color of a through-hole pad and of a through via, on every copper layer they reach (#199, below); the silver is also the via barrel |
+| Pad holes | #009190 | `LAYER_NON_PLATEDHOLES` and `LAYER_PAD_PLATEDHOLES` | a plated pad's hole is drawn in it under a theme that names Multi-Layer (#199), and in the board color otherwise; the themes use #004848, Altium's darkened (see #199 below) |
+| Via holes | #816200 | `LAYER_VIA_HOLES` | the themes use #403100, Altium's darkened (#199) |
 | Connection lines | #9EA175 | `LAYER_RATSNEST` | |
 | Selection and highlight | #FFFFFF | `LAYER_DRC_HIGHLIGHTED` and `LAYER_AUX_ITEMS` | KiCad draws a selected item by brightening its own color, and has no key for that |
 | DRC error | #00FF00 | `LAYER_DRC_ERROR` | alpha 0.8, as KiCad's markers are drawn |
@@ -645,6 +645,32 @@ multi-layer pad and via opacities (both 0.80) are the pad and via sliders, which
 and keep-out's 0.80 on every object is only the outline's color alpha. Altium's polygon (0.25) is KiCad's zone slider and
 its region and fill (0.60) are the filled-shapes slider. Altium's pure blue is 1.4:1 against the black canvas, which the
 retired theme lifted; these themes use it as Altium draws it, and the full contrast table is `--table` on the generator.
+
+**As built (through-hole pads and vias, #199).** The two Kictium 2D themes name a Multi-Layer color
+(`board.multi_layer`, Altium's #C0C0C0, keyed to `LAYER_VIA_THROUGH`, which no drawing used). A theme that does not name it
+(KiCad Default, Classic, Reckless, a user's own) leaves its default, a color with alpha 0, and
+`PCB_RENDER_SETTINGS::HasMultiLayerColor()` is false: stock drawing is untouched. When it is true:
+
+- **A through-hole pad** (attribute PTH, any padstack mode) and **a through via** are drawn in that color on each copper
+  layer they reach (`PCB_RENDER_SETTINGS::GetColor`), at the pad and via opacities. Net colors do not recolor them.
+- **The hole** of a plated pad is drawn in `board.pad_plated_hole` instead of the board color, and a via's hole in
+  `board.via_hole`, which the painter always drew. A via was already a ring round its hole (the copper is drawn as an
+  annulus of the annular width), so under the preset it is a #C0C0C0 annulus round a hole.
+- **Hole colors are darker than Altium's, for luminance** (Jonny reads by luminance, not hue). Altium's pad holes are
+  #009190 and its via holes #816200; the themes use #004848 and #403100, the same hues at about half the value, and the
+  rings stay Altium's #C0C0C0. WCAG 2 ratios as drawn at 0.80 over a pour, read from the pixels in `ui_multi_layer_preset`
+  (which fails under 3.0): pad ring against pad hole 1.78 with Altium's color and 3.76 now (ring 190,185,190, hole 38,95,96);
+  via ring against via hole 2.37 with Altium's and 4.43 now (ring 191,178,180, hole 85,71,34). Theme colors, `--table` on
+  the generator: Multi-Layer against pad holes 2.12 with Altium's and 5.71 now, via holes 3.14 and 6.96 now, top copper 2.20, bottom
+  copper 4.72, board area 11.54.
+- **Pour clearances** are not drawn in the board color. Painting a zone's cut-back area (outline minus fill) in the
+  board color under the fill works on the zone's own layer, but a zone's layer draws above the copper of the layers
+  below it in the stack, so the paint hides their tracks and pads inside every cut (a back-side track disappears for a
+  clearance's width where it reaches a via): correct only if the paint goes in a layer below all copper, which means a
+  new view layer and a union of every zone's cut in the stack draw order of #168. It also costs: a zone can no longer be
+  recolored without re-tessellation, and the boolean per zone made loading the Jetson demo board 19 % dearer in
+  processor time (2440 and 2464 ticks without, 2906 and 2893 with). Not shipped. As it stands the cut shows what is
+  beneath, which on a two-layer board with both pours cut is the board-area wash.
 
 **As built (stack draw order, #168).** The order is a pure function in `pcbnew/pcb_stack_draw_order.{h,cpp}`
 (`StackDrawOrder` of the copper layer count, the active layer, whether the board is flipped, the setting and the
@@ -882,9 +908,12 @@ have it.
   the reference point. **Nothing is committed in either hand-over, so the drop (a click) is one undo step whichever loop it
   ends in**, and Esc in either puts everything back (Move Component asks for another part, as before). The setting
   lasts for the session, on the frame: with it On a move of footprints starts on the router's drag at once. It applies
-  to footprints with copper pads, in the board editor, moved as they are: a part already rotated or flipped in this
-  move refuses (the drag has no rotation to carry; the display says so), and rotating or flipping inside the router's drag
-  is not offered. Move Individually and moves with Shift+Tab's carried copper stay plain moves.
+  to footprints with copper pads, in the board editor, moved as they are. A part rotated or flipped in the move
+  is handed over as it is turned (#424): the hand-over carries each such footprint's pose at the pick-up (`MOVE_HAND_OVER::poses`),
+  and the receiving loop applies it once, before the offset, so the drag starts from the orientation and the move that
+  follows keeps it, in both directions. In the drag, which routes the part as it is, the footprints' undo images are
+  how they were picked up, so the drop is still one undo step and Esc puts them back unturned. Rotating or flipping
+  inside the router's drag is not offered, and **Ctrl+E opens there too** (`snapOptionsWhileDragging`, the router's own twin of `snapOptionsWhileMoving`, since a key goes to the tool that owns the action and the move's tool has left the stack). Move Individually and moves with Shift+Tab's carried copper stay plain moves.
 - **Axes (Ctrl+E) is an alignment of the pick point** (#295, `pcb_axis_alignment.{h,cpp}`): with it on, the point being
   carried takes the x of the nearest hotspot column and the y of the nearest row within ten screen pixels, each
   axis on its own. Hotspots are the centers of the pads and vias and the ends of the tracks on visible layers that
@@ -973,13 +1002,42 @@ and the global action that held the key idle stays where it was.
   Ctrl alone, Altium-style profile only). Right-click and `Esc` are step 4's.
 - *Length tuning* has its own keys (6.7). The drawing tool runs the tuner, so the aliases are its (`pcbnew.InteractiveDrawing.`):
   `,` and `.` step the amplitude down and up (`amplDecreaseWhileTuning`, `amplIncreaseWhileTuning`), `3` and `4` the spacing down and
-  up (`spacingDecreaseWhileTuning`, `spacingIncreaseWhileTuning`). KiCad's tuner has **no corner or miter action**, so Altium's
-  `1` and `2` of the tuner (the miter) are not bound and stay free for the router's keys. The stock `1` to `4` (global) have no key
-  under the profile. They replace step 10's `amplIncreaseWhileTuning` on `3`. The drawing tool is on the stack for its other
-  drawing commands too, so these keys are inert there, and idle `3` is still the 3D viewer.
-- *Differential-pair extras.* None of `5` (via pattern), `Shift+6` (gap source) and `Shift+B` (width and gap sources together) has
-  an action in KiCad: the pair's dimensions are chosen in `DIFF_PAIR_MENU` and its dialog, which have no key. Not bound. Likewise
-  not bound is `6` (change via type); the length gauge, the gloss effort and the accordion are in the next item.
+  up (`spacingDecreaseWhileTuning`, `spacingIncreaseWhileTuning`). **`1` and `2` are the miter** (#218, piece 2): Altium's
+  Decrease and Increase Miter by Increment. KiCad's tuner has no miter of that name but it has the corner radius, the "Corner
+  radius" percentage of the meander settings (`PNS::MEANDER_SETTINGS::m_cornerRadiusPercentage`, 0 to 100, 80 by default,
+  the dialog's own setting and the pattern's own property), so the miter is that: `1` and `2` (`miterDecreaseWhileTuning`,
+  `miterIncreaseWhileTuning`, aliases of the new global actions `pcbnew.lengthTuner.MiterDecrease` and `MiterIncrease`, which
+  have no key in stock KiCad) step it by ten points, clamped (`PNS::SteppedCornerRadiusPercentage`), set it on the pattern being
+  sized and store it as the tuner's default as the spacing does, so the preview redraws at once and the next pattern starts with
+  it. It is the rounded corner's radius (or the chamfer's cut), as the tuner draws it; a pattern too tight to round further
+  looks the same. The stock `1` to `4` (global) have no key under the profile. They replace step 10's `amplIncreaseWhileTuning`
+  on `3`. The drawing tool is on the stack for its other drawing commands too, so these keys are inert there, and idle `3` is
+  still the 3D viewer.
+- *Differential-pair extras* (#218, piece 2). **`Shift+B` and `Shift+6` are built; `5` is not.** KiCad's pair has one list of
+  dimensions (width, gap, via gap) beside the net class's and a custom pair, and no separate sources for the width and the gap, so
+  Altium's three source keys are two: `Shift+B` (both sources) is `CycleDiffPairSizes`, which steps the list as `3` does while a
+  pair is routed (`BOARD_DESIGN_SETTINGS::CycleDiffPairDimensions`: net class, each entry, round again), and `Shift+6` (the gap
+  source) is `CycleDiffPairGap` (`CycleDiffPairGap`): the net class's gap, then each different gap the list offers, round again,
+  with the width and via gap kept as they are, which is a custom pair unless it is the net class's own width and gap again.
+  Both are context actions of the router that do something only while a pair is routed (idle they mean nothing, bar that
+  `Shift+B` was Place Design Block, which the table binds again so that idle it still is), and they appear in the router's context
+  menu while a pair is. The routing line of the heads-up display says the pair's gap and its source, `[Gap 0.1800 mm From: Net
+  Class]`, as Altium's does. **`5` (cycle via pattern) is not built**: Altium's pattern is the arrangement of the two vias of a
+  pair where it changes layer; KiCad's router places a pair's two vias as one fixed shape next to each other, set by the pair's
+  gap and via gap, and has no other arrangement to cycle to, so a key would have nothing to do. A second arrangement is a
+  change of the pair placer's via geometry, and not made. Not bound either is `6` (change via type); the length gauge, the
+  gloss effort and the accordion are in the next item.
+- *Subnet swapping* (#218, piece 2). KiCad's router does have Altium's "target": the ratsnest line from the end of the route to
+  the nearest unconnected item of its net, which is also where an attempt to finish (`Ctrl`+click, `/`) goes. `Shift+T` (Swap
+  Target Subnet, `SwapTargetSubnet`) makes the target the next nearest unconnected item, as often as pressed and round again
+  (`PNS::TOPOLOGY::SetTargetRank`, the router's `TargetSubnetRank`), and the ratsnest line and the attempt to finish follow it.
+  `Shift+C` (Enable Subnet Swapping, `ToggleSubnetSwapping`) is a check item, on by default as in the capture's popup; with it
+  off, `Shift+T` does nothing and the target is the nearest. A new route starts at the nearest. The candidates are the unconnected
+  items of the net, each at its nearest anchor, ranked by distance and then by place, so the order does not depend on memory.
+  Where Altium's subnet means a group of pins that its net topology joins, KiCad's means an unconnected item, as its ratsnest has
+  it: for a net of pads that is the same. Both are context actions of the router. Idle, `Shift+C` is clear highlight, which the
+  table binds already, so with the router on the stack and no route running `Shift+C` runs that itself, and `Shift+T` (stock
+  Optimize Selected, moved to Ctrl+Alt+G by the table) has no meaning. Both are in the router's context menu while routing.
 - *Gauge, gloss and accordion* (#218, piece 1), three context actions of the router tool, none with a key in stock KiCad:
   `Shift+G` is `ToggleLengthGauge`, `Ctrl+Shift+G` (Altium's Shift+Ctrl+G) is `CycleGlossEffort` and `Shift+A` is `StartAccordion`.
   **Which key means what:** `Shift+G` is idle the heads-up display following the cursor (5.7) and `Ctrl+Shift+G` the grid overrides;
@@ -1381,7 +1439,18 @@ kept by `SELECTION_TOOL` (`include/tool/selection_tool.h`) in a `SELECTION_MEMOR
 Measured from Altium Designer 21.7.2 and built in the PCB editor. The Reports menu is Project Reports (a submenu of the
 reports KiCad already had: Board Statistics, Footprint Associations, Footprint Diff, Inspect Constraints, Clearance
 Resolution), then Measure Distance, Measure Primitives and Measure Selected Objects, then Board Information. The
-capture's Bill of Materials and Netlist Status have no PCB-side command here and are not in the menu.
+capture's order is kept: Bill of Materials (`R` `L`), Project Reports (`R` `R`), Netlist Status (`R` `N`), the three
+measuring commands, Board Information.
+
+- **Bill of Materials** (`R` `L`) is the PCB editor's own bill of materials, the Footprint Fields Table on its Export tab
+  (`EditorControl.generateBOM`, also under File > Fabrication Outputs): the same grouping, fields and presets, nothing
+  copied. It is not a schematic action.
+- **Netlist Status** (`R` `N`) opens a report box (Copy and Save, as the other reports): the totals (nets with something
+  on them, complete and incomplete nets, connections left to route, the routed length), then one line for each net, `N1:
+  2 pads, 0 vias, routed 5mm (F.Cu 5mm), complete`, or `incomplete: 1 connections left, 5mm of airline`. The routed length
+  is the length calculator the Net Inspector uses; what is left is the connectivity engine's ratsnest. The board's
+  netlist is not compared with a schematic (that is Update PCB from Schematic, with its own report).
+  `tools/pcb_netlist_status.{h,cpp}`.
 
 - **Measure Distance** (`Ctrl+M`, `R` `M`; `BOARD_MEASURE_TOOL::MeasureDistance`, which replaces the viewer tools' ruler in
   the PCB editor only). The status bar and the heads-up display say "Select Measure Start Point", then "Select Measure
@@ -1398,16 +1467,22 @@ capture's Bill of Materials and Netlist Status have no PCB-side command here and
 - **Tags.** A measurement leaves a line with its length and, for a distance, two dimension tags (the X and Y legs of the
   right angle). They are `PCB_MEASURE_TAGS`, a persistent view item on the general-purpose overlay layer, above the selection, and stay until `Shift+C`
   (Clear Net Highlighting also clears them; no second binding) or a new board. Their text is made when they are drawn, so `Q`
-  changes it with the rest. The capture's yellow line and cyan dimensions are the palette's amber and cream ink on a dark
-  canvas, and its dim amber and muted ink on a light one (`MeasureTagColors`): they differ from each other and from the
-  board by luminance, never by hue (measured on the screen in `ui_measure_distance`, on the canvas's black: 1.68:1 between the two, 9.25:1 for the line
-  and 15.50:1 for the dimensions against the canvas).
+  changes it with the rest. The capture's yellow line and cyan dimensions are
+  two palette colors three times apart in luminance (`MeasureTagColors`): on a dark canvas the cream ink for the line and
+  the grayed text for the dimensions, on a light one the panel color for the line and the grayed text for the dimensions.
+  They differ from each other and from the canvas by luminance, never by hue. The amber was dropped from the tags: at
+  1.68:1 against the ink it could not make the step, and no palette color is both below amber and 3:1 above the canvas.
 - **Board Information** (`R` `B`) opens the Board Report: a checklist, all off to begin with, All On, All Off, "Selected
   objects only", Report and Close. Report is off until something is ticked and shows the report in a box with Copy and
   Save. Items: Board Specifications, Layer Information, Layer Pair (vias by layer span), Copper Area (per copper layer,
   overlaps once), Hole and Slot Sizes, Annular Rings, Pad Mask and Paste Expansions (`tools/pcb_board_report.{h,cpp}`).
-  Left out of the capture's list for now: rule violations, net lengths, hole-to-hole distances and the stackup's
-  thicknesses.
+  The last four items are built on what the board already knows: Rule Violations is the markers the last Design Rule
+  Check run left (errors, warnings and exclusions, then a count for each kind; the selection narrows it to the markers on
+  the selected items); Net Lengths is the Netlist Status's length for each net, longest first; Hole to Hole Distances is
+  the smallest edge-to-edge spacing of the drilled holes (pad holes and vias, a sweep along X), the rule's minimum and the
+  Design Rule Check's too-close and same-place counts; Stackup Thicknesses is each enabled layer of the board's stackup
+  with its thickness, the total, and the board thickness setting. Rule Violations and the DRC counts are as of the last
+  run: with no markers the report says to run Design Rule Check.
 - **`Q`** was already `common.Control.toggleUnits` in every editor; the UI case checks that it changes the heads-up
   display, the status bar and the snap readout together.
 
@@ -1460,8 +1535,12 @@ refused with a message and nothing changes. Define Board Cutout (`D` `S` `C`) is
 shape inside the outline is a hole in the board polygon. With nothing selected it starts the polygon tool on Edge.Cuts,
 which is Altium's draw-a-cutout. Create Primitives From Board Shape (`D` `S` `P`) copies every Edge.Cuts shape to the
 active layer when that is a user layer, and to Dwgs.User otherwise. Each is one undo step. The logic is in
-`pcbnew/tools/pcb_board_shape.cpp`, which a test runs on a constructed board. **Not built:** Create Board Region
-(`D` `S` `R`), because KiCad has no rigid and flex regions of the layer stack, and Define from 3D Body (`D` `S` `B`).
+`pcbnew/tools/pcb_board_shape.cpp`, which a test runs on a constructed board. **Not built, and why:** Create Board Region
+from Selected Object and from 3D body (both `D` `S` `R` in Altium), because KiCad's board has no board regions, the rigid
+and flex areas of the layer stack that each carry a stack of their own; and Define Board Shape from 3D body
+(`D` `S` `B`), because the 2D editor cannot pick a face of a model's solid, and the board shape is not taken from the
+footprint a model belongs to (that would be a different command with a different result). Both are in the menu's list of
+deliberate omissions.
 
 **Origin (`E` `O` `S`, `E` `O` `R`).** Set Origin was already KiCad's grid origin: one click, a circle-and-cross marker,
 Reset needing no prompt. What #292 added: the status bar prompts "Select New Relative Origin" while it waits, and the
@@ -1471,10 +1550,29 @@ absolute.
 
 **The `G` list (#292).** The PCB editors' `G` popup (`PCB_GRID_MENU`) offers the frame's grids that Altium's list has, the
 seven mil steps (1, 5, 10, 20, 25, 50, 100) and the seven millimeter steps (0.025 to 2.5), each only if the frame's grid
-list holds it, then Grid Properties (`Ctrl+G`, the grid settings page of Preferences) and Grid Overrides
-(`Shift+Ctrl+G`). Altium's Set Global Snap Grid is KiCad's grid overrides, which are item-specific grids and not a
-global value; the separate Snap Grid X and Y submenus are not built. Altium's modal Cartesian Grid Editor, with its link
-button, Fine and Coarse styles, multiplier and Grid Manager tables, is not built either: Ctrl+G opens KiCad's settings.
+list holds it, then Grid Properties (`Ctrl+G`, the Cartesian Grid Editor below), Grid Overrides (`Shift+Ctrl+G`) and the
+Snap Grid X and Snap Grid Y submenus. Altium's Set Global Snap Grid is still KiCad's grid overrides, which are
+item-specific grids and not a global value: the capture holds only the name of that item, not the dialog it opens.
+
+**Snap Grid X and Y.** Each submenu lists the fourteen steps, with a check mark on the one the current grid has on that
+axis. Choosing one sets that step of the current grid and keeps the other (`SetSnapGridStep`, `pcb_snap_grid.cpp`): the
+grid of the frame's list that has the two steps is selected, and when none has them the global snap grid is made (a
+grid named `Global Board Snap Grid`, Altium's name for it) or, from then on, rewritten, so that the list does not fill
+with grids. A grid is a pair of steps in KiCad too, so X and Y really are separate.
+
+**The Cartesian Grid Editor (`Ctrl+G` in the PCB and footprint editors; the schematic editor's `Ctrl+G` still opens the
+grid settings).** A modal dialog, `Cartesian Grid Editor [mil]` (or `[mm]`, the frame's units), with the name
+(`Global Board Snap Grid`, greyed), Step X and Step Y (editable lists of the fourteen steps, Step X focused) and a Link
+button that keeps Y equal to X and greys it; the display group has the grid's style (dots, lines or small crosses) with
+its color swatch, the multiplier (every 2nd, 5th, 10th, 20th or 50th line is a major one, `grid.major_multiplier`, 10
+by default as before), Reset to Default (dots, 10x and the theme's color; not the steps), Lighter and Darker (the color
+a step brighter or darker); and OK, Cancel and Apply. The color is the theme's grid color, saved as the Appearance panel
+saves one. **Not built, and why:** the five links (Set Step X and Step Y in PCB View, from Delta X and Delta Y, and Set
+Both Steps from Delta), because the captures hold their names and not what they measure, and each hides the dialog while
+a view pick runs; Altium's separate Coarse style and color, because KiCad draws the major lines in the grid's one style
+and color and the multiplier is their counterpart; and the Grid Manager and Guide Manager tables of the Properties panel
+(overlapping grids with a priority and guide lines), which need a grid model the board does not have. Altium's default
+multiplier is 5x; this one keeps KiCad's 10x so the grid does not change for anyone.
 
 **Board Planning Mode (`1`, back with `2`).** The visible layers are saved and replaced by Edge.Cuts, the margin and the
 drawing, comment, eco and user layers (`PlanningModeLayers`), which are KiCad's mechanical layers, so the layer tab bar,
@@ -1486,9 +1584,140 @@ active layer back. **Colors are chosen by luminance**, because Jonny is colour b
 and a unit test holds both ratios. **`2` and routing:** the router's `2` places a via and is a context action of the
 router, active only while it runs; the planning keys are `pcbnew.Control` actions, which act idle. `3` already shares a
 key between the 3D viewer and the router the same way. Pressing `2` idle outside planning mode does nothing, since the
-2D layout is what the editor shows. Not built: the Design menu's Redefine, Edit and Move Board Shape and Slice Board
-Region (the board shape is edited and moved as ordinary Edge.Cuts shapes, and `S` `B` selects the board), and
-Altium's Multi-Layer tab, which KiCad has no counterpart for.
+2D layout is what the editor shows.
+
+**The Design menu in planning mode.** Altium's changes to Redefine Board Shape (`D` `R`), Edit Board Shape (`D` `D`),
+Move Board Shape (`D` `M`) and Slice Board Region (`D` `L`) (the capture's key list; the issue's wording put Redefine
+under `D` `S`). Here the three entries are on the Design menu while planning mode is on (`PlanningModeActive()`), and
+`D` `R` is then Redefine and not the rules editor, which comes back with the 2D layout; the menu bar is rebuilt as the
+mode starts and ends.
+
+- **Redefine Board Shape** draws a polygon on Edge.Cuts with the polygon tool (clicks for corners, a double click or a
+  click on the first corner to close it, `Esc` to give up) and the new polygon replaces every shape on Edge.Cuts, cutouts
+  too, in one undo step (`RedefineBoardShape`).
+- **Edit Board Shape** selects every shape on Edge.Cuts, so that the point editor shows the corners to drag.
+- **Move Board Shape** selects the same and starts the move tool, which carries those shapes and nothing else.
+
+**Not built, and why:** Slice Board Region (`D` `L`) splits a board region of the layer stack in two, and there are no
+regions here (see Create Board Region above): slicing the Edge.Cuts outline instead would draw a line across the board
+that the board does not know as anything. Altium's Multi-Layer tab is the layer that through pads, vias and holes sit on;
+KiCad has no such layer to make active, and in planning mode these objects are already drawn as ghosts on the board.
+
+
+### 5.18 The footprint editor (#303, piece 1)
+
+Altium Designer 21.7.2's PcbLib editor, as captured (issue 303). Built here: its menu bar, the Tools entries KiCad can
+do, the PCB Library panel and (piece 2, 5.19) the IPC Compliant Footprint Wizard. Not built, and a later piece of the
+same issue: the IPC Compliant Footprints Batch generator.
+
+**Menu bar.** `FootprintMenuBar()` (`pcbnew/interaction/footprint_menus.{h,cpp}`) is a `MENU_DEF` tree like the PCB
+editor's, built into the bar by `BuildMenuBar` in `menubar_footprint_editor.cpp` and read by the key-sequence engine
+through `FOOTPRINT_EDIT_FRAME::GetKeySequenceSpec`: File (`F`), Edit (`E`), View (`V`), Project (`C`), Place (`P`),
+Tools (`T`), Reports (`R`), Window and Help, with no Design, Route or Options menu. The letters are the PCB editor's
+wherever the entry is the same (`V` `F`, `V` `D`, `E` `S` ..., `P` `L`, `P` `A` `E`), the roots are the PCB editor's
+sequence actions (`P`, `E`, `M`, `S`, `X`, `A`, `V`, `C`, `T`, `R`, `F`), and a test types every row of the table below
+into the engine. Altium's Options entries went where its PcbLib editor has them: Preferences, the language and the
+plugins are in Tools, the library tables in Project.
+
+| Sequence | Entry | KiCad action |
+|---|---|---|
+| `P` `P` | Place > Pad | `PadTool.placePad` |
+| `P` `K` | Rule Area (Keepout) | `InteractiveDrawing.ruleArea` |
+| `P` `L` / `S` / `F` / `R` | Line, Text String, Fill (Rectangle), Solid Region (Polygon) | `line`, `text`, `rectangle`, `graphicPolygon` |
+| `P` `A` `A` / `E` / `U`, `P` `D` `L` / `R` / `E` / `C` | Arcs and dimensions | as in the PCB editor |
+| `P` `B` | 3D Body... | `ModuleEditor.manage3DBodies` |
+| `C` `C` | Project > Compile (Footprint Checker) | `ModuleEditor.checkFootprint` |
+| `T` `N` | New Blank Footprint | `ModuleEditor.newFootprint` |
+| `T` `W` | Footprint Wizard... | `ModuleEditor.createFootprint` (KiCad's Python wizards) |
+| `T` `Z` | IPC Compliant Footprint Wizard... (5.19) | `ModuleEditor.ipcFootprintWizard` |
+| `T` `M` | Remove Footprint | `ModuleEditor.deleteFootprint` |
+| `T` `R` | Footprint Properties... | `ModuleEditor.footprintProperties` |
+| `T` `B` | Manage 3D Bodies for Current Footprint... | `ModuleEditor.manage3DBodies` |
+| `T` `U` | Update PCB With Current Footprint | `ModuleEditor.updatePcbFromCurrentFootprint` |
+| `T` `A` | Update PCB With All Footprints | `ModuleEditor.updatePcbFromAllFootprints` |
+| `T` `P` | Preferences | `openPreferences` |
+| `R` `M` | Measure Distance | `measureTool` |
+
+Tools also keeps what KiCad's footprint editor had: Load Footprint from PCB, Insert Footprint into PCB, Cleanup
+Graphics, Repair Footprint, and an Edit Objects submenu (Extend and Trim Graphic, Text and Graphics, Mirror, the
+Footprint Fields Table, the Pad Table, Enumerate Pads). Reports has Footprint Users and Show Datasheet.
+
+*New actions.* `showPcbLibraryPanel` (View > Panels > PCB Library), `manage3DBodies` (the footprint properties dialog
+opened on its 3D Models tab, which holds the models and the extruded bodies; the page the user had is put back when it
+closes), `updatePcbFromCurrentFootprint` and `updatePcbFromAllFootprints`. Both Update commands need the board editor
+and a saved footprint (they read the library): the first selects the board footprints that use the loaded footprint's
+library item and opens Update Footprints from Library on them, the second opens it with nothing selected. `P` `B`
+and `T` `B` both land on the 3D Models tab; a body is not created ahead of the dialog.
+
+*In the capture, no KiCad counterpart (listed in `FootprintMenuOmissions()`, with a test).* IPC Compliant Footprints
+Batch generator (a later piece); Manage 3D Bodies for Library, Extract 3D Models and
+3D Body Placement (KiCad edits the 3D models of one footprint); Convert; Add Designators for Assembly Drawing; Clear
+Server Links, Library Splitter Wizard and SVN Database Library Maker; Layer Stack Manager and Import Mechanical Layers
+(a footprint has no layer stack); `P` `O`, the 3D Model entry (the same tab as `P` `B`).
+
+**PCB Library panel** (`pcbnew/widgets/panel_pcb_library.{h,cpp}`, its lists in `pcb_library_model.{h,cpp}`). An AUI
+pane on the left under the library tree, shown when the editor opens, and in View > Panels. It follows the library of
+the footprint the editor works on (the tree's selection, else the loaded footprint), looking twice a second, and is read
+again whenever the tree is synchronized.
+
+- *Mask*: a box, **Apply**, **Clear** and **Magnify**. The mask is case-insensitive, `*` and `?` are wildcards, and a
+  mask with none matches anywhere in the name. The mode drop-down is **Normal** (list only the footprints that match) or
+  Mask (list them all and grey the others, a difference in lightness only). **Magnify** shows the preview at twice its
+  height; Altium's magnifier has no equivalent.
+- **Select**, **Zoom** and **Clear Existing** act when a row of Footprint Primitives is chosen: it is selected on the
+  canvas, the canvas zooms to it, and the old selection is cleared first (Select and Clear Existing are on by default).
+  A footprint that is not the one open is opened first.
+- *Footprints*: Name, Pads, Primitives, a row per footprint of the library, drawn as the list scrolls, so a library of
+  thousands costs no more than ten. Pads are the pads; primitives are the pads, the drawing items (lines, arcs,
+  rectangles, polygons, text, tables, dimensions), the points, the rule areas and the 3D bodies, and not the footprint's
+  fields. **Place** puts the footprint in the board editor (it needs one); **Add** starts a new footprint in the library;
+  **Delete** removes it from the library after asking; **Edit** opens its properties. Double-click opens it in the
+  editor.
+- *Footprint Primitives*: Type, Name, X-Size, Y-Size and Layer, in the frame's units. Altium's names: a line is a
+  Track, a circle an Arc, a polygon a Region, a rule area a Keepout, a text a String; a pad's name is its number and its
+  layer MultiLayer when it is on both outer copper layers. The footprint that is open is listed as it stands, with
+  edits not yet saved.
+- *Preview*: KiCad's footprint preview (`FOOTPRINT_PREVIEW_WIDGET`), also used by the footprint chooser.
+
+### 5.19 The IPC Compliant Footprint Wizard (#303, piece 2)
+
+Tools > IPC Compliant Footprint Wizard (`T` `Z`, the mnemonics of the Tools menu being taken: the capture does not say
+which letter Altium gives it), `ModuleEditor.ipcFootprintWizard`. The IPC Compliant Footprints Batch generator is a
+later piece.
+
+**Pages** (`DIALOG_IPC_FOOTPRINT_WIZARD`, `pcbnew/dialogs/`): a welcome; *Select Component Type*, a table of Name,
+Description and Included Packages with a picture of the family; the dimensions, a minimum and a maximum of each
+toleranced value in millimeters beside a picture whose letters say what each one is (chip: L, W, T; small outline: D,
+E1, E, L, b, e; quad flat: the same with D1; no-lead: D, E, L, b, e, D2 and E2); the density level (Least, Nominal,
+Most, nominal by default), the fabrication and placement tolerances, a courtyard excess of one's own and the
+footprint's name; a preview of the land pattern, whose Finish adds the footprint to the library the editor has open,
+as New Blank Footprint does. The families are chip (resistors and capacitors, 0201 to 2512, from IPC-SM-782's body
+sizes), SOIC/SOP, QFN/DFN with or without an exposed pad, and QFP.
+
+**The model** (`pcbnew/ipc_land_pattern/ipc_land_pattern.{h,cpp}`, no board and no window): the IPC-7351B solder fillet
+model, `Zmax = Lmin + 2 Jt + sqrt( CL^2 + F^2 + P^2 )`, `Gmin = Smax - 2 Jh - sqrt( CS^2 + F^2 + P^2 )`,
+`Xmax = Wmin + 2 Js + sqrt( CW^2 + F^2 + P^2 )`, with the inside gap S built from the lead span and the lead length
+(S = L - 2 T) and given the root-sum-square tolerance of the standard. The fillet goals and the courtyard excess are
+IPC-7351B's tables for the lead style (chip, chip below 0603, gull wing above and below 0.625 mm of pitch, flat
+no-lead); Z, G and X are rounded to the grid of the style (0.05 mm, 0.02 mm for chips below 0603). KiCad has no
+IPC calculator of its own (the PCB calculator's IPC-2221 is track width), so this is the one copy. The land is
+`(Z - G) / 2` long and centered at `(Z + G) / 4`. An exposed pad moves the heel back until it is 0.2 mm from the pad.
+
+**The footprint**: roundrect pads (a quarter of the short side, at most 0.25 mm) on the copper, mask and paste layers; the
+exposed pad on copper and mask with its paste split into a grid of paste pads at 65 % coverage; the courtyard, 0.05 mm,
+the union of the body and of each side's pads, each with the excess, every corner on a 0.01 mm grid (a chip's on 0.02);
+the fabrication outline of the body, 0.1 mm, with a bevel at pin 1; the silkscreen, 0.12 mm, 0.11 mm outside the body and
+cut back wherever it would come within 0.2 mm of a pad (0.1 mm on a chip); a dot beside pin 1. The name is the
+library's own style (`R_0603_1608Metric`, `SOIC-8_3.9x4.9mm_P1.27mm`, `QFN-32-1EP_5x5mm_P0.5mm_EP3.1x3.1mm`,
+`LQFP-48_7x7mm_P0.5mm`), with `_Least` or `_Most` after it at the other levels.
+
+**Checked against the library**: the tests build 15 chips, the SOIC-8, the QFN-32 and the LQFP-48 from the dimensions in
+kicad-footprint-generator's data files (for the chips IPC-SM-782's) and compare every pad of the official footprints
+(copies in `qa/data/pcbnew/ipc_land_patterns`, CC-BY-SA with the library exception) in position and size, and the
+courtyard's size; the largest difference is 0 mm (measured in internal units, nanometers): every pad, and the nine paste pads of the QFN, is where the library has it. What the generator's
+rules gave that this had to match: the rounding is to the style's grid and halves go up (a double holds 2.455 / 0.01 as
+245.49999999999997), the root-sum-square tolerance applies to S only, and the gull-wing style changes at 0.625 mm of
+pitch. The silkscreen and the pin 1 marker are this code's own and are not compared with the library's.
 
 ## 6. Mapping tables
 
@@ -1658,7 +1887,7 @@ they stay reachable from the right-click "Edit Main Fields" submenu, by double-c
 | `N` `S` `A` / `N` `H` `A` | Show / hide all connection lines | `Control.showRatsnest` | = |
 | `N` `S` `N` / `N` `H` `N` | Show / hide a net's connection lines | `EditorControl.showNet` / `hideNet` | = |
 | `G` | Snap grid popup | the Altium steps of the grid list at the cursor (5.17) | new, small (5.7, #292) |
-| `D` `R` | Design Rules: the rules editor, see [`rules-editor.md`](rules-editor.md) | `DRETool.rulesEditor` | new (R3 to R10) |
+| `D` `R` | Design Rules: the rules editor, see [`rules-editor.md`](rules-editor.md); in Board Planning Mode `D` `R` is Redefine Board Shape | `DRETool.rulesEditor` | new (R3 to R10) |
 | `D` `K` | Layer Stack Manager: the stackup as a table, and the via types, see [`layer-stack-manager.md`](layer-stack-manager.md) | `EditorControl.layerStackManager` | new (#247, part 1) |
 | `D` `C` | Classes | `boardSetup` (Net Classes page) | = |
 | `D` `I` | Import Changes from schematic | `common.Control.updatePcbFromSchematic` | = |
@@ -1667,6 +1896,9 @@ they stay reachable from the right-click "Edit Main Fields" submenu, by double-c
 | `D` `S` `D` | Board Shape > Define from Selected Objects: the selected closed shapes become the board shape on Edge.Cuts, replacing the old outline | `Control.boardShapeFromSelection` | new (#292) |
 | `D` `S` `P` | Board Shape > Create Primitives From Board Shape: copies of the Edge.Cuts shapes on the active user layer (Dwgs.User otherwise) | `Control.boardShapePrimitives` | new (#292) |
 | `D` `S` `C` | Board Shape > Define Board Cutout: the selected closed shapes join Edge.Cuts as cutouts; nothing selected draws a polygon on Edge.Cuts | `Control.boardShapeCutout` | new (#292) |
+| `D` `R` (planning mode) | Redefine Board Shape: draw a polygon on Edge.Cuts that replaces the board shape | `InteractiveDrawing.redefineBoardShape` | new (#292) |
+| `D` `D` (planning mode) | Edit Board Shape: select the Edge.Cuts shapes, to drag their corners | `Control.editBoardShape` | new (#292) |
+| `D` `M` (planning mode) | Move Board Shape: select the Edge.Cuts shapes and move them alone | `Control.moveBoardShape` | new (#292) |
 | `D` `N` | Netlist | `Control.showNetInspector` | = |
 | `T` `D` | Design Rule Check: the Design Rule Checker dialog (Report Options, Rules To Check with Online, Batch and Severity) | `DRCTool.runDRC` | new (C6) |
 | `T` `M` | Reset Error Markers | `DRCTool.resetErrorMarkers` | new (C6) |
@@ -1686,6 +1918,8 @@ they stay reachable from the right-click "Edit Main Fields" submenu, by double-c
 | `O` `D` (also `Ctrl+D`) | View Options | Appearance panel, Objects tab | new, small |
 | `O` `T` | Routing Options | `InteractiveRouter.SettingsDialog` | = |
 | `O` `W` | Favorite Routing Widths: the rules editor on its Pre-defined Sizes page | `DRETool.predefinedSizes` | = |
+| `R` `L` | Bill of Materials (the footprint fields table's Export tab) | `EditorControl.generateBOM` | new (#302) |
+| `R` `N` | Netlist Status | `InspectionTool.ShowNetlistStatus` | new (#302) |
 | `R` `B` | Board Information (the Board Report) | `InspectionTool.ShowBoardReport` | new (#302) |
 | `R` `M` (also `Ctrl+M`) | Measure Distance | `measureTool` | = |
 | `R` `P` | Measure Primitives | `InspectionTool.MeasurePrimitives` | new (#302) |
@@ -1705,7 +1939,7 @@ they stay reachable from the right-click "Edit Main Fields" submenu, by double-c
 | `Tab` | idle with selection | extend selection: segment, connected tracks, net | `SelectConnection` | = |
 | `Q` | any | mm / mil | `common.Control.toggleUnits` | = |
 | `Ctrl+M` | idle | measure | `measureTool` | = |
-| `Ctrl+G` / `Shift+Ctrl+G` | idle | grid properties / grid overrides | `gridProperties` / `toggleGridOverrides` | = |
+| `Ctrl+G` / `Shift+Ctrl+G` | idle | grid properties (the PCB editors: the Cartesian Grid Editor, `Control.cartesianGridEditor`; the schematic: the grid settings) / grid overrides | `gridProperties` / `toggleGridOverrides` | = |
 | `Shift+E` | any | cycle snapping: active layer, all layers | `magneticSnapToggle` | = |
 | `Shift+S` | any | cycle single-layer mode | `highContrastModeCycle` | = |
 | `[` / `]` | any | mask level down / up | new actions | new |
@@ -1753,7 +1987,13 @@ Routing, from the list in section 3.4:
 | `Shift+G` | length gauge: show or hide the net length in the heads-up display's routing line | `InteractiveRouter.ToggleLengthGauge` | new (#218), while routing only; idle it follows the cursor |
 | `Ctrl+Shift+G` | gloss effort: off, weak, strong | `InteractiveRouter.CycleGlossEffort` | new (#218), while routing only; idle it toggles the grid overrides |
 | `Shift+A` | accordion: finish the route and tune its length | `InteractiveRouter.StartAccordion` | new (#218): hands over to `tuneSingleTrack` or `tuneDiffPair` with the track just laid picked (5.8) |
-| `L`, `/`, `7`, `8`, `Shift+F`, `Shift+T`, `Ctrl+W` | switch layer of trace, fanout via, next target, select transition, follow mode, subnet swap, clearance boundaries | - | - |
+| `Shift+C` | subnet swapping on and off | `InteractiveRouter.ToggleSubnetSwapping` | new (#218), while routing only; idle it clears the highlight |
+| `Shift+T` | swap target subnet: the next nearest unconnected item | `InteractiveRouter.SwapTargetSubnet` | new (#218), while routing |
+| `Shift+6` | pair gap: net class, then each other gap on offer | `InteractiveRouter.CycleDiffPairGap` | new (#218), while a pair is routed |
+| `Shift+B` | pair width and gap together: the pair sizes | `InteractiveRouter.CycleDiffPairSizes` | new (#218), while a pair is routed; idle it is Place Design Block still |
+| `1` / `2` | length tuner: decrease / increase the miter (corner radius) | `InteractiveDrawing.miterDecreaseWhileTuning` / `miterIncreaseWhileTuning` | new (#218), while tuning |
+| `5` | cycle the pair's via pattern | - | not built: the pair placer has one via arrangement (5.8) |
+| `L`, `/`, `7`, `8`, `Shift+F`, `Ctrl+W` | switch layer of trace, fanout via, next target, select transition, follow mode, clearance boundaries | - | - |
 
 ### 6.5 3D viewer
 
@@ -1935,7 +2175,7 @@ subnet jumpers and unroute submenus. 6.3 maps the KiCad ones.
 
 - `G` on the PCB, the grid menu at the cursor: seven mil steps (1 to 100) and six mm steps (0.025 to 2.5), then grid
   properties (`Ctrl+G`), the global snap grid (`Shift+Ctrl+G`) and separate X and Y snap submenus. KiCad's grid list
-  at the cursor (5.7) has the steps; separate X and Y are left out.
+  at the cursor (5.17) has the steps and the two submenus; the global snap grid is the grid overrides.
 - `Shift+W`, a modal "Choose Width" dialog: the favorite widths in imperial and metric columns with the current one
   highlighted, and "Apply To All Layers". `Shift+V`, a modal "Choose Via Sizes" dialog: the via definitions in use,
   each with its source (local or a rule), and the diameter and hole of the one selected. The favorites are a

@@ -185,6 +185,45 @@ BOARD_SHAPE_RESULT CreatePrimitivesFromBoardShape( BOARD& aBoard, PCB_LAYER_ID a
 }
 
 
+BOARD_SHAPE_RESULT RedefineBoardShape( BOARD& aBoard, PCB_SHAPE* aOutline, COMMIT& aCommit )
+{
+    BOARD_SHAPE_RESULT result;
+
+    if( !aOutline || aOutline->GetLayer() != Edge_Cuts || !aOutline->IsClosed() )
+    {
+        result.m_error = _( "The new board shape must be a closed outline on Edge.Cuts." );
+        return result;
+    }
+
+    for( PCB_SHAPE* shape : BoardShapeItems( aBoard ) )
+    {
+        if( shape == aOutline )
+            continue;
+
+        aCommit.Remove( shape );
+        ++result.m_removed;
+    }
+
+    aCommit.Add( aOutline );
+    ++result.m_changed;
+    return result;
+}
+
+
+std::vector<PCB_SHAPE*> BoardShapeItems( BOARD& aBoard )
+{
+    std::vector<PCB_SHAPE*> items;
+
+    for( BOARD_ITEM* item : aBoard.Drawings() )
+    {
+        if( isEdgeCutsShape( item, aBoard ) )
+            items.push_back( static_cast<PCB_SHAPE*>( item ) );
+    }
+
+    return items;
+}
+
+
 PCB_LAYER_ID PrimitivesTargetLayer( PCB_LAYER_ID aActiveLayer )
 {
     const bool isUserLayer = aActiveLayer == Dwgs_User || aActiveLayer == Cmts_User || aActiveLayer == Eco1_User

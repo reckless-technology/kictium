@@ -223,6 +223,8 @@ public:
     static TOOL_ACTION amplIncreaseWhileTuning;
     static TOOL_ACTION spacingDecreaseWhileTuning;
     static TOOL_ACTION spacingIncreaseWhileTuning;
+    static TOOL_ACTION miterDecreaseWhileTuning;
+    static TOOL_ACTION miterIncreaseWhileTuning;
     static TOOL_ACTION propertiesWhilePlacing;
     static TOOL_ACTION matchProperties;
     static TOOL_ACTION matchPropertiesSettings;
@@ -248,6 +250,9 @@ public:
     // Drawing Tool Activations
     static TOOL_ACTION drawLine;
     static TOOL_ACTION drawPolygon;
+
+    /// Design > Redefine Board Shape (Board Planning Mode): draw a polygon on Edge.Cuts that replaces the board shape
+    static TOOL_ACTION redefineBoardShape;
     static TOOL_ACTION drawRectangle;
     static TOOL_ACTION drawCircle;
     static TOOL_ACTION drawEllipse;
@@ -272,6 +277,8 @@ public:
     static TOOL_ACTION spacingDecrease;
     static TOOL_ACTION amplIncrease;
     static TOOL_ACTION amplDecrease;
+    static TOOL_ACTION        miterIncrease;
+    static TOOL_ACTION        miterDecrease;
     static TOOL_ACTION lengthTunerSettings;
     static TOOL_ACTION drawAlignedDimension;
     static TOOL_ACTION drawCenterDimension;
@@ -339,6 +346,11 @@ public:
     /// Router keys of the Altium-style profile (note 5.8): context aliases of the router tool that run the global
     /// action they forward to, so that the key means something else idle, and toggles and menus that are new
     static TOOL_ACTION cycleRouterModeWhileRouting;
+
+    /// Ctrl+E in the router's footprint drag that Component Re-route (#295) hands a move to: the router's own twin of
+    /// snapOptionsWhileMoving, because a key goes to the tool that owns the action, and the move's tool is no longer
+    /// on the stack once it has handed over (not an alias: the action it would forward to is a context action)
+    static TOOL_ACTION snapOptionsWhileDragging;
     static TOOL_ACTION trackWidthIncWhileRouting;
     static TOOL_ACTION viaSizeIncWhileRouting;
     static TOOL_ACTION layerNextWhileRouting;
@@ -348,6 +360,10 @@ public:
     static TOOL_ACTION routerToggleLengthGauge;
     static TOOL_ACTION routerCycleGloss;
     static TOOL_ACTION routerStartAccordion;
+    static TOOL_ACTION routerToggleSubnetSwapping;
+    static TOOL_ACTION routerSwapTargetSubnet;
+    static TOOL_ACTION routerCycleDiffPairGap;
+    static TOOL_ACTION routerCycleDiffPairSizes;
     static TOOL_ACTION routerShowTrackWidthMenu;
     static TOOL_ACTION routerShowViaSizeMenu;
     static TOOL_ACTION routerRouteSelected;
@@ -505,6 +521,12 @@ public:
 
     /// Open the list of grids as a popup at the cursor (the Altium-style profile's G in the PCB editors)
     static TOOL_ACTION showGridMenu;
+
+    /// Snap Grid X and Snap Grid Y of that list: set one step of the current grid (the parameter: EncodeSnapGridStep())
+    static TOOL_ACTION snapGridStep;
+
+    /// The modal Cartesian Grid Editor (Ctrl+G in the PCB editors)
+    static TOOL_ACTION cartesianGridEditor;
     static TOOL_ACTION layerToggle;
     static TOOL_ACTION layerPairPresetsCycle;
 
@@ -561,6 +583,10 @@ public:
     static TOOL_ACTION boardShapeFromSelection;
     static TOOL_ACTION boardShapeCutout;
     static TOOL_ACTION boardShapePrimitives;
+
+    /// Design in Board Planning Mode: Edit Board Shape (D D) and Move Board Shape (D M) work on the Edge.Cuts shapes
+    static TOOL_ACTION editBoardShape;
+    static TOOL_ACTION moveBoardShape;
 
     static TOOL_ACTION importNetlist;
 
@@ -679,6 +705,14 @@ public:
     static TOOL_ACTION loadFpFromBoard;
     static TOOL_ACTION saveFpToBoard;
 
+    /// Footprint editor: the PCB Library panel (Altium-style note, 5.11), and the Tools commands of Altium's PcbLib
+    /// editor that KiCad has an equivalent of
+    static TOOL_ACTION showPcbLibraryPanel;
+    static TOOL_ACTION manage3DBodies;
+    static TOOL_ACTION ipcFootprintWizard;
+    static TOOL_ACTION updatePcbFromCurrentFootprint;
+    static TOOL_ACTION updatePcbFromAllFootprints;
+
     static TOOL_ACTION previousFootprint;
     static TOOL_ACTION nextFootprint;
 
@@ -757,6 +791,7 @@ public:
     static TOOL_ACTION measureSelectedObjects;
     static TOOL_ACTION clearMeasurements;
     static TOOL_ACTION boardReport;
+    static TOOL_ACTION netlistStatus;
 
     /// Show the detail box of violations; the parameter is a VIOLATION_DETAIL_REQUEST (the right-click Violations menu)
     static TOOL_ACTION showViolationDetail;

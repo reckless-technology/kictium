@@ -31,6 +31,7 @@
 #include <random>
 #include <set>
 #include <string>
+#include <unordered_set>
 #include <vector>
 
 #include <board.h>
@@ -399,6 +400,61 @@ BOOST_FIXTURE_TEST_CASE( ScopedRunAfterAnEditEqualsBatch, SCOPED_DRC_FIXTURE )
 
     BOOST_TEST_MESSAGE( m_scopesWithViolations << " edits with violations, " << m_violationsCompared << " violations" );
     BOOST_CHECK_GE( m_scopesWithViolations, 4 );
+}
+
+
+// A run over the whole board with no scope, as on-line DRC makes after the rules editor, reports what a batch run
+// reports of the providers that can take a scope, for either value of the all-track-errors flag.
+BOOST_FIXTURE_TEST_CASE( AWholeBoardRunWithoutAScopeEqualsBatch, SCOPED_DRC_FIXTURE )
+{
+    const std::vector<std::pair<wxString, std::string>> boards = {
+        { "../../../demos/pic_programmer/pic_programmer", "pic_programmer" },
+        { "../../../demos/stickhub/StickHub", "StickHub" },
+        { "../../../demos/royalblue54L_feather/RoyalBlue54L-Feather", "RoyalBlue54L-Feather" },
+        { "npth_own_copper/npth_own_copper", "npth_own_copper" },
+    };
+
+    std::unordered_set<int> allCodes;
+
+    for( int code = DRCE_FIRST; code <= DRCE_LAST; ++code )
+        allCodes.insert( code );
+
+    unsigned seed = 2290;
+    size_t   compared = 0;
+
+    for( const auto& [path, name] : boards )
+    {
+        std::mt19937 random( seed++ );
+
+        load( path );
+        disturb( random, 6 );
+
+        for( bool reportAllTrackErrors : { true, false } )
+        {
+            std::vector<VIOLATION_RECORD> expected = batch( reportAllTrackErrors );
+            std::vector<VIOLATION_RECORD> whole = record(
+                    [&]()
+                    {
+                        m_board->IncrementTimeStamp();
+                        engine().RunWholeBoardTests( EDA_UNITS::MM, reportAllTrackErrors, allCodes );
+                    } );
+
+            BOOST_CHECK( engine().GetItemScope() == nullptr );
+
+            BOOST_TEST_CONTEXT( name << ( reportAllTrackErrors ? ", all track errors" : ", first error per track" ) )
+            {
+                BOOST_REQUIRE_EQUAL( whole.size(), expected.size() );
+
+                for( size_t ii = 0; ii < whole.size(); ++ii )
+                    BOOST_CHECK_EQUAL( whole[ii].text, expected[ii].text );
+            }
+
+            compared += expected.size();
+        }
+    }
+
+    BOOST_TEST_MESSAGE( compared << " violations compared" );
+    BOOST_CHECK_GT( compared, 100u );
 }
 
 

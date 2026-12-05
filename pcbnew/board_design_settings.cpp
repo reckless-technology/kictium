@@ -2015,6 +2015,53 @@ int BOARD_DESIGN_SETTINGS::GetNextDiffPairIndex( int aIndex, bool aForward ) con
 }
 
 
+void BOARD_DESIGN_SETTINGS::CycleDiffPairDimensions()
+{
+    SetDiffPairIndex( GetNextDiffPairIndex( m_diffPairIndex, true ) );
+}
+
+
+bool BOARD_DESIGN_SETTINGS::CycleDiffPairGap()
+{
+    const std::shared_ptr<NETCLASS>& defaultClass = m_NetSettings->GetDefaultNetclass();
+    const int                        ruleWidth =
+            defaultClass->HasDiffPairWidth() ? defaultClass->GetDiffPairWidth() : defaultClass->GetTrackWidth();
+    const int ruleGap = defaultClass->HasDiffPairGap() ? defaultClass->GetDiffPairGap() : defaultClass->GetClearance();
+
+    // The netclass gap, then every other gap the list offers
+    std::vector<int> gaps = { ruleGap };
+
+    for( size_t i = 1; i < m_DiffPairDimensionsList.size(); ++i )
+    {
+        const int gap = m_DiffPairDimensionsList[i].m_Gap;
+
+        if( gap > 0 && std::find( gaps.begin(), gaps.end(), gap ) == gaps.end() )
+            gaps.push_back( gap );
+    }
+
+    if( gaps.size() < 2 )
+        return false;
+
+    const int width = GetCurrentDiffPairWidth();
+    const int viaGap = GetCurrentDiffPairViaGap();
+    const int gap = GetCurrentDiffPairGap();
+
+    auto   current = std::find( gaps.begin(), gaps.end(), gap );
+    size_t next = current == gaps.end() ? 0 : ( ( current - gaps.begin() ) + 1 ) % gaps.size();
+
+    // Back at the netclass's gap with the netclass's width is the netclass again, not a custom size
+    if( gaps[next] == ruleGap && width == ruleWidth )
+    {
+        SetDiffPairIndex( 0 );
+        return true;
+    }
+
+    m_customDiffPair = DIFF_PAIR_DIMENSION( width, gaps[next], viaGap );
+    m_useCustomDiffPair = true;
+    return true;
+}
+
+
 int BOARD_DESIGN_SETTINGS::GetCurrentDiffPairWidth() const
 {
     if( m_useCustomDiffPair )

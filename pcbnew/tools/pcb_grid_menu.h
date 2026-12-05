@@ -45,6 +45,12 @@ constexpr int ALTIUM_MIL_GRID_STEP_COUNT = 7;
 int AltiumGridStepIndex( double aStepMillimeters );
 
 
+/// Where the Snap Grid Y steps start in the parameter of a snap grid step event: X steps are 0 up, Y steps from here
+constexpr int SNAP_GRID_STEP_Y_OFFSET = 100;
+
+/// The parameter of the snap grid step event for step \a aStepIndex of AltiumGridStepsMillimeters() on one axis
+int EncodeSnapGridStep( bool aIsY, int aStepIndex );
+
 class PCB_GRID_MENU : public ACTION_MENU
 {
 public:

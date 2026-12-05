@@ -256,6 +256,72 @@ BOOST_FIXTURE_TEST_CASE( ThroughHolePadsAndViasStayVisibleInTheSingleLayerModesU
 }
 
 
+BOOST_FIXTURE_TEST_CASE( ThroughHolePadsAndViasTakeTheThemesMultiLayerColor, VIEW_FIXTURE )
+{
+    const KIGFX::COLOR4D copper( 1.0, 0.0, 0.0, 1.0 );
+    const KIGFX::COLOR4D multiLayer( 0.75, 0.75, 0.75, 1.0 );
+    const KIGFX::COLOR4D padHole( 0.0, 0.57, 0.56, 1.0 );
+
+    m_colors.SetColor( F_Cu, copper );
+    m_colors.SetColor( LAYER_PAD_PLATEDHOLES, padHole );
+
+    FOOTPRINT* footprint = new FOOTPRINT( m_board.get() );
+    m_board->Add( footprint );
+
+    PAD* throughPad = new PAD( footprint );
+    throughPad->SetAttribute( PAD_ATTRIB::PTH );
+    throughPad->SetLayerSet( PAD::PTHMask() );
+    footprint->Add( throughPad );
+
+    PAD* surfacePad = new PAD( footprint );
+    surfacePad->SetAttribute( PAD_ATTRIB::SMD );
+    surfacePad->SetLayerSet( PAD::SMDMask() );
+    footprint->Add( surfacePad );
+
+    PCB_VIA* throughVia = new PCB_VIA( m_board.get() );
+    throughVia->SetViaType( VIATYPE::THROUGH );
+    m_board->Add( throughVia );
+
+    PCB_VIA* blindVia = new PCB_VIA( m_board.get() );
+    blindVia->SetViaType( VIATYPE::BLIND );
+    m_board->Add( blindVia );
+
+    const int padLayer = PAD_COPPER_LAYER_FOR( F_Cu );
+    const int viaLayer = VIA_COPPER_LAYER_FOR( F_Cu );
+
+    // A theme with no Multi-Layer color (alpha 0, a stock theme's) draws all of them in the copper color, a pad's hole
+    // in the board color
+    m_colors.SetColor( LAYER_VIA_THROUGH, KIGFX::COLOR4D( 0.0, 0.0, 0.0, 0.0 ) );
+    Prepare( HIGH_CONTRAST_MODE::NORMAL, F_Cu );
+
+    BOOST_CHECK( !m_settings.HasMultiLayerColor() );
+    BOOST_CHECK( m_settings.GetColor( throughPad, padLayer ) == copper );
+    BOOST_CHECK( m_settings.GetColor( throughVia, viaLayer ) == copper );
+    BOOST_CHECK( m_settings.GetColor( throughPad, LAYER_PAD_PLATEDHOLES ) == KIGFX::COLOR4D( 0.0, 0.0, 0.0, 1.0 ) );
+
+    // A theme that names one: through-hole pads and through vias take it, a surface pad and a blind via do not, and
+    // a pad's hole takes the theme's pad hole color
+    m_colors.SetColor( LAYER_VIA_THROUGH, multiLayer );
+    Prepare( HIGH_CONTRAST_MODE::NORMAL, F_Cu );
+
+    BOOST_CHECK( m_settings.HasMultiLayerColor() );
+    BOOST_CHECK( m_settings.GetColor( throughPad, padLayer ) == multiLayer );
+    BOOST_CHECK( m_settings.GetColor( throughVia, viaLayer ) == multiLayer );
+    BOOST_CHECK( m_settings.GetColor( surfacePad, padLayer ) == copper );
+    BOOST_CHECK( m_settings.GetColor( blindVia, viaLayer ) == copper );
+    BOOST_CHECK( m_settings.GetColor( throughPad, LAYER_PAD_PLATEDHOLES ) == padHole );
+
+    // Selected, they are the Multi-Layer color brightened, not the copper's selection color
+    throughPad->SetSelected();
+    surfacePad->SetSelected();
+
+    const KIGFX::COLOR4D selectedThrough = m_settings.GetColor( throughPad, padLayer );
+
+    BOOST_CHECK( selectedThrough != m_settings.GetColor( surfacePad, padLayer ) );
+    BOOST_CHECK( selectedThrough.r > 0.7 && std::abs( selectedThrough.r - selectedThrough.g ) < 0.05 );
+}
+
+
 BOOST_FIXTURE_TEST_CASE( NetHighlightKeepsSixTenthsWhateverTheMaskLevel, VIEW_FIXTURE )
 {
     std::bitset<MAX_LAYERS_FOR_VIEW> faded;

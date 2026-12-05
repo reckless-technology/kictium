@@ -182,6 +182,9 @@ HEADS_UP_ROUTE HeadsUpRouteFromRouter( const PNS::ROUTING_SETTINGS& aSettings, c
     route.viaDiameter = aSizes.ViaDiameter();
     route.viaDrill = aSizes.ViaDrill();
     route.viaSizeSource = aViaSizeSource;
+    route.isDiffPair = aIsDiffPair;
+    route.diffPairGap = aSizes.DiffPairGap();
+    route.gapSource = aWidthSource;
     route.layerFrom = aLayerFrom;
     route.layerTo = aLayerTo;
     route.netName = aNetName;
@@ -274,10 +277,20 @@ std::vector<wxString> BuildHeadsUpRouteLines( const HEADS_UP_ROUTE& aRoute, EDA_
 
     const wxString lookAhead = aRoute.isLookAheadOn ? _( "look-ahead on" ) : _( "look-ahead off" );
 
+    // A pair's gap has a source of its own in Altium's line
+    wxString gap;
+
+    if( aRoute.isDiffPair )
+    {
+        gap = wxString::Format( _( "[Gap %s From: %s], " ), formatDistance( aUnits, aRoute.diffPairGap, true ),
+                                sourceName( aRoute.gapSource ) );
+    }
+
     // Altium's line: corner and conflict mode, the sources, the via and the gloss; commas let it wrap onto rows
-    const wxString modes = wxString::Format(
-            _( "Track %s:%s, %s, [Width From: %s], [Via-Size From: %s], [%s %s], Gloss: %s" ), corner, mode, lookAhead,
-            sourceName( aRoute.widthSource ), sourceName( aRoute.viaSizeSource ), viaType, layers, gloss );
+    const wxString modes =
+            wxString::Format( _( "Track %s:%s, %s, [Width From: %s], [Via-Size From: %s], %s[%s %s], Gloss: %s" ),
+                              corner, mode, lookAhead, sourceName( aRoute.widthSource ),
+                              sourceName( aRoute.viaSizeSource ), gap, viaType, layers, gloss );
 
     // and the second: the net as it is routed, with what is being laid, and the track on the cursor
     wxString lengths = wxString::Format( _( "Track[%s x %s]" ), formatDistance( aUnits, aRoute.trackWidth, true ),

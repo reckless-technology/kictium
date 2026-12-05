@@ -1464,23 +1464,6 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
         return false;
     };
 
-    const auto haveFootprintsTurned = [&]()
-    {
-        for( FOOTPRINT* footprint : movingFootprints() )
-        {
-            auto found = pickUpPoses.find( footprint );
-
-            if( found != pickUpPoses.end()
-                && ( found->second.m_orientation != footprint->GetOrientation()
-                     || found->second.m_isFlipped != footprint->IsFlipped() ) )
-            {
-                return true;
-            }
-        }
-
-        return false;
-    };
-
     // Put the board back, and have the router's drag pick the footprints up from where they began
     const auto handOverToRouter = [&]()
     {
@@ -1488,6 +1471,25 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
         outgoingHandOver.offset =
                 handedOverFootprints.front()->GetPosition() - pickUpPoses.at( handedOverFootprints.front() ).m_position;
         outgoingHandOver.isComponentMove = isComponentMove;
+
+        // A part that was rotated or flipped goes turned as it is, at the pick-up, so the router's drag starts from
+        // that orientation and the move that follows carries it
+        outgoingHandOver.poses.clear();
+
+        for( FOOTPRINT* footprint : handedOverFootprints )
+        {
+            auto found = pickUpPoses.find( footprint );
+
+            if( found != pickUpPoses.end() && found->second.m_orientation == footprint->GetOrientation()
+                && found->second.m_isFlipped == footprint->IsFlipped() )
+            {
+                continue;
+            }
+
+            outgoingHandOver.poses.push_back( { footprint, footprint->GetPosition() - outgoingHandOver.offset,
+                                                footprint->GetOrientation(), footprint->IsFlipped() } );
+        }
+
         isHandedOverToRouter = true;
         restore_state = true;
     };
@@ -1936,6 +1938,21 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
                 {
                     selection.SetReferencePoint( m_cursor - handOver->offset );
                     originalPos = selection.GetReferencePoint();
+
+                    // Rotated or flipped there: turned the same here, at the pick-up, before the offset is applied
+                    for( const MOVE_HAND_OVER_POSE& pose : handOver->poses )
+                    {
+                        if( moved_items.count( pose.footprint ) )
+                            ApplyMoveHandOverPose( pose );
+                    }
+
+                    if( frameRotate && !handOver->poses.empty() )
+                    {
+                        // The grid frame's turn is in the poses already
+                        prevFrameAngle = GridFrameAngleAt(
+                                *board, frameFp ? frameFp->GetPosition() + handOver->offset : m_cursor,
+                                PCB_GRID_ROLE::PLACEMENT );
+                    }
                 }
 
                 if( selection.HasReferencePoint() )
@@ -2235,10 +2252,6 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
             if( !m_dragging || !canRerouteComponents() )
             {
                 wxBell();
-            }
-            else if( haveFootprintsTurned() )
-            {
-                m_moveNotice = _( "Component Re-route cannot follow a part that was rotated or flipped" );
             }
             else
             {

@@ -426,6 +426,12 @@ int MEANDER_SHAPE::MinAmplitude() const
 }
 
 
+int SteppedCornerRadiusPercentage( int aPercentage, int aSign )
+{
+    return std::clamp( aPercentage + aSign * MEANDER_MITER_STEP_PERCENT, 0, 100 );
+}
+
+
 int MEANDER_SHAPE::cornerRadius() const
 {
     if( m_amplitude == 0 )

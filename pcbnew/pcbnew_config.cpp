@@ -119,7 +119,10 @@ bool PCB_EDIT_FRAME::LoadProjectSettings()
             hiddenNets.insert( net->GetNetCode() );
     }
 
-    POLYGON_POURS::ApplyShelvedIds( *GetBoard(), localSettings.m_ShelvedPours );
+    // The board file holds the shelved state. A board saved before that has none, and its project's local settings
+    // may list the shelved pours: take them over once. They stay listed until the board is saved with them.
+    POLYGON_POURS::MigrateShelvedIds( *GetBoard(), localSettings.m_ShelvedPours );
+    POLYGON_POURS::UnfillShelved( *GetBoard() );
 
     PCB_SELECTION_TOOL*       selTool = GetToolManager()->GetTool<PCB_SELECTION_TOOL>();
     PCB_SELECTION_FILTER_OPTIONS& filterOpts = selTool->GetFilter();
@@ -252,8 +255,6 @@ void PCB_EDIT_FRAME::saveProjectSettings()
     const NETINFO_LIST&         nets = GetBoard()->GetNetInfo();
     KIGFX::RENDER_SETTINGS*     rs = GetCanvas()->GetView()->GetPainter()->GetSettings();
     KIGFX::PCB_RENDER_SETTINGS* renderSettings = static_cast<KIGFX::PCB_RENDER_SETTINGS*>( rs );
-
-    localSettings.m_ShelvedPours = POLYGON_POURS::ShelvedIds( *GetBoard() );
 
     localSettings.m_HiddenNets.clear();
 

@@ -63,6 +63,9 @@ struct MEASURE_DISTANCE_RESULT
  */
 wxString FormatMeasureValue( double aValue, EDA_UNITS aCurrentUnits );
 
+/// The same in the current unit alone, for lists where both units on every line would only be noise: "5.606mm"
+wxString FormatMeasureValueInUnit( double aValue, EDA_UNITS aCurrentUnits );
+
 /// The heads-up line of a measurement under way: "Distance:20.853mm (820.975mil)  Dx:...  Dy:..."
 wxString BuildMeasureDistanceHeadsUpLine( const MEASURE_DISTANCE_RESULT& aResult, EDA_UNITS aUnits );
 
@@ -144,14 +147,15 @@ wxString BuildMeasureTagText( const MEASURE_TAG& aTag, EDA_UNITS aUnits );
 /// The two colors of the tags, chosen against the board's background by luminance, never by hue
 struct MEASURE_TAG_COLORS
 {
-    KIGFX::COLOR4D line;      ///< the capture's yellow tag
-    KIGFX::COLOR4D dimension; ///< the capture's cyan tags
+    KIGFX::COLOR4D line;      ///< the capture's yellow tag: the extreme of the two (brightest on a dark canvas)
+    KIGFX::COLOR4D dimension; ///< the capture's cyan tags: always the palette's grayed text, the middle step
 };
 
 /**
- * The tag colors for a background. On a dark canvas they are the Kictium palette's amber and its cream ink; on a light
- * one the palette's dim amber and its muted ink. Either way the two differ from each other, and from the background,
- * by their luminance contrast.
+ * The tag colors for a background. On a dark canvas the line is the Kictium palette's cream ink and the dimensions its
+ * grayed text; on a light one the line is the palette's panel color and the dimensions its grayed text. Either way the
+ * two differ from each other, and from the background, by at least 3:1 in luminance (the amber, at 1.68:1 against the
+ * ink, could not make that step).
  */
 MEASURE_TAG_COLORS MeasureTagColors( const KIGFX::COLOR4D& aBackground );
 

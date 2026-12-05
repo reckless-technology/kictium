@@ -228,7 +228,7 @@ BOOST_AUTO_TEST_CASE( TagColorsDifferByLuminanceFromEachOtherAndFromTheBoard )
     {
         const MEASURE_TAG_COLORS colors = MeasureTagColors( background );
 
-        BOOST_CHECK_GE( ContrastRatio( colors.line, colors.dimension ), 1.5 );
+        BOOST_CHECK_GE( ContrastRatio( colors.line, colors.dimension ), 3.0 );
         BOOST_CHECK_GE( ContrastRatio( colors.line, background ), 3.0 );
         BOOST_CHECK_GE( ContrastRatio( colors.dimension, background ), 3.0 );
     }
@@ -280,7 +280,7 @@ BOOST_AUTO_TEST_SUITE( PcbBoardReport )
 
 BOOST_AUTO_TEST_CASE( TheChecklistHasEveryItemOnce )
 {
-    BOOST_CHECK_EQUAL( AllBoardReportItems().size(), 7u );
+    BOOST_CHECK_EQUAL( AllBoardReportItems().size(), 11u );
 
     for( BOARD_REPORT_ITEM item : AllBoardReportItems() )
         BOOST_CHECK( !BoardReportItemName( item ).IsEmpty() );

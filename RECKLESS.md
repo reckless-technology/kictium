@@ -165,9 +165,13 @@ opened, `ACTION_MENU::SetDynamicItem`): Repour All (`A`), Repour Selected (`R`),
 flag (set by any change of outline or settings, cleared by a fill) or a pour that has no fill at all; **Shelve** unfills
 every pour and hides it, outline included (the painter and the selection tool skip a shelved zone, and the filler never
 fills one), **Restore** shows them again unfilled, so they are modified until repoured; both are one undo step. The
-shelved state is not in the board file, which has no place for it and keeps every pour, unfilled, with its outline: it is
-the ids of the shelved pours in the project's local settings (`board.shelved_pours` in the `.kicad_prl`), applied when
-the board is opened. A modified pour is drawn as a light diagonal pattern over a faint tint in its layer color, so it
+shelved state is saved in the board file, as the custom property `kictium_shelved` of each shelved pour (the
+`(custom_property ...)` entry every KiCad version reads, keeps and writes back, so a board saved here opens in stock
+KiCad and keeps the state through its own save; the board-level `(property ...)` list was rejected because every load and
+save replaces it with the project's text variables). A shelved pour is saved unfilled, and one that another program
+refilled is unfilled on load. A board saved before this has its shelved pours in the project's local settings
+(`board.shelved_pours` in the `.kicad_prl`): they are taken into the board once, when it has none of its own, and the
+list is dropped from the `.kicad_prl` when the board is saved. A modified pour is drawn as a light diagonal pattern over a faint tint in its layer color, so it
 differs from a poured one by pattern and luminance, never by hue alone. The Polygon Manager (`DIALOG_ZONE_MANAGER`)
 lists Area, Shelved and Modified beside Name, Net and Layers, and has Shelve and Restore buttons. Keys taken: none (the
 roots `T` and `G` already existed; `O` and `E` are new second-level mnemonics inside Tools > Polygon Pours).
@@ -307,7 +311,8 @@ Toolchains:
 
 - `linux`: Ubuntu 24.04, clang 20, ccache, `-g1`. `KICAD_WERROR` defaults on under clang, so warnings are errors.
 - `windows`: Windows Server 2025, MSVC `/W4` with warnings as errors (the MSVC default), vcpkg in manifest mode with
-  binary archives kept in the Actions cache, ccache.
+  binary archives kept in the Actions cache, ccache. It builds `RelWithDebInfo`'s optimization with no debug
+  information (`CMAKE_MSVC_DEBUG_INFORMATION_FORMAT` empty: no `/Z7` or `/Zi`, no `/DEBUG` link); see "Caches" below.
 - `macos`: macOS 15 on arm64, Apple clang, Homebrew dependencies, ccache, `-g1`. It sets `KICAD_WERROR=ON` explicitly.
   Its deployment target is 15.0 (`MACOS_MIN_VERSION`), not the runner's own version.
 
@@ -322,6 +327,15 @@ Linux, 1 GB for macOS and 3 GB for Windows. Linux and macOS objects use `-g1`, a
 2026-11-30 a pull request restored a full 1 GB Linux ccache and hit only 43 % of calls, so 2 GB is the size to try
 next; not yet changed.
 
+Windows debug information (#426). Until 2026-12-05 the job compiled with `/Zi`, which ccache refuses, so not one
+Windows compile was cached and a cold build ran past its step limit. With `/Z7`, which ccache takes, the object set
+filled the 3 GB cache before the build ended (run 47467673346: 3.0 of 3.0 GB, 268 cleanups, an estimated 8 GB in all),
+and links running side by side failed with LNK1102, out of memory. The Windows share of the 10 GB is about 3.7 GB:
+the Linux, macOS and vcpkg entries take about 2.5 GB, and an old and a new Windows ccache coexist until the prune.
+Only a build with no debug information fits a warm cache in that share, and with no debug information for the
+linker to merge there is no LNK1102 risk. The price is symbols: a Windows crash stack comes from stackdbg on a local
+build, not from CI.
+
 Every Linux job's apt calls retry (`Acquire::Retries=5`, 60-second timeouts), because run 46425132873 failed in
 "Install dependencies" on 503s from the Ubuntu security mirror.
 
@@ -332,7 +346,8 @@ Every Linux job's apt calls retry (`Acquire::Retries=5`, 60-second timeouts), be
 | `windows`, `reckless/main` | last 5 completed | 204.3 min | 132.1 to 204.4 (one passed, four failed) |
 | `macos`, `reckless/main` | last 5 completed | 86.7 min | 76.0 to 92.2 (all failed) |
 
-None of the last 50 runs on `reckless/main` passed as a whole; the Windows test step is `continue-on-error` (#207).
+None of the last 50 runs on `reckless/main` passed as a whole, while the Windows test step was `continue-on-error`.
+Since #426 it gates `windows`, as the test step gates `linux`.
 
 The UI smoke suite gates pull requests on hosted Linux: its step has no `continue-on-error`, so a failing picture fails
 `linux`. The differences are uploaded as the `linux-ui-output` artifact.

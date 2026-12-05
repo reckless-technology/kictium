@@ -353,6 +353,15 @@ TOOL_ACTION PCB_ACTIONS::drawPolygon( TOOL_ACTION_ARGS()
         .Flags( AF_ACTIVATE )
         .Parameter( ZONE_MODE::GRAPHIC_POLYGON ) );
 
+TOOL_ACTION PCB_ACTIONS::redefineBoardShape( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InteractiveDrawing.redefineBoardShape" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Redefine Board Shape" ) )
+        .Tooltip( _( "Draw a new board shape on Edge.Cuts, replacing the present one" ) )
+        .Icon( BITMAPS::add_graphical_polygon )
+        .Flags( AF_ACTIVATE )
+        .Parameter( ZONE_MODE::GRAPHIC_POLYGON ) );
+
 TOOL_ACTION PCB_ACTIONS::drawViaStitchArea( TOOL_ACTION_ARGS()
         .Name( "pcbnew.InteractiveDrawing.drawViaStitchArea" )
         .Scope( AS_GLOBAL )
@@ -1411,6 +1420,18 @@ TOOL_ACTION PCB_ACTIONS::spacingIncreaseWhileTuning( TOOL_ACTION_ARGS()
         .FriendlyName( _( "Increase Spacing While Tuning" ) )
         .ForwardTo( PCB_ACTIONS::spacingIncrease ) );
 
+TOOL_ACTION PCB_ACTIONS::miterDecreaseWhileTuning( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InteractiveDrawing.miterDecreaseWhileTuning" )
+        .Scope( AS_CONTEXT )
+        .FriendlyName( _( "Decrease Miter While Tuning" ) )
+        .ForwardTo( PCB_ACTIONS::miterDecrease ) );
+
+TOOL_ACTION PCB_ACTIONS::miterIncreaseWhileTuning( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InteractiveDrawing.miterIncreaseWhileTuning" )
+        .Scope( AS_CONTEXT )
+        .FriendlyName( _( "Increase Miter While Tuning" ) )
+        .ForwardTo( PCB_ACTIONS::miterIncrease ) );
+
 TOOL_ACTION PCB_ACTIONS::propertiesWhilePlacing( TOOL_ACTION_ARGS()
         .Name( "pcbnew.InteractiveDrawing.propertiesWhilePlacing" )
         .Scope( AS_CONTEXT )
@@ -1579,6 +1600,40 @@ TOOL_ACTION PCB_ACTIONS::saveFpToBoard( TOOL_ACTION_ARGS()
         .FriendlyName( _( "Insert footprint into PCB" ) )
         .Tooltip( _( "Insert footprint into current board" ) )
         .Icon( BITMAPS::insert_module_board) );
+
+TOOL_ACTION PCB_ACTIONS::showPcbLibraryPanel( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.ModuleEditor.showPcbLibraryPanel" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "PCB Library" ) )
+        .Tooltip( _( "Show or hide the PCB Library panel: the footprints of the library and the primitives of one" ) )
+        .ToolbarState( TOOLBAR_STATE::TOGGLE ) );
+
+TOOL_ACTION PCB_ACTIONS::manage3DBodies( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.ModuleEditor.manage3DBodies" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Manage 3D Bodies for Current Footprint..." ) )
+        .Tooltip( _( "Open the footprint's properties on the 3D Models tab: its 3D models and extruded 3D bodies" ) )
+        .Icon( BITMAPS::three_d ) );
+
+TOOL_ACTION PCB_ACTIONS::ipcFootprintWizard( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.ModuleEditor.ipcFootprintWizard" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "IPC Compliant Footprint Wizard..." ) )
+        .Tooltip( _( "Make a footprint of a chip, SOIC, QFN or QFP package from its dimensions, with the IPC-7351 land "
+                     "pattern" ) ) );
+
+TOOL_ACTION PCB_ACTIONS::updatePcbFromCurrentFootprint( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.ModuleEditor.updatePcbFromCurrentFootprint" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Update PCB With Current Footprint" ) )
+        .Tooltip( _( "Select the footprints in the board editor that use this footprint and update them from the "
+                     "library" ) ) );
+
+TOOL_ACTION PCB_ACTIONS::updatePcbFromAllFootprints( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.ModuleEditor.updatePcbFromAllFootprints" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Update PCB With All Footprints" ) )
+        .Tooltip( _( "Update the footprints of the board in the board editor from their libraries" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::previousFootprint( TOOL_ACTION_ARGS()
         .Name( "pcbnew.Control.previousFootprint" )
@@ -1890,6 +1945,20 @@ TOOL_ACTION PCB_ACTIONS::layerStackManager( TOOL_ACTION_ARGS()
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Layer Stack Manager..." ) )
         .Tooltip( _( "Edit the board's layer stack: copper, dielectric, mask and silkscreen layers, and the via types" ) ) );
+
+TOOL_ACTION PCB_ACTIONS::editBoardShape( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.Control.editBoardShape" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Edit Board Shape" ) )
+        .Tooltip( _( "Select the board shape on Edge.Cuts to drag its corners" ) )
+        .Icon( BITMAPS::add_graphical_polygon ) );
+
+TOOL_ACTION PCB_ACTIONS::moveBoardShape( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.Control.moveBoardShape" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Move Board Shape" ) )
+        .Tooltip( _( "Move the board shape on Edge.Cuts, and nothing else" ) )
+        .Icon( BITMAPS::move ) );
 
 TOOL_ACTION PCB_ACTIONS::importNetlist( TOOL_ACTION_ARGS()
         .Name( "pcbnew.EditorControl.importNetlist" )
@@ -2998,6 +3067,20 @@ TOOL_ACTION PCB_ACTIONS::showGridMenu( TOOL_ACTION_ARGS()
         .Tooltip( _( "Open the list of grids at the cursor" ) )
         .Icon( BITMAPS::grid_select ) );
 
+TOOL_ACTION PCB_ACTIONS::snapGridStep( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.Control.snapGridStep" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Set Snap Grid Step" ) )
+        .Tooltip( _( "Set the X or the Y step of the snap grid" ) )
+        .Icon( BITMAPS::grid_select ) );
+
+TOOL_ACTION PCB_ACTIONS::cartesianGridEditor( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.Control.cartesianGridEditor" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Cartesian Grid Editor..." ) )
+        .Tooltip( _( "Set the snap grid's steps and how the grid is drawn" ) )
+        .Icon( BITMAPS::grid_select ) );
+
 TOOL_ACTION PCB_ACTIONS::layerPairPresetsCycle( TOOL_ACTION_ARGS()
         .Name( "pcbnew.Control.layerPairPresetCycle" )
         .Scope( AS_GLOBAL )
@@ -3057,6 +3140,13 @@ TOOL_ACTION PCB_ACTIONS::boardReport( TOOL_ACTION_ARGS()
         .FriendlyName( _( "Board Information..." ) )
         .Tooltip( _( "Choose what to report about the board, and report it" ) )
         .Icon( BITMAPS::editor ) );
+
+TOOL_ACTION PCB_ACTIONS::netlistStatus( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InspectionTool.ShowNetlistStatus" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Netlist Status" ) )
+        .Tooltip( _( "Report each net's routed length and the connections still to be made" ) )
+        .Icon( BITMAPS::netlist ) );
 
 TOOL_ACTION PCB_ACTIONS::inspectConstraints( TOOL_ACTION_ARGS()
         .Name( "pcbnew.InspectionTool.InspectConstraints" )
@@ -3788,6 +3878,12 @@ TOOL_ACTION PCB_ACTIONS::cycleRouterModeWhileRouting( TOOL_ACTION_ARGS()
         .FriendlyName( _( "Cycle Router Mode While Routing" ) )
         .ForwardTo( PCB_ACTIONS::cycleRouterMode ) );
 
+TOOL_ACTION PCB_ACTIONS::snapOptionsWhileDragging( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InteractiveRouter.snapOptionsWhileDragging" )
+        .Scope( AS_CONTEXT )
+        .FriendlyName( _( "Snap Options While Dragging" ) )
+        .Tooltip( _( "Choose what the part Component Re-route is carrying snaps to" ) ) );
+
 TOOL_ACTION PCB_ACTIONS::trackWidthIncWhileRouting( TOOL_ACTION_ARGS()
         .Name( "pcbnew.InteractiveRouter.trackWidthIncWhileRouting" )
         .Scope( AS_CONTEXT )
@@ -3845,6 +3941,33 @@ TOOL_ACTION PCB_ACTIONS::routerStartAccordion( TOOL_ACTION_ARGS()
         .FriendlyName( _( "Tune Length of the Route" ) )
         .Tooltip( _( "Finish the route as laid so far and hand over to the length tuner, with the track just laid "
                      "under the cursor ready to be tuned" ) ) );
+
+TOOL_ACTION PCB_ACTIONS::routerToggleSubnetSwapping( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InteractiveRouter.ToggleSubnetSwapping" )
+        .Scope( AS_CONTEXT )
+        .FriendlyName( _( "Toggle Subnet Swapping" ) )
+        .Tooltip( _( "Allow or forbid changing the subnet the route heads for. With no route running, the key does "
+                     "what it does with no command: it clears the highlight." ) ) );
+
+TOOL_ACTION PCB_ACTIONS::routerSwapTargetSubnet( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InteractiveRouter.SwapTargetSubnet" )
+        .Scope( AS_CONTEXT )
+        .FriendlyName( _( "Swap Target Subnet" ) )
+        .Tooltip( _( "Make the route head for the next nearest unconnected item of its net" ) ) );
+
+TOOL_ACTION PCB_ACTIONS::routerCycleDiffPairGap( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InteractiveRouter.CycleDiffPairGap" )
+        .Scope( AS_CONTEXT )
+        .FriendlyName( _( "Cycle Differential Pair Gap" ) )
+        .Tooltip( _( "Step the gap of the differential pair being routed through the gaps the net class and the "
+                     "differential pair sizes offer, keeping the width" ) ) );
+
+TOOL_ACTION PCB_ACTIONS::routerCycleDiffPairSizes( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InteractiveRouter.CycleDiffPairSizes" )
+        .Scope( AS_CONTEXT )
+        .FriendlyName( _( "Cycle Differential Pair Width and Gap" ) )
+        .Tooltip( _( "Step the width and gap of the differential pair being routed together, through the "
+                     "differential pair sizes" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::routerShowTrackWidthMenu( TOOL_ACTION_ARGS()
         .Name( "pcbnew.InteractiveRouter.ShowTrackWidthMenu" )
@@ -3999,6 +4122,18 @@ TOOL_ACTION PCB_ACTIONS::clearStitchViaExclusions( TOOL_ACTION_ARGS()
 
 // LENGTH_TUNER_TOOL
 //
+TOOL_ACTION PCB_ACTIONS::miterIncrease( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.lengthTuner.MiterIncrease" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Increase Miter" ) )
+        .Tooltip( _( "Round the corners of the tuning pattern more, by one step of the corner radius." ) ) );
+
+TOOL_ACTION PCB_ACTIONS::miterDecrease( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.lengthTuner.MiterDecrease" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Decrease Miter" ) )
+        .Tooltip( _( "Round the corners of the tuning pattern less, by one step of the corner radius." ) ) );
+
 TOOL_ACTION PCB_ACTIONS::lengthTunerSettings( TOOL_ACTION_ARGS()
         .Name( "pcbnew.LengthTuner.Settings" )
         .ToolbarState( TOOLBAR_STATE::HIDDEN )

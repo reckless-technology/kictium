@@ -160,8 +160,9 @@ public:
 
     /// Nets whose own color is not drawn although the net color override is on (Display Override > Selected Off)
     std::vector<wxString> m_NetsWithoutColorOverride;
-    /// The ids of the shelved polygon pours (hidden, unfilled; Tools > Polygon Pours > Shelve). The board file has no
-    /// place for them: it holds every pour, unfilled.
+    /// The ids of the shelved polygon pours (hidden, unfilled; Tools > Polygon Pours > Shelve), as an earlier version
+    /// kept them. The board file holds the state now; this is only read, to move it there once, and is emptied when
+    /// the board is saved. Nothing sets it but the file.
     std::vector<wxString> m_ShelvedPours;
     std::set<wxString> m_HiddenNetclasses;
 

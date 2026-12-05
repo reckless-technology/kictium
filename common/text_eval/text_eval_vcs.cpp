@@ -169,6 +169,29 @@ namespace
         return oid;
     }
 
+#ifdef __WINDOWS__
+    /// Spell the folders of a file that need not exist in long names, through its nearest existing folder.
+    void ExpandShortNames( wxFileName& aFile )
+    {
+        wxFileName    dir = wxFileName::DirName( aFile.GetPath() );
+        wxArrayString missing;
+
+        while( dir.GetDirCount() > 0 && !dir.DirExists() )
+        {
+            missing.Insert( dir.GetDirs().Last(), 0 );
+            dir.RemoveLastDir();
+        }
+
+        if( !dir.DirExists() || !dir.Normalize( wxPATH_NORM_LONG ) )
+            return;
+
+        for( const wxString& name : missing )
+            dir.AppendDir( name );
+
+        aFile.SetPath( dir.GetPath() );
+    }
+#endif
+
     git_oid GetFileCommit( git_repository* aRepo, const std::string& aPath )
     {
         if( !aRepo )
@@ -189,6 +212,13 @@ namespace
             return MakeZeroOid();
 
         wxFileName file( ResolveEffectivePath( aPath ) );
+
+#ifdef __WINDOWS__
+        // MakeRelativeTo() expands 8.3 short names only in a path that exists, and libgit2 gives the work dir in long
+        // names, so a file deleted from the work tree under a short context path would land outside it
+        if( !file.FileExists() )
+            ExpandShortNames( file );
+#endif
 
         const wxString base = KIGIT::PROJECT_GIT_UTILS::ComputeSymlinkPreservingWorkDir(
                 file.GetPath(), wxString::FromUTF8( workdir ) );

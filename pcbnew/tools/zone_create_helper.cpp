@@ -20,6 +20,7 @@
 #include <core/spinlock.h>
 #include <connectivity/connectivity_data.h>
 #include <tools/generator_tool.h>
+#include <tools/pcb_board_shape.h>
 #include <tools/zone_create_helper.h>
 #include <tool/tool_manager.h>
 #include <zone.h>
@@ -331,8 +332,16 @@ void ZONE_CREATE_HELPER::commitZone( std::unique_ptr<ZONE> aZone )
             poly->SetLayer( layer );
             poly->SetPolyShape( *aZone->Outline() );
 
-            commit.Add( poly );
-            commit.Push( _( "Draw Polygon" ) );
+            if( m_params.m_replaceBoardShape )
+            {
+                RedefineBoardShape( *board, poly, commit );
+                commit.Push( _( "Redefine Board Shape" ) );
+            }
+            else
+            {
+                commit.Add( poly );
+                commit.Push( _( "Draw Polygon" ) );
+            }
 
             m_tool.GetManager()->RunAction<EDA_ITEM*>( ACTIONS::selectItem, poly );
             break;

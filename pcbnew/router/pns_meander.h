@@ -55,6 +55,11 @@ enum MEANDER_STYLE {
     MEANDER_STYLE_CHAMFER             // chamfered (45 degree segment)
 };
 
+/// The corner rounding percentage moved by one miter step (Altium's keys 1 and 2 of the length tuner), kept in 0 to 100
+constexpr int MEANDER_MITER_STEP_PERCENT = 10;
+
+int SteppedCornerRadiusPercentage( int aPercentage, int aSign );
+
 /// Initial side the meander is placed on.
 enum MEANDER_SIDE
 {

@@ -1,0 +1,1 @@
+{"board":{"design_settings":{"diff_pair_dimensions":[{"width":0,"gap":0,"via_gap":0},{"width":0.2,"gap":0.15,"via_gap":0},{"width":0.3,"gap":0.4,"via_gap":0}]}},"meta":{"filename":"route_keys_two.kicad_pro","version":3},"net_settings":{"classes":[{"name":"Default","diff_pair_width":0.25,"diff_pair_gap":0.25,"clearance":0.2,"track_width":0.25}],"meta":{"version":4}}}

@@ -601,12 +601,22 @@ int COMMON_TOOLS::GridProperties( const TOOL_EVENT& aEvent [[maybe_unused]] )
                         } );
             };
 
+    // The PCB editors open Altium's modal Cartesian Grid Editor; the grid settings stay in Preferences
+    auto showGridEditor = [this]()
+    {
+        m_frame->CallAfter(
+                [this]()
+                {
+                    m_toolMgr->RunAction( "pcbnew.Control.cartesianGridEditor" );
+                } );
+    };
+
     switch( m_frame->GetFrameType() )
     {
     case FRAME_SCH:               showGridPrefs( _( "Schematic Editor" ) );     break;
     case FRAME_SCH_SYMBOL_EDITOR: showGridPrefs( _( "Symbol Editor" ) );        break;
-    case FRAME_PCB_EDITOR:        showGridPrefs( _( "PCB Editor" ) );           break;
-    case FRAME_FOOTPRINT_EDITOR:  showGridPrefs( _( "Footprint Editor" ) );     break;
+    case FRAME_PCB_EDITOR:
+    case FRAME_FOOTPRINT_EDITOR: showGridEditor(); break;
     case FRAME_FOOTPRINT_VIEWER:  showGridPrefs( _( "Footprint Browser" ) );    break;
     case FRAME_PL_EDITOR:         showGridPrefs( _( "Drawing Sheet Editor" ) ); break;
     case FRAME_GERBER:            showGridPrefs( _( "Gerber Viewer" ) );        break;

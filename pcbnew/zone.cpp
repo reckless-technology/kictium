@@ -124,6 +124,41 @@ ZONE::~ZONE()
 }
 
 
+/// The custom property that saves a shelved pour in the board file.
+static const wxString SHELVED_PROPERTY_KEY( wxS( "kictium_shelved" ) );
+
+
+bool ZONE::IsShelved() const
+{
+    wxString value;
+
+    return GetCustomProperty( SHELVED_PROPERTY_KEY, value ) && value == wxS( "yes" );
+}
+
+
+void ZONE::SetShelved( bool aIsShelved )
+{
+    if( aIsShelved )
+        SetCustomProperty( SHELVED_PROPERTY_KEY, wxS( "yes" ) );
+    else
+        RemoveCustomProperty( SHELVED_PROPERTY_KEY );
+}
+
+
+std::vector<PROPERTY_BASE*> ZONE::GetDynamicProperties() const
+{
+    std::vector<PROPERTY_BASE*> properties = BOARD_CONNECTED_ITEM::GetDynamicProperties();
+
+    std::erase_if( properties,
+                   []( const PROPERTY_BASE* aProperty )
+                   {
+                       return aProperty->Name().CmpNoCase( SHELVED_PROPERTY_KEY ) == 0;
+                   } );
+
+    return properties;
+}
+
+
 void ZONE::InitDataFromSrcInCopyCtor( const ZONE& aZone, PCB_LAYER_ID aLayer )
 {
     // members are expected non initialize in this.
@@ -168,8 +203,7 @@ void ZONE::InitDataFromSrcInCopyCtor( const ZONE& aZone, PCB_LAYER_ID aLayer )
     m_islandRemovalMode       = aZone.m_islandRemovalMode;
     m_minIslandArea           = aZone.m_minIslandArea;
 
-    m_isFilled                = aZone.m_isFilled;
-    m_isShelved = aZone.m_isShelved;
+    m_isFilled = aZone.m_isFilled;
     m_needRefill              = aZone.m_needRefill.load();
     m_teardropType            = aZone.m_teardropType;
 

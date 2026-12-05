@@ -30,6 +30,30 @@
 #include <view/view.h>
 
 
+namespace
+{
+bool g_planningModeActive = false;
+} // namespace
+
+
+bool PlanningModeActive()
+{
+    return g_planningModeActive;
+}
+
+
+bool PlanningModeInactive()
+{
+    return !g_planningModeActive;
+}
+
+
+void SetPlanningModeActive( bool aActive )
+{
+    g_planningModeActive = aActive;
+}
+
+
 LSET PlanningModeLayers( const LSET& aEnabled )
 {
     LSET layers =

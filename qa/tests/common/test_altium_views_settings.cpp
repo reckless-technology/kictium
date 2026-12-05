@@ -171,9 +171,10 @@ BOOST_AUTO_TEST_CASE( BothKictiumThemesCarryAltiumsColorsOnKeyLayers )
             BOOST_CHECK( theme->GetColor( Eco1_User ) == rgb( 0xFF, 0x00, 0x2A ) );
             BOOST_CHECK( theme->GetColor( Eco2_User ) == rgb( 0x80, 0x00, 0x00 ) );
 
-            // Holes, connection lines, markers, grid and the canvas
-            BOOST_CHECK( theme->GetColor( LAYER_NON_PLATEDHOLES ) == rgb( 0x00, 0x91, 0x90 ) );
-            BOOST_CHECK( theme->GetColor( LAYER_VIA_HOLES ) == rgb( 0x81, 0x62, 0x00 ) );
+            // Holes, connection lines, markers, grid and the canvas.  The pad and via holes are Altium's hues at about
+            // half the value (#009190 and #816200 became #004848 and #403100, #199) so they read at 3:1 on the rings
+            BOOST_CHECK( theme->GetColor( LAYER_NON_PLATEDHOLES ) == rgb( 0x00, 0x48, 0x48 ) );
+            BOOST_CHECK( theme->GetColor( LAYER_VIA_HOLES ) == rgb( 0x40, 0x31, 0x00 ) );
             BOOST_CHECK( theme->GetColor( LAYER_VIA_HOLEWALLS ) == rgb( 0xC0, 0xC0, 0xC0 ) );
             BOOST_CHECK( theme->GetColor( LAYER_RATSNEST ) == rgb( 0x9E, 0xA1, 0x75 ) );
             BOOST_CHECK( theme->GetColor( LAYER_DRC_HIGHLIGHTED ) == rgb( 0xFF, 0xFF, 0xFF ) );

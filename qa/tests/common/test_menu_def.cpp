@@ -114,6 +114,45 @@ BOOST_AUTO_TEST_CASE( ASyntheticTreeIsClean )
 }
 
 
+BOOST_AUTO_TEST_CASE( AnEntryThatIsNotThereTakesNoMnemonicFromOneThatIs )
+{
+    using M = MENU_DEF;
+
+    // Rules and Redefine share R, as in Board Planning Mode: one is built at a time, so they do not clash
+    bool isPlanning = false;
+
+    MENU_DEF bar =
+            M::Submenu( wxEmptyString, { M::Submenu( wxS( "&Design" ), { M::Item( wxS( "&Redefine" ), ACTIONS::undo )
+                                                                                 .When(
+                                                                                         [&]()
+                                                                                         {
+                                                                                             return isPlanning;
+                                                                                         } ),
+                                                                         M::Item( wxS( "&Rules" ), ACTIONS::redo )
+                                                                                 .When(
+                                                                                         [&]()
+                                                                                         {
+                                                                                             return !isPlanning;
+                                                                                         } ) } ) } );
+
+    BOOST_CHECK( bar.DuplicateMnemonics().empty() );
+    isPlanning = true;
+    BOOST_CHECK( bar.DuplicateMnemonics().empty() );
+
+    // Both there: a clash
+    MENU_DEF both = M::Submenu( wxEmptyString,
+                                { M::Submenu( wxS( "&Design" ), { M::Item( wxS( "&Redefine" ), ACTIONS::undo )
+                                                                          .When(
+                                                                                  [&]()
+                                                                                  {
+                                                                                      return true;
+                                                                                  } ),
+                                                                  M::Item( wxS( "&Rules" ), ACTIONS::redo ) } ) } );
+
+    BOOST_CHECK_EQUAL( both.DuplicateMnemonics().size(), 1u );
+}
+
+
 BOOST_AUTO_TEST_CASE( ADuplicateMnemonicIsFoundAtEveryLevel )
 {
     using M = MENU_DEF;

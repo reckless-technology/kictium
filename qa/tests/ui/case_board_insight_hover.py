@@ -15,7 +15,7 @@
 # <https://www.gnu.org/licenses/>.
 """
 Board Insight's hover mode (#223). The hover is on (the harness turns it off for every other case, which would
-otherwise get a box whenever its pointer rests), with a delay of two seconds so that the picture after the pointer
+otherwise get a box whenever its pointer rests), with a delay of four seconds so that the picture after the pointer
 moves away is taken before it has rested again. Resting the pointer on a pad of the demo board for the delay draws the
 translucent box beside it: cursor, delta, layer, grid, net and class, component, value and footprint. Moving the
 pointer takes the box away. Ctrl + middle click over the pad opens the clarification menu with every object under the
@@ -39,16 +39,19 @@ EMPTY = ( 760, 330 )
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew', extra_editor = { 'aui': { 'hover_on': True, 'hover_delay_ms': 2000,
+    session.start_editor( 'pcbnew', extra_editor = { 'aui': { 'hover_on': True, 'hover_delay_ms': 4000,
                                                                'hover_opacity_percent': 75 } } )
 
     for _ in range( 3 ):
         session.click( *ZOOM_IN_BUTTON )
         session.wait_idle( None )
 
-    # Resting on the pad for the delay draws the box beside the pointer
+    # The first motion over the canvas only teaches the hover its pointer position, so the pointer goes by the empty
+    # place first; resting on the pad for the delay then draws the box beside the pointer
+    session.move( *EMPTY )
+    time.sleep( 0.5 )
     session.move( *PAD )
-    time.sleep( 3.0 )
+    time.sleep( 5.0 )
     session.wait_idle( None )
     session.check_picture( 'pad', BOX_REGION )
 

@@ -26,6 +26,9 @@
 #include <wx/string.h>
 
 #include <math/vector2d.h>
+#include <geometry/eda_angle.h>
+
+class FOOTPRINT;
 
 
 /**
@@ -76,14 +79,34 @@ std::vector<NET_LINE> PadToPadLines( const std::vector<MOVING_PAD_POINT>&       
 int NearestPointIndex( const std::vector<VECTOR2I>& aPoints, const VECTOR2I& aPoint );
 
 /**
+ * How a footprint was turned during a move, to be applied once where the other side of a Shift+R hand-over picks it up.
+ * The position is the one it has at the pick-up, with the rotation and flip already applied there, so a move of
+ * MOVE_HAND_OVER::offset from it reaches where the part was.
+ */
+struct MOVE_HAND_OVER_POSE
+{
+    FOOTPRINT* footprint = nullptr;
+    VECTOR2I   position;
+    EDA_ANGLE  orientation;
+    bool       isFlipped = false;
+};
+
+/**
  * What a move and the router's footprint drag pass to one another when Shift+R switches between them (Component
  * Re-route). The board is put back as it was picked up before either starts, so the receiving loop begins from the
- * pick-up and applies the offset itself, which keeps the whole of the two a single undo step.
+ * pick-up, turns the footprints as \a poses say and applies the offset itself, which keeps the whole of the two a
+ * single undo step.
  */
 struct MOVE_HAND_OVER
 {
     VECTOR2I offset;                  ///< how far the parts are from where they were picked up
     bool     isComponentMove = false; ///< the move began as Move Component, which asks for another part after Esc
+
+    /// The footprints that were rotated or flipped, as they are turned at the pick-up. Empty when none was.
+    std::vector<MOVE_HAND_OVER_POSE> poses;
 };
+
+/// Put the footprint of \a aPose in its flip, orientation and position, whatever it has now
+void ApplyMoveHandOverPose( const MOVE_HAND_OVER_POSE& aPose );
 
 #endif // PCB_MOVE_MODES_H

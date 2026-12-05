@@ -134,6 +134,24 @@ TOOL_ACTION* ACTION_MANAGER::FindAction( const std::string& aActionName ) const
 }
 
 
+int ACTION_MANAGER::DigitOfShiftedSymbol( int aKey )
+{
+    // The symbols a US keyboard types with Shift and a digit, so that a table's "Shift+6" is reached by the ^ that the
+    // key then produces
+    static const std::string symbols = ")!@#$%^&*(";
+
+    if( aKey > 0 && aKey < 128 )
+    {
+        const size_t index = symbols.find( static_cast<char>( aKey ) );
+
+        if( index != std::string::npos )
+            return static_cast<int>( '0' + index );
+    }
+
+    return 0;
+}
+
+
 bool ACTION_MANAGER::RunHotKey( int aHotKey ) const
 {
     int key = aHotKey & ~MD_MODIFIER_MASK;
@@ -160,6 +178,16 @@ bool ACTION_MANAGER::RunHotKey( int aHotKey ) const
                     KeyNameFromKeyCode( matchedHotKey ) );
 
         it = m_actionHotKeys.find( matchedHotKey );
+    }
+
+    // Shift and a digit produces a symbol: the table binds the digit with Shift
+    if( it == m_actionHotKeys.end() && ( mod & MD_SHIFT ) )
+    {
+        if( int digit = DigitOfShiftedSymbol( key ) )
+        {
+            matchedHotKey = digit | mod;
+            it = m_actionHotKeys.find( matchedHotKey );
+        }
     }
 
     // Still no luck, we're done without a match
