@@ -20,6 +20,7 @@
 
 #pragma once
 
+#include <atomic>
 #include <mutex>
 #include <array>
 #include <optional>
@@ -1235,9 +1236,12 @@ private:
 
     PAD_SIM_ELECTRICAL_TYPE m_simElectricalType{ PAD_SIM_ELECTRICAL_TYPE::NONE };
 
-    // Bools at the end for better memory layout
-    mutable bool m_polyDirty[2];
-    mutable bool m_shapesDirty;
+    // Bools at the end for better memory layout.  These are the lazy caches' publication flags: a
+    // build runs under m_dataMutex and clears its flag last, so a reader that loads the flag as
+    // clean (acquire) sees the finished cache.  Plain bools made every unlocked check a data race
+    // when DRC and the ratsnest query one pad from several threads.
+    mutable std::atomic<bool> m_polyDirty[2];
+    mutable std::atomic<bool> m_shapesDirty;
 
     std::map<PCB_LAYER_ID, ZONE_LAYER_OVERRIDE> m_zoneLayerOverrides;
 };
