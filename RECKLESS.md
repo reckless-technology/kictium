@@ -307,7 +307,9 @@ Toolchains:
 
 - `linux`: Ubuntu 24.04, clang 20, ccache, `-g1`. `KICAD_WERROR` defaults on under clang, so warnings are errors.
 - `windows`: Windows Server 2025, MSVC `/W4` with warnings as errors (the MSVC default), vcpkg in manifest mode with
-  binary archives kept in the Actions cache, ccache.
+  binary archives kept in the Actions cache, ccache. It configures with `USE_CCACHE=ON`, which is what makes
+  `CMakeLists.txt` compile with `/Z7`; with only a compiler launcher it compiled with `/Zi`, which ccache refuses, and
+  until #426 not one Windows compile was cached.
 - `macos`: macOS 15 on arm64, Apple clang, Homebrew dependencies, ccache, `-g1`. It sets `KICAD_WERROR=ON` explicitly.
   Its deployment target is 15.0 (`MACOS_MIN_VERSION`), not the runner's own version.
 

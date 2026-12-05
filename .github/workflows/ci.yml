@@ -261,18 +261,19 @@ jobs:
           # Records the compiler the run used (the house build is MSVC 14.52)
           cl 2>&1 | Select-Object -First 1
           # The vcpkg triplet is the repository's own plus release libraries only (.github/vcpkg-triplets), which halves a
-          # cold dependency build and the disk it needs; the product's own flags are the house build's
-          # /Z7 instead of /Zi (the CMP0141 and MSVC_DEBUG_INFORMATION_FORMAT lines) so that ccache can cache objects
+          # cold dependency build and the disk it needs; the product's own flags are the house build's.
+          # USE_CCACHE, not a compiler launcher alone: CMakeLists.txt sets the debug format to /Z7 only when it finds
+          # ccache itself, and to /Zi otherwise, over any -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT. ccache refuses /Zi, so
+          # with only the launcher every compile was uncacheable (48514 of 48514 in run 47329236921, #426).
           cmake -S . -B build -G Ninja `
             -DCMAKE_BUILD_TYPE=RelWithDebInfo `
             -DKICAD_VERSION_EXTRA=reckless -DKICAD_DRC_PROTO=ON `
             -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl `
-            -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache `
+            -DUSE_CCACHE=ON `
             "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" `
             "-DVCPKG_OVERLAY_TRIPLETS=$env:GITHUB_WORKSPACE/.github/vcpkg-triplets" `
             "-DVCPKG_INSTALL_OPTIONS=--x-abi-tools-use-exact-versions;--x-buildtrees-root=C:/vb;--clean-buildtrees-after-build" `
             "-DPYTHON_EXECUTABLE=$env:RUNNER_TEMP\venv\Scripts\python.exe" `
-            -DCMAKE_POLICY_DEFAULT_CMP0141=NEW -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded `
             -DKICAD_USE_OCC=ON -DKICAD_USE_PCH=OFF `
             -DKICAD_BUILD_QA_TESTS=ON `
             -DKICAD_BUILD_PNS_DEBUG_TOOL=ON -DKICAD_BUILD_PEGTL_DEBUG_TOOL=ON
@@ -292,12 +293,18 @@ jobs:
           path: C:\vcpkg-archives
           key: vcpkg-windows-${{ hashFiles('vcpkg.json', 'tools/custom_vcpkg_triplets/**', '.github/vcpkg-triplets/**') }}-${{ github.run_id }}
 
+      # The step's limit leaves the job's 360 minutes room for the steps before it (about 5 with the vcpkg archives
+      # restored) and for saving the cache and the tests after it. A cold build took 143 to over 200 minutes.
       - name: Build
-        timeout-minutes: 200
+        timeout-minutes: 320
         run: |
           cmake --build build -- -k 0
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          ccache --show-stats -vv
+
+      # After a failed or timed-out build too, so a cold cache shows as one
+      - name: ccache statistics
+        if: always() && steps.ccache.outcome == 'success'
+        run: ccache --show-stats -vv
 
       - name: Save ccache
         if: always() && steps.ccache.outcome == 'success' && github.ref == 'refs/heads/reckless/main'
