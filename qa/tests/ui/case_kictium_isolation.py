@@ -136,7 +136,7 @@ class ISOLATION_RUN:
 
                 # wxWidgets looks for a legacy ~/.<program name> configuration file; the program name is renamed in
                 # step 4 of the plan. Looking is allowed, a file being there afterwards is not (check_listing).
-                if re.fullmatch( r'home/\.(kictium|kicad)(-cli|-pcbnew|-eeschema)?', relative ) and not os.path.lexists( path ):
+                if re.fullmatch( r'home/\.(kictium|kicad)(-cli|-pcb|-sch)?', relative ) and not os.path.lexists( path ):
                     continue
 
                 if any( is_ancestor( path, directory ) for directory in self.allowed ):

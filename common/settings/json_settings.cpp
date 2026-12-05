@@ -37,6 +37,7 @@
 #include <wx/aui/framemanager.h>
 #include <wx/config.h>
 #include <wx/debug.h>
+#include <wx/filefn.h>
 #include <wx/fileconf.h>
 #include <wx/filename.h>
 #include <wx/gdicmn.h>
@@ -160,6 +161,48 @@ void JSON_SETTINGS::Load()
 }
 
 
+bool JSON_SETTINGS::MigrateRenamedFile( const wxFileName& aNewPath )
+{
+    // Each program's settings file is named for its short name, and was named for the KiCad program before (#450)
+    static const std::pair<const wxChar*, const wxChar*> renamedFiles[] = {
+        { wxS( "pcb" ), wxS( "pcbnew" ) },           { wxS( "sch" ), wxS( "eeschema" ) },
+        { wxS( "gbr" ), wxS( "gerbview" ) },         { wxS( "dws" ), wxS( "pl_editor" ) },
+        { wxS( "calc" ), wxS( "pcb_calculator" ) },  { wxS( "fp" ), wxS( "cvpcb" ) },
+        { wxS( "img" ), wxS( "bitmap2component" ) }, { wxS( "sch_symbol" ), wxS( "symbol_editor" ) },
+        { wxS( "pcb_footprint" ), wxS( "fpedit" ) },
+    };
+
+    if( aNewPath.GetExt() != wxS( "json" ) || aNewPath.FileExists() )
+        return false;
+
+    for( const auto& [newName, oldName] : renamedFiles )
+    {
+        if( aNewPath.GetName() != newName )
+            continue;
+
+        wxFileName oldPath( aNewPath );
+        oldPath.SetName( oldName );
+
+        if( !oldPath.FileExists() )
+            return false;
+
+        wxLogNull doNotLog;
+
+        if( !wxCopyFile( oldPath.GetFullPath(), aNewPath.GetFullPath(), false ) )
+        {
+            wxLogTrace( traceSettings, wxT( "Could not copy %s to %s" ), oldPath.GetFullPath(),
+                        aNewPath.GetFullPath() );
+            return false;
+        }
+
+        wxLogTrace( traceSettings, wxT( "Copied settings %s to %s" ), oldPath.GetFullPath(), aNewPath.GetFullPath() );
+        return true;
+    }
+
+    return false;
+}
+
+
 bool JSON_SETTINGS::LoadFromFile( const wxString& aDirectory )
 {
     // First, load all params to default values
@@ -247,6 +290,10 @@ bool JSON_SETTINGS::LoadFromFile( const wxString& aDirectory )
     {
         path.Assign( aDirectory, m_filename, getFileExt() );
     }
+
+    // A settings file a program had under its earlier name is copied to its present one
+    if( !path.Exists() )
+        MigrateRenamedFile( path );
 
     if( !path.Exists() )
     {

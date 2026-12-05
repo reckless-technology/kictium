@@ -99,7 +99,7 @@ struct RECKLESS_THEME_ROUND_TRIP_FIXTURE
 
     std::unique_ptr<SCHEMATIC> saveAndReload( SCHEMATIC& aSchematic, const wxString& aTheme, const std::string& aName )
     {
-        EESCHEMA_SETTINGS* cfg = Pgm().GetSettingsManager().GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" );
+        EESCHEMA_SETTINGS* cfg = Pgm().GetSettingsManager().GetAppSettings<EESCHEMA_SETTINGS>( "sch" );
         BOOST_REQUIRE( cfg );
 
         const wxString previous = cfg->m_ColorTheme;

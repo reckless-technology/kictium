@@ -443,26 +443,26 @@ if( WIN32 )
     # Without UTF8 mode, some random IO tests may fail, we set the active code page on normal kicad to UTF8 as well
     if( MINGW )
         # QA_PCBNEW_RESOURCES variable is set by the macro.
-        mingw_resource_compiler( qa_pcbnew )
+        mingw_resource_compiler( qa_pcb )
     else()
-        set( QA_PCBNEW_RESOURCES ${CMAKE_SOURCE_DIR}/resources/msw/qa_pcbnew.rc )
+        set( QA_PCBNEW_RESOURCES ${CMAKE_SOURCE_DIR}/resources/msw/qa_pcb.rc )
     endif()
 endif()
 
-add_executable( qa_pcbnew
+add_executable( qa_pcb
     ${QA_PCBNEW_SRCS}
     ${QA_PCBNEW_RESOURCES}
 )
 
 # Pcbnew tests, so pretend to be pcbnew (for units, etc)
-target_compile_definitions( qa_pcbnew
+target_compile_definitions( qa_pcb
     PRIVATE PCBNEW
 )
 
 # Anytime we link to the kiface_objects, we have to add a dependency on the last object
 # to ensure that the generated lexer files are finished being used before the qa runs in a
 # multi-threaded build
-add_dependencies( qa_pcbnew pcbnew )
+add_dependencies( qa_pcb pcb )
 
 include_directories( BEFORE ${INC_BEFORE} )
 include_directories(
@@ -481,9 +481,9 @@ include_directories(
     ${INC_AFTER}
 )
 
-target_link_libraries( qa_pcbnew
-    qa_pcbnew_utils
-    pcbnew_kiface_objects
+target_link_libraries( qa_pcb
+    qa_pcb_utils
+    pcb_kiface_objects
     3d-viewer
     connectivity
     pcbcommon
@@ -507,29 +507,29 @@ target_link_libraries( qa_pcbnew
 
 if( WIN32 )
     # Copy dynamic lib dependency to build dir to allow running directly
-    add_custom_command( TARGET qa_pcbnew POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:kicad_3dsg>" "$<TARGET_FILE_DIR:qa_pcbnew>"
+    add_custom_command( TARGET qa_pcb POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:kicad_3dsg>" "$<TARGET_FILE_DIR:qa_pcb>"
         )
 endif()
 
 # Register split test groups for parallel execution.  Each group runs the same
-# qa_pcbnew binary with a different --run_test= filter.  Groups were chosen by
+# qa_pcb binary with a different --run_test= filter.  Groups were chosen by
 # profiling wall-clock time so that no single group dominates.
 #
 # The "other" group is a catch-all that uses exclusion filters: any new test
 # suites or cases added to the binary will automatically land here.
 
 # Keep build-system dependencies from the original single-entry registration
-add_dependencies( qa_all_tests qa_pcbnew )
-kicad_qa_fail_fast( qa_pcbnew )
+add_dependencies( qa_all_tests qa_pcb )
+kicad_qa_fail_fast( qa_pcb )
 
 if( NOT KICAD_BUILD_QA_TESTS )
-    set_target_properties( qa_pcbnew PROPERTIES EXCLUDE_FROM_ALL TRUE )
+    set_target_properties( qa_pcb PROPERTIES EXCLUDE_FROM_ALL TRUE )
 endif()
 
 # Helper to register one pcbnew test group
 function( add_pcbnew_test_group GROUP_NAME FILTER )
-    set( TEST_NAME "qa_pcbnew_${GROUP_NAME}" )
+    set( TEST_NAME "qa_pcb_${GROUP_NAME}" )
     set( BOOST_PARAMS "" )
 
     if( KICAD_TEST_XML_OUTPUT )
@@ -538,7 +538,7 @@ function( add_pcbnew_test_group GROUP_NAME FILTER )
     endif()
 
     add_test( NAME ${TEST_NAME}
-        COMMAND $<TARGET_FILE:qa_pcbnew> "--run_test=${FILTER}" ${BOOST_PARAMS}
+        COMMAND $<TARGET_FILE:qa_pcb> "--run_test=${FILTER}" ${BOOST_PARAMS}
     )
 
     setup_qa_env( ${TEST_NAME} )

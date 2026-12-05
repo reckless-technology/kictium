@@ -18,7 +18,7 @@
     )
     target_include_directories(3d-viewer_navlib PRIVATE
         $<TARGET_PROPERTY:3DxWare::Navlib,INTERFACE_INCLUDE_DIRECTORIES>
-        $<TARGET_PROPERTY:pcbnew_kiface_objects,INCLUDE_DIRECTORIES>
+        $<TARGET_PROPERTY:pcb_kiface_objects,INCLUDE_DIRECTORIES>
     )
     target_link_libraries(3d-viewer_navlib
         $<TARGET_PROPERTY:3DxWare::Navlib,INTERFACE_LINK_LIBRARIES>

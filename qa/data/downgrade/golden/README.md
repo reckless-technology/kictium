@@ -179,8 +179,8 @@ seeds. Inspect changes before replacing checked-in references.
 No installed KiCad 9/10 or network access is needed by the automated tests:
 
 ```sh
-qa_pcbnew --run_test=BoardDowngrade,DowngradeOracle
-qa_eeschema --run_test=SchDowngrade,SchDowngradeOracle
+qa_pcb --run_test=BoardDowngrade,DowngradeOracle
+qa_sch --run_test=SchDowngrade,SchDowngradeOracle
 ```
 
 Native-reader validation remains valuable when adding a new golden, since the

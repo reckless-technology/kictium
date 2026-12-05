@@ -519,11 +519,11 @@ static struct IFACE : public KIFACE_BASE, public UNITS_PROVIDER
             return nullptr;
 
         case PANEL_SYM_DISP_OPTIONS:
-            return new PANEL_SYM_DISPLAY_OPTIONS( aParent, GetAppSettings<SYMBOL_EDITOR_SETTINGS>( "symbol_editor" ) );
+            return new PANEL_SYM_DISPLAY_OPTIONS( aParent, GetAppSettings<SYMBOL_EDITOR_SETTINGS>( "sch_symbol" ) );
 
         case PANEL_SYM_EDIT_GRIDS:
         {
-            APP_SETTINGS_BASE* cfg = GetAppSettings<SYMBOL_EDITOR_SETTINGS>( "symbol_editor" );
+            APP_SETTINGS_BASE* cfg = GetAppSettings<SYMBOL_EDITOR_SETTINGS>( "sch_symbol" );
             EDA_BASE_FRAME*    frame = aKiway->Player( FRAME_SCH_SYMBOL_EDITOR, false );
 
             if( !frame )
@@ -539,7 +539,7 @@ static struct IFACE : public KIFACE_BASE, public UNITS_PROVIDER
         }
 
         case PANEL_SYM_SNAPPING:
-            return CreateSnappingPanel( aParent, GetAppSettings<SYMBOL_EDITOR_SETTINGS>( "symbol_editor" ),
+            return CreateSnappingPanel( aParent, GetAppSettings<SYMBOL_EDITOR_SETTINGS>( "sch_symbol" ),
                                         FRAME_SCH_SYMBOL_EDITOR, &SYMBOL_EDITOR_SETTINGS::m_SnapInference );
 
         case PANEL_SYM_EDIT_OPTIONS:
@@ -560,7 +560,7 @@ static struct IFACE : public KIFACE_BASE, public UNITS_PROVIDER
 
         case PANEL_SYM_TOOLBARS:
         {
-            APP_SETTINGS_BASE* cfg = GetAppSettings<SYMBOL_EDITOR_SETTINGS>( "symbol_editor" );
+            APP_SETTINGS_BASE* cfg = GetAppSettings<SYMBOL_EDITOR_SETTINGS>( "sch_symbol" );
             TOOLBAR_SETTINGS*  tb  = GetToolbarSettings<SYMBOL_EDIT_TOOLBAR_SETTINGS>( "symbol_editor-toolbars" );
 
             std::vector<TOOL_ACTION*>            actions;
@@ -579,11 +579,11 @@ static struct IFACE : public KIFACE_BASE, public UNITS_PROVIDER
             return new PANEL_SYM_COLOR_SETTINGS( aParent );
 
         case PANEL_SCH_DISP_OPTIONS:
-            return new PANEL_EESCHEMA_DISPLAY_OPTIONS( aParent, GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" ) );
+            return new PANEL_EESCHEMA_DISPLAY_OPTIONS( aParent, GetAppSettings<EESCHEMA_SETTINGS>( "sch" ) );
 
         case PANEL_SCH_GRIDS:
         {
-            EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" );
+            EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "sch" );
             EDA_BASE_FRAME*    frame = aKiway->Player( FRAME_SCH, false );
 
             if( !frame )
@@ -599,7 +599,7 @@ static struct IFACE : public KIFACE_BASE, public UNITS_PROVIDER
         }
 
         case PANEL_SCH_SNAPPING:
-            return CreateSnappingPanel( aParent, GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" ), FRAME_SCH,
+            return CreateSnappingPanel( aParent, GetAppSettings<EESCHEMA_SETTINGS>( "sch" ), FRAME_SCH,
                                         &EESCHEMA_SETTINGS::m_SnapInference );
 
         case PANEL_SCH_EDIT_OPTIONS:
@@ -620,7 +620,7 @@ static struct IFACE : public KIFACE_BASE, public UNITS_PROVIDER
 
         case PANEL_SCH_TOOLBARS:
         {
-            APP_SETTINGS_BASE* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" );
+            APP_SETTINGS_BASE* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "sch" );
             TOOLBAR_SETTINGS*  tb  = GetToolbarSettings<SCH_EDIT_TOOLBAR_SETTINGS>( "eeschema-toolbars" );
 
             std::vector<TOOL_ACTION*>            actions;
@@ -1397,7 +1397,7 @@ bool IFACE::handleOpenSymbol( const wxString& aProjectPath, const wxString& aLib
     }
 
     m_openSymbolContext = std::make_shared<HEADLESS_SYMBOL_EDITOR_CONTEXT>(
-            std::move( symbol ), libId, project, GetAppSettings<SYMBOL_EDITOR_SETTINGS>( "symbol_editor" ), m_kiway );
+            std::move( symbol ), libId, project, GetAppSettings<SYMBOL_EDITOR_SETTINGS>( "sch_symbol" ), m_kiway );
 
     m_openSymbolHandler = std::make_unique<API_HANDLER_SYMBOL>( m_openSymbolContext, nullptr );
     aServer->RegisterHandler( m_openSymbolHandler.get() );

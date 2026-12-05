@@ -1,11 +1,11 @@
 #include "resource.h"
 
-IDI_APP_PCBNEW_ICON ICON "../resources/kictium/windows/kictium-pcbnew.ico"
+IDI_APP_PCBNEW_ICON ICON "../resources/kictium/windows/kictium-pcb.ico"
 IDI_FILE_FOOTPRINT_ICON ICON "../resources/kictium/files/windows/kictium-file-footprint.ico"
 IDI_FILE_PCB_ICON ICON "../resources/kictium/files/windows/kictium-file-pcb.ico"
 IDI_FILE_DESIGN_RULES_ICON ICON "../resources/kictium/files/windows/kictium-file-design-rules.ico"
 
 #define RC_VER_FILE_DESCRIPTION KICAD_RC_TITLE " PCB Editor " KICAD_WIN32_RC_PRODVER_STR
-#define RC_VER_INTERNALNAME KICAD_RC_PROGRAM_PREFIX "pcbnew"
-#define RC_VER_ORIGINALFILENAME KICAD_RC_PROGRAM_PREFIX "pcbnew.exe"
+#define RC_VER_INTERNALNAME KICAD_RC_PROGRAM_PREFIX "pcb"
+#define RC_VER_ORIGINALFILENAME KICAD_RC_PROGRAM_PREFIX "pcb.exe"
 #include "kiwin32.rc"

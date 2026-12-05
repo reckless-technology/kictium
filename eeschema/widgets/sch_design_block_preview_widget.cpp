@@ -50,7 +50,7 @@ SCH_DESIGN_BLOCK_PREVIEW_WIDGET::SCH_DESIGN_BLOCK_PREVIEW_WIDGET( wxWindow* aPar
         m_previewItem( nullptr )
 {
     COMMON_SETTINGS*   common_settings = Pgm().GetCommonSettings();
-    EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" );
+    EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "sch" );
 
     m_galDisplayOptions.ReadConfig( *common_settings, cfg->m_Window, this );
     m_galDisplayOptions.m_forceDisplayCursor = false;

@@ -871,12 +871,12 @@ int CONSTRAINT_EDIT_TOOL::ToggleAutoConstraints( const TOOL_EVENT& )
 {
     if( frame()->IsType( FRAME_PCB_EDITOR ) )
     {
-        PCBNEW_SETTINGS* cfg = GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" );
+        PCBNEW_SETTINGS* cfg = GetAppSettings<PCBNEW_SETTINGS>( "pcb" );
         cfg->m_AutoConstraints = !cfg->m_AutoConstraints;
     }
     else
     {
-        FOOTPRINT_EDITOR_SETTINGS* cfg = GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "fpedit" );
+        FOOTPRINT_EDITOR_SETTINGS* cfg = GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "pcb_footprint" );
         cfg->m_AutoConstraints = !cfg->m_AutoConstraints;
     }
 

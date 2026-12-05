@@ -62,12 +62,12 @@ if(KICAD_BUILD_FUZZ_TESTS)
     # Anytime we link to the kiface_objects, we have to add a dependency on the last object
     # to ensure that the generated lexer files are finished being used before the qa runs in a
     # multi-threaded build
-    add_dependencies( qa_fuzz_pcb_sexpr pcbnew )
+    add_dependencies( qa_fuzz_pcb_sexpr pcb )
 
     target_link_libraries( qa_fuzz_pcb_sexpr
         PRIVATE
-            pcbnew_kiface_objects
-            qa_pcbnew_utils
+            pcb_kiface_objects
+            qa_pcb_utils
             3d-viewer
             connectivity
             pcbcommon

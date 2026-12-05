@@ -93,7 +93,7 @@ PANEL_FP_PROPERTIES_3D_MODEL::PANEL_FP_PROPERTIES_3D_MODEL( PCB_BASE_EDIT_FRAME*
     m_modelsGrid->SetupColumnAutosizer( COL_FILENAME );
 
     // Get the last 3D directory
-    PCBNEW_SETTINGS* cfg = GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" );
+    PCBNEW_SETTINGS* cfg = GetAppSettings<PCBNEW_SETTINGS>( "pcb" );
 
     if( cfg && cfg->m_LastFootprint3dDir.IsEmpty() )
     {
@@ -589,7 +589,7 @@ bool PANEL_FP_PROPERTIES_3D_MODEL::pick3DModel( const wxString& aCurrentValue, F
     if( directory.IsEmpty() )
         directory = project.GetRString( PROJECT::VIEWER_3D_PATH );
 
-    PCBNEW_SETTINGS* settings = GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" );
+    PCBNEW_SETTINGS* settings = GetAppSettings<PCBNEW_SETTINGS>( "pcb" );
 
     if( directory.IsEmpty() && settings )
         directory = settings->m_LastFootprint3dDir;

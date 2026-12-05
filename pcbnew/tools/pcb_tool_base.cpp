@@ -57,11 +57,11 @@ void PCB_TOOL_BASE::doInteractiveItemPlacement( const TOOL_EVENT& aTool, INTERAC
 
     if( frame()->IsType( FRAME_PCB_EDITOR ) )
     {
-        angleSnapMode = &GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" )->m_AngleSnapMode;
+        angleSnapMode = &GetAppSettings<PCBNEW_SETTINGS>( "pcb" )->m_AngleSnapMode;
     }
     else if( frame()->IsType( FRAME_FOOTPRINT_EDITOR ) )
     {
-        angleSnapMode = &GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "fpedit" )->m_AngleSnapMode;
+        angleSnapMode = &GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "pcb_footprint" )->m_AngleSnapMode;
     }
 
     if( !angleSnapMode )
@@ -437,18 +437,18 @@ bool PCB_TOOL_BASE::Is90Limited() const
 LEADER_MODE PCB_TOOL_BASE::GetAngleSnapMode() const
 {
     if( frame<PCB_BASE_FRAME>()->IsType( FRAME_PCB_EDITOR ) )
-        return GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" )->m_AngleSnapMode;
+        return GetAppSettings<PCBNEW_SETTINGS>( "pcb" )->m_AngleSnapMode;
     else
-        return GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "fpedit" )->m_AngleSnapMode;
+        return GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "pcb_footprint" )->m_AngleSnapMode;
 }
 
 
 bool PCB_TOOL_BASE::GetAutoConstraints() const
 {
     if( frame<PCB_BASE_FRAME>()->IsType( FRAME_PCB_EDITOR ) )
-        return GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" )->m_AutoConstraints;
+        return GetAppSettings<PCBNEW_SETTINGS>( "pcb" )->m_AutoConstraints;
     else
-        return GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "fpedit" )->m_AutoConstraints;
+        return GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "pcb_footprint" )->m_AutoConstraints;
 }
 
 

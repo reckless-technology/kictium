@@ -14,7 +14,7 @@ function( sign_kicad_bundle target signing_id use_secure_timestamp use_hardened_
 
     # collect a list of things to sign, in order
     # The editors are bundles of their own inside the main one, each signed after the program inside it. They are found
-    # by looking, because their names are the product's: kicad's (eeschema.app) or Kictium's (kictium-eeschema.app).
+    # by looking, because their names are the product's: kicad's (eeschema.app) or Kictium's (kictium-sch.app).
     set( sign_list )
     file( GLOB application_bundles "${target}/Contents/Applications/*.app" )
 

@@ -62,13 +62,13 @@ KICTIUM = REPO / "resources" / "kictium"
 # The program mark -> its full and its small art, in resources/kictium/.
 SOURCES = {
     "kt": (KICTIUM / "kictium-svg11.svg", KICTIUM / "kictium-small.svg"),
-    "sc": (KICTIUM / "variants" / "kictium-eeschema.svg", KICTIUM / "variants" / "kictium-eeschema-small.svg"),
+    "sc": (KICTIUM / "variants" / "kictium-sch.svg", KICTIUM / "variants" / "kictium-sch-small.svg"),
     "sy": (KICTIUM / "variants" / "kictium-libedit.svg", KICTIUM / "variants" / "kictium-libedit-small.svg"),
-    "pc": (KICTIUM / "variants" / "kictium-pcbnew.svg", KICTIUM / "variants" / "kictium-pcbnew-small.svg"),
+    "pc": (KICTIUM / "variants" / "kictium-pcb.svg", KICTIUM / "variants" / "kictium-pcb-small.svg"),
     "fp": (KICTIUM / "variants" / "kictium-modedit.svg", KICTIUM / "variants" / "kictium-modedit-small.svg"),
-    "ds": (KICTIUM / "variants" / "kictium-pagelayout_editor.svg",
-           KICTIUM / "variants" / "kictium-pagelayout_editor-small.svg"),
-    "gb": (KICTIUM / "variants" / "kictium-gerbview.svg", KICTIUM / "variants" / "kictium-gerbview-small.svg"),
+    "ds": (KICTIUM / "variants" / "kictium-dws.svg",
+           KICTIUM / "variants" / "kictium-dws-small.svg"),
+    "gb": (KICTIUM / "variants" / "kictium-gbr.svg", KICTIUM / "variants" / "kictium-gbr-small.svg"),
 }
 
 # Drawings, in a 64 x 44 box centered on (64, 46) of the 128 x 128 canvas. All ink, all the same weight.

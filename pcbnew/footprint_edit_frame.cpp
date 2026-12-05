@@ -823,7 +823,7 @@ void FOOTPRINT_EDIT_FRAME::updateEnabledLayers()
     }
 
     // Enable the user-configured number of user layers, plus any specifically named layers
-    if( FOOTPRINT_EDITOR_SETTINGS* cfg = GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "fpedit" ) )
+    if( FOOTPRINT_EDITOR_SETTINGS* cfg = GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "pcb_footprint" ) )
     {
         int userLayerCount = cfg->m_DesignSettings.GetUserDefinedLayerCount();
         enabledLayers |= LSET::UserDefinedLayersMask( userLayerCount );
@@ -1800,7 +1800,7 @@ void FOOTPRINT_EDIT_FRAME::SetPlotSettings( const PCB_PLOT_PARAMS& aSettings [[m
 FOOTPRINT_EDITOR_SETTINGS* FOOTPRINT_EDIT_FRAME::GetSettings()
 {
     if( !m_editorSettings )
-        m_editorSettings = GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "fpedit" );
+        m_editorSettings = GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "pcb_footprint" );
 
     return m_editorSettings;
 }
@@ -1811,7 +1811,7 @@ APP_SETTINGS_BASE* FOOTPRINT_EDIT_FRAME::config() const
     if( m_editorSettings )
         return m_editorSettings;
 
-    return Pgm().GetSettingsManager().GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "fpedit" );
+    return Pgm().GetSettingsManager().GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "pcb_footprint" );
 }
 
 
@@ -2569,7 +2569,7 @@ void FOOTPRINT_EDIT_FRAME::CommonSettingsChanged( int aFlags )
     m_appearancePanel->CommonSettingsChanged( aFlags );
     RefreshLayerTabBar();
 
-    if( FOOTPRINT_EDITOR_SETTINGS* cfg = GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "fpedit" ) )
+    if( FOOTPRINT_EDITOR_SETTINGS* cfg = GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "pcb_footprint" ) )
     {
         // This editor always shows the axes, whatever a settings file not yet saved by it says
         cfg->m_Window.grid.axes_enabled = true;

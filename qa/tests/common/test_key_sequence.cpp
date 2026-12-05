@@ -25,7 +25,7 @@
 #include <wx/defs.h>
 
 // The key-sequence state machine (Altium-style note, 5.3), on small synthetic trees, with no GUI. The real
-// trees' sequences are driven through it in qa_eeschema and qa_pcbnew.
+// trees' sequences are driven through it in qa_sch and qa_pcb.
 
 namespace
 {

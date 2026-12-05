@@ -102,7 +102,7 @@ static int extract_zone_fills_main( int argc, char* argv[] )
 
     if( inputs.empty() )
     {
-        std::cerr << "Usage: qa_pcbnew_tools extract_zone_fills [--output-dir <dir>] "
+        std::cerr << "Usage: qa_pcb_tools extract_zone_fills [--output-dir <dir>] "
                      "<board_or_dir> [board_or_dir ...]\n";
         return KI_TEST::RET_CODES::BAD_CMDLINE;
     }

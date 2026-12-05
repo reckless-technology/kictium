@@ -33,7 +33,7 @@ const int gerbviewSchemaVersion = 0;
 
 
 GERBVIEW_SETTINGS::GERBVIEW_SETTINGS() :
-        APP_SETTINGS_BASE( "gerbview", gerbviewSchemaVersion ),
+        APP_SETTINGS_BASE( "gbr", gerbviewSchemaVersion ),
         m_Appearance(),
         m_BoardLayersCount( 2 )
 {

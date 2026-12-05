@@ -39,7 +39,7 @@ void PANEL_PCBNEW_DISPLAY_ORIGIN::loadSettings( APP_SETTINGS_BASE* aCfg [[maybe_
 {
     if( m_frameType == FRAME_FOOTPRINT_EDITOR )
     {
-        FOOTPRINT_EDITOR_SETTINGS* cfg = GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "fpedit" );
+        FOOTPRINT_EDITOR_SETTINGS* cfg = GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "pcb_footprint" );
 
         if( cfg && cfg->m_DisplayInvertXAxis )
             m_xIncreasesLeft->SetValue( true );
@@ -53,7 +53,7 @@ void PANEL_PCBNEW_DISPLAY_ORIGIN::loadSettings( APP_SETTINGS_BASE* aCfg [[maybe_
     }
     else
     {
-        PCBNEW_SETTINGS* cfg = GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" );
+        PCBNEW_SETTINGS* cfg = GetAppSettings<PCBNEW_SETTINGS>( "pcb" );
 
         if( cfg && cfg->m_Display.m_DisplayOrigin == PCB_DISPLAY_ORIGIN::PCB_ORIGIN_PAGE )
             m_pageOrigin->SetValue( true );
@@ -87,7 +87,7 @@ bool PANEL_PCBNEW_DISPLAY_ORIGIN::TransferDataFromWindow()
 {
     if( m_frameType == FRAME_FOOTPRINT_EDITOR )
     {
-        if( FOOTPRINT_EDITOR_SETTINGS* cfg = GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "fpedit" ) )
+        if( FOOTPRINT_EDITOR_SETTINGS* cfg = GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "pcb_footprint" ) )
         {
         cfg->m_DisplayInvertXAxis = m_xIncreasesLeft->GetValue();
         cfg->m_DisplayInvertYAxis = m_yIncreasesUp->GetValue();
@@ -95,7 +95,7 @@ bool PANEL_PCBNEW_DISPLAY_ORIGIN::TransferDataFromWindow()
     }
     else
     {
-        if( PCBNEW_SETTINGS* cfg = GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" ) )
+        if( PCBNEW_SETTINGS* cfg = GetAppSettings<PCBNEW_SETTINGS>( "pcb" ) )
         {
             if( m_pageOrigin->GetValue() )
                 cfg->m_Display.m_DisplayOrigin = PCB_DISPLAY_ORIGIN::PCB_ORIGIN_PAGE;

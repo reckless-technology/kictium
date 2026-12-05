@@ -15,7 +15,7 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-add_executable( qa_pcbnew_tools
+add_executable( qa_pcb_tools
     # This is needed for the global mock objects
     ${CMAKE_SOURCE_DIR}/qa/mocks/kicad/common_mocks.cpp
 
@@ -43,11 +43,11 @@ include_directories(
 # Anytime we link to the kiface_objects, we have to add a dependency on the last object
 # to ensure that the generated lexer files are finished being used before the qa runs in a
 # multi-threaded build
-add_dependencies( qa_pcbnew_tools pcbnew )
+add_dependencies( qa_pcb_tools pcb )
 
-target_link_libraries( qa_pcbnew_tools
-    pcbnew_kiface_objects
-    qa_pcbnew_utils
+target_link_libraries( qa_pcb_tools
+    pcb_kiface_objects
+    qa_pcb_utils
     3d-viewer
     connectivity
     pcbcommon
@@ -66,4 +66,4 @@ target_link_libraries( qa_pcbnew_tools
     ${PCBNEW_EXTRA_LIBS}    # -lrt must follow Boost
 )
 
-kicad_add_utils_executable( qa_pcbnew_tools )
+kicad_add_utils_executable( qa_pcb_tools )

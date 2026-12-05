@@ -62,7 +62,7 @@ wxString SanitizeRemoteFileComponent( const wxString& aValue, const wxString& aD
 
 wxString RemoteLibraryPrefix()
 {
-    EESCHEMA_SETTINGS* settings = GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" );
+    EESCHEMA_SETTINGS* settings = GetAppSettings<EESCHEMA_SETTINGS>( "sch" );
     wxString prefix = settings ? settings->m_RemoteSymbol.library_prefix : wxString();
 
     if( prefix.IsEmpty() )
@@ -110,7 +110,7 @@ bool WriteRemoteBinaryFile( const wxFileName& aOutput, const std::vector<uint8_t
 
 bool EnsureRemoteDestinationRoot( wxFileName& aOutDir, wxString& aError )
 {
-    EESCHEMA_SETTINGS* settings = GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" );
+    EESCHEMA_SETTINGS* settings = GetAppSettings<EESCHEMA_SETTINGS>( "sch" );
 
     if( !settings )
     {

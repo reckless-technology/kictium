@@ -149,7 +149,7 @@ void PANEL_EDIT_OPTIONS::loadFPSettings( FOOTPRINT_EDITOR_SETTINGS* aCfg )
     m_arcEditMode->SetSelection( arcEditModeToComboIndex( aCfg->m_ArcEditMode ) );
 
     // Read from the board editor's settings, which both editors share
-    if( PCBNEW_SETTINGS* pcbCfg = GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" ) )
+    if( PCBNEW_SETTINGS* pcbCfg = GetAppSettings<PCBNEW_SETTINGS>( "pcb" ) )
         m_cbAreaAnchorPick->SetValue( pcbCfg->m_AreaAnchorPointSelection );
 }
 
@@ -157,9 +157,9 @@ void PANEL_EDIT_OPTIONS::loadFPSettings( FOOTPRINT_EDITOR_SETTINGS* aCfg )
 bool PANEL_EDIT_OPTIONS::TransferDataToWindow()
 {
     if( m_isFootprintEditor )
-        loadFPSettings( GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "fpedit" ) );
+        loadFPSettings( GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "pcb_footprint" ) );
     else
-        loadPCBSettings( GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" ) );
+        loadPCBSettings( GetAppSettings<PCBNEW_SETTINGS>( "pcb" ) );
 
    return true;
 }
@@ -169,7 +169,7 @@ bool PANEL_EDIT_OPTIONS::TransferDataFromWindow()
 {
     if( m_isFootprintEditor )
     {
-        if( FOOTPRINT_EDITOR_SETTINGS* cfg = GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "fpedit" ) )
+        if( FOOTPRINT_EDITOR_SETTINGS* cfg = GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "pcb_footprint" ) )
         {
             cfg->m_RotationAngle = m_rotationAngle.GetAngleValue();
 
@@ -179,12 +179,12 @@ bool PANEL_EDIT_OPTIONS::TransferDataFromWindow()
         }
 
         // One setting for both editors, the way the flip direction works
-        if( PCBNEW_SETTINGS* pcbCfg = GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" ) )
+        if( PCBNEW_SETTINGS* pcbCfg = GetAppSettings<PCBNEW_SETTINGS>( "pcb" ) )
             pcbCfg->m_AreaAnchorPointSelection = m_cbAreaAnchorPick->GetValue();
     }
     else
     {
-        if( PCBNEW_SETTINGS* cfg = GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" ) )
+        if( PCBNEW_SETTINGS* cfg = GetAppSettings<PCBNEW_SETTINGS>( "pcb" ) )
         {
             cfg->m_Display.m_DisplayRatsnestLinesCurved = m_OptDisplayCurvedRatsnestLines->GetValue();
             cfg->m_Display.m_ShowModuleRatsnest = m_showSelectedRatsnest->GetValue();

@@ -55,21 +55,21 @@
 
 
 BOARD_NETLIST_UPDATER::BOARD_NETLIST_UPDATER( PCB_EDIT_FRAME* aFrame, BOARD* aBoard ) :
-    m_frame( aFrame ),
-    m_settings( GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" ) ),
-    m_commit( aFrame->GetToolManager() ),
-    m_board( aBoard ),
-    m_reporter( &NULL_REPORTER::GetInstance() )
+        m_frame( aFrame ),
+        m_settings( GetAppSettings<PCBNEW_SETTINGS>( "pcb" ) ),
+        m_commit( aFrame->GetToolManager() ),
+        m_board( aBoard ),
+        m_reporter( &NULL_REPORTER::GetInstance() )
 {
 }
 
 
 BOARD_NETLIST_UPDATER::BOARD_NETLIST_UPDATER( TOOL_MANAGER* aToolManager, BOARD* aBoard ) :
-    m_frame( nullptr ),
-    m_settings( GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" ) ),
-    m_commit( aToolManager ),
-    m_board( aBoard ),
-    m_reporter( &NULL_REPORTER::GetInstance() )
+        m_frame( nullptr ),
+        m_settings( GetAppSettings<PCBNEW_SETTINGS>( "pcb" ) ),
+        m_commit( aToolManager ),
+        m_board( aBoard ),
+        m_reporter( &NULL_REPORTER::GetInstance() )
 {
 }
 

@@ -117,12 +117,12 @@ const wxString KIWAY::dso_search_path( FACE_T aFaceId )
 
     switch( aFaceId )
     {
-    case FACE_SCH:              name = KIFACE_PREFIX "eeschema";            break;
-    case FACE_PCB:              name = KIFACE_PREFIX "pcbnew";              break;
-    case FACE_CVPCB:            name = KIFACE_PREFIX "cvpcb";               break;
-    case FACE_GERBVIEW:         name = KIFACE_PREFIX "gerbview";            break;
-    case FACE_PL_EDITOR:        name = KIFACE_PREFIX "pl_editor";           break;
-    case FACE_PCB_CALCULATOR: name = KIFACE_PREFIX "pcb_calculator"; break;
+    case FACE_SCH: name = KIFACE_PREFIX KICAD_SHORT_EESCHEMA; break;
+    case FACE_PCB: name = KIFACE_PREFIX KICAD_SHORT_PCBNEW; break;
+    case FACE_CVPCB: name = KIFACE_PREFIX KICAD_SHORT_CVPCB; break;
+    case FACE_GERBVIEW: name = KIFACE_PREFIX KICAD_SHORT_GERBVIEW; break;
+    case FACE_PL_EDITOR: name = KIFACE_PREFIX KICAD_SHORT_PL_EDITOR; break;
+    case FACE_PCB_CALCULATOR: name = KIFACE_PREFIX KICAD_SHORT_PCB_CALCULATOR; break;
 
     default:
         wxASSERT_MSG( 0, wxT( "caller has a bug, passed a bad aFaceId" ) );
@@ -182,7 +182,7 @@ const wxString KIWAY::dso_search_path( FACE_T aFaceId )
         const char*   dirName;
 
         // The subdirectory of the build tree is the stock name of the program, which the kiface's own name does not
-        // always say: a Kictium kiface is named for the product (_kictium-eeschema).
+        // always say: a Kictium kiface is named for the product (_kictium-sch).
         switch( aFaceId )
         {
         case FACE_SCH:            dirName = "eeschema";          break;

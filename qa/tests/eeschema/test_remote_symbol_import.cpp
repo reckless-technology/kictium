@@ -142,7 +142,7 @@ BOOST_AUTO_TEST_SUITE( RemoteSymbolImportTests )
 BOOST_AUTO_TEST_CASE( ImportWritesDownloadedAssets )
 {
     const wxString outputDir = tempDir();
-    EESCHEMA_SETTINGS* settings = GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" );
+    EESCHEMA_SETTINGS* settings = GetAppSettings<EESCHEMA_SETTINGS>( "sch" );
     BOOST_REQUIRE( settings );
     settings->m_RemoteSymbol.destination_dir = outputDir;
     settings->m_RemoteSymbol.library_prefix = wxString( "testremote" );
@@ -198,7 +198,7 @@ BOOST_AUTO_TEST_CASE( ImportWritesDownloadedAssets )
 BOOST_AUTO_TEST_CASE( ImportRejectsSymbolPayloadThatDoesNotContainExpectedName )
 {
     const wxString outputDir = tempDir();
-    EESCHEMA_SETTINGS* settings = GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" );
+    EESCHEMA_SETTINGS* settings = GetAppSettings<EESCHEMA_SETTINGS>( "sch" );
     BOOST_REQUIRE( settings );
     settings->m_RemoteSymbol.destination_dir = outputDir;
     settings->m_RemoteSymbol.library_prefix = wxString( "testremote" );
@@ -234,7 +234,7 @@ BOOST_AUTO_TEST_CASE( ImportRejectsSymbolPayloadThatDoesNotContainExpectedName )
 BOOST_AUTO_TEST_CASE( ImportLinksFirstFootprintAndAddsAlternatesAsFilters )
 {
     const wxString outputDir = tempDir();
-    EESCHEMA_SETTINGS* settings = GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" );
+    EESCHEMA_SETTINGS* settings = GetAppSettings<EESCHEMA_SETTINGS>( "sch" );
     BOOST_REQUIRE( settings );
     settings->m_RemoteSymbol.destination_dir = outputDir;
     settings->m_RemoteSymbol.library_prefix = wxString( "testremote" );

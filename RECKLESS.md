@@ -218,7 +218,7 @@ lands in the middle of fixes in progress (#24). When it is:
    tag keeps the old SHAs reachable for anything that cites them.
 3. Rebase on a branch `rebase/YYYY-MM-DD`. If a conflict can't be resolved mechanically, abort, open a `bug` issue
    naming the files and commits, and stop. Nothing is pushed.
-4. Build with clang-20 and run the Altium import suites (`qa_eeschema` and `qa_pcbnew`, `Altium*`). Compare the
+4. Build with clang-20 and run the Altium import suites (`qa_sch` and `qa_pcb`, `Altium*`). Compare the
    warning count with the previous build.
 5. `git push --force-with-lease=reckless/main:<old head> origin rebase/YYYY-MM-DD:reckless/main`, then rebase any
    open `fix/*` branches onto the new `reckless/main`.
@@ -369,3 +369,12 @@ cherry-pick, since those run no pre-commit hook. Commits already on a remote-tra
 them, are not checked.
 
 Export to Altium Designer (#273): `File > Export > Altium Designer Project...` in the project manager and both editors, and `Library as Altium...` in the symbol and footprint editors; `kictium-cli {sch,pcb,project} export altium`. What is written, the known losses and the tests are in `docs/reckless/altium-export.md`; nothing has yet been opened in Altium Designer.
+
+## Program names (#450)
+
+The programs are `kictium` (the project manager), `kictium-cli` and one short name per editor: `kictium-sch`,
+`kictium-pcb`, `kictium-gbr`, `kictium-dws` (drawing sheet editor), `kictium-calc` and `kictium-fp`. The kiface modules,
+icons, launchers, CMake targets (`sch`, `pcb`, `gbr`, `dws`, `calc`, `fp`, `qa_sch`, `qa_pcb`, `qa_gbr`) and settings
+files (`sch.json`, `pcb.json` ...) follow. The source directories (`pcbnew/`, `eeschema/` ...) and the C++ class and file
+names keep the old names, and so do the identifiers inside the code (the kiface names, the hotkey sections).
+A settings file under its earlier name is copied to the new name on first run (`JSON_SETTINGS::MigrateRenamedFile`).

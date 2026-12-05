@@ -681,7 +681,7 @@ PCB_EDIT_FRAME::PCB_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     wxString strK2S = Pgm().GetExecutablePath();
 
 #ifdef __WXMAC__
-    if( strK2S.Find( wxT( KICAD_PROGRAM_PREFIX "pcbnew.app" ) ) != wxNOT_FOUND )
+    if( strK2S.Find( wxT( KICAD_PROGRAM_PREFIX KICAD_SHORT_PCBNEW ".app" ) ) != wxNOT_FOUND )
     {
         // On macOS, we have standalone applications inside the main bundle, so we handle that here:
         strK2S += wxT( "../../" );
@@ -1472,7 +1472,7 @@ void PCB_EDIT_FRAME::setupUIConditions()
     auto autoConstraintsCond =
             []( const SELECTION& )
             {
-                PCBNEW_SETTINGS* cfg = GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" );
+                PCBNEW_SETTINGS* cfg = GetAppSettings<PCBNEW_SETTINGS>( "pcb" );
                 return cfg && cfg->m_AutoConstraints;
             };
 
@@ -3559,14 +3559,14 @@ bool PCB_EDIT_FRAME::canRunAutoSave() const
 
 std::vector<const PLUGIN_ACTION*> PCB_EDIT_FRAME::GetOrderedPluginActions()
 {
-    PCBNEW_SETTINGS* cfg = GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" );
+    PCBNEW_SETTINGS* cfg = GetAppSettings<PCBNEW_SETTINGS>( "pcb" );
     return EDA_DRAW_FRAME::GetOrderedPluginActions( PLUGIN_ACTION_SCOPE::PCB, cfg );
 }
 
 
 bool PCB_EDIT_FRAME::GetPluginActionButtonVisible( const wxString& aPluginPath, bool aPluginDefault )
 {
-    if( PCBNEW_SETTINGS* cfg = GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" ) )
+    if( PCBNEW_SETTINGS* cfg = GetAppSettings<PCBNEW_SETTINGS>( "pcb" ) )
     {
         for( const auto& [identifier, visible] : cfg->m_Plugins.actions )
         {

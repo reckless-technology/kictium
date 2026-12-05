@@ -488,7 +488,7 @@ void PCB_PLOTTER::PlotJobToPlotOpts( PCB_PLOT_PARAMS& aOpts, JOB_EXPORT_PCB_PLOT
     // Theme may be empty when running from a job in GUI context, so use the GUI settings.
     if( theme.IsEmpty() )
     {
-        if( PCBNEW_SETTINGS* pcbSettings = GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" ) )
+        if( PCBNEW_SETTINGS* pcbSettings = GetAppSettings<PCBNEW_SETTINGS>( "pcb" ) )
             theme = pcbSettings->m_ColorTheme;
     }
 

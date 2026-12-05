@@ -48,7 +48,7 @@ PCB_DESIGN_BLOCK_PREVIEW_WIDGET::PCB_DESIGN_BLOCK_PREVIEW_WIDGET( wxWindow* aPar
         m_statusSizer( nullptr ), m_previewItem( nullptr )
 {
     COMMON_SETTINGS* common_settings = Pgm().GetCommonSettings();
-    PCBNEW_SETTINGS* cfg = GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" );
+    PCBNEW_SETTINGS* cfg = GetAppSettings<PCBNEW_SETTINGS>( "pcb" );
 
     m_galDisplayOptions.ReadConfig( *common_settings, cfg->m_Window, this );
     m_galDisplayOptions.m_forceDisplayCursor = false;

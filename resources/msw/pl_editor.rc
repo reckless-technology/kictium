@@ -1,9 +1,9 @@
 #include "resource.h"
 
-IDI_APP_PLEDITOR_ICON ICON "../resources/kictium/windows/kictium-pagelayout_editor.ico"
+IDI_APP_PLEDITOR_ICON ICON "../resources/kictium/windows/kictium-dws.ico"
 IDI_FILE_WORKSHEET_ICON ICON "../resources/kictium/files/windows/kictium-file-drawing-sheet.ico"
 
 #define RC_VER_FILE_DESCRIPTION KICAD_RC_TITLE " Drawing Sheet Editor " KICAD_WIN32_RC_PRODVER_STR
-#define RC_VER_INTERNALNAME KICAD_RC_PROGRAM_PREFIX "pl_editor"
-#define RC_VER_ORIGINALFILENAME KICAD_RC_PROGRAM_PREFIX "pl_editor.exe"
+#define RC_VER_INTERNALNAME KICAD_RC_PROGRAM_PREFIX "dws"
+#define RC_VER_ORIGINALFILENAME KICAD_RC_PROGRAM_PREFIX "dws.exe"
 #include "kiwin32.rc"

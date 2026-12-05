@@ -34,6 +34,11 @@ import time
 STOCK_PROGRAMS = ( 'kicad', 'kicad-cli', 'eeschema', 'pcbnew', 'gerbview', 'pl_editor', 'pcb_calculator', 'bitmap2component' )
 
 
+# the names Kictium's programs, kiface modules, icons and launchers had before they were given short names
+LONGER_KICTIUM_NAME = re.compile( r'kictium-(eeschema|pcbnew|gerbview|pl_editor|pagelayout_editor|pcb_calculator|pcbcalculator|'
+                                  r'cvpcb|bitmap2component)|kictium\.(eeschema|pcbnew|gerbview|pcbcalculator)' )
+
+
 def list_files( prefix ):
     """Every file, symlink and directory under the prefix, relative to it, with a trailing / on a directory."""
     found = set()
@@ -86,6 +91,9 @@ def check_kictium_names( kictium_files ):
 
         if name in STOCK_PROGRAMS and parts[0] == 'bin':
             failures.append( '%s has the name of a KiCad program' % path )
+
+        if LONGER_KICTIUM_NAME.search( path ):
+            failures.append( '%s has a name Kictium used before the short names' % path )
 
         if re.fullmatch( r'_(eeschema|pcbnew|gerbview|cvpcb|pl_editor|pcb_calculator)\.kiface', name ):
             failures.append( '%s has the name of a KiCad kiface module' % path )
@@ -284,11 +292,11 @@ def check_run( prefix, work ):
         return failures
 
     # the programs, each with the kiface module it has to have loaded (the manager has none until an editor opens)
-    programs = ( ( 'kictium-pcbnew', os.path.join( demo, 'pic_programmer.kicad_pcb' ), '_kictium-pcbnew.kiface' ),
-                 ( 'kictium-eeschema', os.path.join( demo, 'pic_programmer.kicad_sch' ), '_kictium-eeschema.kiface' ),
-                 ( 'kictium-gerbview', None, '_kictium-gerbview.kiface' ),
-                 ( 'kictium-pl_editor', None, '_kictium-pl_editor.kiface' ),
-                 ( 'kictium-pcb_calculator', None, '_kictium-pcb_calculator.kiface' ),
+    programs = ( ( 'kictium-pcb', os.path.join( demo, 'pic_programmer.kicad_pcb' ), '_kictium-pcb.kiface' ),
+                 ( 'kictium-sch', os.path.join( demo, 'pic_programmer.kicad_sch' ), '_kictium-sch.kiface' ),
+                 ( 'kictium-gbr', None, '_kictium-gbr.kiface' ),
+                 ( 'kictium-dws', None, '_kictium-dws.kiface' ),
+                 ( 'kictium-calc', None, '_kictium-calc.kiface' ),
                  ( 'kictium', os.path.join( demo, 'pic_programmer.kicad_pro' ), None ) )
 
     display = ':%d' % ( 90 + os.getpid() % 100 )

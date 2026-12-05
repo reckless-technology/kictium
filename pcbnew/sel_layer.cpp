@@ -68,7 +68,7 @@ COLOR4D PCB_LAYER_PRESENTATION::getLayerColor( int aLayer ) const
     }
     else
     {
-        FOOTPRINT_EDITOR_SETTINGS* cfg = GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "fpedit" );
+        FOOTPRINT_EDITOR_SETTINGS* cfg = GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "pcb_footprint" );
         COLOR_SETTINGS*            current = ::GetColorSettings( cfg ? cfg->m_ColorTheme : DEFAULT_THEME );
 
         return current->GetColor( aLayer );

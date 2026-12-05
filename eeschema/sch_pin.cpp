@@ -149,7 +149,7 @@ SCH_PIN::SCH_PIN( LIB_SYMBOL* aParentSymbol ) :
         m_nameTextSize( schIUScale.MilsToIU( DEFAULT_PINNAME_SIZE ) ),
         m_isDangling( true )
 {
-    if( SYMBOL_EDITOR_SETTINGS* cfg = GetAppSettings<SYMBOL_EDITOR_SETTINGS>( "symbol_editor" ) )
+    if( SYMBOL_EDITOR_SETTINGS* cfg = GetAppSettings<SYMBOL_EDITOR_SETTINGS>( "sch_symbol" ) )
     {
         m_length       = schIUScale.MilsToIU( cfg->m_Defaults.pin_length );
         m_numTextSize  = schIUScale.MilsToIU( cfg->m_Defaults.pin_num_size );

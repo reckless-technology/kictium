@@ -24,6 +24,7 @@
 #include <core/wx_stl_compat.h>
 
 #include <utility>
+#include <wx/filename.h>
 #include <wx/string.h>
 
 #include <functional>
@@ -141,6 +142,17 @@ public:
      * @return true if the file was found on disk and loaded or migrated
      */
     virtual bool LoadFromFile( const wxString& aDirectory = "" );
+
+    /**
+     * Copy the settings file a program had under its earlier name to its present name, when the present one does not
+     * exist yet, so that no one loses their settings when a program is renamed (issue #450: pcbnew.json became
+     * pcb.json, eeschema.json sch.json and so on). The file under the earlier name is left in place, for a version of
+     * the program that still reads it.
+     *
+     * @param aNewPath is the full path the settings file has now.
+     * @return true if the file was copied.
+     */
+    static bool MigrateRenamedFile( const wxFileName& aNewPath );
 
     /**
      * Loads the document from file contents already in memory, so the caller can bound the read of the file.

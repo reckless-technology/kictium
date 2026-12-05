@@ -96,7 +96,7 @@ wxString FindKicadFile( const wxString& shortname )
         buildDir.RemoveLastDir();
 
         // The program's directory in the build tree is named for the stock program (pcbnew), whatever the program is
-        // called in this build (kictium-pcbnew)
+        // called in this build (kictium-pcb)
         const wxString stockName = GetStockProgramName( shortname );
 
 #ifndef __WXMSW__
@@ -141,11 +141,11 @@ wxString FindKicadFile( const wxString& shortname )
     const static wxChar* possibilities[] = {
 #if defined( __WXMAC__ )
         // all internal paths are relative to main bundle kicad.app
-        wxT( "Contents/Applications/" KICAD_PROGRAM_PREFIX "pcbnew.app/Contents/MacOS/" ),
-        wxT( "Contents/Applications/" KICAD_PROGRAM_PREFIX "eeschema.app/Contents/MacOS/" ),
-        wxT( "Contents/Applications/" KICAD_PROGRAM_PREFIX "gerbview.app/Contents/MacOS/" ),
-        wxT( "Contents/Applications/" KICAD_PROGRAM_PREFIX "pcb_calculator.app/Contents/MacOS/" ),
-        wxT( "Contents/Applications/" KICAD_PROGRAM_PREFIX "pl_editor.app/Contents/MacOS/" ),
+        wxT( "Contents/Applications/" KICAD_PROGRAM_PREFIX KICAD_SHORT_PCBNEW ".app/Contents/MacOS/" ),
+        wxT( "Contents/Applications/" KICAD_PROGRAM_PREFIX KICAD_SHORT_EESCHEMA ".app/Contents/MacOS/" ),
+        wxT( "Contents/Applications/" KICAD_PROGRAM_PREFIX KICAD_SHORT_GERBVIEW ".app/Contents/MacOS/" ),
+        wxT( "Contents/Applications/" KICAD_PROGRAM_PREFIX KICAD_SHORT_PCB_CALCULATOR ".app/Contents/MacOS/" ),
+        wxT( "Contents/Applications/" KICAD_PROGRAM_PREFIX KICAD_SHORT_PL_EDITOR ".app/Contents/MacOS/" ),
 #else
         wxT( "/usr/bin/" ),
         wxT( "/usr/local/bin/" ),

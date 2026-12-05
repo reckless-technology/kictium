@@ -1691,7 +1691,7 @@ void SCH_MOVE_TOOL::performItemMove( SCH_SELECTION& aSelection, const VECTOR2I& 
             SCH_LINE* line = dynamic_cast<SCH_LINE*>( item );
             bool      isLineModeConstrained = false;
 
-            if( EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" ) )
+            if( EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "sch" ) )
                 isLineModeConstrained = cfg->m_Drawing.line_mode != LINE_MODE::LINE_MODE_FREE;
 
             // Only partially selected drag lines in orthogonal line mode need special handling.

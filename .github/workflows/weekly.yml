@@ -5,7 +5,7 @@
 #   codeql             GitHub's CodeQL for C/C++ on the Linux build (code scanning)
 #   gcc                the whole tree with the newest GCC the image offers (warnings reported, not fatal, so the tests run) and three unit-test programs
 #   asan-ubsan         AddressSanitizer, LeakSanitizer and UndefinedBehaviorSanitizer: unit tests and the UI smoke suite
-#   tsan               ThreadSanitizer: qa_common, qa_pcbnew, qa_eeschema
+#   tsan               ThreadSanitizer: qa_common, qa_pcb, qa_sch
 #   valgrind-memcheck  memcheck (uninitialized reads, which ASan cannot see) over qa_kimath and qa_sexpr
 #
 # Slowdowns allowed for in the time limits: ASan and UBSan 2 to 3 times, TSan 5 to 15, memcheck 20 to 50, CodeQL's traced
@@ -132,7 +132,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Test
-        run: xvfb-run -a ctest --test-dir build -R '^(qa_common|qa_eeschema|qa_pcbnew)$' -j "$(nproc)" --timeout 1800 --output-on-failure --output-log build/ctest.log
+        run: xvfb-run -a ctest --test-dir build -R '^(qa_common|qa_sch|qa_pcb)$' -j "$(nproc)" --timeout 1800 --output-on-failure --output-log build/ctest.log
 
       - name: Upload test logs
         if: always()
@@ -197,7 +197,7 @@ jobs:
       - name: Unit tests
         continue-on-error: true
         run: |
-          xvfb-run -a ctest --test-dir build -R '^(qa_common|qa_kimath|qa_sexpr|qa_eeschema|qa_pcbnew)$' \
+          xvfb-run -a ctest --test-dir build -R '^(qa_common|qa_kimath|qa_sexpr|qa_sch|qa_pcb)$' \
             --timeout 3600 --output-on-failure --output-log build/ctest.log
 
       # Report only, as in ci.yml: the editors start sanitized, so their start-up paths run
@@ -249,12 +249,12 @@ jobs:
       # Only what the tests need: the editors themselves are not run under TSan here
       - name: Build
         timeout-minutes: 300
-        run: cmake --build build -j 3 --target qa_common qa_pcbnew qa_eeschema -- -k 0
+        run: cmake --build build -j 3 --target qa_common qa_pcb qa_sch -- -k 0
 
       - name: Unit tests
         continue-on-error: true
         run: |
-          xvfb-run -a ctest --test-dir build -R '^(qa_common|qa_pcbnew|qa_eeschema)$' \
+          xvfb-run -a ctest --test-dir build -R '^(qa_common|qa_pcb|qa_sch)$' \
             --timeout 7200 --output-on-failure --output-log build/ctest.log
 
       - name: Upload sanitizer logs

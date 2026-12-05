@@ -35,8 +35,8 @@ add_executable( qa_api
     )
 
 add_dependencies( qa_api
-    eeschema
-    pcbnew
+    sch
+    pcb
     kicad-cli
     )
 
@@ -47,9 +47,9 @@ endif()
 target_link_libraries( qa_api
     kiapi
     qa_utils
-    qa_pcbnew_utils
+    qa_pcb_utils
     ${NNG_LIBRARY}
-    pcbnew_kiface_objects
+    pcb_kiface_objects
     3d-viewer
     connectivity
     pcbcommon

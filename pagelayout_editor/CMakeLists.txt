@@ -66,42 +66,42 @@ if( APPLE )
     set( MACOSX_BUNDLE_NAME ${KICAD_PROGRAM_PL_EDITOR} )
 endif()
 
-# a very small program launcher for pl_editor_kiface
-add_executable( pl_editor WIN32 MACOSX_BUNDLE
+# a very small program launcher for dws_kiface
+add_executable( dws WIN32 MACOSX_BUNDLE
     ${CMAKE_SOURCE_DIR}/common/single_top.cpp
     ${PL_EDITOR_RESOURCES}
     )
 
-# The program is installed under the product's name (here pl_editor or kictium-pl_editor)
-set_target_properties( pl_editor PROPERTIES OUTPUT_NAME ${KICAD_PROGRAM_PL_EDITOR} )
+# The program is installed under the product's name (here kictium-dws)
+set_target_properties( dws PROPERTIES OUTPUT_NAME ${KICAD_PROGRAM_PL_EDITOR} )
 
 set_source_files_properties( ${CMAKE_SOURCE_DIR}/common/single_top.cpp PROPERTIES
     COMPILE_DEFINITIONS "TOP_FRAME=FRAME_PL_EDITOR;PGM_DATA_FILE_EXT=\"kicad_wks\";BUILD_KIWAY_DLL"
     )
-target_link_libraries( pl_editor
+target_link_libraries( dws
     kicommon
     ${wxWidgets_LIBRARIES}
     )
 
-target_link_options( pl_editor PRIVATE
+target_link_options( dws PRIVATE
     $<$<BOOL:${KICAD_MAKE_LINK_MAPS}>:-Wl,--cref,-Map=pl_editor.map>
     )
 
 # the main pl_editor program, in DSO form.
-add_library( pl_editor_kiface MODULE
+add_library( dws_kiface MODULE
     pl_editor.cpp
     ${PL_EDITOR_SRCS}
     ${DIALOGS_SRCS}
     ${PL_EDITOR_EXTRA_SRCS}
     )
-target_link_libraries( pl_editor_kiface
+target_link_libraries( dws_kiface
     gal
     common
     core
     ${wxWidgets_LIBRARIES}
     )
-set_target_properties( pl_editor_kiface PROPERTIES
-    OUTPUT_NAME     pl_editor
+set_target_properties( dws_kiface PROPERTIES
+    OUTPUT_NAME     ${KICAD_SHORT_PL_EDITOR}
     PREFIX          ${KIFACE_PREFIX}
     SUFFIX          ${KIFACE_SUFFIX}
     )
@@ -111,41 +111,41 @@ set_source_files_properties( pl_editor.cpp PROPERTIES
     COMPILE_DEFINITIONS     "BUILD_KIWAY_DLL;COMPILING_DLL"
     )
 
-target_link_options( pl_editor_kiface PRIVATE
-    $<$<BOOL:${KICAD_MAKE_LINK_MAPS}>:-Wl,--cref,-Map=_pl_editor.kiface.map>
+target_link_options( dws_kiface PRIVATE
+    $<$<BOOL:${KICAD_MAKE_LINK_MAPS}>:-Wl,--cref,-Map=_${KICAD_SHORT_PL_EDITOR}.kiface.map>
     )
 
-# if building pl_editor, then also build pl_editor_kiface if out of date.
-add_dependencies( pl_editor pl_editor_kiface )
+# if building pl_editor, then also build dws_kiface if out of date.
+add_dependencies( dws dws_kiface )
 
 message( STATUS "Including 3Dconnexion SpaceMouse navigation support in pagelayout editor" )
 add_subdirectory( navlib )
 
-target_link_libraries( pl_editor_kiface pl_editor_navlib)
+target_link_libraries( dws_kiface dws_navlib)
 
-add_dependencies( pl_editor_kiface pl_editor_navlib)
+add_dependencies( dws_kiface dws_navlib)
 
 # these 2 binaries are a matched set, keep them together:
 if( APPLE )
-    set_target_properties( pl_editor PROPERTIES
+    set_target_properties( dws PROPERTIES
         MACOSX_BUNDLE_INFO_PLIST ${PROJECT_BINARY_DIR}/pagelayout_editor/Info.plist
         )
 
     # puts binaries into the *.app bundle while linking
-    set_target_properties( pl_editor_kiface PROPERTIES
+    set_target_properties( dws_kiface PROPERTIES
         LIBRARY_OUTPUT_DIRECTORY ${OSX_BUNDLE_BUILD_KIFACE_DIR}
         )
 
-    set_target_properties( pl_editor PROPERTIES INSTALL_RPATH
+    set_target_properties( dws PROPERTIES INSTALL_RPATH
             "@executable_path/../Frameworks" )
 
-    set_target_properties( pl_editor_kiface PROPERTIES INSTALL_RPATH
+    set_target_properties( dws_kiface PROPERTIES INSTALL_RPATH
             "@executable_path/../Frameworks" )
-    set_target_properties( pl_editor_kiface PROPERTIES BUILD_WITH_INSTALL_RPATH 1 )
+    set_target_properties( dws_kiface PROPERTIES BUILD_WITH_INSTALL_RPATH 1 )
 
     # put individual bundle outside of main bundle as a first step
     # will be pulled into the main bundle when creating main bundle
-    install( TARGETS pl_editor
+    install( TARGETS dws
         DESTINATION ${KICAD_BIN}
         COMPONENT binary
         )
@@ -170,14 +170,14 @@ if( APPLE )
     ]] )
 else()
     if( MSVC )
-        target_sources( pl_editor_kiface PRIVATE ${CMAKE_SOURCE_DIR}/resources/msw/pl_editor-dll.rc )
+        target_sources( dws_kiface PRIVATE ${CMAKE_SOURCE_DIR}/resources/msw/pl_editor-dll.rc )
     endif()
 
-    install( TARGETS pl_editor
+    install( TARGETS dws
         DESTINATION ${KICAD_BIN}
         COMPONENT binary
         )
-    install( TARGETS pl_editor_kiface
+    install( TARGETS dws_kiface
         DESTINATION ${KICAD_KIFACE}
         COMPONENT binary
         )
@@ -185,6 +185,6 @@ endif()
 
 if( KICAD_WIN32_INSTALL_PDBS )
     # Get the PDBs to copy over for MSVC
-    install(FILES $<TARGET_PDB_FILE:pl_editor> DESTINATION ${KICAD_BIN})
-    install(FILES $<TARGET_PDB_FILE:pl_editor_kiface> DESTINATION ${KICAD_KIFACE})
+    install(FILES $<TARGET_PDB_FILE:dws> DESTINATION ${KICAD_BIN})
+    install(FILES $<TARGET_PDB_FILE:dws_kiface> DESTINATION ${KICAD_KIFACE})
 endif()

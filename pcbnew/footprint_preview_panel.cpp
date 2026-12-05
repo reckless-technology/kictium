@@ -258,7 +258,7 @@ void FOOTPRINT_PREVIEW_PANEL::RefreshAll()
 FOOTPRINT_PREVIEW_PANEL* FOOTPRINT_PREVIEW_PANEL::New( KIWAY* aKiway, wxWindow* aParent,
                                                        UNITS_PROVIDER* aUnitsProvider )
 {
-    PCBNEW_SETTINGS* cfg = Pgm().GetSettingsManager().GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" );
+    PCBNEW_SETTINGS*                          cfg = Pgm().GetSettingsManager().GetAppSettings<PCBNEW_SETTINGS>( "pcb" );
     COMMON_SETTINGS* commonSettings = Pgm().GetCommonSettings();
     std::unique_ptr<GAL_DISPLAY_OPTIONS_IMPL> gal_opts;
 

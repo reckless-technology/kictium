@@ -19,7 +19,7 @@ add_executable( qa_drc_scoped_timing
     drc_scoped_timing.cpp
     ${CMAKE_SOURCE_DIR}/qa/tools/drc_benchmark/trace_capture.cpp
 
-    # Global mock objects pulled in by pcbnew_kiface_objects
+    # Global mock objects pulled in by pcb_kiface_objects
     ${CMAKE_SOURCE_DIR}/qa/mocks/kicad/common_mocks.cpp
 )
 
@@ -28,7 +28,7 @@ target_compile_definitions( qa_drc_scoped_timing PRIVATE PCBNEW )
 
 # Linking the kiface objects pulls in generated lexer sources; depend on the
 # pcbnew kiface so those are finished before a multi-threaded build links us.
-add_dependencies( qa_drc_scoped_timing pcbnew )
+add_dependencies( qa_drc_scoped_timing pcb )
 
 include_directories( BEFORE ${INC_BEFORE} )
 include_directories(
@@ -47,12 +47,12 @@ include_directories(
     ${INC_AFTER}
 )
 
-# Mirror the qa_pcbnew link set so the full 29-provider DRC engine links via
-# pcbnew_kiface_objects. We omit Boost::unit_test_framework since this tool owns
+# Mirror the qa_pcb link set so the full 29-provider DRC engine links via
+# pcb_kiface_objects. We omit Boost::unit_test_framework since this tool owns
 # its own main().
 target_link_libraries( qa_drc_scoped_timing
-    qa_pcbnew_utils
-    pcbnew_kiface_objects
+    qa_pcb_utils
+    pcb_kiface_objects
     3d-viewer
     connectivity
     pcbcommon

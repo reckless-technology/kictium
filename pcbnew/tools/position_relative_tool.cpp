@@ -388,9 +388,9 @@ int POSITION_RELATIVE_TOOL::InteractiveOffset( const TOOL_EVENT& aEvent )
             auto snap = LEADER_MODE::DIRECT;
 
             if( frame()->IsType( FRAME_PCB_EDITOR ) )
-                snap = GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" )->m_AngleSnapMode;
+                snap = GetAppSettings<PCBNEW_SETTINGS>( "pcb" )->m_AngleSnapMode;
             else
-                snap = GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "fpedit" )->m_AngleSnapMode;
+                snap = GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "pcb_footprint" )->m_AngleSnapMode;
 
             twoPtMgr.SetAngleSnap( snap );
             // The end is fixed; we must update the origin

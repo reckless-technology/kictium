@@ -2,7 +2,7 @@
 #
 # Three jobs, named for their platform so that a ruleset can require `linux`, `windows` and `macos`:
 #   linux    Ubuntu 24.04, clang 20, ccache. Builds with warnings as errors, runs every ctest test except the UI suite
-#            (qa_common, qa_eeschema, qa_pcbnew, qa_cli through pytest, the version and product-name checks), then runs
+#            (qa_common, qa_sch, qa_pcb, qa_cli through pytest, the version and product-name checks), then runs
 #            the UI smoke suite under Xvfb as a gating step. Runs on every pull request and every push.
 #   windows  Windows Server 2025, MSVC /W4 /WX, vcpkg in manifest mode (binary archives kept in GitHub's cache), ccache.
 #   macos    macOS 15 on arm64, Apple clang, Homebrew dependencies, ccache.

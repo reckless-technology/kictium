@@ -31,12 +31,12 @@ set( QA_PCBNEW_UTILS_SRCS
     ${CMAKE_CURRENT_SOURCE_DIR}/board_test_utils.cpp
 )
 
-add_library( qa_pcbnew_utils STATIC ${QA_PCBNEW_UTILS_SRCS} )
+add_library( qa_pcb_utils STATIC ${QA_PCBNEW_UTILS_SRCS} )
 
 
-target_include_directories( qa_pcbnew_utils PUBLIC BEFORE ${INC_BEFORE} )
+target_include_directories( qa_pcb_utils PUBLIC BEFORE ${INC_BEFORE} )
 
-target_include_directories( qa_pcbnew_utils PUBLIC
+target_include_directories( qa_pcb_utils PUBLIC
     include
 
     # Paths for pcbnew lib usage (should really be in pcbnew/common
@@ -51,11 +51,11 @@ target_include_directories( qa_pcbnew_utils PUBLIC
     ${INC_AFTER}
 )
 
-add_dependencies( qa_pcbnew_utils
+add_dependencies( qa_pcb_utils
     pcbcommon
 )
 
-target_link_libraries( qa_pcbnew_utils PUBLIC
+target_link_libraries( qa_pcb_utils PUBLIC
     qa_utils
     Boost::headers
     Boost::unit_test_framework
@@ -76,7 +76,7 @@ target_link_libraries( qa_pcbnew_utils PUBLIC
 #)
 
 # # we need to pretend to be something to appease the units code
-target_compile_definitions( qa_pcbnew_utils
+target_compile_definitions( qa_pcb_utils
     PUBLIC PCBNEW
 )
 

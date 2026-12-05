@@ -373,7 +373,7 @@ const char* const FP_EDITOR_FONT_KEYS[] = { "silk_text_font", "copper_text_font"
 /// The footprint editor settings file written by SaveToFile() into @a aDirectory
 std::filesystem::path fpEditorSettingsFile( const std::filesystem::path& aDirectory )
 {
-    return aDirectory / "fpedit.json";
+    return aDirectory / "pcb_footprint.json";
 }
 
 

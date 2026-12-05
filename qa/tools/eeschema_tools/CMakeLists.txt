@@ -15,7 +15,7 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-add_executable( qa_eeschema_tools
+add_executable( qa_sch_tools
     # This is needed for the global mock objects
     ${CMAKE_SOURCE_DIR}/qa/mocks/kicad/common_mocks.cpp
 
@@ -35,14 +35,14 @@ include_directories(
 # Anytime we link to the kiface_objects, we have to add a dependency on the last object
 # to ensure that the generated lexer files are finished being used before the qa runs in a
 # multi-threaded build
-add_dependencies( qa_eeschema_tools eeschema_kiface_objects )
+add_dependencies( qa_sch_tools sch_kiface_objects )
 
 if( TARGET api_schema_build_copy )
-    add_dependencies( qa_eeschema_tools api_schema_build_copy )
+    add_dependencies( qa_sch_tools api_schema_build_copy )
 endif()
 
-target_link_libraries( qa_eeschema_tools
-    eeschema_kiface_objects
+target_link_libraries( qa_sch_tools
+    sch_kiface_objects
     common
     kicommon
     kimath
@@ -55,8 +55,8 @@ target_link_libraries( qa_eeschema_tools
 )
 
 # Eeschema tools, so pretend to be eeschema (for units, etc)
-target_compile_definitions( qa_eeschema_tools
+target_compile_definitions( qa_sch_tools
     PUBLIC EESCHEMA
 )
 
-kicad_add_utils_executable( qa_eeschema_tools )
+kicad_add_utils_executable( qa_sch_tools )

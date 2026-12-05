@@ -55,14 +55,14 @@ elseif( UNIX )
                     ${PROJECT_BINARY_DIR}/resources/linux/launchers/org.kicad.eeschema.desktop.in
                     @ONLY )
     linux_metadata_translation( ${PROJECT_BINARY_DIR}/resources/linux/launchers/org.kicad.eeschema.desktop.in
-                                ${PROJECT_BINARY_DIR}/resources/linux/launchers/${KICAD_APP_PREFIX}.eeschema.desktop
+                                ${PROJECT_BINARY_DIR}/resources/linux/launchers/${KICAD_APP_PREFIX}.sch.desktop
                                 ${PROJECT_SOURCE_DIR}/translation/pofiles )
 
     configure_file( ${PROJECT_SOURCE_DIR}/resources/linux/launchers/org.kicad.gerbview.desktop.in
                     ${PROJECT_BINARY_DIR}/resources/linux/launchers/org.kicad.gerbview.desktop.in
                     @ONLY )
     linux_metadata_translation( ${PROJECT_BINARY_DIR}/resources/linux/launchers/org.kicad.gerbview.desktop.in
-                                ${PROJECT_BINARY_DIR}/resources/linux/launchers/${KICAD_APP_PREFIX}.gerbview.desktop
+                                ${PROJECT_BINARY_DIR}/resources/linux/launchers/${KICAD_APP_PREFIX}.gbr.desktop
                                 ${PROJECT_SOURCE_DIR}/translation/pofiles )
 
     configure_file( ${PROJECT_SOURCE_DIR}/resources/linux/launchers/org.kicad.kicad.desktop.in
@@ -76,14 +76,14 @@ elseif( UNIX )
                     ${PROJECT_BINARY_DIR}/resources/linux/launchers/org.kicad.pcbcalculator.desktop.in
                     @ONLY )
     linux_metadata_translation( ${PROJECT_BINARY_DIR}/resources/linux/launchers/org.kicad.pcbcalculator.desktop.in
-                                ${PROJECT_BINARY_DIR}/resources/linux/launchers/${KICAD_APP_PREFIX}.pcbcalculator.desktop
+                                ${PROJECT_BINARY_DIR}/resources/linux/launchers/${KICAD_APP_PREFIX}.calc.desktop
                                 ${PROJECT_SOURCE_DIR}/translation/pofiles )
 
     configure_file( ${PROJECT_SOURCE_DIR}/resources/linux/launchers/org.kicad.pcbnew.desktop.in
                     ${PROJECT_BINARY_DIR}/resources/linux/launchers/org.kicad.pcbnew.desktop.in
                     @ONLY )
     linux_metadata_translation( ${PROJECT_BINARY_DIR}/resources/linux/launchers/org.kicad.pcbnew.desktop.in
-                                ${PROJECT_BINARY_DIR}/resources/linux/launchers/${KICAD_APP_PREFIX}.pcbnew.desktop
+                                ${PROJECT_BINARY_DIR}/resources/linux/launchers/${KICAD_APP_PREFIX}.pcb.desktop
                                 ${PROJECT_SOURCE_DIR}/translation/pofiles )
 
     # Translate the MIME info. Both are configured first, to replace the icon prefix...
@@ -103,11 +103,11 @@ elseif( UNIX )
 
     add_custom_target( metadata ALL
                        DEPENDS ${PROJECT_BINARY_DIR}/resources/linux/metainfo/${KICAD_APP_NAME}.metainfo.xml
-                               ${PROJECT_BINARY_DIR}/resources/linux/launchers/${KICAD_APP_PREFIX}.eeschema.desktop
-                               ${PROJECT_BINARY_DIR}/resources/linux/launchers/${KICAD_APP_PREFIX}.gerbview.desktop
+                               ${PROJECT_BINARY_DIR}/resources/linux/launchers/${KICAD_APP_PREFIX}.sch.desktop
+                               ${PROJECT_BINARY_DIR}/resources/linux/launchers/${KICAD_APP_PREFIX}.gbr.desktop
                                ${PROJECT_BINARY_DIR}/resources/linux/launchers/${KICAD_APP_NAME}.desktop
-                               ${PROJECT_BINARY_DIR}/resources/linux/launchers/${KICAD_APP_PREFIX}.pcbcalculator.desktop
-                               ${PROJECT_BINARY_DIR}/resources/linux/launchers/${KICAD_APP_PREFIX}.pcbnew.desktop
+                               ${PROJECT_BINARY_DIR}/resources/linux/launchers/${KICAD_APP_PREFIX}.calc.desktop
+                               ${PROJECT_BINARY_DIR}/resources/linux/launchers/${KICAD_APP_PREFIX}.pcb.desktop
                                ${PROJECT_BINARY_DIR}/resources/linux/mime/${KICAD_MIME_FILE_PREFIX}-gerbers.xml
                                ${PROJECT_BINARY_DIR}/resources/linux/mime/${KICAD_MIME_FILE_PREFIX}-kicad.xml
                       )
@@ -122,6 +122,19 @@ elseif( UNIX )
           PATTERN "*.png"
           PATTERN "*.svg"
           )
+
+    # KiCad's program icons are named for KiCad's programs (eeschema, pcbnew ...). Kictium's own are installed below under
+    # the programs' short names, so none of KiCad's is installed under its name.
+    file( GLOB_RECURSE _KICTIUM_STOCK_APP_ICONS LIST_DIRECTORIES false
+          ${PROJECT_BINARY_DIR}/resources/linux/icons/*.png
+          ${PROJECT_BINARY_DIR}/resources/linux/icons/*.svg )
+    foreach( _KICTIUM_STOCK_ICON ${_KICTIUM_STOCK_APP_ICONS} )
+        get_filename_component( _KICTIUM_STOCK_ICON_NAME ${_KICTIUM_STOCK_ICON} NAME_WE )
+
+        if( _KICTIUM_STOCK_ICON MATCHES "/apps/" AND _KICTIUM_STOCK_ICON_NAME MATCHES "^(eeschema|pcbnew|gerbview|pcbcalculator)$" )
+            file( REMOVE ${_KICTIUM_STOCK_ICON} )
+        endif()
+    endforeach()
 
     # Kictium's file-type icons replace KiCad's MIME icons outright, at every size KiCad had: the theme then finds
     # nothing of KiCad's to fall back to at the sizes Kictium does not draw (24 and 64 px scale from 32 and 48).
@@ -163,7 +176,7 @@ elseif( UNIX )
     # Kictium's icons go in under the names the launchers ask for, over KiCad's, so the .desktop files and the
     # flatpak renaming below need no change. Each is the program's own: the project manager's Kt, the schematic
     # editor's Sc, and so on.
-    foreach( _KICTIUM_PROGRAM kicad eeschema pcbnew gerbview pcbcalculator )
+    foreach( _KICTIUM_PROGRAM kicad sch pcb gbr calc )
         foreach( _KICTIUM_SIZE 16 24 32 48 64 128 256 512 )
             configure_file( ${PROJECT_SOURCE_DIR}/resources/kictium/png/kictium-${_KICTIUM_PROGRAM}-${_KICTIUM_SIZE}.png
                             ${PROJECT_BINARY_DIR}/resources/linux/icons/hicolor/${_KICTIUM_SIZE}x${_KICTIUM_SIZE}/apps/${_KICTIUM_PROGRAM}.png

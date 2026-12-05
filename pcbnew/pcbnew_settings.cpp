@@ -84,7 +84,7 @@ void PCB_VIEWERS_SETTINGS_BASE::addHeadsUpParams()
 
 
 PCBNEW_SETTINGS::PCBNEW_SETTINGS() :
-        PCB_VIEWERS_SETTINGS_BASE( "pcbnew", pcbnewSchemaVersion ),
+        PCB_VIEWERS_SETTINGS_BASE( "pcb", pcbnewSchemaVersion ),
         m_AuiPanels(),
         m_FootprintChooser(),
         m_FootprintViewer(),
@@ -717,7 +717,7 @@ bool PCBNEW_SETTINGS::MigrateFromLegacy( wxConfigBase* aCfg )
     }
 
     // Footprint editor settings were stored in pcbnew config file.  Migrate them here.
-    FOOTPRINT_EDITOR_SETTINGS* fpedit = GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "fpedit" );
+    FOOTPRINT_EDITOR_SETTINGS* fpedit = GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "pcb_footprint" );
     fpedit->MigrateFromLegacy( aCfg );
     fpedit->Load();
 

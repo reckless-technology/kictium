@@ -252,7 +252,7 @@ void PANEL_DISPLAY_OPTIONS::loadPCBSettings( PCBNEW_SETTINGS* aCfg )
 bool PANEL_DISPLAY_OPTIONS::TransferDataToWindow()
 {
     if( m_isPCBEdit )
-        loadPCBSettings( GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" ) );
+        loadPCBSettings( GetAppSettings<PCBNEW_SETTINGS>( "pcb" ) );
 
     m_galOptsPanel->TransferDataToWindow();
 
@@ -269,7 +269,7 @@ bool PANEL_DISPLAY_OPTIONS::TransferDataFromWindow()
 
     if( m_isPCBEdit )
     {
-        if( PCBNEW_SETTINGS* cfg = GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" ) )
+        if( PCBNEW_SETTINGS* cfg = GetAppSettings<PCBNEW_SETTINGS>( "pcb" ) )
         {
             int i = m_OptDisplayTracksClearance->GetSelection();
             cfg->m_Display.m_TrackClearance = UTIL::GetValFromConfig( clearanceModeMap, i );

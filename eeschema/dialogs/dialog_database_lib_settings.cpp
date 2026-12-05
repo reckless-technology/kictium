@@ -249,7 +249,7 @@ static DB_AUTOFILL::ROLE autofillRole( const std::string& aChoiceId, const std::
             role.terms.push_back( translated );
     }
 
-    if( EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" ) )
+    if( EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "sch" ) )
     {
         if( auto it = cfg->m_DatabaseColumnChoices.find( aChoiceId ); it != cfg->m_DatabaseColumnChoices.end() )
             role.remembered = it->second;
@@ -687,7 +687,7 @@ bool DIALOG_DATABASE_LIB_SETTINGS::TransferDataFromWindow()
 
     m_unnamed = false;
 
-    if( EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" ) )
+    if( EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "sch" ) )
     {
         for( const auto& [id, column] : m_newChoices )
             DB_AUTOFILL::RememberChoice( cfg->m_DatabaseColumnChoices[id], column );

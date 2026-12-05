@@ -85,8 +85,8 @@ PANEL_SYMBOL_CHOOSER::PANEL_SYMBOL_CHOOSER( SCH_BASE_FRAME* aFrame, wxWindow* aP
     PROJECT_FILE&             project = m_frame->Prj().GetProjectFile();
 
     // Make sure settings are loaded before we start running multi-threaded symbol loaders
-    GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" );
-    GetAppSettings<SYMBOL_EDITOR_SETTINGS>( "symbol_editor" );
+    GetAppSettings<EESCHEMA_SETTINGS>( "sch" );
+    GetAppSettings<SYMBOL_EDITOR_SETTINGS>( "sch_symbol" );
 
     m_adapter = SYMBOL_TREE_MODEL_ADAPTER::Create( m_frame, libmgr );
     SYMBOL_TREE_MODEL_ADAPTER* adapter = static_cast<SYMBOL_TREE_MODEL_ADAPTER*>( m_adapter.get() );
