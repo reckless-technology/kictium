@@ -30,8 +30,9 @@ sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 import kicad_ui_harness as harness
 import footprint_editor_session as editor
 
-# The preview is a canvas, drawn a moment after the rest of the panel
-PREVIEW = ( 0, 830, 252, 110 )
+# The preview is a canvas, drawn a moment after the rest of the panel and zoomed to fit a moment after that. A mask is in
+# the picture's own coordinates, the 252 by 600 panel and not the screen: the preview is its bottom 110 rows
+PREVIEW = ( 0, 490, 252, 110 )
 PROPERTIES_TITLE = ( 1300, 66, 300, 44 )
 
 
