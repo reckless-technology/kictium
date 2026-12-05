@@ -79,6 +79,7 @@ struct GRID_SETTINGS
     double               min_spacing;
     bool                 show;
     bool                 show_major;
+    int                  major_multiplier; ///< every this-many-th grid line is a major one (Cartesian Grid Editor)
     KIGFX::GRID_STYLE    style;
     KIGFX::GRID_SNAPPING snap;
     bool                 force_component_snap;

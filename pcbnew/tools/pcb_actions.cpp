@@ -353,6 +353,15 @@ TOOL_ACTION PCB_ACTIONS::drawPolygon( TOOL_ACTION_ARGS()
         .Flags( AF_ACTIVATE )
         .Parameter( ZONE_MODE::GRAPHIC_POLYGON ) );
 
+TOOL_ACTION PCB_ACTIONS::redefineBoardShape( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InteractiveDrawing.redefineBoardShape" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Redefine Board Shape" ) )
+        .Tooltip( _( "Draw a new board shape on Edge.Cuts, replacing the present one" ) )
+        .Icon( BITMAPS::add_graphical_polygon )
+        .Flags( AF_ACTIVATE )
+        .Parameter( ZONE_MODE::GRAPHIC_POLYGON ) );
+
 TOOL_ACTION PCB_ACTIONS::drawViaStitchArea( TOOL_ACTION_ARGS()
         .Name( "pcbnew.InteractiveDrawing.drawViaStitchArea" )
         .Scope( AS_GLOBAL )
@@ -1891,6 +1900,20 @@ TOOL_ACTION PCB_ACTIONS::layerStackManager( TOOL_ACTION_ARGS()
         .FriendlyName( _( "Layer Stack Manager..." ) )
         .Tooltip( _( "Edit the board's layer stack: copper, dielectric, mask and silkscreen layers, and the via types" ) ) );
 
+TOOL_ACTION PCB_ACTIONS::editBoardShape( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.Control.editBoardShape" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Edit Board Shape" ) )
+        .Tooltip( _( "Select the board shape on Edge.Cuts to drag its corners" ) )
+        .Icon( BITMAPS::add_graphical_polygon ) );
+
+TOOL_ACTION PCB_ACTIONS::moveBoardShape( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.Control.moveBoardShape" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Move Board Shape" ) )
+        .Tooltip( _( "Move the board shape on Edge.Cuts, and nothing else" ) )
+        .Icon( BITMAPS::move ) );
+
 TOOL_ACTION PCB_ACTIONS::importNetlist( TOOL_ACTION_ARGS()
         .Name( "pcbnew.EditorControl.importNetlist" )
         .Scope( AS_GLOBAL )
@@ -2996,6 +3019,20 @@ TOOL_ACTION PCB_ACTIONS::showGridMenu( TOOL_ACTION_ARGS()
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Grid List" ) )
         .Tooltip( _( "Open the list of grids at the cursor" ) )
+        .Icon( BITMAPS::grid_select ) );
+
+TOOL_ACTION PCB_ACTIONS::snapGridStep( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.Control.snapGridStep" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Set Snap Grid Step" ) )
+        .Tooltip( _( "Set the X or the Y step of the snap grid" ) )
+        .Icon( BITMAPS::grid_select ) );
+
+TOOL_ACTION PCB_ACTIONS::cartesianGridEditor( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.Control.cartesianGridEditor" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Cartesian Grid Editor..." ) )
+        .Tooltip( _( "Set the snap grid's steps and how the grid is drawn" ) )
         .Icon( BITMAPS::grid_select ) );
 
 TOOL_ACTION PCB_ACTIONS::layerPairPresetsCycle( TOOL_ACTION_ARGS()

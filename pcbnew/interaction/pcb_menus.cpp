@@ -37,6 +37,7 @@
 #include <tool/action_menu.h>
 #include <tool/actions.h>
 #include <tools/pcb_actions.h>
+#include <tools/pcb_planning_mode.h>
 #include <widgets/wx_menubar.h>
 #include <wx/translation.h>
 #include <wx/intl.h>
@@ -470,7 +471,13 @@ MENU_DEF PcbMenuBar()
 
     M design = M::Submenu(
             _( "&Design" ),
-            { M::Item( _( "&Rules..." ), PCB_ACTIONS::rulesEditor ),
+            { // Board Planning Mode takes D R for Redefine Board Shape, as Altium does; the rules editor is back with the
+              // 2D layout
+              M::Item( _( "&Redefine Board Shape" ), PCB_ACTIONS::redefineBoardShape ).When( PlanningModeActive ),
+              M::Item( _( "E&dit Board Shape" ), PCB_ACTIONS::editBoardShape ).When( PlanningModeActive ),
+              M::Item( _( "&Move Board Shape" ), PCB_ACTIONS::moveBoardShape ).When( PlanningModeActive ),
+              M::Separator().When( PlanningModeActive ),
+              M::Item( _( "&Rules..." ), PCB_ACTIONS::rulesEditor ).When( PlanningModeInactive ),
               M::Item( _( "Rule &Wizard..." ), PCB_ACTIONS::ruleWizard ),
               M::Item( _( "Layer Stac&k Manager..." ), PCB_ACTIONS::layerStackManager ).KeyOnly(),
               M::Item( _( "&Classes..." ), PCB_ACTIONS::boardSetup ).KeyOnly(), M::Separator(),
@@ -606,6 +613,13 @@ const std::vector<MENU_OMISSION>& PcbMenuOmissions()
         { "S S", nullptr, "Physical Connection Single Layer: the connection walk has no stop at a layer change" },
         { "S -", nullptr, "Component Connections, Component Nets and Room Connections: no such selection in KiCad" },
         { "D T", nullptr, "Manage Layer Sets: the Appearance panel's presets, which have no action" },
+        { "D S R", nullptr,
+          "Create Board Region from Selected Object or from 3D body: KiCad's board has no regions of the layer stack "
+          "(rigid and flex areas with a stack each)" },
+        { "D S B", nullptr,
+          "Define Board Shape from 3D body: the 2D editor cannot pick a face of a model's solid, and the board shape "
+          "is not taken from a model's footprint" },
+        { "D L", nullptr, "Slice Board Region: there are no board regions to slice (see D S R)" },
     };
 
     return omissions;

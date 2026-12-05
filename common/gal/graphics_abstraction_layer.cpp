@@ -189,8 +189,8 @@ bool GAL::updatedGalDisplayOptions( const GAL_DISPLAY_OPTIONS& aOptions [[maybe_
     }
 
     {
-        // For now we only allow 10 or none, but it could be made adjustable (e.g. 5?)
-        const int newInterval = m_options.m_gridShowMajor ? 10 : 0;
+        // The Cartesian Grid Editor's multiplier, or none
+        const int newInterval = m_options.m_gridShowMajor ? m_options.m_gridMajorMultiplier : 0;
         if( m_gridTick != newInterval )
         {
             m_gridTick = newInterval;

@@ -39,6 +39,9 @@
 #include <pcb_shape.h>
 #include <tools/pcb_board_shape.h>
 #include <tools/pcb_grid_menu.h>
+#include <tools/pcb_snap_grid.h>
+#include <dialogs/dialog_cartesian_grid_editor.h>
+#include <tool/common_tools.h>
 #include <tools/pcb_planning_mode.h>
 #include <tool/grid_menu.h>
 #include <view_presets.h>
@@ -743,6 +746,10 @@ int PCB_CONTROL::PlanningMode( const TOOL_EVENT& aEvent )
 
         frame->GetAppearancePanel()->SetVisibleLayerSet( PlanningModeLayers( board()->GetEnabledLayers() ) );
         frame->SetActiveLayer( Edge_Cuts );
+
+        // The Design menu changes with the mode
+        SetPlanningModeActive( true );
+        frame->ReCreateMenuBar();
     }
     else
     {
@@ -753,6 +760,9 @@ int PCB_CONTROL::PlanningMode( const TOOL_EVENT& aEvent )
         m_planningView.reset();
         frame->GetAppearancePanel()->SetVisibleLayerSet( m_planningSavedLayers );
         frame->SetActiveLayer( m_planningSavedActiveLayer );
+
+        SetPlanningModeActive( false );
+        frame->ReCreateMenuBar();
     }
 
     frame->GetCanvas()->Refresh();
@@ -816,6 +826,36 @@ int PCB_CONTROL::BoardShape( const TOOL_EVENT& aEvent )
 }
 
 
+int PCB_CONTROL::EditBoardShape( const TOOL_EVENT& aEvent )
+{
+    PCB_BASE_EDIT_FRAME* frame = dynamic_cast<PCB_BASE_EDIT_FRAME*>( m_frame );
+
+    if( !frame || !frame->IsType( FRAME_PCB_EDITOR ) )
+        return 0;
+
+    // The board shape is the shapes on Edge.Cuts: selected, the point editor shows their corners to drag, and the move
+    // tool carries them and nothing else
+    std::vector<PCB_SHAPE*> shape = BoardShapeItems( *frame->GetBoard() );
+
+    if( shape.empty() )
+    {
+        frame->ShowInfoBarError( _( "The board has no shape: there is nothing on Edge.Cuts." ), true );
+        return 0;
+    }
+
+    EDA_ITEMS items( shape.begin(), shape.end() );
+
+    frame->SetActiveLayer( Edge_Cuts );
+    m_toolMgr->RunAction( ACTIONS::selectionClear );
+    m_toolMgr->RunAction<EDA_ITEMS*>( ACTIONS::selectItems, &items );
+
+    if( aEvent.IsAction( &PCB_ACTIONS::moveBoardShape ) )
+        m_toolMgr->PostAction( PCB_ACTIONS::move );
+
+    return 0;
+}
+
+
 int PCB_CONTROL::StepMaskLevel( const TOOL_EVENT& aEvent )
 {
     COMMON_SETTINGS* settings = Pgm().GetCommonSettings();
@@ -852,6 +892,87 @@ int PCB_CONTROL::ShowGridMenu( const TOOL_EVENT& aEvent [[maybe_unused]] )
 
     menu.SetTool( this );
     m_frame->PopupMenu( &menu, m_frame->ScreenToClient( KIPLATFORM::UI::GetMousePosition() ) );
+    return 0;
+}
+
+
+int PCB_CONTROL::SetSnapGridStepFromMenu( const TOOL_EVENT& aEvent )
+{
+    EDA_DRAW_FRAME* frame = getEditFrame<EDA_DRAW_FRAME>();
+
+    if( !frame )
+        return 0;
+
+    const std::vector<double>& steps = AltiumGridStepsMillimeters();
+    const int                  parameter = aEvent.Parameter<int>();
+    const bool                 isY = parameter >= SNAP_GRID_STEP_Y_OFFSET;
+    const int                  index = parameter - ( isY ? SNAP_GRID_STEP_Y_OFFSET : 0 );
+
+    if( index < 0 || index >= static_cast<int>( steps.size() ) )
+        return 0;
+
+    GRID_SETTINGS& grid = frame->GetWindowSettings( m_toolMgr->GetSettings() )->grid;
+
+    if( SetSnapGridStep( grid, frame->GetIuScale(), isY ? SNAP_GRID_AXIS::Y : SNAP_GRID_AXIS::X, steps[index] ) < 0 )
+        return 0;
+
+    reloadGrids( frame );
+    return 0;
+}
+
+
+void PCB_CONTROL::reloadGrids( EDA_DRAW_FRAME* aFrame )
+{
+    // The grid list changed under the common tools, which hold their own copy of it
+    if( COMMON_TOOLS* common = m_toolMgr->GetTool<COMMON_TOOLS>() )
+        common->Reset( TOOL_BASE::MODEL_RELOAD );
+
+    aFrame->UpdateGridSelectBox();
+}
+
+
+int PCB_CONTROL::ShowCartesianGridEditor( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    EDA_DRAW_FRAME* frame = getEditFrame<EDA_DRAW_FRAME>();
+
+    if( !frame )
+        return 0;
+
+    WINDOW_SETTINGS* window = frame->GetWindowSettings( m_toolMgr->GetSettings() );
+    COLOR_SETTINGS*  colors = frame->GetColorSettings();
+
+    if( !window || !colors )
+        return 0;
+
+    const CARTESIAN_GRID_VALUES values =
+            ReadCartesianGrid( window->grid, frame->GetIuScale(), colors->GetColor( LAYER_GRID ) );
+
+    auto apply = [this, frame, window, colors]( const CARTESIAN_GRID_VALUES& aValues )
+    {
+        WriteCartesianGrid( window->grid, frame->GetIuScale(), aValues );
+        reloadGrids( frame );
+
+        // The style and the multiplier are display options of the canvas
+        frame->GetGalDisplayOptions().ReadWindowSettings( *window );
+
+        if( colors->GetColor( LAYER_GRID ) != aValues.m_color )
+        {
+            colors->SetColor( LAYER_GRID, aValues.m_color );
+            frame->GetSettingsManager()->SaveColorSettings( colors, "board" );
+
+            if( PCB_BASE_FRAME* pcbFrame = dynamic_cast<PCB_BASE_FRAME*>( frame ) )
+                pcbFrame->GetCanvas()->UpdateColors();
+
+            frame->GetCanvas()->GetView()->UpdateLayerColor( LAYER_GRID );
+        }
+
+        frame->GetCanvas()->Refresh();
+    };
+
+    DIALOG_CARTESIAN_GRID_EDITOR dialog( frame, frame->GetIuScale(), frame->GetUserUnits(), values,
+                                         colors->GetDefaultColor( LAYER_GRID ), frame->GetDrawBgColor(), apply );
+
+    dialog.ShowModal();
     return 0;
 }
 
@@ -3715,6 +3836,10 @@ void PCB_CONTROL::setTransitions()
     Go( &PCB_CONTROL::BoardShape,           PCB_ACTIONS::boardShapeFromSelection.MakeEvent() );
     Go( &PCB_CONTROL::BoardShape,           PCB_ACTIONS::boardShapeCutout.MakeEvent() );
     Go( &PCB_CONTROL::BoardShape,           PCB_ACTIONS::boardShapePrimitives.MakeEvent() );
+    Go( &PCB_CONTROL::EditBoardShape,       PCB_ACTIONS::editBoardShape.MakeEvent() );
+    Go( &PCB_CONTROL::EditBoardShape,       PCB_ACTIONS::moveBoardShape.MakeEvent() );
+    Go( &PCB_CONTROL::SetSnapGridStepFromMenu, PCB_ACTIONS::snapGridStep.MakeEvent() );
+    Go( &PCB_CONTROL::ShowCartesianGridEditor, PCB_ACTIONS::cartesianGridEditor.MakeEvent() );
     Go( &PCB_CONTROL::ChooseViewPreset,     PCB_ACTIONS::viewPresetStandard2D.MakeEvent() );
     Go( &PCB_CONTROL::ChooseViewPreset,     PCB_ACTIONS::viewPresetTransparent2D.MakeEvent() );
     Go( &PCB_CONTROL::ShowGridMenu,         PCB_ACTIONS::showGridMenu.MakeEvent() );

@@ -25,6 +25,7 @@ include_directories(
 
 set( PCBNEW_DIALOGS
     dialogs/default_font_choices.cpp
+    dialogs/dialog_cartesian_grid_editor.cpp
     dialogs/dialog_constraint_value.cpp
     dialogs/dialog_constraint_value_base.cpp
     dialogs/dialog_constraint_list.cpp
@@ -458,6 +459,7 @@ set( PCBNEW_CLASS_SRCS
     tools/pcb_board_shape.cpp
     tools/pcb_planning_mode.cpp
     tools/pcb_grid_menu.cpp
+    tools/pcb_snap_grid.cpp
     tools/pcb_jump_targets.cpp
     tools/pcb_select_scopes.cpp
     tools/pcb_move_modes.cpp

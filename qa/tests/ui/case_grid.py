@@ -14,8 +14,8 @@
 # You should have received a copy of the GNU General Public License along with this program.  If not, see
 # <http://www.gnu.org/licenses/>.
 """
-G opens the PCB grid list at the cursor with Altium's seven mil and seven millimeter steps, Grid Properties and Grid
-Overrides; Ctrl+G opens the grid settings.
+G opens the PCB grid list at the cursor with Altium's seven mil and seven millimeter steps, Grid Properties, Grid
+Overrides and the Snap Grid X and Y submenus; Ctrl+G opens the Cartesian Grid Editor.
 """
 
 import os
@@ -40,11 +40,11 @@ def case( session, arguments ):
     session.key( 'Escape' )
     session.wait_idle( MENU_REGION )
 
-    # Ctrl+G: the grid settings
+    # Ctrl+G: the Cartesian Grid Editor
     session.key( 'ctrl+g' )
-    harness.wait_for( lambda: session.search_windows( r'^Preferences$' ), 15, 'the grid settings' )
-    session.key( 'Escape', refocus = False )
-    harness.wait_for( lambda: not session.search_windows( r'^Preferences$' ), 15, 'the grid settings to close' )
+    dialog = harness.wait_for( lambda: session.search_windows( r'^Cartesian Grid Editor' ), 15, 'the Cartesian Grid Editor' )[ 0 ]
+    session.key( 'Escape', window = dialog )
+    harness.wait_for( lambda: not session.search_windows( r'^Cartesian Grid Editor' ), 15, 'the editor to close' )
 
 
 if __name__ == '__main__':

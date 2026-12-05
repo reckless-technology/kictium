@@ -20,6 +20,7 @@
 #ifndef PCB_BOARD_SHAPE_H
 #define PCB_BOARD_SHAPE_H
 
+
 #include <vector>
 
 #include <layer_ids.h>
@@ -75,6 +76,18 @@ BOARD_SHAPE_RESULT DefineBoardShape( BOARD& aBoard, const std::vector<PCB_SHAPE*
  * itself is refused.
  */
 BOARD_SHAPE_RESULT CreatePrimitivesFromBoardShape( BOARD& aBoard, PCB_LAYER_ID aLayer, COMMIT& aCommit );
+
+/**
+ * Redefine Board Shape (`D` `R` in Board Planning Mode): the closed outline @a aOutline, drawn on Edge.Cuts and not yet
+ * on the board, replaces the board shape. Every board level shape on Edge.Cuts is removed, cutouts included, and the new
+ * one is added; both are staged on @a aCommit.
+ *
+ * @param aOutline a polygon, rectangle, circle or closed Bezier on Edge.Cuts; refused when it is not closed.
+ */
+BOARD_SHAPE_RESULT RedefineBoardShape( BOARD& aBoard, PCB_SHAPE* aOutline, COMMIT& aCommit );
+
+/// The board's shape as it can be edited and moved: every board level shape on Edge.Cuts (Edit and Move Board Shape)
+std::vector<PCB_SHAPE*> BoardShapeItems( BOARD& aBoard );
 
 /// The layer the primitives go to when the active layer is Edge.Cuts or not a drawing layer: Dwgs.User
 PCB_LAYER_ID PrimitivesTargetLayer( PCB_LAYER_ID aActiveLayer );

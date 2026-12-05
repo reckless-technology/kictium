@@ -20,6 +20,8 @@
 #include <qa_utils/wx_utils/unit_test_utils.h>
 
 #include <interaction/pcb_menus.h>
+#include <tools/pcb_actions.h>
+#include <tools/pcb_planning_mode.h>
 #include <hotkey_defaults.h>
 #include <kiface_base.h>
 #include <key_sequence.h>
@@ -390,6 +392,41 @@ BOOST_AUTO_TEST_CASE( SelectBoardIsAnActionOfItsOwn )
 
     BOOST_REQUIRE( board && board->m_action );
     BOOST_CHECK_EQUAL( board->m_action->GetName(), std::string( "pcbnew.InteractiveSelection.SelectBoard" ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( BoardPlanningModeTakesDRForRedefineBoardShapeAndGivesItBack )
+{
+    // Altium's Design menu in Board Planning Mode: Redefine Board Shape (D R), Edit Board Shape (D D), Move Board Shape
+    // (D M); the rules editor has D R otherwise (#292)
+    struct MODE_RESET
+    {
+        ~MODE_RESET() { SetPlanningModeActive( false ); }
+    } reset;
+
+    MENU_DEF bar = PcbMenuBar();
+
+    auto actionOf = [&]( const std::string& aSequence ) -> const TOOL_ACTION*
+    {
+        const MENU_DEF* entry = MENU_TREE_CHECKS::ResolveSequence( bar, aSequence );
+        return entry ? entry->KeyAction() : nullptr;
+    };
+
+    SetPlanningModeActive( false );
+    BOOST_CHECK( actionOf( "D R" ) == &PCB_ACTIONS::rulesEditor );
+    BOOST_CHECK( actionOf( "D D" ) == nullptr );
+    BOOST_CHECK( actionOf( "D M" ) == nullptr );
+
+    SetPlanningModeActive( true );
+    BOOST_CHECK( actionOf( "D R" ) == &PCB_ACTIONS::redefineBoardShape );
+    BOOST_CHECK( actionOf( "D D" ) == &PCB_ACTIONS::editBoardShape );
+    BOOST_CHECK( actionOf( "D M" ) == &PCB_ACTIONS::moveBoardShape );
+    BOOST_CHECK( actionOf( "D S D" ) == &PCB_ACTIONS::boardShapeFromSelection );
+    MENU_TREE_CHECKS::ExpectNoProblems( MENU_TREE_CHECKS::MnemonicProblems( bar, 10 ),
+                                        "planning mode's Design menu has entries that share a mnemonic" );
+
+    SetPlanningModeActive( false );
+    BOOST_CHECK( actionOf( "D R" ) == &PCB_ACTIONS::rulesEditor );
 }
 
 

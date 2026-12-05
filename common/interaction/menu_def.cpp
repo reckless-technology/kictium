@@ -285,7 +285,9 @@ std::vector<wxString> MENU_DEF::DuplicateMnemonics() const
 
                       for( const MENU_DEF& entry : aMenu.m_children )
                       {
-                          if( entry.IsSeparator() || !entry.Mnemonic() )
+                          // An entry that is not there in this state (planning mode's Redefine Board Shape against the
+                          // rules editor) takes no mnemonic from the one that is
+                          if( entry.IsSeparator() || !entry.Mnemonic() || !entry.IsAvailable() )
                               continue;
 
                           byMnemonic[entry.Mnemonic()].push_back( entry.m_label );

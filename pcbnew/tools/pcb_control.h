@@ -37,6 +37,7 @@ namespace KIGFX {
     class ORIGIN_VIEWITEM;
 }
 
+class EDA_DRAW_FRAME;
 class PCB_BASE_FRAME;
 class BOARD;
 class BOARD_ITEM;
@@ -99,12 +100,21 @@ public:
     /// Design > Board Shape: define from the selection, define a cutout, create primitives (D S D, D S C, D S P)
     int BoardShape( const TOOL_EVENT& aEvent );
 
+    /// Design in Board Planning Mode: Edit Board Shape and Move Board Shape (D D, D M)
+    int EditBoardShape( const TOOL_EVENT& aEvent );
+
     /// Board Planning Mode (1) and the 2D layout (2)
     int PlanningMode( const TOOL_EVENT& aEvent );
 
     bool IsPlanningMode() const { return m_planningView != nullptr; }
     int StepMaskLevel( const TOOL_EVENT& aEvent );
     int ShowGridMenu( const TOOL_EVENT& aEvent );
+
+    /// Snap Grid X and Snap Grid Y of the grid list: set one step of the current grid
+    int SetSnapGridStepFromMenu( const TOOL_EVENT& aEvent );
+
+    /// The modal Cartesian Grid Editor
+    int ShowCartesianGridEditor( const TOOL_EVENT& aEvent );
     int CycleLayerPresets( const TOOL_EVENT& aEvent );
     int LayerPresetFeedback( const TOOL_EVENT& aEvent );
 
@@ -224,6 +234,9 @@ private:
     PCB_BASE_FRAME*                         m_frame;
 
     std::unique_ptr<KIGFX::ORIGIN_VIEWITEM> m_gridOrigin;
+
+    /// Rebuild the common tools' copy of the grid list after it changed, and the toolbar's list
+    void reloadGrids( EDA_DRAW_FRAME* aFrame );
 
     /// Board Planning Mode: the drawing while it is on, and what to put back when it ends
     std::unique_ptr<PCB_PLANNING_VIEW> m_planningView;

@@ -54,6 +54,14 @@ struct PLANNING_COLORS
 
 PLANNING_COLORS PlanningModeColors();
 
+/**
+ * Whether the PCB editor is in Board Planning Mode. The Design menu reads it (its entries for planning mode are only
+ * there while it is on), and PCB_CONTROL sets it as the mode starts and ends.
+ */
+bool PlanningModeActive();
+bool PlanningModeInactive();
+void SetPlanningModeActive( bool aActive );
+
 /// WCAG relative luminance of a color, 0 (black) to 1 (white)
 double RelativeLuminance( const KIGFX::COLOR4D& aColor );
 

@@ -1486,8 +1486,12 @@ refused with a message and nothing changes. Define Board Cutout (`D` `S` `C`) is
 shape inside the outline is a hole in the board polygon. With nothing selected it starts the polygon tool on Edge.Cuts,
 which is Altium's draw-a-cutout. Create Primitives From Board Shape (`D` `S` `P`) copies every Edge.Cuts shape to the
 active layer when that is a user layer, and to Dwgs.User otherwise. Each is one undo step. The logic is in
-`pcbnew/tools/pcb_board_shape.cpp`, which a test runs on a constructed board. **Not built:** Create Board Region
-(`D` `S` `R`), because KiCad has no rigid and flex regions of the layer stack, and Define from 3D Body (`D` `S` `B`).
+`pcbnew/tools/pcb_board_shape.cpp`, which a test runs on a constructed board. **Not built, and why:** Create Board Region
+from Selected Object and from 3D body (both `D` `S` `R` in Altium), because KiCad's board has no board regions, the rigid
+and flex areas of the layer stack that each carry a stack of their own; and Define Board Shape from 3D body
+(`D` `S` `B`), because the 2D editor cannot pick a face of a model's solid, and the board shape is not taken from the
+footprint a model belongs to (that would be a different command with a different result). Both are in the menu's list of
+deliberate omissions.
 
 **Origin (`E` `O` `S`, `E` `O` `R`).** Set Origin was already KiCad's grid origin: one click, a circle-and-cross marker,
 Reset needing no prompt. What #292 added: the status bar prompts "Select New Relative Origin" while it waits, and the
@@ -1497,10 +1501,29 @@ absolute.
 
 **The `G` list (#292).** The PCB editors' `G` popup (`PCB_GRID_MENU`) offers the frame's grids that Altium's list has, the
 seven mil steps (1, 5, 10, 20, 25, 50, 100) and the seven millimeter steps (0.025 to 2.5), each only if the frame's grid
-list holds it, then Grid Properties (`Ctrl+G`, the grid settings page of Preferences) and Grid Overrides
-(`Shift+Ctrl+G`). Altium's Set Global Snap Grid is KiCad's grid overrides, which are item-specific grids and not a
-global value; the separate Snap Grid X and Y submenus are not built. Altium's modal Cartesian Grid Editor, with its link
-button, Fine and Coarse styles, multiplier and Grid Manager tables, is not built either: Ctrl+G opens KiCad's settings.
+list holds it, then Grid Properties (`Ctrl+G`, the Cartesian Grid Editor below), Grid Overrides (`Shift+Ctrl+G`) and the
+Snap Grid X and Snap Grid Y submenus. Altium's Set Global Snap Grid is still KiCad's grid overrides, which are
+item-specific grids and not a global value: the capture holds only the name of that item, not the dialog it opens.
+
+**Snap Grid X and Y.** Each submenu lists the fourteen steps, with a check mark on the one the current grid has on that
+axis. Choosing one sets that step of the current grid and keeps the other (`SetSnapGridStep`, `pcb_snap_grid.cpp`): the
+grid of the frame's list that has the two steps is selected, and when none has them the global snap grid is made (a
+grid named `Global Board Snap Grid`, Altium's name for it) or, from then on, rewritten, so that the list does not fill
+with grids. A grid is a pair of steps in KiCad too, so X and Y really are separate.
+
+**The Cartesian Grid Editor (`Ctrl+G` in the PCB and footprint editors; the schematic editor's `Ctrl+G` still opens the
+grid settings).** A modal dialog, `Cartesian Grid Editor [mil]` (or `[mm]`, the frame's units), with the name
+(`Global Board Snap Grid`, greyed), Step X and Step Y (editable lists of the fourteen steps, Step X focused) and a Link
+button that keeps Y equal to X and greys it; the display group has the grid's style (dots, lines or small crosses) with
+its color swatch, the multiplier (every 2nd, 5th, 10th, 20th or 50th line is a major one, `grid.major_multiplier`, 10
+by default as before), Reset to Default (dots, 10x and the theme's color; not the steps), Lighter and Darker (the color
+a step brighter or darker); and OK, Cancel and Apply. The color is the theme's grid color, saved as the Appearance panel
+saves one. **Not built, and why:** the five links (Set Step X and Step Y in PCB View, from Delta X and Delta Y, and Set
+Both Steps from Delta), because the captures hold their names and not what they measure, and each hides the dialog while
+a view pick runs; Altium's separate Coarse style and color, because KiCad draws the major lines in the grid's one style
+and color and the multiplier is their counterpart; and the Grid Manager and Guide Manager tables of the Properties panel
+(overlapping grids with a priority and guide lines), which need a grid model the board does not have. Altium's default
+multiplier is 5x; this one keeps KiCad's 10x so the grid does not change for anyone.
 
 **Board Planning Mode (`1`, back with `2`).** The visible layers are saved and replaced by Edge.Cuts, the margin and the
 drawing, comment, eco and user layers (`PlanningModeLayers`), which are KiCad's mechanical layers, so the layer tab bar,
@@ -1512,9 +1535,25 @@ active layer back. **Colors are chosen by luminance**, because Jonny is colour b
 and a unit test holds both ratios. **`2` and routing:** the router's `2` places a via and is a context action of the
 router, active only while it runs; the planning keys are `pcbnew.Control` actions, which act idle. `3` already shares a
 key between the 3D viewer and the router the same way. Pressing `2` idle outside planning mode does nothing, since the
-2D layout is what the editor shows. Not built: the Design menu's Redefine, Edit and Move Board Shape and Slice Board
-Region (the board shape is edited and moved as ordinary Edge.Cuts shapes, and `S` `B` selects the board), and
-Altium's Multi-Layer tab, which KiCad has no counterpart for.
+2D layout is what the editor shows.
+
+**The Design menu in planning mode.** Altium's changes to Redefine Board Shape (`D` `R`), Edit Board Shape (`D` `D`),
+Move Board Shape (`D` `M`) and Slice Board Region (`D` `L`) (the capture's key list; the issue's wording put Redefine
+under `D` `S`). Here the three entries are on the Design menu while planning mode is on (`PlanningModeActive()`), and
+`D` `R` is then Redefine and not the rules editor, which comes back with the 2D layout; the menu bar is rebuilt as the
+mode starts and ends.
+
+- **Redefine Board Shape** draws a polygon on Edge.Cuts with the polygon tool (clicks for corners, a double click or a
+  click on the first corner to close it, `Esc` to give up) and the new polygon replaces every shape on Edge.Cuts, cutouts
+  too, in one undo step (`RedefineBoardShape`).
+- **Edit Board Shape** selects every shape on Edge.Cuts, so that the point editor shows the corners to drag.
+- **Move Board Shape** selects the same and starts the move tool, which carries those shapes and nothing else.
+
+**Not built, and why:** Slice Board Region (`D` `L`) splits a board region of the layer stack in two, and there are no
+regions here (see Create Board Region above): slicing the Edge.Cuts outline instead would draw a line across the board
+that the board does not know as anything. Altium's Multi-Layer tab is the layer that through pads, vias and holes sit on;
+KiCad has no such layer to make active, and in planning mode these objects are already drawn as ghosts on the board.
+
 
 ## 6. Mapping tables
 
@@ -1684,7 +1723,7 @@ they stay reachable from the right-click "Edit Main Fields" submenu, by double-c
 | `N` `S` `A` / `N` `H` `A` | Show / hide all connection lines | `Control.showRatsnest` | = |
 | `N` `S` `N` / `N` `H` `N` | Show / hide a net's connection lines | `EditorControl.showNet` / `hideNet` | = |
 | `G` | Snap grid popup | the Altium steps of the grid list at the cursor (5.17) | new, small (5.7, #292) |
-| `D` `R` | Design Rules: the rules editor, see [`rules-editor.md`](rules-editor.md) | `DRETool.rulesEditor` | new (R3 to R10) |
+| `D` `R` | Design Rules: the rules editor, see [`rules-editor.md`](rules-editor.md); in Board Planning Mode `D` `R` is Redefine Board Shape | `DRETool.rulesEditor` | new (R3 to R10) |
 | `D` `K` | Layer Stack Manager: the stackup as a table, and the via types, see [`layer-stack-manager.md`](layer-stack-manager.md) | `EditorControl.layerStackManager` | new (#247, part 1) |
 | `D` `C` | Classes | `boardSetup` (Net Classes page) | = |
 | `D` `I` | Import Changes from schematic | `common.Control.updatePcbFromSchematic` | = |
@@ -1693,6 +1732,9 @@ they stay reachable from the right-click "Edit Main Fields" submenu, by double-c
 | `D` `S` `D` | Board Shape > Define from Selected Objects: the selected closed shapes become the board shape on Edge.Cuts, replacing the old outline | `Control.boardShapeFromSelection` | new (#292) |
 | `D` `S` `P` | Board Shape > Create Primitives From Board Shape: copies of the Edge.Cuts shapes on the active user layer (Dwgs.User otherwise) | `Control.boardShapePrimitives` | new (#292) |
 | `D` `S` `C` | Board Shape > Define Board Cutout: the selected closed shapes join Edge.Cuts as cutouts; nothing selected draws a polygon on Edge.Cuts | `Control.boardShapeCutout` | new (#292) |
+| `D` `R` (planning mode) | Redefine Board Shape: draw a polygon on Edge.Cuts that replaces the board shape | `InteractiveDrawing.redefineBoardShape` | new (#292) |
+| `D` `D` (planning mode) | Edit Board Shape: select the Edge.Cuts shapes, to drag their corners | `Control.editBoardShape` | new (#292) |
+| `D` `M` (planning mode) | Move Board Shape: select the Edge.Cuts shapes and move them alone | `Control.moveBoardShape` | new (#292) |
 | `D` `N` | Netlist | `Control.showNetInspector` | = |
 | `T` `D` | Design Rule Check: the Design Rule Checker dialog (Report Options, Rules To Check with Online, Batch and Severity) | `DRCTool.runDRC` | new (C6) |
 | `T` `M` | Reset Error Markers | `DRCTool.resetErrorMarkers` | new (C6) |
@@ -1731,7 +1773,7 @@ they stay reachable from the right-click "Edit Main Fields" submenu, by double-c
 | `Tab` | idle with selection | extend selection: segment, connected tracks, net | `SelectConnection` | = |
 | `Q` | any | mm / mil | `common.Control.toggleUnits` | = |
 | `Ctrl+M` | idle | measure | `measureTool` | = |
-| `Ctrl+G` / `Shift+Ctrl+G` | idle | grid properties / grid overrides | `gridProperties` / `toggleGridOverrides` | = |
+| `Ctrl+G` / `Shift+Ctrl+G` | idle | grid properties (the PCB editors: the Cartesian Grid Editor, `Control.cartesianGridEditor`; the schematic: the grid settings) / grid overrides | `gridProperties` / `toggleGridOverrides` | = |
 | `Shift+E` | any | cycle snapping: active layer, all layers | `magneticSnapToggle` | = |
 | `Shift+S` | any | cycle single-layer mode | `highContrastModeCycle` | = |
 | `[` / `]` | any | mask level down / up | new actions | new |
@@ -1961,7 +2003,7 @@ subnet jumpers and unroute submenus. 6.3 maps the KiCad ones.
 
 - `G` on the PCB, the grid menu at the cursor: seven mil steps (1 to 100) and six mm steps (0.025 to 2.5), then grid
   properties (`Ctrl+G`), the global snap grid (`Shift+Ctrl+G`) and separate X and Y snap submenus. KiCad's grid list
-  at the cursor (5.7) has the steps; separate X and Y are left out.
+  at the cursor (5.17) has the steps and the two submenus; the global snap grid is the grid overrides.
 - `Shift+W`, a modal "Choose Width" dialog: the favorite widths in imperial and metric columns with the current one
   highlighted, and "Apply To All Layers". `Shift+V`, a modal "Choose Via Sizes" dialog: the via definitions in use,
   each with its source (local or a rule), and the diameter and hole of the one selected. The favorites are a

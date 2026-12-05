@@ -248,6 +248,9 @@ public:
     // Drawing Tool Activations
     static TOOL_ACTION drawLine;
     static TOOL_ACTION drawPolygon;
+
+    /// Design > Redefine Board Shape (Board Planning Mode): draw a polygon on Edge.Cuts that replaces the board shape
+    static TOOL_ACTION redefineBoardShape;
     static TOOL_ACTION drawRectangle;
     static TOOL_ACTION drawCircle;
     static TOOL_ACTION drawEllipse;
@@ -505,6 +508,12 @@ public:
 
     /// Open the list of grids as a popup at the cursor (the Altium-style profile's G in the PCB editors)
     static TOOL_ACTION showGridMenu;
+
+    /// Snap Grid X and Snap Grid Y of that list: set one step of the current grid (the parameter: EncodeSnapGridStep())
+    static TOOL_ACTION snapGridStep;
+
+    /// The modal Cartesian Grid Editor (Ctrl+G in the PCB editors)
+    static TOOL_ACTION cartesianGridEditor;
     static TOOL_ACTION layerToggle;
     static TOOL_ACTION layerPairPresetsCycle;
 
@@ -561,6 +570,10 @@ public:
     static TOOL_ACTION boardShapeFromSelection;
     static TOOL_ACTION boardShapeCutout;
     static TOOL_ACTION boardShapePrimitives;
+
+    /// Design in Board Planning Mode: Edit Board Shape (D D) and Move Board Shape (D M) work on the Edge.Cuts shapes
+    static TOOL_ACTION editBoardShape;
+    static TOOL_ACTION moveBoardShape;
 
     static TOOL_ACTION importNetlist;
 
