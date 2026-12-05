@@ -697,6 +697,13 @@ public:
     void Remove( BOARD_ITEM* aBoardItem, REMOVE_MODE aMode = REMOVE_MODE::NORMAL ) override;
 
     /**
+     * Move @a aItem, which is on the board itself, to position @a aIndex of the list that holds it (the tracks, the
+     * footprints, the drawings and so on), or to its end when the list is shorter.  Nothing else changes: a private
+     * copy of a board (DRC_CHECK_BOARD) uses it to keep its lists in the board's order, which checks report in.
+     */
+    void MoveToIndex( BOARD_ITEM* aItem, size_t aIndex );
+
+    /**
      * An efficient way to remove all items of a certain type from the board.
      * Because of how items are stored, this method has some limitations in order to preserve
      * performance: tracks, vias, and arcs are all removed together by PCB_TRACE_T, and all graphics
@@ -1190,6 +1197,9 @@ public:
      * @return false if the index was out of range.
      */
     bool SetLayerDescr( PCB_LAYER_ID aIndex, const LAYER& aLayer );
+
+    /// The description of every layer the board has one for, by layer id
+    const std::map<int, LAYER>& GetLayerDescrs() const { return m_layers; }
 
     /**
      * @return true if the layer is a front layer, or a user layer designated "Off-board, front"

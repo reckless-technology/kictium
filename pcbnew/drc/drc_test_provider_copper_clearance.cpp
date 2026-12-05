@@ -1675,9 +1675,9 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testTeardropClearances()
                 if( zone == teardrop )
                     continue;
 
-                // For teardrop-vs-teardrop pairs, use pointer ordering so each
-                // pair is tested only once.
-                if( zone->IsTeardropArea() && zone < teardrop )
+                // Each teardrop-vs-teardrop pair is tested once, from the one with the lower id: ordering by
+                // address made which of the two was reported first, and where, differ from one load to the next
+                if( zone->IsTeardropArea() && zone->m_Uuid < teardrop->m_Uuid )
                     continue;
 
                 if( !testsZone( isOwn, zone ) )
