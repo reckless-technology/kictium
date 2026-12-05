@@ -167,6 +167,23 @@ void DRC_ENGINE::SetViolationLimit( std::optional<int> aLimit )
 }
 
 
+void DRC_ENGINE::resetOwnedProviders()
+{
+    // Markers made by the providers about to go keep a raw pointer to the one that made them
+    if( m_board )
+    {
+        for( PCB_MARKER* marker : m_board->Markers() )
+        {
+            if( DRC_ITEM* drcItem = static_cast<DRC_ITEM*>( marker->GetRCItem().get() ) )
+                drcItem->SetViolatingTest( nullptr );
+        }
+    }
+
+    m_testProviders.clear();
+    m_ownedProviders.clear();
+}
+
+
 DRC_ENGINE::~DRC_ENGINE()
 {
     m_rules.clear();
@@ -876,7 +893,19 @@ void DRC_ENGINE::compileRules()
 
 void DRC_ENGINE::InitEngine( const std::shared_ptr<DRC_RULE>& rule )
 {
-    m_testProviders = DRC_SHOWMATCHES_PROVIDER_REGISTRY::Instance().GetShowMatchesProviders();
+    DRC_TEST_PROVIDER::Init();
+
+    if( m_ownedProviders.empty() || !m_ownedAreShowMatches )
+    {
+        resetOwnedProviders();
+        m_ownedProviders = DRC_SHOWMATCHES_PROVIDER_REGISTRY::Instance().CreateShowMatchesProviders();
+        m_ownedAreShowMatches = true;
+    }
+
+    m_testProviders.clear();
+
+    for( const std::unique_ptr<DRC_TEST_PROVIDER>& provider : m_ownedProviders )
+        m_testProviders.push_back( provider.get() );
 
     for( DRC_TEST_PROVIDER* provider : m_testProviders )
     {
@@ -938,7 +967,19 @@ void DRC_ENGINE::InitEngine( const std::shared_ptr<DRC_RULE>& rule )
 
 void DRC_ENGINE::InitEngine( const wxFileName& aRulePath )
 {
-    m_testProviders = DRC_TEST_PROVIDER_REGISTRY::Instance().GetTestProviders();
+    DRC_TEST_PROVIDER::Init();
+
+    if( m_ownedProviders.empty() || m_ownedAreShowMatches )
+    {
+        resetOwnedProviders();
+        m_ownedProviders = DRC_TEST_PROVIDER_REGISTRY::Instance().CreateTestProviders();
+        m_ownedAreShowMatches = false;
+    }
+
+    m_testProviders.clear();
+
+    for( const std::unique_ptr<DRC_TEST_PROVIDER>& provider : m_ownedProviders )
+        m_testProviders.push_back( provider.get() );
 
     for( DRC_TEST_PROVIDER* provider : m_testProviders )
     {
@@ -1025,8 +1066,6 @@ void DRC_ENGINE::RunTests( EDA_UNITS aUnits, bool aReportAllTrackErrors, bool aT
     m_testFootprints = aTestFootprints;
 
     resetErrorLimits();
-
-    DRC_TEST_PROVIDER::Init();
 
     m_board->IncrementTimeStamp(); // Invalidate all caches...
 
@@ -1132,8 +1171,6 @@ void DRC_ENGINE::runScopedProviders( EDA_UNITS aUnits, const std::vector<BOARD_I
     m_testFootprints = false;
 
     resetErrorLimits();
-
-    DRC_TEST_PROVIDER::Init();
 
     // Cleared on every way out, so that no later batch run is filtered by it
     struct SCOPE_GUARD

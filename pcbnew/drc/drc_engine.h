@@ -446,6 +446,9 @@ public:
                             const VECTOR2I& aCollisionPos, BOARD_ITEM* aCollidingItem );
 
 private:
+    /// Destroy this engine's provider instances, first clearing the pointers to them in its board's markers
+    void resetOwnedProviders();
+
     /// Run one provider, holding its violations back and reporting them in a fixed order afterwards
     bool runProviderBuffered( DRC_TEST_PROVIDER* aProvider, EDA_UNITS aUnits );
 
@@ -498,6 +501,9 @@ protected:
     std::vector<std::shared_ptr<DRC_RULE>>  m_rules;
     std::vector<std::shared_ptr<DRC_RULE>>  m_rejectedRules;
     bool                                    m_rulesValid;
+    /// This engine's own provider instances (never shared with another engine), and the way they are listed
+    std::vector<std::unique_ptr<DRC_TEST_PROVIDER>> m_ownedProviders;
+    bool                                            m_ownedAreShowMatches = false;
     std::vector<DRC_TEST_PROVIDER*>         m_testProviders;
 
     std::optional<int>         m_violationLimit;
