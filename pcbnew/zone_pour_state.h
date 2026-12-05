@@ -35,8 +35,8 @@ class ZONE;
  *
  * *Modified* is the zone's own "needs refill" flag (set whenever its outline or its settings change, cleared by a
  * fill), or a pour that has no fill at all, as a new or restored pour has. A *shelved* pour is hidden, outline
- * included, and has no fill; the shelved state is not in the board file (the pours are all there in it, unfilled) but
- * in the project's local settings, as the ids of the shelved pours.
+ * included, and has no fill; the shelved state is saved in the board file, as the custom property
+ * "kictium_shelved" of each shelved pour.
  */
 namespace POLYGON_POURS
 {
@@ -83,10 +83,17 @@ wxString ShelveCaption( const COUNTS& aCounts );
 wxString RestoreCaption( const COUNTS& aCounts );
 ///@}
 
-/// The ids of the shelved pours, as the project's local settings keep them.
-std::vector<wxString> ShelvedIds( const BOARD& aBoard );
-
-/// Shelve every pour whose id is in \a aIds and restore the flag of every other: how a board opens.
+/// Shelves the pours whose ids are listed. The old home of the shelved state was the project's local settings
+/// (`board.shelved_pours`); this reads it.
 void ApplyShelvedIds( BOARD& aBoard, const std::vector<wxString>& aIds );
+
+/// Moves the shelved state out of the project's local settings, once: when the board holds no shelved pour and the
+/// ids are not empty, shelves those pours. Returns true when any pour was shelved, so the board has changed and its
+/// next save writes the state into the board file.
+bool MigrateShelvedIds( BOARD& aBoard, const std::vector<wxString>& aIds );
+
+/// Unfills the shelved pours that carry a fill, as a program that does not know about shelving may have refilled
+/// them. A shelved pour has no fill in the file's fill state or in memory.
+void UnfillShelved( BOARD& aBoard );
 
 } // namespace POLYGON_POURS

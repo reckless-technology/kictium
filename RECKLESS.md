@@ -165,9 +165,13 @@ opened, `ACTION_MENU::SetDynamicItem`): Repour All (`A`), Repour Selected (`R`),
 flag (set by any change of outline or settings, cleared by a fill) or a pour that has no fill at all; **Shelve** unfills
 every pour and hides it, outline included (the painter and the selection tool skip a shelved zone, and the filler never
 fills one), **Restore** shows them again unfilled, so they are modified until repoured; both are one undo step. The
-shelved state is not in the board file, which has no place for it and keeps every pour, unfilled, with its outline: it is
-the ids of the shelved pours in the project's local settings (`board.shelved_pours` in the `.kicad_prl`), applied when
-the board is opened. A modified pour is drawn as a light diagonal pattern over a faint tint in its layer color, so it
+shelved state is saved in the board file, as the custom property `kictium_shelved` of each shelved pour (the
+`(custom_property ...)` entry every KiCad version reads, keeps and writes back, so a board saved here opens in stock
+KiCad and keeps the state through its own save; the board-level `(property ...)` list was rejected because every load and
+save replaces it with the project's text variables). A shelved pour is saved unfilled, and one that another program
+refilled is unfilled on load. A board saved before this has its shelved pours in the project's local settings
+(`board.shelved_pours` in the `.kicad_prl`): they are taken into the board once, when it has none of its own, and the
+list is dropped from the `.kicad_prl` when the board is saved. A modified pour is drawn as a light diagonal pattern over a faint tint in its layer color, so it
 differs from a poured one by pattern and luminance, never by hue alone. The Polygon Manager (`DIALOG_ZONE_MANAGER`)
 lists Area, Shelved and Modified beside Name, Net and Layers, and has Shelve and Restore buttons. Keys taken: none (the
 roots `T` and `G` already existed; `O` and `E` are new second-level mnemonics inside Tools > Polygon Pours).

@@ -162,32 +162,36 @@ wxString RestoreCaption( const COUNTS& aCounts )
 }
 
 
-std::vector<wxString> ShelvedIds( const BOARD& aBoard )
-{
-    std::vector<wxString> ids;
-
-    for( ZONE* zone : ShelvedPours( aBoard ) )
-        ids.push_back( zone->m_Uuid.AsString() );
-
-    return ids;
-}
-
-
 void ApplyShelvedIds( BOARD& aBoard, const std::vector<wxString>& aIds )
 {
     std::set<wxString> shelved( aIds.begin(), aIds.end() );
 
     for( ZONE* zone : aBoard.Zones() )
     {
-        if( !IsPour( *zone ) )
-            continue;
-
-        const bool isShelved = shelved.count( zone->m_Uuid.AsString() ) > 0;
-
-        if( isShelved && !zone->IsShelved() )
+        if( IsPour( *zone ) && shelved.count( zone->m_Uuid.AsString() ) > 0 )
             Shelve( *zone );
-        else if( !isShelved && zone->IsShelved() )
-            zone->SetShelved( false );
+    }
+}
+
+
+bool MigrateShelvedIds( BOARD& aBoard, const std::vector<wxString>& aIds )
+{
+    if( aIds.empty() || !ShelvedPours( aBoard ).empty() )
+        return false;
+
+    ApplyShelvedIds( aBoard, aIds );
+
+    return !ShelvedPours( aBoard ).empty();
+}
+
+
+void UnfillShelved( BOARD& aBoard )
+{
+    for( ZONE* zone : ShelvedPours( aBoard ) )
+    {
+        // Another program may have refilled a shelved pour; the fill is not kept
+        if( zone->IsFilled() )
+            zone->UnFill();
     }
 }
 
