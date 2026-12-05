@@ -33,6 +33,7 @@
 #include <wx/frame.h>
 #include <wx/log.h>
 #include <wx/panel.h>
+#include <wx/sizer.h>
 
 
 namespace
@@ -100,7 +101,7 @@ public:
     wxString  GetKey() const override { return m_key; }
     wxString  GetTitle() const override { return m_title; }
     bool      IsModified() const override { return m_isModified; }
-    wxWindow* GetWindow() override { return m_window; }
+    wxWindow* GetWindow() override { return m_alternateWindow ? m_alternateWindow : m_window; }
 
     void OnActivate() override { m_log->push_back( m_key + wxS( " activated" ) ); }
     void OnDeactivate() override { m_log->push_back( m_key + wxS( " deactivated" ) ); }
@@ -114,6 +115,11 @@ public:
     wxString m_title = wxS( "document" );
     bool     m_isModified = false;
     bool     m_isCloseAllowed = true;
+
+    /// When set, the window the document shows instead of its first, as the board shows its 3D view
+    wxWindow* m_alternateWindow = nullptr;
+
+    wxWindow* FirstWindow() const { return m_window; }
 
 private:
     wxString               m_key;
@@ -237,6 +243,79 @@ BOOST_FIXTURE_TEST_CASE( TabFollowsTheDocumentsTitleAndModifiedMark, WINDOW_APP_
     document->m_isModified = false;
     host->RefreshDocument( wxS( "doc" ) );
     BOOST_CHECK( !isMarked() );
+
+    frame->Destroy();
+}
+
+
+BOOST_FIXTURE_TEST_CASE( DocumentSwapsTheWindowItShows, WINDOW_APP_FIXTURE )
+{
+    wxFrame*              frame = new wxFrame( nullptr, wxID_ANY, wxS( "parent" ) );
+    PCB_DOCUMENT_HOST*    host = new PCB_DOCUMENT_HOST( frame );
+    std::vector<wxString> log;
+    TEST_DOCUMENT*        board = new TEST_DOCUMENT( host, wxS( "board" ), &log );
+    TEST_DOCUMENT*        other = new TEST_DOCUMENT( host, wxS( "other" ), &log );
+
+    host->AddDocument( std::unique_ptr<PCB_DOCUMENT>( board ) );
+    host->AddDocument( std::unique_ptr<PCB_DOCUMENT>( other ) );
+    host->RaiseDocument( wxS( "board" ) );
+
+    // Made elsewhere, as the 3D view is made on the frame's first request: the host adopts it on the swap
+    wxPanel* view3D = new wxPanel( frame );
+    view3D->Hide();
+
+    // The active document shows its new window in place of the first, which is hidden and kept; the swap is not a
+    // change of document, so nothing is activated or deactivated
+    log.clear();
+    board->m_alternateWindow = view3D;
+    host->UpdateDocumentWindow( wxS( "board" ) );
+    BOOST_CHECK( view3D->GetParent() == host );
+    BOOST_CHECK( view3D->IsShown() );
+    BOOST_CHECK( !board->FirstWindow()->IsShown() );
+    BOOST_CHECK( board->FirstWindow()->GetParent() == host );
+    BOOST_CHECK( host->GetActiveDocument() == board );
+    BOOST_CHECK_EQUAL( host->GetDocumentCount(), 2u );
+    BOOST_CHECK( log.empty() );
+
+    // Asking again with nothing changed changes nothing
+    host->UpdateDocumentWindow( wxS( "board" ) );
+    BOOST_CHECK( view3D->IsShown() );
+    BOOST_CHECK( !board->FirstWindow()->IsShown() );
+
+    // Another tab hides the window the document shows now, and raising the document again shows that one
+    host->RaiseDocument( wxS( "other" ) );
+    BOOST_CHECK( !view3D->IsShown() );
+    BOOST_CHECK( !board->FirstWindow()->IsShown() );
+    BOOST_CHECK( other->GetWindow()->IsShown() );
+
+    // A swap while the document is not active shows neither of its windows until it is raised
+    board->m_alternateWindow = nullptr;
+    host->UpdateDocumentWindow( wxS( "board" ) );
+    BOOST_CHECK( !view3D->IsShown() );
+    BOOST_CHECK( !board->FirstWindow()->IsShown() );
+    BOOST_CHECK( other->GetWindow()->IsShown() );
+
+    host->RaiseDocument( wxS( "board" ) );
+    BOOST_CHECK( board->FirstWindow()->IsShown() );
+    BOOST_CHECK( !view3D->IsShown() );
+    BOOST_CHECK( !other->GetWindow()->IsShown() );
+
+    // Back to the adopted window: it is not adopted twice
+    board->m_alternateWindow = view3D;
+    host->UpdateDocumentWindow( wxS( "board" ) );
+    BOOST_CHECK( view3D->IsShown() );
+    BOOST_CHECK( !board->FirstWindow()->IsShown() );
+
+    size_t sizerItems = host->GetSizer()->GetItemCount();
+    board->m_alternateWindow = nullptr;
+    host->UpdateDocumentWindow( wxS( "board" ) );
+    board->m_alternateWindow = view3D;
+    host->UpdateDocumentWindow( wxS( "board" ) );
+    BOOST_CHECK_EQUAL( host->GetSizer()->GetItemCount(), sizerItems );
+
+    // An unknown key is ignored
+    host->UpdateDocumentWindow( wxS( "missing" ) );
+    BOOST_CHECK( view3D->IsShown() );
 
     frame->Destroy();
 }

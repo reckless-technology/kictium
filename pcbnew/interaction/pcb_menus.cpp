@@ -397,6 +397,7 @@ MENU_DEF PcbMenuBar()
               M::CheckItem( _( "Flip &Board" ), PCB_ACTIONS::flipBoard ),
               M::CheckItem( _( "Board P&lanning Mode" ), PCB_ACTIONS::boardPlanningMode ),
               M::Item( _( "2D La&yout Mode" ), PCB_ACTIONS::layoutMode2D ),
+              M::Item( _( "&3D Layout Mode" ), ACTIONS::show3DViewer ),
               M::Separator(),
               M::Item( _( "Full &Screen" ), ACTIONS::fullScreen ),
               M::Separator(),
@@ -436,7 +437,7 @@ MENU_DEF PcbMenuBar()
                                                         M::Item( _( "&Net" ), PCB_ACTIONS::hideNetInRatsnest ) } )
                                     .KeyOnly() } ),
               M::Item( _( "Foo&tprint Browser" ), ACTIONS::showFootprintBrowser ),
-              M::Item( _( "3D Vie&wer" ), ACTIONS::show3DViewer ),
+              M::Item( _( "3D Vie&wer" ), PCB_ACTIONS::show3DViewerWindow ),
               M::Submenu( _( "Drawing &Mode" ),
                           { M::CheckItem( _( "Zones &Filled" ), PCB_ACTIONS::zoneDisplayFilled ),
                             M::CheckItem( _( "Zones &Outline" ), PCB_ACTIONS::zoneDisplayOutline ),

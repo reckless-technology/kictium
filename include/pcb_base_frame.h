@@ -109,6 +109,13 @@ public:
      */
     virtual void Update3DView( bool aMarkDirty, bool aRefresh, const wxString* aTitle = nullptr );
 
+    /**
+     * Show the board in 3D in this editor's own window, in place of its 2D canvas (the PCB editor's 3D Layout Mode).
+     *
+     * @return false when the editor has no such view, and the separate 3D viewer is shown instead.
+     */
+    virtual bool ShowBoard3DInPlace() { return false; }
+
     /// Refresh cached drill symbols in frames that render drill maps.
     virtual void RefreshDrillSymbols( int aUpdateFlags [[maybe_unused]] ) {}
 

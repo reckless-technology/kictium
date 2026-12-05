@@ -3030,6 +3030,13 @@ TOOL_ACTION PCB_ACTIONS::layoutMode2D( TOOL_ACTION_ARGS()
         .Tooltip( _( "Leave Board Planning Mode and show the layers as they were" ) )
         .Icon( BITMAPS::color_materials ) );
 
+TOOL_ACTION PCB_ACTIONS::show3DViewerWindow( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.Control.show3DViewerWindow" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "3D Viewer Window" ) )
+        .Tooltip( _( "Show the 3D viewer in a window of its own" ) )
+        .Icon( BITMAPS::three_d ) );
+
 TOOL_ACTION PCB_ACTIONS::viewPresetStandard2D( TOOL_ACTION_ARGS()
         .Name( "pcbnew.Control.viewPresetStandard2D" )
         .Scope( AS_GLOBAL )

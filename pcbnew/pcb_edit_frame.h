@@ -73,6 +73,7 @@ class MESSAGES_PANE;
 class PCB_MESSAGES_SOURCE;
 class WX_INFOBAR;
 class PCB_DOCUMENT_HOST;
+class PCB_3D_VIEW;
 
 class KICAD_API_SERVER;
 class API_HANDLER_PCB;
@@ -334,8 +335,34 @@ public:
     /// The strip of document tabs over the editor's center.
     PCB_DOCUMENT_HOST* GetDocumentHost() const { return m_documentHost; }
 
-    /// Show the board's tab first, whatever document was active, then note the tool as the base does.
+    /// Show the board's tab, in its 2D view, whatever was shown, then note the tool as the base does.
     void PushTool( const TOOL_EVENT& aEvent ) override;
+
+    /**
+     * 3D Layout Mode: show the board in 3D in the Board tab, in place of the 2D canvas. The 3D view is made the first
+     * time and kept afterwards, with its camera. A command in progress is cancelled first.
+     */
+    void ShowBoard3D();
+
+    /// 3 in the PCB editor: ShowBoard3D().
+    bool ShowBoard3DInPlace() override
+    {
+        ShowBoard3D();
+        return true;
+    }
+
+    /// 2D Layout Mode: show the 2D canvas in the Board tab again, if the 3D view was shown there.
+    void ShowBoard2D();
+
+    /// True when the Board tab shows the board in 3D (whether or not the Board tab is the active one).
+    bool IsBoard3DShown() const { return m_isBoard3DShown; }
+
+    /// The 3D view of the Board tab, or nullptr before 3D Layout Mode was first asked for.
+    PCB_3D_VIEW* GetBoard3DView() const { return m_board3DView; }
+
+    /// The separate 3D viewer as the base updates it, and the Board tab's 3D view: reloaded if it is shown, marked to
+    /// be reloaded when next shown if it is not.
+    void Update3DView( bool aMarkDirty, bool aRefresh, const wxString* aTitle = nullptr ) override;
 
     /**
      * Keep the selection and view in step with generated tables rebuilt outside a commit.
@@ -929,6 +956,15 @@ private:
 
     /// The center of the editor: the document tabs and the active document's content.
     PCB_DOCUMENT_HOST* m_documentHost = nullptr;
+
+    /// The Board tab's 3D view, made on the first 3D Layout Mode and owned by the document host as its child.
+    PCB_3D_VIEW* m_board3DView = nullptr;
+
+    /// True while the Board tab shows the 3D view instead of the 2D canvas.
+    bool m_isBoard3DShown = false;
+
+    /// Delete the 3D view, with the 2D canvas shown in its place, before the board it draws from goes.
+    void destroyBoard3DView();
 
     /// Recompile the design rules, reporting a parse error in the infobar.
     void recompileDesignRules();

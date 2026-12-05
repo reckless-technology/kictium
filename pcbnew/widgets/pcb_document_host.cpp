@@ -93,21 +93,14 @@ PCB_DOCUMENT* PCB_DOCUMENT_HOST::AddDocument( std::unique_ptr<PCB_DOCUMENT> aDoc
 
     wxWindow* window = aDocument->GetWindow();
 
-    // Adopted once, here, and only shown and hidden afterwards so that a tab switch never disturbs a GL context. The
-    // window that is about to become the only one shown is left as it is: hiding and showing a GL canvas again
-    // before its first frame would only make it start over.
-    window->Reparent( this );
-
-    if( GetActiveDocument() )
-        window->Hide();
-
-    m_sizer->Add( window, 1, wxEXPAND );
+    adoptWindow( window );
 
     PCB_DOCUMENT*  document = aDocument.get();
     const wxString key = document->GetKey();
 
     m_documents.push_back( std::move( aDocument ) );
     m_shownTitles.push_back( document->GetTitle() );
+    m_windows.push_back( window );
 
     // The strip activates the new tab, which calls activateDocument()
     m_tabs->ActivateOrCreateTab( key, document->GetTitle(), false );
@@ -202,6 +195,67 @@ void PCB_DOCUMENT_HOST::RefreshDocument( const wxString& aKey )
 }
 
 
+void PCB_DOCUMENT_HOST::UpdateDocumentWindow( const wxString& aKey )
+{
+    int index = -1;
+
+    for( size_t ii = 0; ii < m_documents.size(); ++ii )
+    {
+        if( m_documents[ii]->GetKey() == aKey )
+            index = static_cast<int>( ii );
+    }
+
+    if( index < 0 )
+        return;
+
+    wxWindow* window = m_documents[index]->GetWindow();
+    wxWindow* replaced = m_windows[index];
+
+    if( window == replaced )
+        return;
+
+    if( !m_sizer->GetItem( window ) )
+        adoptWindow( window );
+
+    m_windows[index] = window;
+
+    // An inactive document's windows all stay hidden: the new one is shown when its tab is
+    if( index != m_activeIndex )
+    {
+        window->Hide();
+        return;
+    }
+
+    // The keys go to what is shown, as on activation only while the focus is in this editor. Read before the hide,
+    // which can move the focus.
+    wxWindow*  focused = wxWindow::FindFocus();
+    const bool isFocusHere = focused && wxGetTopLevelParent( focused ) == wxGetTopLevelParent( this );
+
+    // Hidden first, so that the two are never on screen together, not even for one frame
+    replaced->Hide();
+    window->Show();
+    Layout();
+
+    if( isFocusHere )
+        window->SetFocus();
+}
+
+
+void PCB_DOCUMENT_HOST::adoptWindow( wxWindow* aWindow )
+{
+    // Adopted once and only shown and hidden afterwards, so that a tab switch never disturbs a GL context. The window
+    // that is about to become the only one shown is left as it is: hiding and showing a GL canvas again before its
+    // first frame would only make it start over.
+    if( aWindow->GetParent() != this )
+        aWindow->Reparent( this );
+
+    if( GetActiveDocument() )
+        aWindow->Hide();
+
+    m_sizer->Add( aWindow, 1, wxEXPAND );
+}
+
+
 void PCB_DOCUMENT_HOST::ReleaseWindow( wxWindow* aWindow, wxWindow* aNewParent )
 {
     m_sizer->Detach( aWindow );
@@ -217,14 +271,14 @@ void PCB_DOCUMENT_HOST::activateDocument( int aIndex )
     if( PCB_DOCUMENT* previous = GetActiveDocument() )
     {
         previous->OnDeactivate();
-        previous->GetWindow()->Hide();
+        m_windows[m_activeIndex]->Hide();
     }
 
     m_activeIndex = aIndex;
     PCB_DOCUMENT* document = m_documents[aIndex].get();
     m_activeKey = document->GetKey();
 
-    document->GetWindow()->Show();
+    m_windows[aIndex]->Show();
     Layout();
     document->OnActivate();
 
@@ -238,7 +292,7 @@ void PCB_DOCUMENT_HOST::activateDocument( int aIndex )
 
                 if( IsDocumentActive( key ) && focused
                     && wxGetTopLevelParent( const_cast<wxWindow*>( focused ) ) == wxGetTopLevelParent( this ) )
-                    GetActiveDocument()->GetWindow()->SetFocus();
+                    m_windows[m_activeIndex]->SetFocus();
             } );
 }
 
@@ -256,10 +310,12 @@ bool PCB_DOCUMENT_HOST::requestClose( int aIndex )
 
     const bool wasActive = aIndex == m_activeIndex;
 
+    wxWindow* closingWindow = m_windows[aIndex];
+
     if( wasActive )
     {
         closing->OnDeactivate();
-        closing->GetWindow()->Hide();
+        closingWindow->Hide();
         m_activeIndex = -1;
         m_activeKey.clear();
     }
@@ -268,9 +324,10 @@ bool PCB_DOCUMENT_HOST::requestClose( int aIndex )
         --m_activeIndex;
     }
 
-    m_sizer->Detach( closing->GetWindow() );
+    m_sizer->Detach( closingWindow );
     m_documents.erase( m_documents.begin() + aIndex );
     m_shownTitles.erase( m_shownTitles.begin() + aIndex );
+    m_windows.erase( m_windows.begin() + aIndex );
 
     if( wasActive && !m_documents.empty() )
         activateDocument( std::min( aIndex, static_cast<int>( m_documents.size() ) - 1 ) );

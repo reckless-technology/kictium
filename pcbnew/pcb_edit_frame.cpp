@@ -45,6 +45,7 @@
 #include <pcb_edit_frame.h>
 #include <widgets/pcb_document.h>
 #include <widgets/pcb_document_host.h>
+#include <widgets/pcb_3d_view.h>
 #include <3d_viewer/eda_3d_viewer_frame.h>
 #include <api/api_handler_common.h>
 #include <api/api_handler_libraries.h>
@@ -240,8 +241,15 @@ public:
     wxString  GetKey() const override { return KEY; }
     wxString  GetTitle() const override { return m_frame->GetBoardTabTitle(); }
     bool      IsModified() const override { return m_frame->IsContentModified(); }
-    wxWindow* GetWindow() override { return m_frame->GetCanvas(); }
-    bool      UsesBoardUndo() const override { return true; }
+    wxWindow* GetWindow() override
+    {
+        // 3D Layout Mode shows the board in 3D in this same tab
+        if( m_frame->IsBoard3DShown() && m_frame->GetBoard3DView() )
+            return m_frame->GetBoard3DView();
+
+        return m_frame->GetCanvas();
+    }
+    bool UsesBoardUndo() const override { return true; }
 
     void OnDeactivate() override
     {
@@ -901,6 +909,9 @@ void PCB_EDIT_FRAME::OnCrossProbeFlashTimer( wxTimerEvent& aEvent [[maybe_unused
 
 PCB_EDIT_FRAME::~PCB_EDIT_FRAME()
 {
+    // When the editor is destroyed without being closed
+    destroyBoard3DView();
+
     // The canvas belongs to the frame: hand it back before the host is torn down with its parent
     if( m_documentHost && GetCanvas() )
         m_documentHost->ReleaseWindow( GetCanvas(), this );
@@ -1037,6 +1048,9 @@ void PCB_EDIT_FRAME::SetBoard( BOARD* aBoard, bool aBuildConnectivity, PROGRESS_
     }
 
     PCB_BASE_EDIT_FRAME::SetBoard( aBoard, aReporter );
+
+    if( m_board3DView )
+        m_board3DView->SetBoard( aBoard );
 
     aBoard->AddListener( this );
     aBoard->SetProject( &Prj() );
@@ -1975,6 +1989,9 @@ bool PCB_EDIT_FRAME::canCloseWindow( wxCloseEvent& aEvent )
 
 void PCB_EDIT_FRAME::doCloseWindow()
 {
+    // The Board tab's 3D view draws from the board, and its canvas releases its GL context on a window still shown
+    destroyBoard3DView();
+
     // Unregister the autosave saver before any cleanup that might invalidate the board
     if( GetBoard() )
         Kiway().LocalHistory().UnregisterSaver( GetBoard() );
@@ -2869,11 +2886,70 @@ wxString PCB_EDIT_FRAME::GetBoardTabTitle() const
 
 void PCB_EDIT_FRAME::PushTool( const TOOL_EVENT& aEvent )
 {
-    // A command always runs against the board, so the board's tab is shown first
+    // A command always runs against the board in 2D, so the board's tab and its 2D canvas are shown first
     if( m_documentHost )
+    {
+        ShowBoard2D();
         m_documentHost->RaiseDocument( PCB_BOARD_DOCUMENT::KEY );
+    }
 
     PCB_BASE_EDIT_FRAME::PushTool( aEvent );
+}
+
+
+void PCB_EDIT_FRAME::ShowBoard3D()
+{
+    if( !m_documentHost )
+        return;
+
+    if( !m_isBoard3DShown )
+    {
+        // No command runs against the canvas the view hides. An idle editor keeps its selection.
+        if( !ToolStackIsEmpty() )
+            m_toolManager->RunAction( ACTIONS::cancelInteractive );
+
+        if( !m_board3DView )
+            m_board3DView = new PCB_3D_VIEW( m_documentHost, this );
+
+        m_isBoard3DShown = true;
+        m_documentHost->UpdateDocumentWindow( PCB_BOARD_DOCUMENT::KEY );
+    }
+
+    m_documentHost->RaiseDocument( PCB_BOARD_DOCUMENT::KEY );
+}
+
+
+void PCB_EDIT_FRAME::ShowBoard2D()
+{
+    if( !m_isBoard3DShown || !m_documentHost )
+        return;
+
+    m_isBoard3DShown = false;
+    m_documentHost->UpdateDocumentWindow( PCB_BOARD_DOCUMENT::KEY );
+}
+
+
+void PCB_EDIT_FRAME::Update3DView( bool aMarkDirty, bool aRefresh, const wxString* aTitle )
+{
+    PCB_BASE_EDIT_FRAME::Update3DView( aMarkDirty, aRefresh, aTitle );
+
+    if( m_board3DView && aMarkDirty )
+        m_board3DView->MarkBoardChanged();
+}
+
+
+void PCB_EDIT_FRAME::destroyBoard3DView()
+{
+    if( !m_board3DView )
+        return;
+
+    // The 2D canvas is shown again first. Its GL context is released later, which makes the context current on the
+    // canvas, and a hidden canvas cannot take it.
+    ShowBoard2D();
+
+    PCB_3D_VIEW* view = m_board3DView;
+    m_board3DView = nullptr;
+    view->Destroy();
 }
 
 
@@ -3289,6 +3365,9 @@ void PCB_EDIT_FRAME::CommonSettingsChanged( int aFlags )
 
     m_appearancePanel->CommonSettingsChanged( aFlags );
     RefreshLayerTabBar();
+
+    if( m_board3DView )
+        m_board3DView->CommonSettingsChanged( aFlags );
 
     PrepareLayerIndicator();
 

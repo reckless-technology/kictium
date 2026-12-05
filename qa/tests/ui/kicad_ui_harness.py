@@ -415,7 +415,7 @@ gtk-xft-dpi=98304
             'view_selector': ( 1176, 666 ),     # the View choice (Kictium 2D presets) in the Appearance panel
             'messages_first_row': ( 300, 672 ),  # the first row of the Messages panel once it is shown under the canvas
             'menu_view': ( 103, 14 ),           # the View menu in the menu bar
-            'menu_view_presets': ( 150, 558 ),  # the 2D View Presets entry of the View menu (Altium-style profile)
+            'menu_view_presets': ( 150, 585 ),  # the 2D View Presets entry of the View menu (Altium-style profile)
         },
         'eeschema': {
             'infobar_close': ( -351, 77 ),
@@ -439,7 +439,7 @@ gtk-xft-dpi=98304
         'pcbnew_right_panels': ( 1058, 66, 542, 872 ),  # Properties, Appearance and the selection filter
         'pcbnew_search_box': ( 35, 804, 955, 36 ),      # the Search panel's text box, docked under the canvas
         'pcbnew_board_pours': ( 60, 215, 500, 320 ),    # the board's top left, where copper, pours and silkscreen meet
-        'pcbnew_view_presets_menu': ( 80, 523, 400, 80 ),  # the View menu's 2D View Presets entry and its submenu
+        'pcbnew_view_presets_menu': ( 80, 550, 400, 80 ),  # the View menu's 2D View Presets entry and its submenu
         'eeschema_symbol_value': ( 520, 270, 200, 60 ),   # the value "74HC125" of U2A, drawn inside its body
         'eeschema_status_bar': ( 0, -24, 700, 24 ),       # the left of the status bar, where the messages are
         'eeschema_tool_message': ( -400, -24, 400, 24 ),  # the right of the status bar, where a tool's prompt is

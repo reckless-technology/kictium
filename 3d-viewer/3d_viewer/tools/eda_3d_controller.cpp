@@ -26,6 +26,7 @@
 #include <tool/tool_manager.h>
 #include <eda_3d_canvas.h>
 #include <eda_3d_viewer_frame.h>
+#include <eda_3d_docked_view.h>
 #include <eda_3d_viewer_settings.h>
 #include <settings/settings_manager.h>
 #include <id.h>
@@ -104,6 +105,11 @@ void EDA_3D_CONTROLLER::Reset( RESET_REASON aReason [[maybe_unused]] )
 
         m_boardAdapter = &static_cast<EDA_3D_VIEWER_FRAME*>( frame )->GetAdapter();
         m_camera = &static_cast<EDA_3D_VIEWER_FRAME*>( frame )->GetCurrentCamera();
+    }
+    else if( EDA_3D_DOCKED_VIEW* dockedView = dynamic_cast<EDA_3D_DOCKED_VIEW*>( holder ) )
+    {
+        m_boardAdapter = &dockedView->GetAdapter();
+        m_camera = &dockedView->GetCurrentCamera();
     }
     else if( wxWindow* previewWindow = dynamic_cast<wxWindow*>( holder ) )
     {
@@ -228,6 +234,8 @@ int EDA_3D_CONTROLLER::SetMaterial( const TOOL_EVENT& aEvent )
 
     if( frame && frame->GetFrameType() == FRAME_PCB_DISPLAY3D )
         static_cast<EDA_3D_VIEWER_FRAME*>( frame )->NewDisplay( true );
+    else if( EDA_3D_DOCKED_VIEW* dockedView = dynamic_cast<EDA_3D_DOCKED_VIEW*>( m_toolMgr->GetToolHolder() ) )
+        dockedView->ReloadBoard();
     else
         m_canvas->Request_refresh();
 
@@ -351,6 +359,13 @@ int EDA_3D_CONTROLLER::ShowPcbEditor( const TOOL_EVENT& aEvent [[maybe_unused]] 
     // 2D view stays where it was. Closing the viewer hides it, so 2 is the inverse of 3 and hides it the same way,
     // camera kept; left open, the viewer stayed ordered in over the editor on macOS, and the editor's canvas then
     // missed pointer motion.
+    // A view docked in the editor gives its place back to the 2D canvas, in the same window
+    if( EDA_3D_DOCKED_VIEW* dockedView = dynamic_cast<EDA_3D_DOCKED_VIEW*>( m_toolMgr->GetToolHolder() ) )
+    {
+        dockedView->ShowPcbEditor();
+        return 0;
+    }
+
     EDA_BASE_FRAME* frame = dynamic_cast<EDA_BASE_FRAME*>( m_toolMgr->GetToolHolder() );
 
     if( !frame || frame->GetFrameType() != FRAME_PCB_DISPLAY3D )
@@ -380,6 +395,8 @@ int EDA_3D_CONTROLLER::ReloadBoard( const TOOL_EVENT& aEvent [[maybe_unused]] )
 
     if( frame && frame->GetFrameType() == FRAME_PCB_DISPLAY3D )
         static_cast<EDA_3D_VIEWER_FRAME*>( frame )->NewDisplay( true );
+    else if( EDA_3D_DOCKED_VIEW* dockedView = dynamic_cast<EDA_3D_DOCKED_VIEW*>( m_toolMgr->GetToolHolder() ) )
+        dockedView->ReloadBoard();
 
     return 0;
 }

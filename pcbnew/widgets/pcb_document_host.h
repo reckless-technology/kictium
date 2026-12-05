@@ -72,6 +72,13 @@ public:
     void RefreshDocument( const wxString& aKey );
 
     /**
+     * The document with @p aKey now gives another window from GetWindow(), as the board does when it shows its 3D view
+     * in place of its 2D canvas. The host adopts that window the first time, as it adopted the first, and shows it in
+     * place of the one it showed if the document is active. The window it replaces is hidden and kept.
+     */
+    void UpdateDocumentWindow( const wxString& aKey );
+
+    /**
      * Give a window the host adopted back to @p aNewParent, so that its owner frees it exactly once. The host must do
      * this for every window it does not own before the owner's destructor runs.
      */
@@ -91,6 +98,12 @@ private:
 
     /// The title last given to each tab, index-aligned with m_documents.
     std::vector<wxString> m_shownTitles;
+
+    /// The window shown for each document while it is active, index-aligned with m_documents.
+    std::vector<wxWindow*> m_windows;
+
+    /// Take @p aWindow into the content area, hidden unless nothing is shown there yet.
+    void adoptWindow( wxWindow* aWindow );
 };
 
 #endif // PCB_DOCUMENT_HOST_H

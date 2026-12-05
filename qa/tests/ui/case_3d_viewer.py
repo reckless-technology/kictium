@@ -14,8 +14,9 @@
 # You should have received a copy of the GNU General Public License along with this program.  If not, see
 # <http://www.gnu.org/licenses/>.
 """
-3D: in pcbnew under the Altium-style profile, 3 opens the viewer, an orbit drag (Shift and the right button) changes the
-3D picture, 2 returns to the editor and hides the viewer, and 3 shows it again with the camera as it was left.
+The separate 3D viewer: in pcbnew View > 3D Viewer (V W) opens it, an orbit drag (Shift and the right button) changes
+the 3D picture, 2 returns to the editor and hides the viewer, and V W shows it again with the camera as it was left. 3 in
+the editor shows the board in 3D in its own tab instead (case_docked_3d.py).
 
 The viewer is software-rendered here, and a picture of it is only compared with another taken in the same run, never
 with a stored one, so a different Mesa cannot fail the case.
@@ -33,7 +34,7 @@ CANVAS_REGION = ( 0, 62, 1085, 633 )
 
 
 def show_viewer( session ):
-    session.key( '3' )
+    session.key( 'v', 'w' )
     harness.wait_for( lambda: session.search_windows( '3D Viewer' ), 30, 'the 3D Viewer window' )
     viewer = session.search_windows( '3D Viewer' )[0]
     session.wait_idle( CANVAS_REGION )
@@ -42,7 +43,7 @@ def show_viewer( session ):
 
 def case( session, arguments ):
     session.start_editor( 'pcbnew' )
-    session.check( not session.search_windows( '3D Viewer' ), 'the 3D Viewer is open before 3 was pressed' )
+    session.check( not session.search_windows( '3D Viewer' ), 'the 3D Viewer is open before View > 3D Viewer' )
 
     viewer = show_viewer( session )
     before = session.capture( 'before_orbit', CANVAS_REGION )

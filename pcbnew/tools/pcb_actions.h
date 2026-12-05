@@ -512,6 +512,9 @@ public:
     static TOOL_ACTION boardPlanningMode;
     static TOOL_ACTION layoutMode2D;
 
+    /// The 3D viewer in a window of its own, from the PCB editor, where 3 shows the board in 3D in its own tab
+    static TOOL_ACTION show3DViewerWindow;
+
     static TOOL_ACTION viewPresetStandard2D;
     static TOOL_ACTION viewPresetTransparent2D;
 

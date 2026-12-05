@@ -734,6 +734,16 @@ int PCB_CONTROL::PlanningMode( const TOOL_EVENT& aEvent )
     if( !frame || !frame->IsType( FRAME_PCB_EDITOR ) || !frame->GetAppearancePanel() )
         return 0;
 
+    // Planning and the 2D layout are both modes of the 2D canvas: from 3D Layout Mode, either shows it again, and the
+    // 2D layout asks nothing more
+    if( PCB_EDIT_FRAME* editFrame = dynamic_cast<PCB_EDIT_FRAME*>( frame ); editFrame && editFrame->IsBoard3DShown() )
+    {
+        editFrame->ShowBoard2D();
+
+        if( aEvent.IsAction( &PCB_ACTIONS::layoutMode2D ) )
+            return 0;
+    }
+
     if( aEvent.IsAction( &PCB_ACTIONS::boardPlanningMode ) )
     {
         // Entering twice keeps what the first entry saved

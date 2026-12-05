@@ -72,8 +72,13 @@ void PCB_VIEWER_TOOLS::Reset( RESET_REASON aReason [[maybe_unused]] )
 }
 
 
-int PCB_VIEWER_TOOLS::Show3DViewer( const TOOL_EVENT& aEvent [[maybe_unused]] )
+int PCB_VIEWER_TOOLS::Show3DViewer( const TOOL_EVENT& aEvent )
 {
+    // In the PCB editor 3 is 3D Layout Mode, as in Altium: the board's own tab shows it in 3D, in the same window. The
+    // separate viewer is on the View menu.
+    if( aEvent.IsAction( &ACTIONS::show3DViewer ) && frame()->ShowBoard3DInPlace() )
+        return 0;
+
     bool do_reload_board = true;    // reload board flag
 
     // At EDA_3D_VIEWER_FRAME creation, the current board is loaded, so disable loading
@@ -466,6 +471,7 @@ void PCB_VIEWER_TOOLS::setTransitions()
 {
     // clang-format off
     Go( &PCB_VIEWER_TOOLS::Show3DViewer,      ACTIONS::show3DViewer.MakeEvent() );
+    Go( &PCB_VIEWER_TOOLS::Show3DViewer,      PCB_ACTIONS::show3DViewerWindow.MakeEvent() );
 
     Go( &PCB_VIEWER_TOOLS::NextLineMode,      PCB_ACTIONS::lineModeNext.MakeEvent() );
 
