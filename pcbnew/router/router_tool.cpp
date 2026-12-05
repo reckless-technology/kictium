@@ -4021,7 +4021,7 @@ int ROUTER_TOOL::InlineDrag( const TOOL_EVENT& aEvent )
             isHandedBack = true;
             break;
         }
-        else if( handOver && evt->IsAction( &PCB_ACTIONS::snapOptionsWhileMoving ) )
+        else if( handOver && evt->IsAction( &PCB_ACTIONS::snapOptionsWhileDragging ) )
         {
             // Ctrl+E as in the move: a small panel of snap toggles, modal, so the part waits for the mouse until Esc
             SNAP_TOGGLE_SETTINGS toggles;

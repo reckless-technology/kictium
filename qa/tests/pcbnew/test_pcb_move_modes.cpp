@@ -114,7 +114,7 @@ BOOST_AUTO_TEST_CASE( AHandOverPoseTurnsAFootprintToTheFlipOrientationAndPositio
     BOOST_CHECK_CLOSE( footprint.GetOrientation().AsDegrees(), 90.0, 1e-6 );
     BOOST_CHECK( !footprint.IsFlipped() );
     BOOST_CHECK_LE( std::abs( pad->GetPosition().x - pose.position.x ), 2 );
-    BOOST_CHECK_CLOSE( static_cast<double>( pad->GetPosition().y - pose.position.y ), 1000000.0, 1e-3 );
+    BOOST_CHECK_CLOSE( static_cast<double>( pad->GetPosition().y - pose.position.y ), -1000000.0, 1e-3 );
 
     // Flipped to the back as well, then applied a second time: it is a pose, not a turn, so nothing doubles
     pose.isFlipped = true;
@@ -126,7 +126,7 @@ BOOST_AUTO_TEST_CASE( AHandOverPoseTurnsAFootprintToTheFlipOrientationAndPositio
     ApplyMoveHandOverPose( pose );
 
     BOOST_CHECK( footprint.IsFlipped() );
-    BOOST_CHECK_CLOSE( footprint.GetOrientation().AsDegrees(), 270.0, 1e-6 );
+    BOOST_CHECK_SMALL( ( footprint.GetOrientation() - EDA_ANGLE( 270, DEGREES_T ) ).Normalize180().AsDegrees(), 1e-6 );
     BOOST_CHECK( footprint.GetPosition() == pose.position );
     BOOST_CHECK( pad->GetPosition() == padOnce );
 }

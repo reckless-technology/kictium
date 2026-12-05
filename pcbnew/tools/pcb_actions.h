@@ -347,9 +347,9 @@ public:
     /// action they forward to, so that the key means something else idle, and toggles and menus that are new
     static TOOL_ACTION cycleRouterModeWhileRouting;
 
-    /// Ctrl+E in the router's footprint drag that Component Re-route (#295) hands a move to: the router's alias of
+    /// Ctrl+E in the router's footprint drag that Component Re-route (#295) hands a move to: the router's own twin of
     /// snapOptionsWhileMoving, because a key goes to the tool that owns the action, and the move's tool is no longer
-    /// on the stack once it has handed over
+    /// on the stack once it has handed over (not an alias: the action it would forward to is a context action)
     static TOOL_ACTION snapOptionsWhileDragging;
     static TOOL_ACTION trackWidthIncWhileRouting;
     static TOOL_ACTION viaSizeIncWhileRouting;

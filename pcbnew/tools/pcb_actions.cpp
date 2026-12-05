@@ -3882,8 +3882,7 @@ TOOL_ACTION PCB_ACTIONS::snapOptionsWhileDragging( TOOL_ACTION_ARGS()
         .Name( "pcbnew.InteractiveRouter.snapOptionsWhileDragging" )
         .Scope( AS_CONTEXT )
         .FriendlyName( _( "Snap Options While Dragging" ) )
-        .Tooltip( _( "Choose what the part Component Re-route is carrying snaps to" ) )
-        .ForwardTo( PCB_ACTIONS::snapOptionsWhileMoving ) );
+        .Tooltip( _( "Choose what the part Component Re-route is carrying snaps to" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::trackWidthIncWhileRouting( TOOL_ACTION_ARGS()
         .Name( "pcbnew.InteractiveRouter.trackWidthIncWhileRouting" )
