@@ -51,6 +51,7 @@ set( QA_EESCHEMA_SRCS
     test_connectivity_engine.cpp
     test_connectivity_publish.cpp
     test_sch_biu.cpp
+    test_sch_sheet_tabs.cpp
     test_diff_canvas_context.cpp
     test_mathplot_layers.cpp
     test_smith_chart_math.cpp

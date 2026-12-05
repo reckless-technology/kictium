@@ -24,6 +24,7 @@
 #define  SCH_EDIT_FRAME_H
 
 #include <stddef.h>
+#include <memory>
 #include <vector>
 #include <wx/cmndata.h>
 #include <wx/event.h>
@@ -68,6 +69,9 @@ class DIALOG_ERC;
 class DIALOG_SYMBOL_FIELDS_TABLE;
 class RESCUER;
 class HIERARCHY_PANE;
+class EDITOR_TABS_PANEL;
+class SCH_SHEET_TABS;
+struct SCH_SHEET_TAB_SHEET;
 class API_HANDLER_COMMON;
 class API_HANDLER_LIBRARIES;
 class API_HANDLER_SCH;
@@ -1151,6 +1155,18 @@ private:
      */
     void updateTitle();
 
+    /// How the sheet tabs name a sheet.
+    SCH_SHEET_TAB_SHEET sheetTabEntry( const SCH_SHEET_PATH& aPath ) const;
+
+    /// Bring the sheet tabs in line with the hierarchy, and raise the tab of the sheet shown (the root tab at first).
+    void syncSheetTabs( bool aShowCurrentSheet );
+
+    /// Show the sheet whose tab was clicked, or the one that a closed tab leaves behind, given its key.
+    void navigateToSheetTab( const wxString& aKey );
+
+    /// Ctrl+Tab and Ctrl+Shift+Tab step through the sheet tabs, and Ctrl+F4 closes the active one.
+    void onSheetTabKey( wxKeyEvent& aEvent );
+
     /**
      * Initialize the zoom value of the current screen and mark the screen as zoom-initialized.
      */
@@ -1252,6 +1268,11 @@ private:
     DIALOG_ERC*                 m_ercDialog;
     DIALOG_BOOK_REPORTER*       m_diffSymbolDialog;
     HIERARCHY_PANE*             m_hierarchy;
+
+    /// The center pane: the strip of sheet tabs over the canvas, and the tabs it shows (the root sheet always, then each
+    /// sheet visited and not closed).
+    EDITOR_TABS_PANEL*            m_sheetTabsPanel = nullptr;
+    std::unique_ptr<SCH_SHEET_TABS> m_sheetTabs;
     DIALOG_SYMBOL_FIELDS_TABLE* m_symbolFieldsTableDialog;
     DIALOG_SCHEMATIC_SETUP*     m_schematicSetupDialog;
 

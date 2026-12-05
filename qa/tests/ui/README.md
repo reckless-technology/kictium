@@ -103,6 +103,7 @@ slower), and `-DKICAD_QA_TIMEOUT_SCALE=<factor>` the cases' own ctest time limit
 | `ui_browse_violations` | `Shift+V` with nothing running shows the Messages panel (captured). With Route Single Track running, the same key opens the via-size popup at the pointer, which `Esc` closes. |
 | `ui_panel_keys` | `F12` hides and shows the selection filter, `F4` hides every pane and shows them again, the panel column captured each time. |
 | `ui_document_tabs` | The PCB editor's strip of document tabs with the board alone: one tab with the file name over the canvas, `Ctrl+Tab` leaving the view as it was, the modified mark on the tab after a part is nudged and off after saving, and `Ctrl+F4` closing the board's tab and so the editor. |
+| `ui_sheet_tabs` | The schematic editor's sheet tabs on the two-sheet hierarchy demo: the root sheet's tab alone, then a tab for each sheet opened from the hierarchy navigator (captured), a click on a tab going to that sheet, `Ctrl+Tab` back to the sheet shown before, `Ctrl+F4` closing a tab and showing the one that takes its place with the schematic unmodified and the sheet opening again, and the modified mark on a tab after an edit and off after saving. |
 | `ui_panel_focus` | `Shift+F12` opens Search; a click in its box, a click on the canvas, `Shift+F5` and "R1" fill the box. A second `Shift+F5` and `Q` toggle the units (the status bar) and leave the box reading "R1". |
 | `ui_schematic_wire_menu` | A right-click on a wire in `pic_programmer` selects it (Properties panel) and opens a context menu with Wire Actions, found as a new window at the pointer and captured. |
 | `ui_schematic_nudge` | Select a symbol, press `Ctrl+Right`: the Properties panel shows X moved by 50 mils, the title shows it modified, and after a save exactly one symbol in the file moved, by 1.27 mm in X. |
@@ -154,9 +155,9 @@ They assume the Altium-style layout of the 1600x1000 window; a negative coordina
 or bottom edge, so a panel docked on an edge follows the window. The child widgets are not X windows, so the rest
 cannot be found from the server: a change of layout is a change to those tables, and the references that follow it.
 
-The one thing that can be read from the server is the PCB editor's canvas, which is a GL window of its own:
+The one thing that can be read from the server is the editor's canvas, which is a GL window of its own:
 `session.canvas_rectangle()` returns it, and `session.canvas_shift( 'pcbnew' )` how far down it is from where the positions
-were measured. The strip of document tabs sits over the canvas, so the positions that hang from the canvas's top edge (the
+were measured (the schematic editor has a strip of sheet tabs over its canvas the same way). The strip of document tabs sits over the canvas, so the positions that hang from the canvas's top edge (the
 old-format bar) follow it through that shift rather than through a number.
 
 ## Writing a case

@@ -111,6 +111,8 @@
 #include <view/view_controls.h>
 #include <widgets/wx_infobar.h>
 #include <widgets/hierarchy_pane.h>
+#include <widgets/editor_tabs_panel.h>
+#include <widgets/sch_sheet_tabs.h>
 #include <widgets/bitmap_button.h>
 #include <widgets/sch_properties_panel.h>
 #include <widgets/sch_search_pane.h>
@@ -283,9 +285,40 @@ SCH_EDIT_FRAME::SCH_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     m_auimgr.AddPane( m_tbRight, EDA_PANE().VToolbar().Name( wxS( "RightToolbar" ) )
                       .Right().Layer( 2 ) );
 
-    // Center
-    m_auimgr.AddPane( GetCanvas(), EDA_PANE().Canvas().Name( wxS( "DrawFrame" ) )
-                      .Center() );
+    // Center: the strip of sheet tabs over the canvas, which the strip holds and only ever shows
+    m_sheetTabsPanel = new EDITOR_TABS_PANEL( this, GetCanvas() );
+
+    m_sheetTabs = std::make_unique<SCH_SHEET_TABS>( m_sheetTabsPanel, SCH_SHEET_TAB_SHEET{ wxS( "/" ), wxEmptyString,
+                                                                                         wxEmptyString } );
+
+    m_sheetTabs->onNavigate =
+            [this]( const wxString& aKey )
+            {
+                navigateToSheetTab( aKey );
+            };
+
+    m_sheetTabs->currentKey =
+            [this]() -> wxString
+            {
+                return GetCurrentSheet().PathAsString();
+            };
+
+    m_sheetTabs->isModified =
+            [this]( const wxString& aKey ) -> bool
+            {
+                for( const SCH_SHEET_PATH& path : Schematic().Hierarchy() )
+                {
+                    if( path.PathAsString() == aKey )
+                        return path.LastScreen() && path.LastScreen()->IsContentModified();
+                }
+
+                return false;
+            };
+
+    m_auimgr.AddPane( m_sheetTabsPanel, EDA_PANE().Canvas().Name( wxS( "DrawFrame" ) ).Center() );
+
+    // GTK rejects WXK_TAB as a menu accelerator, so Ctrl+Tab is taken from the key stream
+    Bind( wxEVT_CHAR_HOOK, &SCH_EDIT_FRAME::onSheetTabKey, this );
 
     m_auimgr.AddPane( m_searchPane, EDA_PANE()
                       .Name( SearchPaneName() )
@@ -640,6 +673,10 @@ SCH_EDIT_FRAME::~SCH_EDIT_FRAME()
         Pgm().DeregisterApiHandler( m_apiHandlerCommon.get() );
         Pgm().DeregisterApiHandler( m_apiLibrariesHandler.get() );
     }
+
+    // The canvas belongs to the frame: hand it back from the strip that borrowed it before the base destructor frees it
+    m_sheetTabs.reset();
+    m_sheetTabsPanel->ReleaseSharedCanvas();
 
     // A forced teardown (wx deletes every top level window at session end) skips doCloseWindow,
     // leaving live tools.  When we SetScreen(nullptr), we dispatch another tool call, potentially
@@ -1489,6 +1526,9 @@ void SCH_EDIT_FRAME::UpdateHierarchyNavigator( bool aRefreshNetNavigator, bool a
     m_toolManager->GetTool<SCH_NAVIGATE_TOOL>()->CleanHistory();
     m_hierarchy->UpdateHierarchyTree( aClear );
 
+    // A sheet added, deleted or renamed, or another schematic loaded
+    syncSheetTabs( false );
+
     if( aRefreshNetNavigator )
         RefreshNetNavigator();
 }
@@ -1499,6 +1539,7 @@ void SCH_EDIT_FRAME::UpdateLabelsHierarchyNavigator()
     // Update only the hierarchy navigation tree labels.
     // The tree list is expected to be up to date
     m_hierarchy->UpdateLabelsHierarchyTree();
+    syncSheetTabs( false );
 }
 
 
@@ -1949,6 +1990,86 @@ void SCH_EDIT_FRAME::updateTitle()
     title += wxT( " \u2014 " ) + _( "Schematic Editor" );
 
     SetTitle( title );
+
+    // The tabs' modified marks follow the schematic's
+    if( m_sheetTabs )
+        m_sheetTabs->RefreshMarks();
+}
+
+
+SCH_SHEET_TAB_SHEET SCH_EDIT_FRAME::sheetTabEntry( const SCH_SHEET_PATH& aPath ) const
+{
+    SCH_SHEET_TAB_SHEET entry;
+
+    entry.key = aPath.PathAsString();
+    entry.fullPath = aPath.PathHumanReadable( false, true );
+
+    // A sheet is called by its name; the root has none, and any sheet without one by its file
+    if( aPath.size() > 1 && aPath.Last() )
+        entry.name = aPath.Last()->GetName();
+
+    if( entry.name.IsEmpty() && aPath.LastScreen() )
+        entry.name = wxFileName( aPath.LastScreen()->GetFileName() ).GetFullName();
+
+    if( entry.name.IsEmpty() )
+        entry.name = _( "[Unsaved]" );
+
+    return entry;
+}
+
+
+void SCH_EDIT_FRAME::syncSheetTabs( bool aShowCurrentSheet )
+{
+    if( !m_sheetTabs || !m_schematic )
+        return;
+
+    std::vector<SCH_SHEET_TAB_SHEET> hierarchy;
+
+    for( const SCH_SHEET_PATH& path : Schematic().Hierarchy() )
+        hierarchy.push_back( sheetTabEntry( path ) );
+
+    if( hierarchy.empty() )
+        return;
+
+    m_sheetTabs->Reconcile( hierarchy );
+
+    if( aShowCurrentSheet && GetCurrentSheet().size() > 0 )
+        m_sheetTabs->ShowSheet( sheetTabEntry( GetCurrentSheet() ) );
+}
+
+
+void SCH_EDIT_FRAME::onSheetTabKey( wxKeyEvent& aEvent )
+{
+    const int  keyCode = aEvent.GetKeyCode();
+    const bool isControlOnly = aEvent.ControlDown() && !aEvent.AltDown() && !aEvent.MetaDown();
+
+    if( !m_sheetTabsPanel || !isControlOnly || ( keyCode != WXK_TAB && keyCode != WXK_F4 ) )
+    {
+        aEvent.Skip();
+        return;
+    }
+
+    if( keyCode == WXK_F4 )
+        m_sheetTabsPanel->CloseTab( m_sheetTabsPanel->GetActiveTab() );
+    else
+        m_sheetTabsPanel->AdvanceTab( !aEvent.ShiftDown() );
+
+    // Not skipped, so the default focus traversal on Tab does not also run
+}
+
+
+void SCH_EDIT_FRAME::navigateToSheetTab( const wxString& aKey )
+{
+    for( SCH_SHEET_PATH path : Schematic().Hierarchy() )
+    {
+        if( path.PathAsString() == aKey )
+        {
+            if( path != GetCurrentSheet() )
+                m_toolManager->RunAction<SCH_SHEET_PATH*>( SCH_ACTIONS::changeSheet, &path );
+
+            return;
+        }
+    }
 }
 
 
@@ -2592,6 +2713,9 @@ void SCH_EDIT_FRAME::DisplayCurrentSheet()
         GetCanvas()->GetView()->SetScale( GetScreen()->m_LastZoomLevel );
         GetCanvas()->GetView()->SetCenter( GetScreen()->m_ScrollCenter );
     }
+
+    // The sheet shown has its tab, raised
+    syncSheetTabs( true );
 
     updateTitle();
 

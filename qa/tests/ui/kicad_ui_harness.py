@@ -453,8 +453,11 @@ gtk-xft-dpi=98304
     # the canvas's top is from here now, which is read from the window, not assumed.
     PCBNEW_MEASURED_CANVAS_TOP = 104
 
+    # The same for the schematic editor, whose canvas also lost its top rows to a strip, of sheet tabs
+    MEASURED_CANVAS_TOP = { 'pcbnew': PCBNEW_MEASURED_CANVAS_TOP, 'eeschema': 65 }
+
     # The positions that hang from the top edge of the canvas
-    CANVAS_TOP_ANCHORED = { ( 'pcbnew', 'infobar_close' ) }
+    CANVAS_TOP_ANCHORED = { ( 'pcbnew', 'infobar_close' ), ( 'eeschema', 'infobar_close' ) }
 
     def canvas_rectangle( self, window = None ):
         """
@@ -476,11 +479,8 @@ gtk-xft-dpi=98304
         return best
 
     def canvas_shift( self, editor ):
-        """How far down the editor's canvas is from where the positions were measured (zero in the schematic editor)."""
-        if editor != 'pcbnew':
-            return 0
-
-        return self.canvas_rectangle()[1] - self.PCBNEW_MEASURED_CANVAS_TOP
+        """How far down the editor's canvas is from where the positions were measured."""
+        return self.canvas_rectangle()[1] - self.MEASURED_CANVAS_TOP[editor]
 
     def position( self, editor, name ):
         """A point of POSITIONS, with a negative coordinate counted back from the window's right or bottom edge."""
@@ -1113,7 +1113,7 @@ gtk-xft-dpi=98304
 
         if region:
             if isinstance( region, CanvasTop ):
-                region = ( region[0], region[1] + self.canvas_shift( 'pcbnew' ), region[2], region[3] )
+                region = ( region[0], region[1] + self.canvas_shift( self.editor_name ), region[2], region[3] )
 
             x, y, width, height = region
             command += [ '-crop', '%dx%d+%d+%d' % ( width, height, x, y ), '+repage' ]
