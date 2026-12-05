@@ -44,7 +44,11 @@ enum class BOARD_REPORT_ITEM
     COPPER_AREA,
     HOLE_AND_SLOT_SIZES,
     ANNULAR_RINGS,
-    MASK_AND_PASTE_EXPANSIONS
+    MASK_AND_PASTE_EXPANSIONS,
+    RULE_VIOLATIONS,
+    NET_LENGTHS,
+    HOLE_TO_HOLE_DISTANCES,
+    STACKUP_THICKNESSES
 };
 
 /// Every item, in the order the checklist and the report list them
@@ -63,6 +67,22 @@ struct BOARD_REPORT_OPTIONS
 
     EDA_UNITS units = EDA_UNITS::MM;
 };
+
+/// The smallest gap between two drilled holes: the distance between their edges, and which two they are
+struct HOLE_SPACING
+{
+    int      holeCount = 0;
+    bool     isFound = false; ///< false when there are fewer than two holes
+    int      distance = 0;    ///< internal units, 0 when the holes touch
+    wxString first;
+    wxString second;
+};
+
+/**
+ * The closest two drilled holes (pad holes and via holes) of the board, or of the selection against the board.
+ * A sweep along X, so a board of thousands of holes is not a quadratic walk.
+ */
+HOLE_SPACING FindSmallestHoleSpacing( const BOARD& aBoard, const BOARD_REPORT_OPTIONS& aOptions );
 
 /// The report for the ticked items, one titled section each, in the checklist's order
 wxString BuildBoardReport( const BOARD& aBoard, const BOARD_REPORT_OPTIONS& aOptions );

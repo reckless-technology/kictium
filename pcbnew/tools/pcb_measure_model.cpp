@@ -92,6 +92,15 @@ wxString FormatMeasureValue( double aValue, EDA_UNITS aCurrentUnits )
 }
 
 
+wxString FormatMeasureValueInUnit( double aValue, EDA_UNITS aCurrentUnits )
+{
+    if( aCurrentUnits == EDA_UNITS::MM )
+        return trimmedNumber( aValue / pcbIUScale.IU_PER_MM ) + wxS( "mm" );
+
+    return trimmedNumber( aValue / pcbIUScale.IU_PER_MILS ) + wxS( "mil" );
+}
+
+
 wxString BuildMeasureDistanceHeadsUpLine( const MEASURE_DISTANCE_RESULT& aResult, EDA_UNITS aUnits )
 {
     return wxString::Format( wxS( "Distance:%s  Dx:%s  Dy:%s" ), FormatMeasureValue( aResult.Distance(), aUnits ),
@@ -300,8 +309,10 @@ MEASURE_TAG_COLORS MeasureTagColors( const KIGFX::COLOR4D& aBackground )
 {
     using namespace KIPLATFORM::RECKLESS_PALETTE;
 
+    // The dimension tags are always the palette's grayed text, the palette's middle step: 3.5:1 from the cream ink and
+    // 3.6:1 from the panel color, and at least 3:1 from the dark canvas and from white
     if( relativeLuminance( aBackground ) < 0.18 )
-        return { fromHex( AMBER ), fromHex( INK ) };
+        return { fromHex( INK ), fromHex( DISABLED_TEXT ) };
 
-    return { fromHex( AMBER_DIM ), fromHex( MUTED ) };
+    return { fromHex( PANEL ), fromHex( DISABLED_TEXT ) };
 }

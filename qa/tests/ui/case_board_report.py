@@ -15,8 +15,9 @@
 # <http://www.gnu.org/licenses/>.
 """
 Board Information (R B), issue 302: the Board Report checklist with every item off and Report unavailable, All On,
-Report producing the report in a box of its own, and "Selected objects only" with R10 selected reporting on that part
-alone. The dialogs are driven by keys (Tab and Space), so the case does not depend on where the buttons sit.
+Report producing the report in a box of its own, the last four items (rule violations, net lengths, hole to hole
+distances, stackup thicknesses) ticked alone, in two reports, and "Selected objects only" with R10 selected reporting
+on that part alone. The dialogs are driven by keys (Tab and Space), so the case does not depend on where the buttons sit.
 """
 
 import os
@@ -77,6 +78,25 @@ def case( session, arguments ):
     # Report shows the whole board's report: from All On, Tab past All Off and the box to Report
     press( session, checklist, 'Tab', 'Tab', 'Tab' )
     show_report( session, checklist, 'report_board' )
+    press( session, checklist, 'Escape' )
+    harness.wait_for( lambda: not session.search_windows( CHECKLIST_TITLE ), 10, 'the checklist to close' )
+
+    # The items added last. The list's focus starts on its first row, so seven Downs reach the eighth, Rule Violations;
+    # the box that follows is Net Lengths, which has a long report of its own and is ticked alone afterwards
+    checklist = open_checklist( session )
+    press( session, checklist, *( [ 'Down' ] * 7 ), 'space' )       # Rule Violations
+    press( session, checklist, 'Down', 'Down', 'space' )            # Hole to Hole Distances
+    press( session, checklist, 'Down', 'space' )                    # Stackup Thicknesses
+    session.check_picture( 'rules_holes_stackup', session.window_geometry( checklist ) )
+    press( session, checklist, 'Tab', 'Tab', 'Tab', 'Tab' )         # All On, All Off, the box, Report
+    show_report( session, checklist, 'report_rules_holes_stackup' )
+    press( session, checklist, 'Escape' )
+    harness.wait_for( lambda: not session.search_windows( CHECKLIST_TITLE ), 10, 'the checklist to close' )
+
+    checklist = open_checklist( session )
+    press( session, checklist, *( [ 'Down' ] * 8 ), 'space' )       # Net Lengths
+    press( session, checklist, 'Tab', 'Tab', 'Tab', 'Tab' )
+    show_report( session, checklist, 'report_net_lengths' )
     press( session, checklist, 'Escape' )
     harness.wait_for( lambda: not session.search_windows( CHECKLIST_TITLE ), 10, 'the checklist to close' )
 

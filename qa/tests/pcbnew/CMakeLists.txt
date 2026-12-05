@@ -212,6 +212,7 @@ set( QA_PCBNEW_SRCS
     test_pcb_menu_tree.cpp
     test_pcb_select_scopes.cpp
     test_pcb_measure.cpp
+    test_pcb_reports.cpp
     test_edit_options_search.cpp
     test_pcb_toolbar.cpp
     test_altium_views.cpp

@@ -3107,6 +3107,13 @@ TOOL_ACTION PCB_ACTIONS::boardReport( TOOL_ACTION_ARGS()
         .Tooltip( _( "Choose what to report about the board, and report it" ) )
         .Icon( BITMAPS::editor ) );
 
+TOOL_ACTION PCB_ACTIONS::netlistStatus( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.InspectionTool.ShowNetlistStatus" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Netlist Status" ) )
+        .Tooltip( _( "Report each net's routed length and the connections still to be made" ) )
+        .Icon( BITMAPS::netlist ) );
+
 TOOL_ACTION PCB_ACTIONS::inspectConstraints( TOOL_ACTION_ARGS()
         .Name( "pcbnew.InspectionTool.InspectConstraints" )
         .Scope( AS_GLOBAL )

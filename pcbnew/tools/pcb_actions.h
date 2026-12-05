@@ -778,6 +778,7 @@ public:
     static TOOL_ACTION measureSelectedObjects;
     static TOOL_ACTION clearMeasurements;
     static TOOL_ACTION boardReport;
+    static TOOL_ACTION netlistStatus;
 
     /// Show the detail box of violations; the parameter is a VIOLATION_DETAIL_REQUEST (the right-click Violations menu)
     static TOOL_ACTION showViolationDetail;

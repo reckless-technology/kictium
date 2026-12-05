@@ -152,6 +152,8 @@ const std::vector<MENU_TREE_ROW>& tableRows()
         { "T P", "common.SuiteControl.openPreferences", true },
         { "O P", "common.SuiteControl.openPreferences", true },
         { "O T", "pcbnew.InteractiveRouter.SettingsDialog", true },
+        { "R L", "pcbnew.EditorControl.generateBOM", true },
+        { "R N", "pcbnew.InspectionTool.ShowNetlistStatus", true },
         { "R B", "pcbnew.InspectionTool.ShowBoardReport", true },
         { "R M", "common.Interactive.measureTool", true },
         { "R P", "pcbnew.InspectionTool.MeasurePrimitives", true },

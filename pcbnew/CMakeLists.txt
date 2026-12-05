@@ -560,6 +560,7 @@ set( PCBNEW_CLASS_SRCS
     tools/board_inspection_tool.cpp
     tools/board_measure_tool.cpp
     tools/pcb_board_report.cpp
+    tools/pcb_netlist_status.cpp
     tools/pcb_measure_model.cpp
     tools/live_highlight.cpp
     tools/live_highlight_ramp.cpp

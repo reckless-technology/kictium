@@ -1436,7 +1436,18 @@ kept by `SELECTION_TOOL` (`include/tool/selection_tool.h`) in a `SELECTION_MEMOR
 Measured from Altium Designer 21.7.2 and built in the PCB editor. The Reports menu is Project Reports (a submenu of the
 reports KiCad already had: Board Statistics, Footprint Associations, Footprint Diff, Inspect Constraints, Clearance
 Resolution), then Measure Distance, Measure Primitives and Measure Selected Objects, then Board Information. The
-capture's Bill of Materials and Netlist Status have no PCB-side command here and are not in the menu.
+capture's order is kept: Bill of Materials (`R` `L`), Project Reports (`R` `R`), Netlist Status (`R` `N`), the three
+measuring commands, Board Information.
+
+- **Bill of Materials** (`R` `L`) is the PCB editor's own bill of materials, the Footprint Fields Table on its Export tab
+  (`EditorControl.generateBOM`, also under File > Fabrication Outputs): the same grouping, fields and presets, nothing
+  copied. It is not a schematic action.
+- **Netlist Status** (`R` `N`) opens a report box (Copy and Save, as the other reports): the totals (nets with something
+  on them, complete and incomplete nets, connections left to route, the routed length), then one line for each net, `N1:
+  2 pads, 0 vias, routed 5mm (F.Cu 5mm), complete`, or `incomplete: 1 connections left, 5mm of airline`. The routed length
+  is the length calculator the Net Inspector uses; what is left is the connectivity engine's ratsnest. The board's
+  netlist is not compared with a schematic (that is Update PCB from Schematic, with its own report).
+  `tools/pcb_netlist_status.{h,cpp}`.
 
 - **Measure Distance** (`Ctrl+M`, `R` `M`; `BOARD_MEASURE_TOOL::MeasureDistance`, which replaces the viewer tools' ruler in
   the PCB editor only). The status bar and the heads-up display say "Select Measure Start Point", then "Select Measure
@@ -1453,16 +1464,22 @@ capture's Bill of Materials and Netlist Status have no PCB-side command here and
 - **Tags.** A measurement leaves a line with its length and, for a distance, two dimension tags (the X and Y legs of the
   right angle). They are `PCB_MEASURE_TAGS`, a persistent view item on the general-purpose overlay layer, above the selection, and stay until `Shift+C`
   (Clear Net Highlighting also clears them; no second binding) or a new board. Their text is made when they are drawn, so `Q`
-  changes it with the rest. The capture's yellow line and cyan dimensions are the palette's amber and cream ink on a dark
-  canvas, and its dim amber and muted ink on a light one (`MeasureTagColors`): they differ from each other and from the
-  board by luminance, never by hue (measured on the screen in `ui_measure_distance`, on the canvas's black: 1.68:1 between the two, 9.25:1 for the line
-  and 15.50:1 for the dimensions against the canvas).
+  changes it with the rest. The capture's yellow line and cyan dimensions are
+  two palette colors three times apart in luminance (`MeasureTagColors`): on a dark canvas the cream ink for the line and
+  the grayed text for the dimensions, on a light one the panel color for the line and the grayed text for the dimensions.
+  They differ from each other and from the canvas by luminance, never by hue. The amber was dropped from the tags: at
+  1.68:1 against the ink it could not make the step, and no palette color is both below amber and 3:1 above the canvas.
 - **Board Information** (`R` `B`) opens the Board Report: a checklist, all off to begin with, All On, All Off, "Selected
   objects only", Report and Close. Report is off until something is ticked and shows the report in a box with Copy and
   Save. Items: Board Specifications, Layer Information, Layer Pair (vias by layer span), Copper Area (per copper layer,
   overlaps once), Hole and Slot Sizes, Annular Rings, Pad Mask and Paste Expansions (`tools/pcb_board_report.{h,cpp}`).
-  Left out of the capture's list for now: rule violations, net lengths, hole-to-hole distances and the stackup's
-  thicknesses.
+  The last four items are built on what the board already knows: Rule Violations is the markers the last Design Rule
+  Check run left (errors, warnings and exclusions, then a count for each kind; the selection narrows it to the markers on
+  the selected items); Net Lengths is the Netlist Status's length for each net, longest first; Hole to Hole Distances is
+  the smallest edge-to-edge spacing of the drilled holes (pad holes and vias, a sweep along X), the rule's minimum and the
+  Design Rule Check's too-close and same-place counts; Stackup Thicknesses is each enabled layer of the board's stackup
+  with its thickness, the total, and the board thickness setting. Rule Violations and the DRC counts are as of the last
+  run: with no markers the report says to run Design Rule Check.
 - **`Q`** was already `common.Control.toggleUnits` in every editor; the UI case checks that it changes the heads-up
   display, the status bar and the snap readout together.
 
@@ -1783,6 +1800,8 @@ they stay reachable from the right-click "Edit Main Fields" submenu, by double-c
 | `O` `D` (also `Ctrl+D`) | View Options | Appearance panel, Objects tab | new, small |
 | `O` `T` | Routing Options | `InteractiveRouter.SettingsDialog` | = |
 | `O` `W` | Favorite Routing Widths: the rules editor on its Pre-defined Sizes page | `DRETool.predefinedSizes` | = |
+| `R` `L` | Bill of Materials (the footprint fields table's Export tab) | `EditorControl.generateBOM` | new (#302) |
+| `R` `N` | Netlist Status | `InspectionTool.ShowNetlistStatus` | new (#302) |
 | `R` `B` | Board Information (the Board Report) | `InspectionTool.ShowBoardReport` | new (#302) |
 | `R` `M` (also `Ctrl+M`) | Measure Distance | `measureTool` | = |
 | `R` `P` | Measure Primitives | `InspectionTool.MeasurePrimitives` | new (#302) |

@@ -563,17 +563,20 @@ MENU_DEF PcbMenuBar()
                             M::Separator(), M::Item( _( "Select Lay&er Pair..." ), PCB_ACTIONS::selectLayerPair ),
                             M::Item( _( "Routing Setti&ngs..." ), PCB_ACTIONS::routerSettingsDialog ) } );
 
-    // Reports as in the Altium Designer capture (issue 302): reports, the measuring commands, Board Information. Its
-    // Bill of Materials and Netlist Status have no PCB-side command here, so they are not in the PCB editor's menu.
+    // Reports as in the Altium Designer capture (issue 302): Bill of Materials, Project Reports, Netlist Status, the
+    // measuring commands, Board Information. The Bill of Materials is the footprint fields table's export, the
+    // PCB editor's own.
     M reports = M::Submenu(
             _( "&Reports" ),
-            { M::Submenu( _( "Project &Reports" ),
+            { M::Item( _( "Bil&l of Materials" ), PCB_ACTIONS::generateBOM ),
+              M::Submenu( _( "Project &Reports" ),
                           { M::Item( _( "&Board Statistics" ), PCB_ACTIONS::boardStatistics ),
                             M::Item( _( "Footprint &Associations" ), PCB_ACTIONS::showFootprintAssociations ),
                             M::Item( _( "Footprint &Diff..." ), PCB_ACTIONS::diffFootprint ),
                             M::Item( _( "Inspect C&onstraints..." ), PCB_ACTIONS::inspectConstraints ),
                             M::Item( _( "Clearance &Resolution" ), PCB_ACTIONS::inspectClearance ) } ),
-              M::Separator(), M::Item( _( "&Measure Distance" ), ACTIONS::measureTool ),
+              M::Item( _( "&Netlist Status" ), PCB_ACTIONS::netlistStatus ), M::Separator(),
+              M::Item( _( "&Measure Distance" ), ACTIONS::measureTool ),
               M::Item( _( "Measure &Primitives" ), PCB_ACTIONS::measurePrimitives ),
               M::Item( _( "Measure &Selected Objects" ), PCB_ACTIONS::measureSelectedObjects ), M::Separator(),
               M::Item( _( "&Board Information" ), PCB_ACTIONS::boardReport ) } );
