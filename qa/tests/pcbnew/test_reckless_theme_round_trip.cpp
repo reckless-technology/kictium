@@ -102,7 +102,7 @@ void checkSameContent( const BOARD& aExpected, const BOARD& aActual )
 
 std::unique_ptr<BOARD> saveAndReload( BOARD& aBoard, const wxString& aTheme, const std::filesystem::path& aPath )
 {
-    PCBNEW_SETTINGS* cfg = Pgm().GetSettingsManager().GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" );
+    PCBNEW_SETTINGS* cfg = Pgm().GetSettingsManager().GetAppSettings<PCBNEW_SETTINGS>( "pcb" );
     BOOST_REQUIRE( cfg );
 
     const wxString previous = cfg->m_ColorTheme;

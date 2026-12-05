@@ -1472,7 +1472,7 @@ if( APPLE OR NOT UNIX )
     # On Windows/MacOS, the SpaceMouse support is provided by the navlib subdirectory
     message( STATUS "Including 3Dconnexion SpaceMouse navigation support in pcbcommon" )
     add_subdirectory( ../pcbnew/navlib ./navlib)
-    target_link_libraries( pcbcommon PUBLIC pcbnew_navlib)
+    target_link_libraries( pcbcommon PUBLIC pcb_navlib)
 endif()
 
 add_dependencies( pcbcommon delaunator )

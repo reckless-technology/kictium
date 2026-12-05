@@ -79,7 +79,7 @@ static struct IFACE : public KIFACE_BASE, public UNITS_PROVIDER
 
         case PANEL_GBR_GRIDS:
         {
-            GERBVIEW_SETTINGS* cfg = GetAppSettings<GERBVIEW_SETTINGS>( "gerbview" );
+            GERBVIEW_SETTINGS* cfg = GetAppSettings<GERBVIEW_SETTINGS>( "gbr" );
             EDA_BASE_FRAME*    frame = aKiway->Player( FRAME_GERBER, false );
 
             if( frame )
@@ -89,13 +89,13 @@ static struct IFACE : public KIFACE_BASE, public UNITS_PROVIDER
         }
 
         case PANEL_GBR_SNAPPING:
-            return CreateSnappingPanel( aParent, GetAppSettings<GERBVIEW_SETTINGS>( "gerbview" ), FRAME_GERBER );
+            return CreateSnappingPanel( aParent, GetAppSettings<GERBVIEW_SETTINGS>( "gbr" ), FRAME_GERBER );
 
         case PANEL_GBR_COLORS: return new PANEL_GERBVIEW_COLOR_SETTINGS( aParent );
 
         case PANEL_GBR_TOOLBARS:
         {
-            GERBVIEW_SETTINGS* cfg = GetAppSettings<GERBVIEW_SETTINGS>( "gerbview" );
+            GERBVIEW_SETTINGS* cfg = GetAppSettings<GERBVIEW_SETTINGS>( "gbr" );
             TOOLBAR_SETTINGS*  tb = GetToolbarSettings<GERBVIEW_TOOLBAR_SETTINGS>( "gerbview-toolbars" );
 
             std::vector<TOOL_ACTION*>            actions;

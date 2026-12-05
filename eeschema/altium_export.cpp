@@ -108,7 +108,7 @@ ALTIUM_EXPORT_REPORT ExportSchematicToAltium( SCHEMATIC& aSchematic, const wxStr
     options.m_isDrawingSheetWritten = true;
 
     // KiCad keeps no grid visibility in a schematic: the editor's own setting is the nearest thing the source has
-    if( EESCHEMA_SETTINGS* settings = GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" ) )
+    if( EESCHEMA_SETTINGS* settings = GetAppSettings<EESCHEMA_SETTINGS>( "sch" ) )
         options.m_isGridVisible = settings->m_Window.grid.show;
 
     ALTIUM_SCHDOC_WRITER::OMISSIONS omissions;

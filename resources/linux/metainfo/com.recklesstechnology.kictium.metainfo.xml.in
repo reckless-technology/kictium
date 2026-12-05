@@ -17,11 +17,11 @@
     <provides>
         <binary>kictium</binary>
         <binary>kictium-cli</binary>
-        <binary>kictium-eeschema</binary>
-        <binary>kictium-pcbnew</binary>
-        <binary>kictium-gerbview</binary>
-        <binary>kictium-pl_editor</binary>
-        <binary>kictium-pcb_calculator</binary>
+        <binary>kictium-sch</binary>
+        <binary>kictium-pcb</binary>
+        <binary>kictium-gbr</binary>
+        <binary>kictium-dws</binary>
+        <binary>kictium-calc</binary>
         <mediatype>application/x-gerber</mediatype>
         <mediatype>application/x-excellon</mediatype>
         <mediatype>application/x-kicad-project</mediatype>

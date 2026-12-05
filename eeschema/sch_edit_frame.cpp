@@ -2315,7 +2315,7 @@ void SCH_EDIT_FRAME::CommonSettingsChanged( int aFlags )
 
     ShowAllIntersheetRefs( settings.m_IntersheetRefsShow );
 
-    if( EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" ) )
+    if( EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "sch" ) )
     {
         GetGalDisplayOptions().ReadWindowSettings( cfg->m_Window );
         GetRenderSettings()->SetDefaultFont( cfg->m_Appearance.default_font );

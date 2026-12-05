@@ -161,7 +161,7 @@ DIALOG_ERC::DIALOG_ERC( SCH_EDIT_FRAME* parent ) :
 
     SetFocus();
 
-    if( EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" ) )
+    if( EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "sch" ) )
     {
         m_crossprobe = cfg->m_ERCDialog.crossprobe;
         m_scroll_on_crossprobe = cfg->m_ERCDialog.scroll_on_crossprobe;
@@ -183,7 +183,7 @@ DIALOG_ERC::~DIALOG_ERC()
     for( int ii = 0; ii < m_ignoredList->GetItemCount(); ++ii )
         g_lastERCIgnored.push_back( { m_ignoredList->GetItemText( ii ), m_ignoredList->GetItemData( ii ) } );
 
-    if( EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" ) )
+    if( EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "sch" ) )
     {
         cfg->m_ERCDialog.crossprobe = m_crossprobe;
         cfg->m_ERCDialog.scroll_on_crossprobe = m_scroll_on_crossprobe;

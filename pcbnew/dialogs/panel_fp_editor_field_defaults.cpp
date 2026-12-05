@@ -165,7 +165,7 @@ public:
 
 static FOOTPRINT_EDITOR_SETTINGS& GetPgmSettings()
 {
-    return *GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "fpedit" );
+    return *GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "pcb_footprint" );
 }
 
 

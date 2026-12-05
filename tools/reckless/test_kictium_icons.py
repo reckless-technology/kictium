@@ -16,8 +16,7 @@ from pathlib import Path
 
 SIZES = [ 16, 24, 32, 48, 64, 128, 256, 512 ]
 ICO_SIZES = [ 16, 24, 32, 48, 64, 256 ]
-IDENTIFIERS = [ 'kicad', 'eeschema', 'libedit', 'pcbnew', 'modedit', 'gerbview', 'pcbcalculator', 'pagelayout_editor',
-                'cvpcb', '3d', 'pcm' ]
+IDENTIFIERS = [ 'kicad', 'sch', 'libedit', 'pcb', 'modedit', 'gbr', 'calc', 'dws', 'fp', '3d', 'pcm' ]
 PNG_SIGNATURE = b'\x89PNG\r\n\x1a\n'
 
 

@@ -16,8 +16,8 @@ Output, all under resources/kictium/:
     windows/kictium-<id>.ico          16, 24, 32, 48, 64 and 256 px
     macos/kictium-<id>.icns           16 to 1024 px, PNG encoded
 
-Every <id> is the KiCad bitmap name without its "icon_" prefix, so a build can map one to the other by name. The
-two-letter marks are set in DejaVu Serif Bold, converted to outlines by Inkscape, because the master's own Kt is
+Every <id> is a program's short name, or the KiCad bitmap name without its "icon_" prefix for a tool inside a program
+(cmake/BuildSteps/KictiumBitmaps.cmake maps the bitmap names to these). The two-letter marks are set in DejaVu Serif Bold, converted to outlines by Inkscape, because the master's own Kt is
 outlines and no font is needed at run time. The manager's mark is the master's own Kt, untouched.
 """
 
@@ -44,17 +44,17 @@ ICO_SIZES = [16, 24, 32, 48, 64, 256]
 ICNS_ENTRIES = [("icp4", 16), ("icp5", 32), ("icp6", 64), ("ic07", 128), ("ic08", 256), ("ic09", 512), ("ic10", 1024)]
 SPLASH_FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"
 
-# id (the KiCad bitmap name without "icon_"), monogram, what it is.
+# id (a program's short name, or the KiCad bitmap name without "icon_" for a tool inside one), monogram, what it is.
 PROGRAMS = [
     ("kicad", "Kt", "project manager"),
-    ("eeschema", "Sc", "schematic editor"),
+    ("sch", "Sc", "schematic editor"),
     ("libedit", "Sy", "symbol editor"),
-    ("pcbnew", "Pc", "PCB editor"),
+    ("pcb", "Pc", "PCB editor"),
     ("modedit", "Fp", "footprint editor"),
-    ("gerbview", "Gb", "Gerber viewer"),
-    ("pcbcalculator", "Ca", "calculator"),
-    ("pagelayout_editor", "Ds", "drawing sheet editor"),
-    ("cvpcb", "Fa", "footprint assignment"),
+    ("gbr", "Gb", "Gerber viewer"),
+    ("calc", "Ca", "calculator"),
+    ("dws", "Ds", "drawing sheet editor"),
+    ("fp", "Fa", "footprint assignment"),
     ("3d", "3d", "3D viewer"),
     ("pcm", "Pm", "plugin and content manager"),
 ]

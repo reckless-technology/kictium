@@ -392,9 +392,17 @@ contains a literal product name.
 1. **No rebasing after the first release.** `reckless/main` is never rebased onto upstream again once `v1.0` is
    tagged, so a release tag and the commit count that follows it stay valid. Anything wanted from upstream after
    that is merged or cherry-picked.
-2. **Every executable is renamed** with a `kictium` prefix: `kictium`, `kictium-cli`, and the sub-programs
-   (`kictium-eeschema`, `kictium-pcbnew`, `kictium-gerbview`, `kictium-pl_editor`, `kictium-pcb_calculator`; the
-   exact spellings are settled with the rename). Nothing collides with an installed KiCad's programs.
+2. **Every executable is renamed** with a `kictium` prefix: `kictium` (the project manager), `kictium-cli`, and the
+   editors, which take a short name (issue #450, owner, 2026-12-05): `kictium-sch` (schematic editor),
+   `kictium-pcb` (PCB editor), `kictium-gbr` (Gerber viewer), `kictium-dws` (drawing sheet editor), `kictium-calc`
+   (PCB calculator), `kictium-fp` (footprint assignment) and `kictium-img` (image converter). Everything that follows
+   the program's name has the short name too: the kiface modules (`_kictium-pcb.kiface`), the macOS bundles, the icons
+   and launchers (`com.recklesstechnology.kictium.pcb.desktop`), the CMake targets (`pcb`, `pcb_kiface`, `qa_pcb`) and
+   the settings files in the configuration directory (`pcb.json`, `sch.json`, `gbr.json`, `dws.json`, `calc.json`,
+   `fp.json`, `img.json`, and `sch_symbol.json` and `pcb_footprint.json` for the symbol and footprint editors). A
+   settings file that exists under its earlier name (`pcbnew.json`) is copied to the new name the first time the
+   program runs and the new file is missing; the old file is left in place. Nothing collides with an installed
+   KiCad's programs.
 3. **Tags are `v1.0`**, as in the other Reckless products. Upstream's tags are bare numbers (`10.0.8`, `10.99.0`),
    and the base version's `git describe` is filtered to them (section 5).
 4. **The one-way import of KiCad's settings is offered on first run**, through the start wizard's existing migration

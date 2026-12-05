@@ -268,7 +268,7 @@ void PANEL_FP_LIB_TABLE::AddTable( LIBRARY_TABLE* aTable, const wxString& aTitle
     {
         wxString* lastGlobalLibDir = nullptr;
 
-        if( PCBNEW_SETTINGS* cfg = GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" ) )
+        if( PCBNEW_SETTINGS* cfg = GetAppSettings<PCBNEW_SETTINGS>( "pcb" ) )
         {
             if( cfg->m_LastFootprintLibDir.IsEmpty() )
                 cfg->m_LastFootprintLibDir = PATHS::GetDefaultUserFootprintsPath();
@@ -646,7 +646,7 @@ void PANEL_FP_LIB_TABLE::browseLibrariesHandler( wxCommandEvent& event )
 
     const ENV_VAR_MAP&           envVars = Pgm().GetLocalEnvVariables();
     const IO_BASE::IO_FILE_DESC& fileDesc = m_supportedFpFiles.at( fileType );
-    PCBNEW_SETTINGS*             cfg = GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" );
+    PCBNEW_SETTINGS*             cfg = GetAppSettings<PCBNEW_SETTINGS>( "pcb" );
 
     wxString  title;
     wxString  dummy;
@@ -810,7 +810,7 @@ void PANEL_FP_LIB_TABLE::onReset( wxCommandEvent& event [[maybe_unused]] )
 
     wxString* lastGlobalLibDir = nullptr;
 
-    if( PCBNEW_SETTINGS* cfg = GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" ) )
+    if( PCBNEW_SETTINGS* cfg = GetAppSettings<PCBNEW_SETTINGS>( "pcb" ) )
     {
         if( cfg->m_LastFootprintLibDir.IsEmpty() )
             cfg->m_LastFootprintLibDir = PATHS::GetDefaultUserFootprintsPath();

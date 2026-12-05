@@ -758,7 +758,7 @@ void BOARD_COMMIT::Push( const wxString& aMessage, int aCommitFlags )
             RefreshDrillMapOutlines( *board, view );
         }
 
-        if( PCBNEW_SETTINGS* cfg = GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" ) )
+        if( PCBNEW_SETTINGS* cfg = GetAppSettings<PCBNEW_SETTINGS>( "pcb" ) )
         {
             if( !staleRuleAreas.empty() && (   cfg->m_Display.m_TrackClearance == SHOW_WITH_VIA_ALWAYS
                                             || cfg->m_Display.m_PadClearance ) )

@@ -85,7 +85,7 @@ bool PANEL_SIMULATOR_PREFERENCES::TransferDataFromWindow()
                 return static_cast<SIM_MOUSE_WHEEL_ACTION>( aChoice->GetSelection() );
             };
 
-    if( EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" ) )
+    if( EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "sch" ) )
     {
         SIM_MOUSE_WHEEL_ACTION_SET& actions = cfg->m_Simulator.preferences.mouse_wheel_actions;
 
@@ -103,7 +103,7 @@ bool PANEL_SIMULATOR_PREFERENCES::TransferDataFromWindow()
 
 bool PANEL_SIMULATOR_PREFERENCES::TransferDataToWindow()
 {
-    if( EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" ) )
+    if( EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "sch" ) )
         applyMouseScrollActionsToPanel( cfg->m_Simulator.preferences.mouse_wheel_actions );
 
     return true;

@@ -2276,7 +2276,7 @@ int SCH_EDIT_TOOL::RepeatDrawItem( const TOOL_EVENT& aEvent [[maybe_unused]] )
         if( SCH_LABEL_BASE* label = dynamic_cast<SCH_LABEL_BASE*>( newItem ) )
         {
             // If incrementing tries to go below zero, tell user why the value is repeated
-            if( EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" ) )
+            if( EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "sch" ) )
             {
                 if( !label->IncrementLabel( cfg->m_Drawing.repeat_label_increment ) )
                     m_frame->ShowInfoBarWarning( _( "Label value cannot go below zero" ), true );
@@ -2289,7 +2289,7 @@ int SCH_EDIT_TOOL::RepeatDrawItem( const TOOL_EVENT& aEvent [[maybe_unused]] )
             VECTOR2I cursorPos = getViewControls()->GetCursorPosition( true );
             newItem->Move( cursorPos - newItem->GetPosition() );
         }
-        else if( EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" ) )
+        else if( EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "sch" ) )
         {
             newItem->Move( VECTOR2I( schIUScale.MilsToIU( cfg->m_Drawing.default_repeat_offset_x ),
                                      schIUScale.MilsToIU( cfg->m_Drawing.default_repeat_offset_y ) ) );

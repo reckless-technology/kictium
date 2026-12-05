@@ -398,7 +398,7 @@ void PCB_DRAW_PANEL_GAL::UpdateColors()
 
     if( frame )
         cs = frame->GetColorSettings();
-    else if( PCBNEW_SETTINGS* cfg = GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" ) )
+    else if( PCBNEW_SETTINGS* cfg = GetAppSettings<PCBNEW_SETTINGS>( "pcb" ) )
         cs = ::GetColorSettings( cfg->m_ColorTheme );
 
     wxCHECK_RET( cs, wxT( "null COLOR_SETTINGS" ) );

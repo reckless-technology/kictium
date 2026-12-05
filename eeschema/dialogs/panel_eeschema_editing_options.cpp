@@ -131,14 +131,14 @@ void PANEL_EESCHEMA_EDITING_OPTIONS::loadEEschemaSettings( EESCHEMA_SETTINGS* aC
 
 bool PANEL_EESCHEMA_EDITING_OPTIONS::TransferDataToWindow()
 {
-    loadEEschemaSettings( GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" ) );
+    loadEEschemaSettings( GetAppSettings<EESCHEMA_SETTINGS>( "sch" ) );
     return true;
 }
 
 
 bool PANEL_EESCHEMA_EDITING_OPTIONS::TransferDataFromWindow()
 {
-    if( EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" ) )
+    if( EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "sch" ) )
     {
         cfg->m_Drawing.new_power_symbols = static_cast<POWER_SYMBOLS>( m_choicePower->GetSelection() );
 

@@ -32,7 +32,7 @@ const int libeditSchemaVersion = 1;
 
 
 SYMBOL_EDITOR_SETTINGS::SYMBOL_EDITOR_SETTINGS() :
-        APP_SETTINGS_BASE( "symbol_editor", libeditSchemaVersion ),
+        APP_SETTINGS_BASE( "sch_symbol", libeditSchemaVersion ),
         m_Defaults(),
         m_Repeat(),
         m_ShowPinElectricalType( true ),

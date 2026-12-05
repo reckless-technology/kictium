@@ -58,7 +58,7 @@ include_directories(
 )
 
 target_link_libraries( test_gal_pixel_alignment
-    qa_pcbnew_utils
+    qa_pcb_utils
     kimath
     pnsrouter
     pcbcommon

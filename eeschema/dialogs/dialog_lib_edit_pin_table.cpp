@@ -466,7 +466,7 @@ public:
 
                     VECTOR2I pos = last->GetPosition();
 
-                    if( SYMBOL_EDITOR_SETTINGS* cfg = GetAppSettings<SYMBOL_EDITOR_SETTINGS>( "symbol_editor" ) )
+                    if( SYMBOL_EDITOR_SETTINGS* cfg = GetAppSettings<SYMBOL_EDITOR_SETTINGS>( "sch_symbol" ) )
                     {
                         if( last->GetOrientation() == PIN_ORIENTATION::PIN_LEFT
                             || last->GetOrientation() == PIN_ORIENTATION::PIN_RIGHT )

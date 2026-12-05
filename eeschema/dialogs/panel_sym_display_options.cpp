@@ -45,7 +45,7 @@ void PANEL_SYM_DISPLAY_OPTIONS::loadSymEditorSettings( SYMBOL_EDITOR_SETTINGS* c
 
 bool PANEL_SYM_DISPLAY_OPTIONS::TransferDataToWindow()
 {
-    loadSymEditorSettings( GetAppSettings<SYMBOL_EDITOR_SETTINGS>( "symbol_editor" ) );
+    loadSymEditorSettings( GetAppSettings<SYMBOL_EDITOR_SETTINGS>( "sch_symbol" ) );
 
     m_galOptsPanel->TransferDataToWindow();
 
@@ -55,7 +55,7 @@ bool PANEL_SYM_DISPLAY_OPTIONS::TransferDataToWindow()
 
 bool PANEL_SYM_DISPLAY_OPTIONS::TransferDataFromWindow()
 {
-    if( SYMBOL_EDITOR_SETTINGS* cfg = GetAppSettings<SYMBOL_EDITOR_SETTINGS>( "symbol_editor" ) )
+    if( SYMBOL_EDITOR_SETTINGS* cfg = GetAppSettings<SYMBOL_EDITOR_SETTINGS>( "sch_symbol" ) )
     {
         cfg->m_ShowHiddenPins = m_checkShowHiddenPins->GetValue();
         cfg->m_ShowHiddenFields = m_checkShowHiddenFields->GetValue();

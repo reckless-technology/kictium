@@ -85,7 +85,7 @@ add_executable( qa_spice
 
 target_link_libraries( qa_spice
 PRIVATE
-    eeschema_kiface_objects
+    sch_kiface_objects
     common
     kimath
     qa_utils

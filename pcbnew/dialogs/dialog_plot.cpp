@@ -304,7 +304,7 @@ void DIALOG_PLOT::setColorThemeSelection( const wxString& aTheme )
 
     if( target.IsEmpty() )
     {
-        PCBNEW_SETTINGS* cfg = GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" );
+        PCBNEW_SETTINGS* cfg = GetAppSettings<PCBNEW_SETTINGS>( "pcb" );
         target = cfg ? cfg->m_ColorTheme : DEFAULT_THEME;
     }
 
@@ -326,7 +326,7 @@ void DIALOG_PLOT::setColorThemeSelection( const wxString& aTheme )
 
 COLOR_SETTINGS* DIALOG_PLOT::getEditorColorSettings() const
 {
-    PCBNEW_SETTINGS* cfg = GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" );
+    PCBNEW_SETTINGS* cfg = GetAppSettings<PCBNEW_SETTINGS>( "pcb" );
     return ::GetColorSettings( cfg ? cfg->m_ColorTheme : DEFAULT_THEME );
 }
 

@@ -309,8 +309,7 @@ bool HEADLESS_PCB_CONTEXT::RevertToSaved()
 
     m_board = std::move( reloaded );
     m_board->SetProject( m_project );
-    m_toolManager->SetEnvironment( m_board.get(), nullptr, nullptr, GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" ),
-                                   nullptr );
+    m_toolManager->SetEnvironment( m_board.get(), nullptr, nullptr, GetAppSettings<PCBNEW_SETTINGS>( "pcb" ), nullptr );
     m_contentModified = false;
 
     return true;

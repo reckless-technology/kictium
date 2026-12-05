@@ -31,7 +31,7 @@ endif()
 
 # Guard: a suite must leave an empty home directory empty (see check_no_user_writes.cmake). Listing the tests runs the
 # module's start-up, which loads the settings manager; qa_common also runs a real suite.
-foreach( guarded_suite qa_common qa_eeschema qa_pcbnew qa_gerbview qa_diff_merge qa_api qa_spice )
+foreach( guarded_suite qa_common qa_sch qa_pcb qa_gbr qa_diff_merge qa_api qa_spice )
     if( TARGET ${guarded_suite} )
         set( guard_arguments --list_content )
 

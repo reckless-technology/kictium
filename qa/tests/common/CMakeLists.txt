@@ -242,6 +242,7 @@ set( QA_COMMON_SRCS
     test_import_proj_properties.cpp
     test_project_file.cpp
     test_settings_manager.cpp
+    test_renamed_settings.cpp
     test_nested_settings.cpp
     test_net_settings.cpp
     test_component_class_settings.cpp

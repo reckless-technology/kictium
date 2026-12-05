@@ -62,14 +62,14 @@ void PANEL_SYM_EDITING_OPTIONS::loadSymEditorSettings( SYMBOL_EDITOR_SETTINGS* a
 
 bool PANEL_SYM_EDITING_OPTIONS::TransferDataToWindow()
 {
-    loadSymEditorSettings( GetAppSettings<SYMBOL_EDITOR_SETTINGS>( "symbol_editor" ) );
+    loadSymEditorSettings( GetAppSettings<SYMBOL_EDITOR_SETTINGS>( "sch_symbol" ) );
     return true;
 }
 
 
 bool PANEL_SYM_EDITING_OPTIONS::TransferDataFromWindow()
 {
-    if( SYMBOL_EDITOR_SETTINGS* cfg = GetAppSettings<SYMBOL_EDITOR_SETTINGS>( "symbol_editor" ) )
+    if( SYMBOL_EDITOR_SETTINGS* cfg = GetAppSettings<SYMBOL_EDITOR_SETTINGS>( "sch_symbol" ) )
     {
         cfg->m_Defaults.line_width = schIUScale.IUToMils( m_lineWidth.GetIntValue() );
         cfg->m_Defaults.text_size = schIUScale.IUToMils( m_textSize.GetIntValue() );

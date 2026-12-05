@@ -27,7 +27,7 @@ const int plEditorSchemaVersion = 0;
 
 
 PL_EDITOR_SETTINGS::PL_EDITOR_SETTINGS() :
-        APP_SETTINGS_BASE( "pl_editor", plEditorSchemaVersion )
+        APP_SETTINGS_BASE( "dws", plEditorSchemaVersion )
 {
     // Make Coverity happy:
     m_CornerOrigin = 0;

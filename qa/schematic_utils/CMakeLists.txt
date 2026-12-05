@@ -49,9 +49,9 @@ target_compile_definitions( qa_schematic_utils
 )
 
 target_include_directories( qa_schematic_utils PRIVATE
-    $<TARGET_PROPERTY:eeschema_kiface_objects,INTERFACE_INCLUDE_DIRECTORIES>
+    $<TARGET_PROPERTY:sch_kiface_objects,INTERFACE_INCLUDE_DIRECTORIES>
     )
 
 # Ensure that schematic_lexer.h, which needs to be included, is
 # created before building this
-add_dependencies( qa_schematic_utils eeschema_kiface_objects)
+add_dependencies( qa_schematic_utils sch_kiface_objects)

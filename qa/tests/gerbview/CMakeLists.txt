@@ -35,23 +35,23 @@ if( WIN32 )
     # Without UTF8 mode, some random IO tests may fail, we set the active code page on normal kicad to UTF8 as well
     if( MINGW )
         # QA_GERBVIEW_RESOURCES variable is set by the macro.
-        mingw_resource_compiler( qa_gerbview )
+        mingw_resource_compiler( qa_gbr )
     else()
-        set( QA_GERBVIEW_RESOURCES ${CMAKE_SOURCE_DIR}/resources/msw/qa_gerbview.rc )
+        set( QA_GERBVIEW_RESOURCES ${CMAKE_SOURCE_DIR}/resources/msw/qa_gbr.rc )
     endif()
 endif()
 
-add_executable( qa_gerbview
+add_executable( qa_gbr
     ${QA_GERBVIEW_SRCS}
     ${QA_GERBVIEW_RESOURCES}
 )
 
 # Gerbview tests, so pretend to be gerbview (for units, etc)
-target_compile_definitions( qa_gerbview
+target_compile_definitions( qa_gbr
     PRIVATE GERBVIEW
 )
 
-target_include_directories( qa_gerbview PRIVATE
+target_include_directories( qa_gbr PRIVATE
     ${CMAKE_SOURCE_DIR}/include
     ${CMAKE_SOURCE_DIR}/gerbview
     ${CMAKE_SOURCE_DIR}/qa/mocks/include
@@ -60,10 +60,10 @@ target_include_directories( qa_gerbview PRIVATE
 # Anytime we link to the kiface_objects, we have to add a dependency on the last object
 # to ensure that the generated lexer files are finished being used before the qa runs in a
 # multi-threaded build
-add_dependencies( qa_gerbview gerbview )
+add_dependencies( qa_gbr gbr )
 
-target_link_libraries( qa_gerbview
-    gerbview_kiface_objects
+target_link_libraries( qa_gbr
+    gbr_kiface_objects
     pcbcommon
     3d-viewer
     gal
@@ -77,6 +77,6 @@ target_link_libraries( qa_gerbview
     ${PCBNEW_EXTRA_LIBS}    # -lrt must follow Boost
 )
 
-kicad_add_boost_test( qa_gerbview qa_gerbview )
+kicad_add_boost_test( qa_gbr qa_gbr )
 
-setup_qa_env( qa_gerbview )
+setup_qa_env( qa_gbr )

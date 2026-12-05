@@ -57,18 +57,18 @@ BOOST_AUTO_TEST_CASE( ProgramNames )
 {
     BOOST_CHECK_EQUAL( withoutExecutableSuffix( KICAD_EXE ), "kictium" );
     BOOST_CHECK_EQUAL( withoutExecutableSuffix( KICAD_CLI_EXE ), "kictium-cli" );
-    BOOST_CHECK_EQUAL( withoutExecutableSuffix( EESCHEMA_EXE ), "kictium-eeschema" );
-    BOOST_CHECK_EQUAL( withoutExecutableSuffix( PCBNEW_EXE ), "kictium-pcbnew" );
-    BOOST_CHECK_EQUAL( withoutExecutableSuffix( GERBVIEW_EXE ), "kictium-gerbview" );
-    BOOST_CHECK_EQUAL( withoutExecutableSuffix( PL_EDITOR_EXE ), "kictium-pl_editor" );
-    BOOST_CHECK_EQUAL( withoutExecutableSuffix( PCB_CALCULATOR_EXE ), "kictium-pcb_calculator" );
-    BOOST_CHECK_EQUAL( withoutExecutableSuffix( CVPCB_EXE ), "kictium-cvpcb" );
+    BOOST_CHECK_EQUAL( withoutExecutableSuffix( EESCHEMA_EXE ), "kictium-sch" );
+    BOOST_CHECK_EQUAL( withoutExecutableSuffix( PCBNEW_EXE ), "kictium-pcb" );
+    BOOST_CHECK_EQUAL( withoutExecutableSuffix( GERBVIEW_EXE ), "kictium-gbr" );
+    BOOST_CHECK_EQUAL( withoutExecutableSuffix( PL_EDITOR_EXE ), "kictium-dws" );
+    BOOST_CHECK_EQUAL( withoutExecutableSuffix( PCB_CALCULATOR_EXE ), "kictium-calc" );
+    BOOST_CHECK_EQUAL( withoutExecutableSuffix( CVPCB_EXE ), "kictium-fp" );
 }
 
 
 BOOST_AUTO_TEST_CASE( KifaceModulesAreNamedForTheProduct )
 {
-    // A kiface's file name is KIFACE_PREFIX and the stock name of its program, and lives beside the programs
+    // A kiface's file name is KIFACE_PREFIX and the short name of its program, and lives beside the programs
     BOOST_CHECK_EQUAL( std::string( KIFACE_PREFIX ), "_kictium-" );
 }
 
@@ -93,18 +93,20 @@ BOOST_AUTO_TEST_CASE( StockNamesFromProgramNames )
     BOOST_CHECK_EQUAL( GetStockProgramName( PCBNEW_EXE ).ToStdString(), "pcbnew" );
     BOOST_CHECK_EQUAL( GetStockProgramName( PCB_CALCULATOR_EXE ).ToStdString(), "pcb_calculator" );
     BOOST_CHECK_EQUAL( GetStockProgramName( PL_EDITOR_EXE ).ToStdString(), "pl_editor" );
+    BOOST_CHECK_EQUAL( GetStockProgramName( GERBVIEW_EXE ).ToStdString(), "gerbview" );
+    BOOST_CHECK_EQUAL( GetStockProgramName( CVPCB_EXE ).ToStdString(), "cvpcb" );
 
     // The case does not matter, and a name that is not a program of this build comes back as it is
     BOOST_CHECK_EQUAL( GetStockProgramName( wxS( "Something-Else" ) ).ToStdString(), "something-else" );
     BOOST_CHECK_EQUAL( GetStockProgramName( wxS( "pythonw" ) ).ToStdString(), "pythonw" );
 
-    BOOST_CHECK_EQUAL( GetStockProgramName( wxS( "KICTIUM-Pcbnew" ) ).ToStdString(), "pcbnew" );
+    BOOST_CHECK_EQUAL( GetStockProgramName( wxS( "KICTIUM-Pcb" ) ).ToStdString(), "pcbnew" );
     BOOST_CHECK_EQUAL( GetStockProgramName( wxS( "kictium" ) ).ToStdString(), "kicad" );
 
     // The Windows names end in .exe, which is not part of the stock name either
     BOOST_CHECK_EQUAL( GetStockProgramName( wxS( "kictium.exe" ) ).ToStdString(), "kicad" );
     BOOST_CHECK_EQUAL( GetStockProgramName( wxS( "kictium-cli.exe" ) ).ToStdString(), "kicad-cli" );
-    BOOST_CHECK_EQUAL( GetStockProgramName( wxS( "Kictium-Pcbnew.EXE" ) ).ToStdString(), "pcbnew" );
+    BOOST_CHECK_EQUAL( GetStockProgramName( wxS( "Kictium-Pcb.EXE" ) ).ToStdString(), "pcbnew" );
     BOOST_CHECK_EQUAL( GetStockProgramName( wxS( "pythonw.exe" ) ).ToStdString(), "pythonw" );
 }
 
@@ -145,9 +147,9 @@ BOOST_AUTO_TEST_CASE( DesktopIdsFollowTheProgramNames )
     BOOST_CHECK( PGM_BASE::DesktopAppIdForProgram( KICAD_CLI_EXE ).IsEmpty() );
 
     BOOST_CHECK_EQUAL( PGM_BASE::DesktopAppIdForProgram( KICAD_EXE ), wxS( "com.recklesstechnology.kictium" ) );
-    BOOST_CHECK_EQUAL( PGM_BASE::DesktopAppIdForProgram( PCBNEW_EXE ), wxS( "com.recklesstechnology.kictium.pcbnew" ) );
+    BOOST_CHECK_EQUAL( PGM_BASE::DesktopAppIdForProgram( PCBNEW_EXE ), wxS( "com.recklesstechnology.kictium.pcb" ) );
     BOOST_CHECK_EQUAL( PGM_BASE::DesktopAppIdForProgram( PCB_CALCULATOR_EXE ),
-                       wxS( "com.recklesstechnology.kictium.pcbcalculator" ) );
+                       wxS( "com.recklesstechnology.kictium.calc" ) );
 #endif
 }
 

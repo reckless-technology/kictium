@@ -1546,7 +1546,7 @@ void FOOTPRINT_EDITOR_CONTROL::setTransitions()
 int FOOTPRINT_EDITOR_CONTROL::ChangeLineMode( const TOOL_EVENT& aEvent )
 {
     LEADER_MODE mode = aEvent.Parameter<LEADER_MODE>();
-    GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "fpedit" )->m_AngleSnapMode = mode;
+    GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "pcb_footprint" )->m_AngleSnapMode = mode;
     m_toolMgr->PostAction( ACTIONS::refreshPreview );
     m_toolMgr->RunAction( PCB_ACTIONS::angleSnapModeChanged );
     return 0;
@@ -1559,7 +1559,7 @@ int FOOTPRINT_EDITOR_CONTROL::OnAngleSnapModeChanged( const TOOL_EVENT& aEvent [
     if( !f )
         return 0;
 
-    LEADER_MODE mode = GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "fpedit" )->m_AngleSnapMode;
+    LEADER_MODE mode = GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "pcb_footprint" )->m_AngleSnapMode;
 
     switch( mode )
     {

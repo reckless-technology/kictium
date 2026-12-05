@@ -171,10 +171,10 @@ endif()
 if( UNIX )
     # for build directory: create kiface symlinks so kicad (exe) can be run in-situ
     add_custom_target( kiface_sym_links
-        COMMAND ${CMAKE_COMMAND} -E create_symlink "$<TARGET_FILE:eeschema_kiface>" "${CMAKE_BINARY_DIR}/kicad/$<TARGET_FILE_NAME:eeschema_kiface>"
-        COMMAND ${CMAKE_COMMAND} -E create_symlink "$<TARGET_FILE:pcbnew_kiface>" "${CMAKE_BINARY_DIR}/kicad/$<TARGET_FILE_NAME:pcbnew_kiface>"
-        COMMAND ${CMAKE_COMMAND} -E create_symlink "$<TARGET_FILE:cvpcb_kiface>" "${CMAKE_BINARY_DIR}/kicad/$<TARGET_FILE_NAME:cvpcb_kiface>"
-        COMMAND ${CMAKE_COMMAND} -E create_symlink "$<TARGET_FILE:gerbview_kiface>" "${CMAKE_BINARY_DIR}/kicad/$<TARGET_FILE_NAME:gerbview_kiface>"
+        COMMAND ${CMAKE_COMMAND} -E create_symlink "$<TARGET_FILE:sch_kiface>" "${CMAKE_BINARY_DIR}/kicad/$<TARGET_FILE_NAME:sch_kiface>"
+        COMMAND ${CMAKE_COMMAND} -E create_symlink "$<TARGET_FILE:pcb_kiface>" "${CMAKE_BINARY_DIR}/kicad/$<TARGET_FILE_NAME:pcb_kiface>"
+        COMMAND ${CMAKE_COMMAND} -E create_symlink "$<TARGET_FILE:fp_kiface>" "${CMAKE_BINARY_DIR}/kicad/$<TARGET_FILE_NAME:fp_kiface>"
+        COMMAND ${CMAKE_COMMAND} -E create_symlink "$<TARGET_FILE:gbr_kiface>" "${CMAKE_BINARY_DIR}/kicad/$<TARGET_FILE_NAME:gbr_kiface>"
         COMMENT "Making <build-dir>/kicad/<kiface.symlinks>"
         )
 endif()

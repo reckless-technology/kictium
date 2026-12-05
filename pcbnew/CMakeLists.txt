@@ -804,36 +804,36 @@ add_subdirectory( pcb_io/target3001 )
 
 set( PCBNEW_IO_LIBRARIES pcad2kicadpcb allegro2pcbnew altium2pcbnew cadstar2pcbnew easyeda easyedapro fabmaster ipc2581 odbpp pads2pcbnew sprint_layout2pcbnew diptrace2pcbnew easypc2pcbnew autotrax2pcbnew target30012pcbnew CACHE INTERNAL "")
 
-#a very small program launcher for pcbnew_kiface
-add_executable( pcbnew WIN32 MACOSX_BUNDLE
+#a very small program launcher for pcb_kiface
+add_executable( pcb WIN32 MACOSX_BUNDLE
     ${CMAKE_SOURCE_DIR}/common/single_top.cpp
     ${PCBNEW_RESOURCES}
     )
 
-# The program is installed under the product's name (here pcbnew or kictium-pcbnew)
-set_target_properties( pcbnew PROPERTIES OUTPUT_NAME ${KICAD_PROGRAM_PCBNEW} )
+# The program is installed under the product's name (here kictium-pcb)
+set_target_properties( pcb PROPERTIES OUTPUT_NAME ${KICAD_PROGRAM_PCBNEW} )
 
 set_source_files_properties( ${CMAKE_SOURCE_DIR}/common/single_top.cpp PROPERTIES
     COMPILE_DEFINITIONS "TOP_FRAME=FRAME_PCB_EDITOR;PGM_DATA_FILE_EXT=\"kicad_pcb\";BUILD_KIWAY_DLL"
     )
 
-target_link_libraries( pcbnew
+target_link_libraries( pcb
     kicommon
     ${wxWidgets_LIBRARIES}
     )
 
-target_link_options( pcbnew PRIVATE
+target_link_options( pcb PRIVATE
     $<$<BOOL:${KICAD_MAKE_LINK_MAPS}>:-Wl,--cref,-Map=pcbnew.map>
     )
 
 #the main pcbnew program, in DSO form.
-add_library( pcbnew_kiface_objects OBJECT
+add_library( pcb_kiface_objects OBJECT
     ${PCBNEW_SRCS}
     ${PCBNEW_COMMON_SRCS}
     )
 
 if( KICAD_USE_PCH )
-    target_precompile_headers( pcbnew_kiface_objects
+    target_precompile_headers( pcb_kiface_objects
         PRIVATE
             <vector>
             <map>
@@ -849,14 +849,14 @@ endif()
 
 #auto - generate specctra_lexer.h and specctra_keywords.cpp
 make_lexer(
-    pcbnew_kiface_objects
+    pcb_kiface_objects
     specctra_import_export/specctra.keywords
     specctra_import_export/specctra_lexer.h
     specctra_import_export/specctra_keywords.cpp
     DSN
     )
 
-target_link_libraries( pcbnew_kiface_objects
+target_link_libraries( pcb_kiface_objects
     PRIVATE
         common
         core
@@ -870,32 +870,32 @@ target_link_libraries( pcbnew_kiface_objects
         ${OCC_LIBRARIES}
     )
 
-add_library( pcbnew_kiface MODULE
+add_library( pcb_kiface MODULE
     pcbnew.cpp
     )
 
-set_target_properties( pcbnew_kiface PROPERTIES
+set_target_properties( pcb_kiface PROPERTIES
 #Decorate OUTPUT_NAME with PREFIX and SUFFIX, creating something like
 #_pcbnew.so, _pcbnew.dll, or _pcbnew.kiface
-    OUTPUT_NAME     pcbnew
+    OUTPUT_NAME     ${KICAD_SHORT_PCBNEW}
     PREFIX          ${KIFACE_PREFIX}
     SUFFIX          ${KIFACE_SUFFIX}
     )
 
 if ( KICAD_BUILD_TESTS )
     if ( UNIX )
-	add_custom_command(TARGET pcbnew_kiface POST_BUILD
-	 COMMAND ln -sf $<TARGET_FILE_NAME:pcbnew_kiface> lib_pcbnew_kiface.so )
+	add_custom_command(TARGET pcb_kiface POST_BUILD
+	 COMMAND ln -sf $<TARGET_FILE_NAME:pcb_kiface> lib_pcbnew_kiface.so )
     else()
-	add_custom_command(TARGET pcbnew_kiface POST_BUILD
-	 COMMAND copy $<TARGET_FILE_NAME:pcbnew_kiface> lib_pcbnew_kiface.dll )
+	add_custom_command(TARGET pcb_kiface POST_BUILD
+	 COMMAND copy $<TARGET_FILE_NAME:pcb_kiface> lib_pcbnew_kiface.dll )
     endif()
 
 
 endif ()
 
 set( PCBNEW_KIFACE_LIBRARIES
-    pcbnew_kiface_objects
+    pcb_kiface_objects
     3d-viewer
     connectivity
     pcbcommon
@@ -912,7 +912,7 @@ set( PCBNEW_KIFACE_LIBRARIES
     ${PCBNEW_EXTRA_LIBS}    # -lrt must follow Boost
     )
 
-target_link_libraries( pcbnew_kiface
+target_link_libraries( pcb_kiface
     PRIVATE
         ${PCBNEW_KIFACE_LIBRARIES}
     )
@@ -922,47 +922,47 @@ set_source_files_properties( pcbnew.cpp PROPERTIES
     COMPILE_DEFINITIONS     "BUILD_KIWAY_DLL;COMPILING_DLL"
     )
 
-target_link_options( pcbnew_kiface PRIVATE
-    $<$<BOOL:${KICAD_MAKE_LINK_MAPS}>:-Wl,--cref,-Map=_pcbnew.kiface.map>
+target_link_options( pcb_kiface PRIVATE
+    $<$<BOOL:${KICAD_MAKE_LINK_MAPS}>:-Wl,--cref,-Map=_${KICAD_SHORT_PCBNEW}.kiface.map>
     )
 
-#if building pcbnew, then also build pcbnew_kiface if out of date.
-add_dependencies( pcbnew pcbnew_kiface )
+#if building pcbnew, then also build pcb_kiface if out of date.
+add_dependencies( pcb pcb_kiface )
 
 if( WIN32 )
 #Copy dynamic lib dependency to build dir to allow running directly
-    add_custom_command( TARGET pcbnew POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:kicad_3dsg>" "$<TARGET_FILE_DIR:pcbnew>"
+    add_custom_command( TARGET pcb POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:kicad_3dsg>" "$<TARGET_FILE_DIR:pcb>"
         )
-    add_custom_command( TARGET pcbnew POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:kicad_3d_import>" "$<TARGET_FILE_DIR:pcbnew>"
+    add_custom_command( TARGET pcb POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:kicad_3d_import>" "$<TARGET_FILE_DIR:pcb>"
         )
-    add_custom_command( TARGET pcbnew POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:kiapi>" "$<TARGET_FILE_DIR:pcbnew>"
+    add_custom_command( TARGET pcb POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:kiapi>" "$<TARGET_FILE_DIR:pcb>"
         )
 endif()
 
 #these 2 binaries are a matched set, keep them together:
 if( APPLE )
-    set_target_properties( pcbnew PROPERTIES
+    set_target_properties( pcb PROPERTIES
         MACOSX_BUNDLE_INFO_PLIST ${PROJECT_BINARY_DIR}/pcbnew/Info.plist
         )
 
 #puts binaries into the*.app bundle while linking
-    set_target_properties( pcbnew_kiface PROPERTIES
+    set_target_properties( pcb_kiface PROPERTIES
         LIBRARY_OUTPUT_DIRECTORY ${OSX_BUNDLE_BUILD_KIFACE_DIR}
         )
 
-    set_target_properties( pcbnew PROPERTIES INSTALL_RPATH
+    set_target_properties( pcb PROPERTIES INSTALL_RPATH
             "@executable_path/../Frameworks" )
 
-    set_target_properties( pcbnew_kiface PROPERTIES INSTALL_RPATH
+    set_target_properties( pcb_kiface PROPERTIES INSTALL_RPATH
             "@executable_path/../Frameworks" )
-    set_target_properties( pcbnew_kiface PROPERTIES BUILD_WITH_INSTALL_RPATH 1 )
+    set_target_properties( pcb_kiface PROPERTIES BUILD_WITH_INSTALL_RPATH 1 )
 
 #put individual bundle outside of main bundle as a first step
 #will be pulled into the main bundle when creating main bundle
-    install( TARGETS pcbnew
+    install( TARGETS pcb
         DESTINATION ${KICAD_BIN}
         COMPONENT binary
         )
@@ -974,6 +974,7 @@ if( APPLE )
         set( OSX_BUNDLE_INSTALL_LIB_DIR \"${OSX_BUNDLE_INSTALL_LIB_DIR}\" )
         set( KICAD_PROGRAM_PCBNEW \"${KICAD_PROGRAM_PCBNEW}\" )
         set( KICAD_KIFACE_PREFIX \"${KICAD_KIFACE_PREFIX}\" )
+        set( KICAD_SHORT_PCBNEW \"${KICAD_SHORT_PCBNEW}\" )
         set( OSX_BUNDLE_BUILD_KIFACE_DIR \"${OSX_BUNDLE_BUILD_KIFACE_DIR}\" )
     " )
 
@@ -982,20 +983,20 @@ if( APPLE )
 
 #Install any dependencies
         install_runtime_deps( "${KICAD_BIN}/${KICAD_PROGRAM_PCBNEW}.app/Contents/MacOS/${KICAD_PROGRAM_PCBNEW}"
-            "${OSX_BUNDLE_BUILD_KIFACE_DIR}/${KICAD_KIFACE_PREFIX}pcbnew.kiface"
+            "${OSX_BUNDLE_BUILD_KIFACE_DIR}/${KICAD_KIFACE_PREFIX}${KICAD_SHORT_PCBNEW}.kiface"
             ""
             )
     ]] )
 else()
     if( MSVC )
-        target_sources( pcbnew_kiface PRIVATE ${CMAKE_SOURCE_DIR}/resources/msw/pcbnew-dll.rc )
+        target_sources( pcb_kiface PRIVATE ${CMAKE_SOURCE_DIR}/resources/msw/pcbnew-dll.rc )
     endif()
 
-    install( TARGETS pcbnew
+    install( TARGETS pcb
         DESTINATION ${KICAD_BIN}
         COMPONENT binary
         )
-    install( TARGETS pcbnew_kiface
+    install( TARGETS pcb_kiface
         DESTINATION ${KICAD_KIFACE}
         COMPONENT binary
         )
@@ -1003,6 +1004,6 @@ endif()
 
 if( KICAD_WIN32_INSTALL_PDBS )
 #Get the PDBs to copy over for MSVC
-    install(FILES $<TARGET_PDB_FILE:pcbnew> DESTINATION ${KICAD_BIN})
-    install(FILES $<TARGET_PDB_FILE:pcbnew_kiface> DESTINATION ${KICAD_KIFACE})
+    install(FILES $<TARGET_PDB_FILE:pcb> DESTINATION ${KICAD_BIN})
+    install(FILES $<TARGET_PDB_FILE:pcb_kiface> DESTINATION ${KICAD_KIFACE})
 endif()

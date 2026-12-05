@@ -1,8 +1,8 @@
 #include "resource.h"
 
-IDI_APP_PCBCALC_ICON ICON "../resources/kictium/windows/kictium-pcbcalculator.ico"
+IDI_APP_PCBCALC_ICON ICON "../resources/kictium/windows/kictium-calc.ico"
 
 #define RC_VER_FILE_DESCRIPTION KICAD_RC_TITLE " PCB Calculator " KICAD_WIN32_RC_PRODVER_STR
-#define RC_VER_INTERNALNAME KICAD_RC_PROGRAM_PREFIX "pcb_calculator"
-#define RC_VER_ORIGINALFILENAME KICAD_RC_PROGRAM_PREFIX "pcb_calculator.exe"
+#define RC_VER_INTERNALNAME KICAD_RC_PROGRAM_PREFIX "calc"
+#define RC_VER_ORIGINALFILENAME KICAD_RC_PROGRAM_PREFIX "calc.exe"
 #include "kiwin32.rc"

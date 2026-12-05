@@ -587,7 +587,8 @@ void DIALOG_EXPORT_STEP::onExportButton( wxCommandEvent& aEvent [[maybe_unused]]
         wxFileName appK2S( wxStandardPaths::Get().GetExecutablePath() );
     #ifdef __WXMAC__
         // On macOS, we have standalone applications inside the main bundle, so we handle that here:
-        if( appK2S.GetPath().Find( "/Contents/Applications/" KICAD_PROGRAM_PREFIX "pcbnew.app/Contents/MacOS" )
+        if( appK2S.GetPath().Find( "/Contents/Applications/" KICAD_PROGRAM_PREFIX KICAD_SHORT_PCBNEW
+                                   ".app/Contents/MacOS" )
             != wxNOT_FOUND )
         {
             appK2S.AppendDir( wxT( ".." ) );

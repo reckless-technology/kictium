@@ -2,8 +2,9 @@
 """
 Test the names of the programs and the kiface modules a build tree holds.
 
-Every program is named kictium-* (the project manager is kictium, the command-line program kictium-cli) and its
-kiface modules _kictium-*.kiface (.dll on Windows), and none of the tree has the stock KiCad names
+Every program is named kictium-<short name> (kictium-sch, kictium-pcb, kictium-gbr, kictium-dws, kictium-calc; the
+project manager is kictium, the command-line program kictium-cli) and its kiface modules _kictium-<short name>.kiface
+(.dll on Windows), and none of the tree has the stock KiCad names or the longer names Kictium used before
 (docs/reckless/kictium-release.md, decision 2).  The tree is the one the build wrote, so this runs after a build and
 tests what was built, not what CMake was told.
 
@@ -14,6 +15,16 @@ import argparse
 import os
 import platform
 import sys
+
+# the short name of each program, which is what its Kictium name and its kiface module's name end with
+SHORT_NAMES = {
+    'eeschema': 'sch',
+    'pcbnew': 'pcb',
+    'gerbview': 'gbr',
+    'pl_editor': 'dws',
+    'pcb_calculator': 'calc',
+    'cvpcb': 'fp',
+}
 
 # the directory of the build tree each program is in, and its stock name
 PROGRAMS = {
@@ -41,7 +52,11 @@ EXECUTABLE_SUFFIX = '.exe' if sys.platform == 'win32' else ''
 
 
 def program_name( stock_name ):
-    name = { 'kicad': 'kictium', 'kicad-cli': 'kictium-cli' }.get( stock_name, 'kictium-' + stock_name )
+    if stock_name in ( 'kicad', 'kicad-cli' ):
+        name = { 'kicad': 'kictium', 'kicad-cli': 'kictium-cli' }[stock_name]
+    else:
+        name = 'kictium-' + SHORT_NAMES[stock_name]
+
     return name + EXECUTABLE_SUFFIX
 
 
@@ -50,7 +65,10 @@ def program_name( stock_name ):
 KIFACE_SUFFIX = '.dll' if sys.platform == 'win32' else '.kiface'
 
 
-def kiface_name( stock_name, is_kictium = True ):
+def kiface_name( stock_name, is_kictium = True, is_short = True ):
+    if is_kictium and is_short:
+        stock_name = SHORT_NAMES[stock_name]
+
     return ( '_kictium-' if is_kictium else '_' ) + stock_name + KIFACE_SUFFIX
 
 
@@ -95,6 +113,13 @@ def main():
 
     for directory, stock_names in PROGRAMS.items():
         for stock_name in stock_names:
+            # the name Kictium used before the short names must not be here either
+            if stock_name in SHORT_NAMES:
+                longer = program_path( directory, 'kictium-' + stock_name + EXECUTABLE_SUFFIX )
+
+                if is_file( longer ):
+                    failures.append( '%s is here, and every program has a short name' % longer )
+
             wanted = program_path( directory, program_name( stock_name ) )
 
             if not is_file( wanted ):
@@ -111,6 +136,11 @@ def main():
 
         if not is_file( wanted ):
             failures.append( '%s was not built' % wanted )
+
+        longer = kiface_path( directory, kiface_name( stock_name, True, False ) )
+
+        if is_file( longer ):
+            failures.append( '%s is here, and every kiface module has a short name' % longer )
 
         stock = kiface_path( directory, kiface_name( stock_name, False ) )
 

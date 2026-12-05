@@ -46,7 +46,7 @@ SYMBOL_PREVIEW_WIDGET::SYMBOL_PREVIEW_WIDGET( wxWindow* aParent, KIWAY* aKiway, 
         m_previewItem( nullptr )
 {
     COMMON_SETTINGS*   common_settings = Pgm().GetCommonSettings();
-    EESCHEMA_SETTINGS* app_settings = GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" );
+    EESCHEMA_SETTINGS* app_settings = GetAppSettings<EESCHEMA_SETTINGS>( "sch" );
 
     m_galDisplayOptions.ReadConfig( *common_settings, app_settings->m_Window, this );
     m_galDisplayOptions.m_forceDisplayCursor = false;
@@ -229,7 +229,7 @@ void SYMBOL_PREVIEW_WIDGET::DisplaySymbol( const LIB_ID& aSymbolID, int aUnit, i
         m_previewItem->SetPreviewUnit( m_renderSettings->m_ShowUnit );
         m_previewItem->SetPreviewBodyStyle( m_renderSettings->m_ShowBodyStyle );
 
-        if( EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" ) )
+        if( EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "sch" ) )
         {
             if( cfg->m_AutoplaceFields.enable )
                 m_previewItem->AutoplaceFields( nullptr, AUTOPLACE_AUTO );
@@ -284,7 +284,7 @@ void SYMBOL_PREVIEW_WIDGET::DisplayPart( const LIB_SYMBOL* aSymbol, int aUnit, i
         m_previewItem->SetPreviewUnit( m_renderSettings->m_ShowUnit );
         m_previewItem->SetPreviewBodyStyle( m_renderSettings->m_ShowBodyStyle );
 
-        if( EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" ) )
+        if( EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "sch" ) )
         {
             if( cfg->m_AutoplaceFields.enable )
                 m_previewItem->AutoplaceFields( nullptr, AUTOPLACE_AUTO );

@@ -197,7 +197,7 @@ PANEL_FOOTPRINT_CHOOSER::~PANEL_FOOTPRINT_CHOOSER()
     delete m_dbl_click_timer;
     delete m_open_libs_timer;
 
-    if( PCBNEW_SETTINGS* cfg = GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" ) )
+    if( PCBNEW_SETTINGS* cfg = GetAppSettings<PCBNEW_SETTINGS>( "pcb" ) )
     {
         // Save any changes to column widths, etc.
         m_adapter->SaveSettings();
@@ -252,7 +252,7 @@ void PANEL_FOOTPRINT_CHOOSER::onMenuClose( wxMenuEvent& aEvent )
 
 void PANEL_FOOTPRINT_CHOOSER::FinishSetup()
 {
-    if( PCBNEW_SETTINGS* settings = GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" ) )
+    if( PCBNEW_SETTINGS* settings = GetAppSettings<PCBNEW_SETTINGS>( "pcb" ) )
     {
         auto horizPixelsFromDU =
                 [&]( int x ) -> int

@@ -29,7 +29,7 @@
 #include "menu_tree_checks.h"
 
 // MENU_DEF, its walkers and the builders that turn a tree into menus (Altium-style note, 5.4), on small
-// synthetic trees. The editors' real trees are checked in qa_eeschema and qa_pcbnew, where their actions are linked.
+// synthetic trees. The editors' real trees are checked in qa_sch and qa_pcb, where their actions are linked.
 
 namespace
 {

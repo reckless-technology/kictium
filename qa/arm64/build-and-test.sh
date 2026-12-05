@@ -7,7 +7,7 @@ IMAGE_NAME="kicad-arm64-qa"
 CONTAINER_BUILD_DIR="/src/build/arm64"
 
 # QA test names matching CI configuration (skip python/cli which need wxPython)
-QA_TESTS=(kimath sexpr common eeschema pcbnew pns_regressions gerbview kicad2step spice api)
+QA_TESTS=(kimath sexpr common sch pcb pns_regressions gbr kicad2step spice api)
 
 usage() {
     echo "Usage: $0 [build-image|build|test|shell|all]"

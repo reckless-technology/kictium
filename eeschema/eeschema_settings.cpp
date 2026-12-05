@@ -212,7 +212,7 @@ wxString EESCHEMA_SETTINGS::InstalledDefaultFont()
 
 
 EESCHEMA_SETTINGS::EESCHEMA_SETTINGS() :
-        APP_SETTINGS_BASE( "eeschema", eeschemaSchemaVersion ),
+        APP_SETTINGS_BASE( "sch", eeschemaSchemaVersion ),
         m_Appearance(),
         m_Drawing(),
         m_Input(),
@@ -1047,7 +1047,7 @@ bool EESCHEMA_SETTINGS::MigrateFromLegacy( wxConfigBase* aCfg )
     // LibEdit settings were stored with eeschema.  If eeschema is the first app to run,
     // we need to migrate the LibEdit settings here
 
-    if( SYMBOL_EDITOR_SETTINGS* sym_edit_cfg = GetAppSettings<SYMBOL_EDITOR_SETTINGS>( "symbol_editor" ) )
+    if( SYMBOL_EDITOR_SETTINGS* sym_edit_cfg = GetAppSettings<SYMBOL_EDITOR_SETTINGS>( "sch_symbol" ) )
     {
         sym_edit_cfg->MigrateFromLegacy( aCfg );
         sym_edit_cfg->Load();

@@ -1,11 +1,11 @@
 #include "resource.h"
 
-IDI_APP_EESCHEMA_ICON ICON "../resources/kictium/windows/kictium-eeschema.ico"
+IDI_APP_EESCHEMA_ICON ICON "../resources/kictium/windows/kictium-sch.ico"
 IDI_FILE_SCHEMATIC_ICON ICON "../resources/kictium/files/windows/kictium-file-schematic.ico"
 IDI_FILE_SYMBOL_ICON ICON "../resources/kictium/files/windows/kictium-file-symbol.ico"
 
 #define RC_VER_FILE_DESCRIPTION KICAD_RC_TITLE " Schematic Editor " KICAD_WIN32_RC_PRODVER_STR
-#define RC_VER_INTERNALNAME KICAD_RC_PROGRAM_PREFIX "eeschema"
-#define RC_VER_ORIGINALFILENAME KICAD_RC_PROGRAM_PREFIX "eeschema.exe"
+#define RC_VER_INTERNALNAME KICAD_RC_PROGRAM_PREFIX "sch"
+#define RC_VER_ORIGINALFILENAME KICAD_RC_PROGRAM_PREFIX "sch.exe"
 
 #include "kiwin32.rc"

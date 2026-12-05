@@ -194,7 +194,7 @@ SYMBOL_EDIT_FRAME::SYMBOL_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
 
     SetIcons( icon_bundle );
 
-    m_settings = GetAppSettings<SYMBOL_EDITOR_SETTINGS>( "symbol_editor" );
+    m_settings = GetAppSettings<SYMBOL_EDITOR_SETTINGS>( "sch_symbol" );
     LoadSettings( m_settings );
 
     m_libMgr = new LIB_SYMBOL_LIBRARY_MANAGER( *this );
@@ -438,7 +438,7 @@ SYMBOL_EDIT_FRAME::~SYMBOL_EDIT_FRAME()
 
     m_tabContexts.clear();
 
-    if( SYMBOL_EDITOR_SETTINGS* cfg = GetAppSettings<SYMBOL_EDITOR_SETTINGS>( "symbol_editor" ) )
+    if( SYMBOL_EDITOR_SETTINGS* cfg = GetAppSettings<SYMBOL_EDITOR_SETTINGS>( "sch_symbol" ) )
         Pgm().GetSettingsManager().Save( cfg );
 
     delete m_libMgr;
@@ -527,7 +527,7 @@ COLOR_SETTINGS* SYMBOL_EDIT_FRAME::GetColorSettings( bool aForceRefresh [[maybe_
     APP_SETTINGS_BASE* cfg = GetSettings();
 
     if( cfg && static_cast<SYMBOL_EDITOR_SETTINGS*>( cfg )->m_UseEeschemaColorSettings )
-        cfg = GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" );
+        cfg = GetAppSettings<EESCHEMA_SETTINGS>( "sch" );
 
     return ::GetColorSettings( cfg ? cfg->m_ColorTheme : DEFAULT_THEME );
 }
@@ -1812,7 +1812,7 @@ void SYMBOL_EDIT_FRAME::CommonSettingsChanged( int aFlags )
 {
     SCH_BASE_FRAME::CommonSettingsChanged( aFlags );
 
-    if( SYMBOL_EDITOR_SETTINGS* cfg = GetAppSettings<SYMBOL_EDITOR_SETTINGS>( "symbol_editor" ) )
+    if( SYMBOL_EDITOR_SETTINGS* cfg = GetAppSettings<SYMBOL_EDITOR_SETTINGS>( "sch_symbol" ) )
     {
         GetRenderSettings()->m_ShowPinsElectricalType = cfg->m_ShowPinElectricalType;
         GetRenderSettings()->m_ShowHiddenPins = cfg->m_ShowHiddenPins;

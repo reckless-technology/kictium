@@ -60,21 +60,21 @@ BOOST_AUTO_TEST_CASE( GuiProgramsGetDistinctIds )
     const wxString prefix( wxT( KICAD_DESKTOP_APP_PREFIX ) );
 
     BOOST_CHECK_EQUAL( kicad, wxString( wxT( KICAD_DESKTOP_APP_NAME ) ) );
-    BOOST_CHECK_EQUAL( eeschema, prefix + wxT( ".eeschema" ) );
-    BOOST_CHECK_EQUAL( pcbnew, prefix + wxT( ".pcbnew" ) );
+    BOOST_CHECK_EQUAL( eeschema, prefix + wxT( ".sch" ) );
+    BOOST_CHECK_EQUAL( pcbnew, prefix + wxT( ".pcb" ) );
 #endif
 }
 
 BOOST_AUTO_TEST_CASE( PcbCalculatorUsesFreedesktopName )
 {
-    // pcb_calculator installs as pcbcalculator; the id must follow the launcher, not argv[0].
+    // The calculator's launcher is named for its short name (calc); the id must follow the launcher, not argv[0].
     const wxString id = PGM_BASE::DesktopAppIdForProgram( wxT( "pcb_calculator" ) );
 
-    BOOST_CHECK( id.EndsWith( wxT( ".pcbcalculator" ) ) );
+    BOOST_CHECK( id.EndsWith( wxT( ".calc" ) ) );
     BOOST_CHECK( !id.EndsWith( wxT( ".pcb_calculator" ) ) );
 
 #if defined( KICAD_DESKTOP_APP_NAME )
-    BOOST_CHECK_EQUAL( id, wxString( wxT( KICAD_DESKTOP_APP_PREFIX ) ) + wxT( ".pcbcalculator" ) );
+    BOOST_CHECK_EQUAL( id, wxString( wxT( KICAD_DESKTOP_APP_PREFIX ) ) + wxT( ".calc" ) );
 #endif
 }
 

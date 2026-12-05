@@ -203,13 +203,11 @@ APP_SETTINGS_BASE* SCH_BASE_FRAME::GetViewerSettingsBase() const
     switch( GetFrameType() )
     {
     case FRAME_SCH:
-    default:
-        return GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" );
+    default: return GetAppSettings<EESCHEMA_SETTINGS>( "sch" );
 
     case FRAME_SCH_SYMBOL_EDITOR:
     case FRAME_SCH_VIEWER:
-    case FRAME_SYMBOL_CHOOSER:
-        return GetAppSettings<SYMBOL_EDITOR_SETTINGS>( "symbol_editor" );
+    case FRAME_SYMBOL_CHOOSER: return GetAppSettings<SYMBOL_EDITOR_SETTINGS>( "sch_symbol" );
     }
 }
 
@@ -621,12 +619,12 @@ COLOR_SETTINGS* SCH_BASE_FRAME::GetColorSettings( bool aForceRefresh ) const
 {
     if( !m_colorSettings || aForceRefresh )
     {
-        EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" );
+        EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "sch" );
         wxString           colorTheme = cfg ? cfg->m_ColorTheme : wxString( "" );
 
         if( IsType( FRAME_SCH_SYMBOL_EDITOR ) )
         {
-            if( SYMBOL_EDITOR_SETTINGS* sym_edit_cfg = GetAppSettings<SYMBOL_EDITOR_SETTINGS>( "symbol_editor" ) )
+            if( SYMBOL_EDITOR_SETTINGS* sym_edit_cfg = GetAppSettings<SYMBOL_EDITOR_SETTINGS>( "sch_symbol" ) )
             {
                 if( !sym_edit_cfg->m_UseEeschemaColorSettings )
                     colorTheme = sym_edit_cfg->m_ColorTheme;

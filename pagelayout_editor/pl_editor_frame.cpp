@@ -638,7 +638,7 @@ void PL_EDITOR_FRAME::CommonSettingsChanged( int aFlags )
 {
     EDA_DRAW_FRAME::CommonSettingsChanged( aFlags );
 
-    PL_EDITOR_SETTINGS* cfg = GetAppSettings<PL_EDITOR_SETTINGS>( "pl_editor" );
+    PL_EDITOR_SETTINGS* cfg = GetAppSettings<PL_EDITOR_SETTINGS>( "dws" );
     COLOR_SETTINGS*     colors = ::GetColorSettings( cfg ? cfg->m_ColorTheme : DEFAULT_THEME );
 
     // Update gal display options like cursor shape, grid options:

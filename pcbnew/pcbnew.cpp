@@ -388,11 +388,11 @@ static struct IFACE : public KIFACE_BASE, public UNITS_PROVIDER
             return nullptr;
 
         case PANEL_FP_DISPLAY_OPTIONS:
-            return new PANEL_DISPLAY_OPTIONS( aParent, GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "fpedit" ) );
+            return new PANEL_DISPLAY_OPTIONS( aParent, GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "pcb_footprint" ) );
 
         case PANEL_FP_GRIDS:
         {
-            FOOTPRINT_EDITOR_SETTINGS* cfg = GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "fpedit" );
+            FOOTPRINT_EDITOR_SETTINGS* cfg = GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "pcb_footprint" );
             EDA_BASE_FRAME*            frame = aKiway->Player( FRAME_FOOTPRINT_EDITOR, false );
 
             if( !frame )
@@ -408,13 +408,13 @@ static struct IFACE : public KIFACE_BASE, public UNITS_PROVIDER
         }
 
         case PANEL_FP_SNAPPING:
-            return CreateSnappingPanel( aParent, GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "fpedit" ),
+            return CreateSnappingPanel( aParent, GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "pcb_footprint" ),
                                         FRAME_FOOTPRINT_EDITOR, &FOOTPRINT_EDITOR_SETTINGS::m_SnapInference,
                                         &FOOTPRINT_EDITOR_SETTINGS::m_MagneticItems );
 
         case PANEL_FP_ORIGINS_AXES:
-            return new PANEL_PCBNEW_DISPLAY_ORIGIN( aParent, GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "fpedit" ),
-                                                    FRAME_FOOTPRINT_EDITOR );
+            return new PANEL_PCBNEW_DISPLAY_ORIGIN(
+                    aParent, GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "pcb_footprint" ), FRAME_FOOTPRINT_EDITOR );
 
         case PANEL_FP_EDIT_OPTIONS:
         {
@@ -469,7 +469,7 @@ static struct IFACE : public KIFACE_BASE, public UNITS_PROVIDER
 
         case PANEL_FP_TOOLBARS:
         {
-            APP_SETTINGS_BASE* cfg = GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "fpedit" );
+            APP_SETTINGS_BASE* cfg = GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "pcb_footprint" );
             TOOLBAR_SETTINGS*  tb  = GetToolbarSettings<FOOTPRINT_EDIT_TOOLBAR_SETTINGS>( "fpedit-toolbars" );
 
             std::vector<TOOL_ACTION*>            actions;
@@ -488,11 +488,11 @@ static struct IFACE : public KIFACE_BASE, public UNITS_PROVIDER
             return new PANEL_FP_EDITOR_COLOR_SETTINGS( aParent );
 
         case PANEL_PCB_DISPLAY_OPTS:
-            return new PANEL_DISPLAY_OPTIONS( aParent, GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" ) );
+            return new PANEL_DISPLAY_OPTIONS( aParent, GetAppSettings<PCBNEW_SETTINGS>( "pcb" ) );
 
         case PANEL_PCB_GRIDS:
         {
-            PCBNEW_SETTINGS*  cfg = GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" );
+            PCBNEW_SETTINGS*  cfg = GetAppSettings<PCBNEW_SETTINGS>( "pcb" );
             EDA_BASE_FRAME*   frame = aKiway->Player( FRAME_PCB_EDITOR, false );
 
             if( !frame )
@@ -508,11 +508,11 @@ static struct IFACE : public KIFACE_BASE, public UNITS_PROVIDER
         }
 
         case PANEL_PCB_SNAPPING:
-            return CreateSnappingPanel( aParent, GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" ), FRAME_PCB_EDITOR,
+            return CreateSnappingPanel( aParent, GetAppSettings<PCBNEW_SETTINGS>( "pcb" ), FRAME_PCB_EDITOR,
                                         &PCBNEW_SETTINGS::m_SnapInference, &PCBNEW_SETTINGS::m_MagneticItems );
 
         case PANEL_PCB_ORIGINS_AXES:
-            return new PANEL_PCBNEW_DISPLAY_ORIGIN( aParent, GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" ),
+            return new PANEL_PCBNEW_DISPLAY_ORIGIN( aParent, GetAppSettings<PCBNEW_SETTINGS>( "pcb" ),
                                                     FRAME_PCB_EDITOR );
 
         case PANEL_PCB_EDIT_OPTIONS:
@@ -544,7 +544,7 @@ static struct IFACE : public KIFACE_BASE, public UNITS_PROVIDER
 
         case PANEL_PCB_TOOLBARS:
         {
-            APP_SETTINGS_BASE* cfg = GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" );
+            APP_SETTINGS_BASE* cfg = GetAppSettings<PCBNEW_SETTINGS>( "pcb" );
             TOOLBAR_SETTINGS*  tb  = GetToolbarSettings<PCB_EDIT_TOOLBAR_SETTINGS>( "pcbnew-toolbars" );
 
             std::vector<TOOL_ACTION*>            actions;
@@ -1078,7 +1078,8 @@ bool IFACE::handleOpenFootprint( const wxString& aProjectPath, const wxString& a
         }
 
         newContext = std::make_shared<HEADLESS_FOOTPRINT_CONTEXT>(
-                std::move( footprint ), fpid, project, GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "fpedit" ), m_kiway );
+                std::move( footprint ), fpid, project, GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "pcb_footprint" ),
+                m_kiway );
     }
     catch( ... )
     {
@@ -1178,7 +1179,7 @@ bool IFACE::handleOpenPcb( const wxString& aPath, KICAD_API_SERVER* aServer, wxS
         }
 
         newContext = std::make_shared<HEADLESS_PCB_CONTEXT>( std::move( loadedBoard ), project,
-                                                             GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" ), m_kiway );
+                                                             GetAppSettings<PCBNEW_SETTINGS>( "pcb" ), m_kiway );
     }
     catch( const IO_ERROR& ioe )
     {
@@ -1263,7 +1264,7 @@ bool IFACE::handleCreatePcb( const wxString& aPath, KICAD_API_SERVER* aServer, w
         newBoard->SetFileName( boardPath.GetFullPath() );
 
         newContext = std::make_shared<HEADLESS_PCB_CONTEXT>( std::move( newBoard ), project,
-                                                             GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" ), m_kiway );
+                                                             GetAppSettings<PCBNEW_SETTINGS>( "pcb" ), m_kiway );
     }
     catch( ... )
     {

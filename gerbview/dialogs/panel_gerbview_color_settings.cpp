@@ -32,7 +32,7 @@ PANEL_GERBVIEW_COLOR_SETTINGS::PANEL_GERBVIEW_COLOR_SETTINGS( wxWindow* aParent 
 {
     m_colorNamespace = "gerbview";
 
-    GERBVIEW_SETTINGS* cfg     = GetAppSettings<GERBVIEW_SETTINGS>( "gerbview" );
+    GERBVIEW_SETTINGS* cfg = GetAppSettings<GERBVIEW_SETTINGS>( "gbr" );
     COLOR_SETTINGS*    current = ::GetColorSettings( cfg ? cfg->m_ColorTheme : DEFAULT_THEME );
 
     // Colors can also be modified from the LayersManager, so collect last settings if exist
@@ -69,7 +69,7 @@ PANEL_GERBVIEW_COLOR_SETTINGS::~PANEL_GERBVIEW_COLOR_SETTINGS()
 
 bool PANEL_GERBVIEW_COLOR_SETTINGS::TransferDataFromWindow()
 {
-    if( GERBVIEW_SETTINGS* cfg = GetAppSettings<GERBVIEW_SETTINGS>( "gerbview" ) )
+    if( GERBVIEW_SETTINGS* cfg = GetAppSettings<GERBVIEW_SETTINGS>( "gbr" ) )
         cfg->m_ColorTheme = m_currentSettings->GetFilename();
 
     return true;

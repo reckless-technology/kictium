@@ -308,7 +308,7 @@ void PANEL_REMOTE_SYMBOL::RefreshDataSources()
 {
     SaveCookies();
 
-    EESCHEMA_SETTINGS* settings = GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" );
+    EESCHEMA_SETTINGS* settings = GetAppSettings<EESCHEMA_SETTINGS>( "sch" );
 
     m_providerEntries.clear();
     m_dataSourceChoice->Clear();
@@ -413,7 +413,7 @@ bool PANEL_REMOTE_SYMBOL::loadProvider( int aIndex )
     m_hasSelectedProviderMetadata = true;
     m_pendingHandshake = true;
 
-    if( EESCHEMA_SETTINGS* settings = GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" ) )
+    if( EESCHEMA_SETTINGS* settings = GetAppSettings<EESCHEMA_SETTINGS>( "sch" ) )
         settings->m_RemoteSymbol.last_used_provider_id = m_providerEntries[aIndex].provider_id;
 
     LoadCookies();
@@ -726,7 +726,7 @@ bool PANEL_REMOTE_SYMBOL::signOutProvider( const REMOTE_PROVIDER_ENTRY& aProvide
 
     clearCookies();
 
-    if( EESCHEMA_SETTINGS* settings = GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" ) )
+    if( EESCHEMA_SETTINGS* settings = GetAppSettings<EESCHEMA_SETTINGS>( "sch" ) )
     {
         if( REMOTE_PROVIDER_ENTRY* provider = settings->m_RemoteSymbol.FindProviderById( aProvider.provider_id ) )
         {
@@ -1021,7 +1021,7 @@ bool PANEL_REMOTE_SYMBOL::receiveSymbol( const nlohmann::json& aParams, const st
         return false;
     }
 
-    EESCHEMA_SETTINGS* settings = GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" );
+    EESCHEMA_SETTINGS* settings = GetAppSettings<EESCHEMA_SETTINGS>( "sch" );
 
     if( !settings )
     {
@@ -1281,7 +1281,7 @@ bool PANEL_REMOTE_SYMBOL::receiveFootprint( const nlohmann::json& aParams, const
     if( !WriteRemoteBinaryFile( outFile, aPayload, aError ) )
         return false;
 
-    EESCHEMA_SETTINGS* settings = GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" );
+    EESCHEMA_SETTINGS* settings = GetAppSettings<EESCHEMA_SETTINGS>( "sch" );
 
     if( !settings )
     {
@@ -1464,7 +1464,7 @@ void PANEL_REMOTE_SYMBOL::onOAuthLoopback( wxCommandEvent& aEvent )
         return;
     }
 
-    if( EESCHEMA_SETTINGS* settings = GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" ) )
+    if( EESCHEMA_SETTINGS* settings = GetAppSettings<EESCHEMA_SETTINGS>( "sch" ) )
     {
         if( REMOTE_PROVIDER_ENTRY* provider = settings->m_RemoteSymbol.FindProviderById( m_pendingProviderId ) )
         {

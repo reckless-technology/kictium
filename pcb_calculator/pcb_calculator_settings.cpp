@@ -30,9 +30,18 @@ const int pcbCalculatorSchemaVersion = 0;
 
 
 PCB_CALCULATOR_SETTINGS::PCB_CALCULATOR_SETTINGS() :
-        APP_SETTINGS_BASE( "pcb_calculator", pcbCalculatorSchemaVersion ), m_Attenuators(),
-        m_BoardClassUnits( 0 ), m_ColorCodeTolerance( 0 ), m_Electrical(), m_LastPage( 1 ),
-        m_Regulators(), m_cableSize(), m_wavelength(), m_TrackWidth(), m_TransLine(), m_ViaSize(),
+        APP_SETTINGS_BASE( "calc", pcbCalculatorSchemaVersion ),
+        m_Attenuators(),
+        m_BoardClassUnits( 0 ),
+        m_ColorCodeTolerance( 0 ),
+        m_Electrical(),
+        m_LastPage( 1 ),
+        m_Regulators(),
+        m_cableSize(),
+        m_wavelength(),
+        m_TrackWidth(),
+        m_TransLine(),
+        m_ViaSize(),
         m_RDivider()
 {
     // Build settings:

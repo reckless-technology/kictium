@@ -369,7 +369,7 @@ int BOARD_EDITOR_CONTROL::OnAngleSnapModeChanged( const TOOL_EVENT& aEvent [[may
     if( !f )
         return 0;
 
-    LEADER_MODE mode = GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" )->m_AngleSnapMode;
+    LEADER_MODE mode = GetAppSettings<PCBNEW_SETTINGS>( "pcb" )->m_AngleSnapMode;
 
     switch( mode )
     {
@@ -385,7 +385,7 @@ int BOARD_EDITOR_CONTROL::OnAngleSnapModeChanged( const TOOL_EVENT& aEvent [[may
 int BOARD_EDITOR_CONTROL::ChangeLineMode( const TOOL_EVENT& aEvent )
 {
     LEADER_MODE mode = aEvent.Parameter<LEADER_MODE>();
-    GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" )->m_AngleSnapMode = mode;
+    GetAppSettings<PCBNEW_SETTINGS>( "pcb" )->m_AngleSnapMode = mode;
     m_toolMgr->PostAction( ACTIONS::refreshPreview );
     m_toolMgr->RunAction( PCB_ACTIONS::angleSnapModeChanged );
     return 0;

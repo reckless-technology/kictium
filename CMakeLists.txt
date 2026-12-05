@@ -218,13 +218,13 @@ endif()
 # The document icons follow.
 set( KICAD_APP_ICNS
     "kicad|kicad|kicad"
-    "eeschema|eeschema|eeschema"
+    "eeschema|eeschema|sch"
     "libedit|eeschema|libedit"
-    "pcbnew|pcbnew|pcbnew"
+    "pcbnew|pcbnew|pcb"
     "fpedit|pcbnew|modedit"
-    "gerbview|gerbview|gerbview"
-    "pcb_calculator|pcb_calculator|pcbcalculator"
-    "pagelayout_editor|pagelayout_editor|pagelayout_editor"
+    "gerbview|gerbview|gbr"
+    "pcb_calculator|pcb_calculator|calc"
+    "pagelayout_editor|pagelayout_editor|dws"
     )
 
 foreach( _ENTRY ${KICAD_APP_ICNS} )

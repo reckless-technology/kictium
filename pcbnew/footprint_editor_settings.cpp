@@ -45,7 +45,7 @@ const int fpEditSchemaVersion = 5;
 
 
 FOOTPRINT_EDITOR_SETTINGS::FOOTPRINT_EDITOR_SETTINGS() :
-        PCB_VIEWERS_SETTINGS_BASE( "fpedit", fpEditSchemaVersion ),
+        PCB_VIEWERS_SETTINGS_BASE( "pcb_footprint", fpEditSchemaVersion ),
         m_DesignSettings( nullptr, "fpedit.settings" ),
         m_MagneticItems(),
         m_Display(),

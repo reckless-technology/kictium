@@ -40,8 +40,8 @@
 
 
 DIALOG_REMOTE_SYMBOL_CONFIG::DIALOG_REMOTE_SYMBOL_CONFIG( wxWindow* aParent ) :
-        DIALOG_SHIM( aParent, wxID_ANY, _( "Remote Symbol Settings" ), wxDefaultPosition,
-                     wxDefaultSize, wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER ),
+        DIALOG_SHIM( aParent, wxID_ANY, _( "Remote Symbol Settings" ), wxDefaultPosition, wxDefaultSize,
+                     wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER ),
         m_providerList( nullptr ),
         m_providerUrlCtrl( nullptr ),
         m_providerNameCtrl( nullptr ),
@@ -58,7 +58,7 @@ DIALOG_REMOTE_SYMBOL_CONFIG::DIALOG_REMOTE_SYMBOL_CONFIG( wxWindow* aParent ) :
         m_globalRadio( nullptr ),
         m_resetButton( nullptr ),
         m_browseButton( nullptr ),
-        m_settings( GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" ) )
+        m_settings( GetAppSettings<EESCHEMA_SETTINGS>( "sch" ) )
 {
     wxBoxSizer* topSizer = new wxBoxSizer( wxVERTICAL );
 
@@ -220,7 +220,7 @@ bool DIALOG_REMOTE_SYMBOL_CONFIG::TransferDataFromWindow()
     }
 
     if( !m_settings )
-        m_settings = GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" );
+        m_settings = GetAppSettings<EESCHEMA_SETTINGS>( "sch" );
 
     if( !m_settings )
         return true;

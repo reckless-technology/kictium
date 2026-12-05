@@ -39,7 +39,7 @@ PANEL_GERBVIEW_EXCELLON_SETTINGS::PANEL_GERBVIEW_EXCELLON_SETTINGS( wxWindow* aP
 
 bool PANEL_GERBVIEW_EXCELLON_SETTINGS::TransferDataToWindow( )
 {
-    if( GERBVIEW_SETTINGS* cfg = GetAppSettings<GERBVIEW_SETTINGS>( "gerbview" ) )
+    if( GERBVIEW_SETTINGS* cfg = GetAppSettings<GERBVIEW_SETTINGS>( "gbr" ) )
     {
         EXCELLON_DEFAULTS  curr_settings;
 
@@ -53,7 +53,7 @@ bool PANEL_GERBVIEW_EXCELLON_SETTINGS::TransferDataToWindow( )
 
 bool PANEL_GERBVIEW_EXCELLON_SETTINGS::TransferDataFromWindow()
 {
-    if( GERBVIEW_SETTINGS* cfg = GetAppSettings<GERBVIEW_SETTINGS>( "gerbview" ) )
+    if( GERBVIEW_SETTINGS* cfg = GetAppSettings<GERBVIEW_SETTINGS>( "gbr" ) )
     {
         cfg->m_ExcellonDefaults.m_UnitsMM = m_rbMM->GetValue();
         cfg->m_ExcellonDefaults.m_LeadingZero = m_rbLZ->GetValue();

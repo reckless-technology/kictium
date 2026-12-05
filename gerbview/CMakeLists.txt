@@ -101,30 +101,30 @@ if( APPLE )
     set( MACOSX_BUNDLE_NAME ${KICAD_PROGRAM_GERBVIEW} )
 endif()
 
-add_executable( gerbview WIN32 MACOSX_BUNDLE
+add_executable( gbr WIN32 MACOSX_BUNDLE
     ${CMAKE_SOURCE_DIR}/common/single_top.cpp
     ${GERBVIEW_RESOURCES}
     )
 
-# The program is installed under the product's name (here gerbview or kictium-gerbview)
-set_target_properties( gerbview PROPERTIES OUTPUT_NAME ${KICAD_PROGRAM_GERBVIEW} )
+# The program is installed under the product's name (here kictium-gbr)
+set_target_properties( gbr PROPERTIES OUTPUT_NAME ${KICAD_PROGRAM_GERBVIEW} )
 
 set_source_files_properties( ${CMAKE_SOURCE_DIR}/common/single_top.cpp PROPERTIES
     COMPILE_DEFINITIONS "TOP_FRAME=FRAME_GERBER;BUILD_KIWAY_DLL"
     )
-target_link_libraries( gerbview
+target_link_libraries( gbr
     core
     kicommon
     nlohmann_json
     ${wxWidgets_LIBRARIES}
     )
 
-target_link_options( gerbview PRIVATE
+target_link_options( gbr PRIVATE
     $<$<BOOL:${KICAD_MAKE_LINK_MAPS}>:-Wl,--cref,-Map=gerbview.map>
     )
 
 # The objects for the main gerbview program
-add_library( gerbview_kiface_objects OBJECT
+add_library( gbr_kiface_objects OBJECT
     gerbview.cpp
     ${GERBVIEW_SRCS}
     ${DIALOGS_SRCS}
@@ -132,7 +132,7 @@ add_library( gerbview_kiface_objects OBJECT
     ${GERBVIEW_EXTRA_SRCS}
     )
 
-target_link_libraries( gerbview_kiface_objects
+target_link_libraries( gbr_kiface_objects
     PUBLIC
         common
         gal
@@ -142,32 +142,32 @@ target_link_libraries( gerbview_kiface_objects
 message( STATUS "Including 3Dconnexion SpaceMouse navigation support in gerbview" )
 add_subdirectory( navlib )
 
-target_link_libraries( gerbview_kiface_objects PUBLIC gerbview_navlib)
+target_link_libraries( gbr_kiface_objects PUBLIC gbr_navlib)
 
-add_dependencies( gerbview_kiface_objects gerbview_navlib )
+add_dependencies( gbr_kiface_objects gbr_navlib )
 
 # the main gerbview program, in DSO form.
-add_library( gerbview_kiface MODULE )
+add_library( gbr_kiface MODULE )
 
-set_target_properties( gerbview_kiface PROPERTIES
-    OUTPUT_NAME     gerbview
+set_target_properties( gbr_kiface PROPERTIES
+    OUTPUT_NAME     ${KICAD_SHORT_GERBVIEW}
     PREFIX          ${KIFACE_PREFIX}
     SUFFIX          ${KIFACE_SUFFIX}
     )
 
-target_link_libraries( gerbview_kiface
+target_link_libraries( gbr_kiface
     PRIVATE
         nlohmann_json
         gal
         kicommon
         common
         core
-        gerbview_kiface_objects
+        gbr_kiface_objects
         ${wxWidgets_LIBRARIES}
     )
 
 if( MINGW )
-    target_link_libraries( gerbview_kiface PUBLIC gerbview_navlib)
+    target_link_libraries( gbr_kiface PUBLIC gbr_navlib)
 endif()
 
 set_source_files_properties( gerbview.cpp PROPERTIES
@@ -175,34 +175,34 @@ set_source_files_properties( gerbview.cpp PROPERTIES
     COMPILE_DEFINITIONS     "BUILD_KIWAY_DLL;COMPILING_DLL"
     )
 
-target_link_options( gerbview_kiface PRIVATE
-    $<$<BOOL:${KICAD_MAKE_LINK_MAPS}>:-Wl,--cref,-Map=_gerbview.kiface.map>
+target_link_options( gbr_kiface PRIVATE
+    $<$<BOOL:${KICAD_MAKE_LINK_MAPS}>:-Wl,--cref,-Map=_${KICAD_SHORT_GERBVIEW}.kiface.map>
     )
 
-# if building gerbview, then also build gerbview_kiface if out of date.
-add_dependencies( gerbview gerbview_kiface )
+# if building gerbview, then also build gbr_kiface if out of date.
+add_dependencies( gbr gbr_kiface )
 
 # these 2 binaries are a matched set, keep them together
 if( APPLE )
-    set_target_properties( gerbview PROPERTIES
+    set_target_properties( gbr PROPERTIES
         MACOSX_BUNDLE_INFO_PLIST ${PROJECT_BINARY_DIR}/gerbview/Info.plist
         )
 
     # puts binaries into the *.app bundle while linking
-    set_target_properties( gerbview_kiface PROPERTIES
+    set_target_properties( gbr_kiface PROPERTIES
         LIBRARY_OUTPUT_DIRECTORY ${OSX_BUNDLE_BUILD_KIFACE_DIR}
         )
 
-    set_target_properties( gerbview PROPERTIES INSTALL_RPATH
+    set_target_properties( gbr PROPERTIES INSTALL_RPATH
             "@executable_path/../Frameworks" )
 
-    set_target_properties( gerbview_kiface PROPERTIES INSTALL_RPATH
+    set_target_properties( gbr_kiface PROPERTIES INSTALL_RPATH
             "@executable_path/../Frameworks" )
-    set_target_properties( gerbview_kiface PROPERTIES BUILD_WITH_INSTALL_RPATH 1 )
+    set_target_properties( gbr_kiface PROPERTIES BUILD_WITH_INSTALL_RPATH 1 )
 
     # put individual bundle outside of main bundle as a first step
     # will be pulled into the main bundle when creating main bundle
-    install( TARGETS gerbview
+    install( TARGETS gbr
         DESTINATION ${KICAD_BIN}
         COMPONENT binary
         )
@@ -215,6 +215,7 @@ if( APPLE )
         set( OSX_BUNDLE_BUILD_KIFACE_DIR \"${OSX_BUNDLE_BUILD_KIFACE_DIR}\" )
         set( KICAD_PROGRAM_GERBVIEW \"${KICAD_PROGRAM_GERBVIEW}\" )
         set( KICAD_KIFACE_PREFIX \"${KICAD_KIFACE_PREFIX}\" )
+        set( KICAD_SHORT_GERBVIEW \"${KICAD_SHORT_GERBVIEW}\" )
     " )
 
     install( CODE [[
@@ -222,20 +223,20 @@ if( APPLE )
 
         # Install any dependencies (this will generally duplicate kicad.app but we can't be sure)
         install_runtime_deps( "${KICAD_BIN}/${KICAD_PROGRAM_GERBVIEW}.app/Contents/MacOS/${KICAD_PROGRAM_GERBVIEW}"
-            "${OSX_BUNDLE_BUILD_KIFACE_DIR}/${KICAD_KIFACE_PREFIX}gerbview.kiface"
+            "${OSX_BUNDLE_BUILD_KIFACE_DIR}/${KICAD_KIFACE_PREFIX}${KICAD_SHORT_GERBVIEW}.kiface"
             ""
             )
     ]] )
 else()
     if( MSVC )
-        target_sources( gerbview_kiface PRIVATE ${CMAKE_SOURCE_DIR}/resources/msw/gerbview-dll.rc )
+        target_sources( gbr_kiface PRIVATE ${CMAKE_SOURCE_DIR}/resources/msw/gerbview-dll.rc )
     endif()
 
-    install( TARGETS gerbview
+    install( TARGETS gbr
         DESTINATION ${KICAD_BIN}
         COMPONENT binary
         )
-    install( TARGETS gerbview_kiface
+    install( TARGETS gbr_kiface
         DESTINATION ${KICAD_KIFACE}
         COMPONENT binary
         )
@@ -244,6 +245,6 @@ endif()
 
 if( KICAD_WIN32_INSTALL_PDBS )
     # Get the PDBs to copy over for MSVC
-    install(FILES $<TARGET_PDB_FILE:gerbview> DESTINATION ${KICAD_BIN})
-    install(FILES $<TARGET_PDB_FILE:gerbview_kiface> DESTINATION ${KICAD_KIFACE})
+    install(FILES $<TARGET_PDB_FILE:gbr> DESTINATION ${KICAD_BIN})
+    install(FILES $<TARGET_PDB_FILE:gbr_kiface> DESTINATION ${KICAD_KIFACE})
 endif()

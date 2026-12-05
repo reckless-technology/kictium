@@ -364,20 +364,20 @@ if( WIN32 )
     # kicad to UTF8 as well.
     if( MINGW )
         # QA_EESCHEMA_RESOURCES variable is set by the macro.
-        mingw_resource_compiler( qa_eeschema )
+        mingw_resource_compiler( qa_sch )
     else()
-        set( QA_EESCHEMA_RESOURCES ${CMAKE_SOURCE_DIR}/resources/msw/qa_eeschema.rc )
+        set( QA_EESCHEMA_RESOURCES ${CMAKE_SOURCE_DIR}/resources/msw/qa_sch.rc )
     endif()
 endif()
 
-add_executable( qa_eeschema
+add_executable( qa_sch
     ${QA_EESCHEMA_SRCS}
     ${QA_EESCHEMA_RESOURCES}
 )
 
-target_link_libraries( qa_eeschema
+target_link_libraries( qa_sch
 PRIVATE
-    eeschema_kiface_objects
+    sch_kiface_objects
     common
     kicommon
     pads_common
@@ -391,13 +391,13 @@ PRIVATE
 )
 
 # Eeschema tests, so pretend to be eeschema (for units, etc)
-target_compile_definitions( qa_eeschema
+target_compile_definitions( qa_sch
     PUBLIC EESCHEMA
 )
 
-kicad_add_boost_test( qa_eeschema qa_eeschema )
+kicad_add_boost_test( qa_sch qa_sch )
 
-setup_qa_env( qa_eeschema )
+setup_qa_env( qa_sch )
 
 # The action names this executable links, for the Altium-style behavior's table check
 set_property( SOURCE ${CMAKE_SOURCE_DIR}/qa/tests/common/test_hotkey_defaults_actions.cpp APPEND PROPERTY

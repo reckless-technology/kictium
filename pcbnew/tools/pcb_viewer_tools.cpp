@@ -113,7 +113,7 @@ int PCB_VIEWER_TOOLS::NextLineMode( const TOOL_EVENT& toolEvent [[maybe_unused]]
 {
     if( frame()->IsType( FRAME_PCB_EDITOR ) )
     {
-        PCBNEW_SETTINGS* settings = GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" );
+        PCBNEW_SETTINGS* settings = GetAppSettings<PCBNEW_SETTINGS>( "pcb" );
 
         switch( settings->m_AngleSnapMode )
         {
@@ -124,7 +124,7 @@ int PCB_VIEWER_TOOLS::NextLineMode( const TOOL_EVENT& toolEvent [[maybe_unused]]
     }
     else if( frame()->IsType( FRAME_FOOTPRINT_EDITOR ) )
     {
-        FOOTPRINT_EDITOR_SETTINGS* settings = GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "fpedit" );
+        FOOTPRINT_EDITOR_SETTINGS* settings = GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "pcb_footprint" );
 
         switch( settings->m_AngleSnapMode )
         {

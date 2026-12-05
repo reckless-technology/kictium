@@ -12,7 +12,11 @@
 #   KICAD_PROGRAM_KICAD       the project manager: "kicad" or "kictium"
 #   KICAD_PROGRAM_CLI         "kicad-cli" or "kictium-cli"
 #   KICAD_PROGRAM_EESCHEMA, _PCBNEW, _GERBVIEW, _PL_EDITOR, _PCB_CALCULATOR, _CVPCB
-#                             the editors, with the prefix; the CMake targets keep their names
+#                             the editors: the prefix and a short name (kictium-sch, kictium-pcb, kictium-gbr,
+#                             kictium-dws, kictium-calc, kictium-fp); the CMake targets keep their names
+#   KICAD_SHORT_EESCHEMA, _PCBNEW, _GERBVIEW, _PL_EDITOR, _PCB_CALCULATOR, _CVPCB
+#                             the short names alone (sch, pcb, gbr, dws, calc, fp); a kiface module's file name is
+#                             KICAD_KIFACE_PREFIX and its short name, so _kictium-pcb.kiface
 #   KICAD_KIFACE_PREFIX       the start of a kiface module's file name: "_" or "_kictium-"
 #   KICAD_DISPLAY_NAME        the product name in a launcher's Name: "KiCad" or "Kictium"
 #   KICAD_BUNDLE_ID_BASE      what an editor's macOS bundle identifier starts with: "org.kicad" or the app id
@@ -34,9 +38,16 @@ set( KICAD_BUNDLE_ID_BASE "${KICAD_APP_ID}" )
 set( KICAD_BUNDLE_TITLE_PREFIX "Kictium " )
 set( KICAD_COPYRIGHT "Copyright The KiCad Developers and Reckless Technology" )
 
-set( KICAD_PROGRAM_EESCHEMA "${KICAD_PROGRAM_PREFIX}eeschema" )
-set( KICAD_PROGRAM_PCBNEW "${KICAD_PROGRAM_PREFIX}pcbnew" )
-set( KICAD_PROGRAM_GERBVIEW "${KICAD_PROGRAM_PREFIX}gerbview" )
-set( KICAD_PROGRAM_PL_EDITOR "${KICAD_PROGRAM_PREFIX}pl_editor" )
-set( KICAD_PROGRAM_PCB_CALCULATOR "${KICAD_PROGRAM_PREFIX}pcb_calculator" )
-set( KICAD_PROGRAM_CVPCB "${KICAD_PROGRAM_PREFIX}cvpcb" )
+set( KICAD_SHORT_EESCHEMA "sch" )
+set( KICAD_SHORT_PCBNEW "pcb" )
+set( KICAD_SHORT_GERBVIEW "gbr" )
+set( KICAD_SHORT_PL_EDITOR "dws" )
+set( KICAD_SHORT_PCB_CALCULATOR "calc" )
+set( KICAD_SHORT_CVPCB "fp" )
+
+set( KICAD_PROGRAM_EESCHEMA "${KICAD_PROGRAM_PREFIX}${KICAD_SHORT_EESCHEMA}" )
+set( KICAD_PROGRAM_PCBNEW "${KICAD_PROGRAM_PREFIX}${KICAD_SHORT_PCBNEW}" )
+set( KICAD_PROGRAM_GERBVIEW "${KICAD_PROGRAM_PREFIX}${KICAD_SHORT_GERBVIEW}" )
+set( KICAD_PROGRAM_PL_EDITOR "${KICAD_PROGRAM_PREFIX}${KICAD_SHORT_PL_EDITOR}" )
+set( KICAD_PROGRAM_PCB_CALCULATOR "${KICAD_PROGRAM_PREFIX}${KICAD_SHORT_PCB_CALCULATOR}" )
+set( KICAD_PROGRAM_CVPCB "${KICAD_PROGRAM_PREFIX}${KICAD_SHORT_CVPCB}" )

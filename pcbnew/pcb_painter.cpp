@@ -99,19 +99,17 @@ PCB_VIEWERS_SETTINGS_BASE* PCB_PAINTER::viewer_settings()
     {
     case FRAME_PCB_EDITOR:
     case FRAME_PCB_DISPLAY3D:
-    default:
-        return Pgm().GetSettingsManager().GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" );
+    default: return Pgm().GetSettingsManager().GetAppSettings<PCBNEW_SETTINGS>( "pcb" );
 
     case FRAME_FOOTPRINT_EDITOR:
     case FRAME_FOOTPRINT_WIZARD:
-        return Pgm().GetSettingsManager().GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "fpedit" );
+        return Pgm().GetSettingsManager().GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "pcb_footprint" );
 
     case FRAME_FOOTPRINT_VIEWER:
     case FRAME_FOOTPRINT_CHOOSER:
     case FRAME_FOOTPRINT_PREVIEW:
     case FRAME_CVPCB:
-    case FRAME_CVPCB_DISPLAY:
-        return Pgm().GetSettingsManager().GetAppSettings<CVPCB_SETTINGS>( "cvpcb" );
+    case FRAME_CVPCB_DISPLAY: return Pgm().GetSettingsManager().GetAppSettings<CVPCB_SETTINGS>( "fp" );
     }
 }
 

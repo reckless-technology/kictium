@@ -333,7 +333,7 @@ int lib_parser_main_func( int argc, char** argv )
 
     cl_parser.AddUsageText( "Fuzzing with AFL:\n" );
 
-    cl_parser.AddUsageText( "  afl-fuzz -i <input_dir> -o <output_dir> -- qa_eeschema_tools lib_parser --loop 1000\n" );
+    cl_parser.AddUsageText( "  afl-fuzz -i <input_dir> -o <output_dir> -- qa_sch_tools lib_parser --loop 1000\n" );
 
     cl_parser.AddUsageText( "Some fuzzing seeds for the -i option can be found in the KiCad source tree under"
                             " qa/data/fuzzing/kicad_sym\n" );

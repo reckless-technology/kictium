@@ -98,12 +98,12 @@ target_compile_definitions( qa_pns_regressions
 # Anytime we link to the kiface_objects, we have to add a dependency on the last object
 # to ensure that the generated lexer files are finished being used before the qa runs in a
 # multi-threaded build
-add_dependencies( pns_debug_tool pcbnew )
-add_dependencies( qa_pns_regressions pcbnew )
+add_dependencies( pns_debug_tool pcb )
+add_dependencies( qa_pns_regressions pcb )
 
 
 target_link_libraries( pns_debug_tool
-    qa_pcbnew_utils
+    qa_pcb_utils
     connectivity
     pcbcommon
     pnsrouter
@@ -126,7 +126,7 @@ target_link_libraries( pns_debug_tool
 
 
 target_link_libraries( qa_pns_regressions
-    qa_pcbnew_utils
+    qa_pcb_utils
     connectivity
     pcbcommon
     pnsrouter

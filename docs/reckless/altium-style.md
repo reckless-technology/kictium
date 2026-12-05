@@ -2237,7 +2237,7 @@ right after step 3. Steps 1 to 4 give most of the benefit and have no dependency
 
 - **Unit, no GUI** (`qa_common`): the sequence state machine (complete, partial, mistyped, `Esc`, timer, nested
   submenus, a key that is both a child mnemonic and a hotkey); profile table parsing and layering; every action
-  name in a profile table and in a menu tree resolves to a registered action (run in `qa_eeschema` and `qa_pcbnew`,
+  name in a profile table and in a menu tree resolves to a registered action (run in `qa_sch` and `qa_pcb`,
   where the actions are linked); mnemonics unique within each menu; no two actions in one scope and one tool share
   a key after resolution; the `kicad` profile resolves to exactly the compiled defaults.
 - **Settings**: the new keys load with defaults and need no migration; switching profile and back restores every

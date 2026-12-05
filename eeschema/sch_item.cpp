@@ -1011,7 +1011,7 @@ const wxString& SCH_ITEM::GetDefaultFont( const KIGFX::RENDER_SETTINGS* aSetting
 
     if( aSettings )
         return aSettings->GetDefaultFont();
-    else if( EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" ) )
+    else if( EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "sch" ) )
         return cfg->m_Appearance.default_font;
     else
         return defaultName;

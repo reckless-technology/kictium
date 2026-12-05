@@ -283,7 +283,7 @@ void PANEL_SYM_LIB_TABLE::AddTable( LIBRARY_TABLE* table, const wxString& aTitle
     {
         wxString* lastGlobalLibDir = nullptr;
 
-        if( EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" ) )
+        if( EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "sch" ) )
         {
             if( cfg->m_lastSymbolLibDir.IsEmpty() )
                 cfg->m_lastSymbolLibDir = PATHS::GetDefaultUserSymbolsPath();
@@ -571,7 +571,7 @@ void PANEL_SYM_LIB_TABLE::browseLibrariesHandler( wxCommandEvent& event )
     if( fileType == SCH_IO_MGR::SCH_FILE_UNKNOWN )
         return;
 
-    EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" );
+    EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "sch" );
     wxString           dummy;
     wxString*          lastDir;
 
@@ -686,7 +686,7 @@ void PANEL_SYM_LIB_TABLE::newDatabaseLibraryHandler( wxCommandEvent& event [[may
         return;
 
     wxWindow*          topLevelParent = wxGetTopLevelParent( this );
-    EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" );
+    EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "sch" );
     wxString*          lastDir = m_notebook->GetSelection() == 0 && cfg ? &cfg->m_lastSymbolLibDir
                                                                        : &m_lastProjectLibDir;
 
@@ -759,7 +759,7 @@ void PANEL_SYM_LIB_TABLE::onReset( wxCommandEvent& event [[maybe_unused]] )
 
     wxString* lastGlobalLibDir = nullptr;
 
-    if( EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" ) )
+    if( EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "sch" ) )
     {
         if( cfg->m_lastSymbolLibDir.IsEmpty() )
             cfg->m_lastSymbolLibDir = PATHS::GetDefaultUserSymbolsPath();

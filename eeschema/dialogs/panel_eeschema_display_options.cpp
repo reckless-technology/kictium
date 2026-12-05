@@ -79,7 +79,7 @@ void PANEL_EESCHEMA_DISPLAY_OPTIONS::loadEEschemaSettings( EESCHEMA_SETTINGS* cf
 
 bool PANEL_EESCHEMA_DISPLAY_OPTIONS::TransferDataToWindow()
 {
-    loadEEschemaSettings( GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" ) );
+    loadEEschemaSettings( GetAppSettings<EESCHEMA_SETTINGS>( "sch" ) );
     m_galOptsPanel->TransferDataToWindow();
     return true;
 }
@@ -87,7 +87,7 @@ bool PANEL_EESCHEMA_DISPLAY_OPTIONS::TransferDataToWindow()
 
 bool PANEL_EESCHEMA_DISPLAY_OPTIONS::TransferDataFromWindow()
 {
-    if( EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" ) )
+    if( EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "sch" ) )
     {
         cfg->m_Appearance.default_font = m_defaultFontCtrl->GetSelection() <= 0
                                                                          // This is a keyword. Do not translate.

@@ -113,10 +113,18 @@ def _stop_process( process, timeout = 5.0 ):
         pass
 
 
+# the short name of each program, which its Kictium name and its settings file are named for
+SHORT_NAMES = { 'eeschema': 'sch', 'pcbnew': 'pcb', 'gerbview': 'gbr', 'pl_editor': 'dws', 'pcb_calculator': 'calc',
+                'cvpcb': 'fp' }
+
+SETTINGS_FILE_NAMES = dict( SHORT_NAMES, symbol_editor = 'sch_symbol', fpedit = 'pcb_footprint',
+                            footprint_editor = 'pcb_footprint' )
+
+
 def program_name( build_dir, stock_name ):
     """
     The file name of a program in this build tree, from its stock name (docs/reckless/kictium-release.md, decision 2):
-    kicad, kicad-cli, eeschema and the rest, becomes kictium, kictium-cli, kictium-eeschema and the rest.
+    kicad, kicad-cli, eeschema and the rest, becomes kictium, kictium-cli, kictium-sch and the rest (issue #450).
     """
     if stock_name == 'kicad':
         return 'kictium'
@@ -124,7 +132,12 @@ def program_name( build_dir, stock_name ):
     if stock_name == 'kicad-cli':
         return 'kictium-cli'
 
-    return 'kictium-' + stock_name
+    return 'kictium-' + SHORT_NAMES[ stock_name ]
+
+
+def settings_file_name( editor ):
+    """The name of an editor's settings file in the configuration directory, from its stock name."""
+    return SETTINGS_FILE_NAMES.get( editor, editor ) + '.json'
 
 
 class CanvasTop( tuple ):
@@ -552,7 +565,7 @@ gtk-xft-dpi=98304
             if extra_editor:
                 _merge( settings, extra_editor )
 
-            with open( os.path.join( version_directory, editor + '.json' ), 'w' ) as handle:
+            with open( os.path.join( version_directory, settings_file_name( editor ) ), 'w' ) as handle:
                 json.dump( settings, handle, indent = 2 )
 
         self.settings_directory = version_directory
@@ -562,7 +575,7 @@ gtk-xft-dpi=98304
             return json.load( handle )
 
     def read_editor_settings( self, editor ):
-        with open( os.path.join( self.settings_directory, editor + '.json' ), 'r' ) as handle:
+        with open( os.path.join( self.settings_directory, settings_file_name( editor ) ), 'r' ) as handle:
             return json.load( handle )
 
     def copy_demo( self ):

@@ -30,15 +30,15 @@ These tests are organised into sub-suites based on the board name.
 
 The usual Boost test filtering works, so you can run tests like this:
 
-- Run all Allegro tests: `qa_pcbnew -t 'Allegro*'`
-- Run just the AllegroBlocks tests: `qa_pcbnew -t 'AllegroBlocks'`
-- Run just the AllegroBlocks test for the `Foo` boards: `qa_pcbnew -t 'AllegroBlocks/Foo'`
-- Run just the AllegroBoards tests, excluding slow boards: `qa_pcbnew -t 'AllegroBoards' -t '!@slow-board'`
+- Run all Allegro tests: `qa_pcb -t 'Allegro*'`
+- Run just the AllegroBlocks tests: `qa_pcb -t 'AllegroBlocks'`
+- Run just the AllegroBlocks test for the `Foo` boards: `qa_pcb -t 'AllegroBlocks/Foo'`
+- Run just the AllegroBoards tests, excluding slow boards: `qa_pcb -t 'AllegroBoards' -t '!@slow-board'`
   (note - single quotes avoid having the `!` interpreted by the shell)
-- Run block tests for the `Bar` board: `qa_pcbnew -t 'AllegroBlocks/Bar'`
-- Run just the loading test for all boards: `qa_pcbnew -t 'AllegroBoards/*/Import'`
-- Run block tests for `0x20` blocks in all boards: `qa_pcbnew -t 'AllegroBlocks/*/*0x20'`
-- Run expectation tests for all boards: `qa_pcbnew -t 'AllegroBoards/*/Expectations'`
+- Run block tests for the `Bar` board: `qa_pcb -t 'AllegroBlocks/Bar'`
+- Run just the loading test for all boards: `qa_pcb -t 'AllegroBoards/*/Import'`
+- Run block tests for `0x20` blocks in all boards: `qa_pcb -t 'AllegroBlocks/*/*0x20'`
+- Run expectation tests for all boards: `qa_pcb -t 'AllegroBoards/*/Expectations'`
 
 ## Expectations
 

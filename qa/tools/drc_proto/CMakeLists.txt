@@ -88,7 +88,7 @@ include_directories(
 )
 
 target_link_libraries( drc_proto
-    qa_pcbnew_utils
+    qa_pcb_utils
     connectivity
     pcbcommon
     pnsrouter

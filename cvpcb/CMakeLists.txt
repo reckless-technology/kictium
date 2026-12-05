@@ -50,19 +50,19 @@ endif()
 
 
 # the main cvpcb program, in DSO form.
-add_library( cvpcb_kiface MODULE
+add_library( fp_kiface MODULE
     cvpcb.cpp
     ${CVPCB_SRCS}
     ${CVPCB_DIALOGS}
     ${CVPCB_RESOURCES}
     )
 
-set_target_properties( cvpcb_kiface PROPERTIES
-    OUTPUT_NAME     cvpcb
+set_target_properties( fp_kiface PROPERTIES
+    OUTPUT_NAME     ${KICAD_SHORT_CVPCB}
     PREFIX          ${KIFACE_PREFIX}
     SUFFIX          ${KIFACE_SUFFIX}
     )
-target_link_libraries( cvpcb_kiface
+target_link_libraries( fp_kiface
     pcbcommon
     3d-viewer
     gal
@@ -75,28 +75,28 @@ target_link_libraries( cvpcb_kiface
     )
 
 # -lrt must follow Boost on Linux platforms
-target_link_libraries( cvpcb_kiface $<$<BOOL:${UNIX_NOT_APPLE}>:rt> )
+target_link_libraries( fp_kiface $<$<BOOL:${UNIX_NOT_APPLE}>:rt> )
 
 set_source_files_properties( cvpcb.cpp PROPERTIES
     # The KIFACE is in cvpcb.cpp, export it:
     COMPILE_DEFINITIONS     "BUILD_KIWAY_DLL;COMPILING_DLL"
     )
 
-target_link_options( cvpcb_kiface PRIVATE
-    $<$<BOOL:${KICAD_MAKE_LINK_MAPS}>:-Wl,--cref,-Map=_cvpcb.kiface.map>
+target_link_options( fp_kiface PRIVATE
+    $<$<BOOL:${KICAD_MAKE_LINK_MAPS}>:-Wl,--cref,-Map=_${KICAD_SHORT_CVPCB}.kiface.map>
     )
 
 # these 2 binaries are a matched set, keep them together:
 if( APPLE )
     # puts binaries into the *.app bundle while linking
-    set_target_properties( cvpcb_kiface PROPERTIES
+    set_target_properties( fp_kiface PROPERTIES
         LIBRARY_OUTPUT_DIRECTORY ${OSX_BUNDLE_BUILD_KIFACE_DIR}
         )
-    set_target_properties( cvpcb_kiface PROPERTIES INSTALL_RPATH
+    set_target_properties( fp_kiface PROPERTIES INSTALL_RPATH
             "@executable_path/../Frameworks" )
-    set_target_properties( cvpcb_kiface PROPERTIES BUILD_WITH_INSTALL_RPATH 1 )
+    set_target_properties( fp_kiface PROPERTIES BUILD_WITH_INSTALL_RPATH 1 )
 else()
-    install( TARGETS cvpcb_kiface
+    install( TARGETS fp_kiface
         DESTINATION ${KICAD_KIFACE}
         COMPONENT binary
         )
@@ -104,5 +104,5 @@ endif()
 
 if( KICAD_WIN32_INSTALL_PDBS )
     # Get the PDBs to copy over for MSVC
-    install(FILES $<TARGET_PDB_FILE:cvpcb_kiface> DESTINATION ${KICAD_KIFACE})
+    install(FILES $<TARGET_PDB_FILE:fp_kiface> DESTINATION ${KICAD_KIFACE})
 endif()

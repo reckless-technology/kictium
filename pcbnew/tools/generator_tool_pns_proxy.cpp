@@ -214,7 +214,7 @@ void GENERATOR_TOOL_PNS_PROXY::Reset( RESET_REASON aReason )
 
     // Headless sessions (kicad-cli api-server) have no frame; fall back to the global
     // settings store and default magnetic settings.
-    PCBNEW_SETTINGS* settings = GetAppSettings<PCBNEW_SETTINGS>( "pcbnew" );
+    PCBNEW_SETTINGS* settings = GetAppSettings<PCBNEW_SETTINGS>( "pcb" );
 
     if( !settings->m_PnsSettings )
         settings->m_PnsSettings = std::make_unique<PNS::ROUTING_SETTINGS>( settings, "tools.pns" );

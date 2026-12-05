@@ -90,38 +90,38 @@ if( APPLE )
     set( MACOSX_BUNDLE_NAME ${KICAD_PROGRAM_PCB_CALCULATOR} )
 endif()
 
-add_executable( pcb_calculator WIN32 MACOSX_BUNDLE
+add_executable( calc WIN32 MACOSX_BUNDLE
     ${CMAKE_SOURCE_DIR}/common/single_top.cpp
     ${PCB_CALCULATOR_RESOURCES}
     )
 
-# The program is installed under the product's name (here pcb_calculator or kictium-pcb_calculator)
-set_target_properties( pcb_calculator PROPERTIES OUTPUT_NAME ${KICAD_PROGRAM_PCB_CALCULATOR} )
+# The program is installed under the product's name (here kictium-calc)
+set_target_properties( calc PROPERTIES OUTPUT_NAME ${KICAD_PROGRAM_PCB_CALCULATOR} )
 
 set_source_files_properties( ${CMAKE_SOURCE_DIR}/common/single_top.cpp PROPERTIES
     COMPILE_DEFINITIONS "TOP_FRAME=FRAME_CALC;BUILD_KIWAY_DLL"
     )
-target_link_libraries( pcb_calculator
+target_link_libraries( calc
     kicommon
     ${wxWidgets_LIBRARIES}
     )
 
-target_link_options( pcb_calculator PRIVATE
+target_link_options( calc PRIVATE
     $<$<BOOL:${KICAD_MAKE_LINK_MAPS}>:-Wl,--cref,-Map=pcb_calculator.map>
     )
 
 # the main pcb_calculator program, in DSO form.
-add_library( pcb_calculator_kiface MODULE
+add_library( calc_kiface MODULE
     pcb_calculator.cpp
     ${PCB_CALCULATOR_SRCS}
     )
 
-set_target_properties( pcb_calculator_kiface PROPERTIES
-    OUTPUT_NAME     pcb_calculator
+set_target_properties( calc_kiface PROPERTIES
+    OUTPUT_NAME     ${KICAD_SHORT_PCB_CALCULATOR}
     PREFIX          ${KIFACE_PREFIX}
     SUFFIX          ${KIFACE_SUFFIX}
     )
-target_link_libraries( pcb_calculator_kiface
+target_link_libraries( calc_kiface
     common
     markdown_lib
     ${wxWidgets_LIBRARIES}
@@ -131,33 +131,33 @@ set_source_files_properties( pcb_calculator.cpp PROPERTIES
     COMPILE_DEFINITIONS     "BUILD_KIWAY_DLL;COMPILING_DLL"
     )
 
-target_link_options( pcb_calculator_kiface PRIVATE
-    $<$<BOOL:${KICAD_MAKE_LINK_MAPS}>:-Wl,--cref,-Map=_pcb_calculator.kiface.map>
+target_link_options( calc_kiface PRIVATE
+    $<$<BOOL:${KICAD_MAKE_LINK_MAPS}>:-Wl,--cref,-Map=_${KICAD_SHORT_PCB_CALCULATOR}.kiface.map>
     )
 
-# if building pcb_calculator, then also build pcb_calculator_kiface if out of date.
-add_dependencies( pcb_calculator pcb_calculator_kiface )
+# if building pcb_calculator, then also build calc_kiface if out of date.
+add_dependencies( calc calc_kiface )
 
 # these 2 binaries are a matched set, keep them together
 if( APPLE )
-    set_target_properties( pcb_calculator PROPERTIES
+    set_target_properties( calc PROPERTIES
         MACOSX_BUNDLE_INFO_PLIST ${PROJECT_BINARY_DIR}/pcb_calculator/Info.plist
         )
 
     # puts binaries into the *.app bundle while linking
-    set_target_properties( pcb_calculator_kiface PROPERTIES
+    set_target_properties( calc_kiface PROPERTIES
         LIBRARY_OUTPUT_DIRECTORY ${OSX_BUNDLE_BUILD_KIFACE_DIR}
         )
 
-    set_target_properties( pcb_calculator PROPERTIES INSTALL_RPATH
+    set_target_properties( calc PROPERTIES INSTALL_RPATH
             "@executable_path/../Frameworks" )
-    set_target_properties( pcb_calculator_kiface PROPERTIES INSTALL_RPATH
+    set_target_properties( calc_kiface PROPERTIES INSTALL_RPATH
             "@executable_path/../Frameworks" )
-    set_target_properties( pcb_calculator_kiface PROPERTIES BUILD_WITH_INSTALL_RPATH 1 )
+    set_target_properties( calc_kiface PROPERTIES BUILD_WITH_INSTALL_RPATH 1 )
 
     # put individual bundle outside of main bundle as a first step
     # will be pulled into the main bundle when creating main bundle
-    install( TARGETS pcb_calculator
+    install( TARGETS calc
         DESTINATION ${KICAD_BIN}
         COMPONENT binary
         )
@@ -182,14 +182,14 @@ if( APPLE )
     ]] )
 else()
     if( MSVC )
-        target_sources( pcb_calculator_kiface PRIVATE ${CMAKE_SOURCE_DIR}/resources/msw/pcb_calculator-dll.rc  )
+        target_sources( calc_kiface PRIVATE ${CMAKE_SOURCE_DIR}/resources/msw/pcb_calculator-dll.rc  )
     endif()
 
-    install( TARGETS pcb_calculator
+    install( TARGETS calc
         DESTINATION ${KICAD_BIN}
         COMPONENT binary
         )
-    install( TARGETS pcb_calculator_kiface
+    install( TARGETS calc_kiface
         DESTINATION ${KICAD_KIFACE}
         COMPONENT binary
         )
@@ -197,14 +197,14 @@ endif()
 
 if( KICAD_WIN32_INSTALL_PDBS )
     # Get the PDBs to copy over for MSVC
-    install(FILES $<TARGET_PDB_FILE:pcb_calculator> DESTINATION ${KICAD_BIN})
-    install(FILES $<TARGET_PDB_FILE:pcb_calculator_kiface> DESTINATION ${KICAD_KIFACE})
+    install(FILES $<TARGET_PDB_FILE:calc> DESTINATION ${KICAD_BIN})
+    install(FILES $<TARGET_PDB_FILE:calc_kiface> DESTINATION ${KICAD_KIFACE})
 endif()
 
 # auto-generate pcb_calculator_datafile.h and pcb_calculator_datafile_keywords.cpp
 # for the storage data file format.
 make_lexer(
-    pcb_calculator_kiface
+    calc_kiface
     pcb_calculator_datafile.keywords
     pcb_calculator_datafile_lexer.h
     pcb_calculator_datafile_keywords.cpp

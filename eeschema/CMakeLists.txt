@@ -686,33 +686,33 @@ if( APPLE )
 endif()
 
 
-add_executable( eeschema WIN32 MACOSX_BUNDLE
+add_executable( sch WIN32 MACOSX_BUNDLE
     ${CMAKE_SOURCE_DIR}/common/single_top.cpp
     ${EESCHEMA_RESOURCES}
     )
 
-# The program is installed under the product's name (here eeschema or kictium-eeschema)
-set_target_properties( eeschema PROPERTIES OUTPUT_NAME ${KICAD_PROGRAM_EESCHEMA} )
+# The program is installed under the product's name (here kictium-sch)
+set_target_properties( sch PROPERTIES OUTPUT_NAME ${KICAD_PROGRAM_EESCHEMA} )
 
 set_source_files_properties( ${CMAKE_SOURCE_DIR}/common/single_top.cpp PROPERTIES
     COMPILE_DEFINITIONS "TOP_FRAME=FRAME_SCH;PGM_DATA_FILE_EXT=\"kicad_sch\";BUILD_KIWAY_DLL"
     )
 
-target_link_libraries( eeschema
+target_link_libraries( sch
     kicommon
     pcm
     ${wxWidgets_LIBRARIES}
     )
 
 # the main Eeschema program, in DSO form.
-add_library( eeschema_kiface_objects OBJECT
+add_library( sch_kiface_objects OBJECT
     ${EESCHEMA_SRCS}
     ${EESCHEMA_PRINTING}
     ${EESCHEMA_COMMON_SRCS}
     )
 
 if( KICAD_USE_PCH )
-    target_precompile_headers( eeschema_kiface_objects
+    target_precompile_headers( sch_kiface_objects
         PRIVATE
             <vector>
             <map>
@@ -731,13 +731,13 @@ endif()
 set_source_files_properties( dialogs/panel_eeschema_annotation_options_base.cpp
     PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON )
 
-target_include_directories( eeschema_kiface_objects
+target_include_directories( sch_kiface_objects
     PUBLIC
         .
         netlist_exporters
      )
 
-target_link_libraries( eeschema_kiface_objects
+target_link_libraries( sch_kiface_objects
     PUBLIC
         common
         libwmf_orcad
@@ -747,23 +747,23 @@ target_link_libraries( eeschema_kiface_objects
 
 # Since we're not using target_link_libraries, we need to explicitly
 # declare the dependency
-add_dependencies( eeschema_kiface_objects common )
+add_dependencies( sch_kiface_objects common )
 
 message( STATUS "Including 3Dconnexion SpaceMouse navigation support in eeschema" )
 add_subdirectory( navlib )
 
-target_link_libraries( eeschema_kiface_objects PUBLIC eeschema_navlib)
+target_link_libraries( sch_kiface_objects PUBLIC sch_navlib)
 
-add_dependencies( eeschema_kiface_objects eeschema_navlib )
+add_dependencies( sch_kiface_objects sch_navlib )
 
-add_library( eeschema_kiface MODULE
+add_library( sch_kiface MODULE
     eeschema.cpp
     )
 
-target_link_libraries( eeschema_kiface
+target_link_libraries( sch_kiface
     PRIVATE
         common
-        eeschema_kiface_objects
+        sch_kiface_objects
         pads_common
         pcm
         markdown_lib
@@ -775,19 +775,19 @@ target_link_libraries( eeschema_kiface
 
 if( MSVC )
     # Allow for MSVC to debug ngspice from the build directory
-    add_custom_command( TARGET eeschema_kiface POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different "${NGSPICE_DLL}" "$<TARGET_FILE_DIR:eeschema_kiface>"
+    add_custom_command( TARGET sch_kiface POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different "${NGSPICE_DLL}" "$<TARGET_FILE_DIR:sch_kiface>"
         )
 
-    add_custom_command( TARGET eeschema_kiface POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_directory "${NGSPICE_CM_DIR}" "$<TARGET_FILE_DIR:eeschema_kiface>/ngspice"
+    add_custom_command( TARGET sch_kiface POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_directory "${NGSPICE_CM_DIR}" "$<TARGET_FILE_DIR:sch_kiface>/ngspice"
         )
 endif()
 
-set_target_properties( eeschema_kiface PROPERTIES
+set_target_properties( sch_kiface PROPERTIES
     # Decorate OUTPUT_NAME with PREFIX and SUFFIX, creating something like
     # _eeschema.so, _eeschema.dll, or _eeschema.kiface
-    OUTPUT_NAME     eeschema
+    OUTPUT_NAME     ${KICAD_SHORT_EESCHEMA}
     PREFIX          ${KIFACE_PREFIX}
     SUFFIX          ${KIFACE_SUFFIX}
     )
@@ -797,38 +797,38 @@ set_source_files_properties( eeschema.cpp PROPERTIES
     COMPILE_DEFINITIONS     "BUILD_KIWAY_DLL;COMPILING_DLL"
     )
 
-# if building eeschema, then also build eeschema_kiface if out of date.
-add_dependencies( eeschema eeschema_kiface )
+# if building eeschema, then also build sch_kiface if out of date.
+add_dependencies( sch sch_kiface )
 
 # Generate link map with cross reference
-target_link_options( eeschema_kiface PRIVATE
-    $<$<BOOL:${KICAD_MAKE_LINK_MAPS}>:-Wl,--cref,-Map=${KIFACE_PREFIX}eeschema${KIFACE_SUFFIX}.map>
+target_link_options( sch_kiface PRIVATE
+    $<$<BOOL:${KICAD_MAKE_LINK_MAPS}>:-Wl,--cref,-Map=${KIFACE_PREFIX}${KICAD_SHORT_EESCHEMA}${KIFACE_SUFFIX}.map>
     )
-target_link_options( eeschema PRIVATE
+target_link_options( sch PRIVATE
     $<$<BOOL:${KICAD_MAKE_LINK_MAPS}>:-Wl,--cref,-Map=eeschema.map>
     )
 
 # these 2 binaries are a matched set, keep them together:
 if( APPLE )
-    set_target_properties( eeschema PROPERTIES
+    set_target_properties( sch PROPERTIES
         MACOSX_BUNDLE_INFO_PLIST ${PROJECT_BINARY_DIR}/eeschema/Info.plist
         )
 
     # puts binaries into the *.app bundle while linking
-    set_target_properties( eeschema_kiface PROPERTIES
+    set_target_properties( sch_kiface PROPERTIES
         LIBRARY_OUTPUT_DIRECTORY ${OSX_BUNDLE_BUILD_KIFACE_DIR}
         )
 
-    set_target_properties( eeschema PROPERTIES INSTALL_RPATH
+    set_target_properties( sch PROPERTIES INSTALL_RPATH
             "@executable_path/../Frameworks" )
 
-    set_target_properties( eeschema_kiface PROPERTIES INSTALL_RPATH
+    set_target_properties( sch_kiface PROPERTIES INSTALL_RPATH
             "@executable_path/../Frameworks" )
-    set_target_properties( eeschema_kiface PROPERTIES BUILD_WITH_INSTALL_RPATH 1 )
+    set_target_properties( sch_kiface PROPERTIES BUILD_WITH_INSTALL_RPATH 1 )
 
     # put individual bundle outside of main bundle as a first step
     # will be pulled into the main bundle when creating main bundle
-    install( TARGETS eeschema
+    install( TARGETS sch
         DESTINATION ${KICAD_BIN}
         COMPONENT binary
         )
@@ -841,6 +841,7 @@ if( APPLE )
         set( OSX_BUNDLE_BUILD_KIFACE_DIR \"${OSX_BUNDLE_BUILD_KIFACE_DIR}\" )
         set( KICAD_PROGRAM_EESCHEMA \"${KICAD_PROGRAM_EESCHEMA}\" )
         set( KICAD_KIFACE_PREFIX \"${KICAD_KIFACE_PREFIX}\" )
+        set( KICAD_SHORT_EESCHEMA \"${KICAD_SHORT_EESCHEMA}\" )
     " )
 
     # bundle libngspice and codemodels
@@ -864,20 +865,20 @@ if( APPLE )
 
         # Install any dependencies (this will generally duplicate kicad.app but we can't be sure)
         install_runtime_deps( "${KICAD_BIN}/${KICAD_PROGRAM_EESCHEMA}.app/Contents/MacOS/${KICAD_PROGRAM_EESCHEMA}"
-            "${OSX_BUNDLE_BUILD_KIFACE_DIR}/${KICAD_KIFACE_PREFIX}eeschema.kiface"
+            "${OSX_BUNDLE_BUILD_KIFACE_DIR}/${KICAD_KIFACE_PREFIX}${KICAD_SHORT_EESCHEMA}.kiface"
             ""
             )
     ]] )
 else()
     if( MSVC )
-        target_sources( eeschema_kiface PRIVATE ${CMAKE_SOURCE_DIR}/resources/msw/eeschema-dll.rc )
+        target_sources( sch_kiface PRIVATE ${CMAKE_SOURCE_DIR}/resources/msw/eeschema-dll.rc )
     endif()
 
-    install( TARGETS eeschema
+    install( TARGETS sch
         DESTINATION ${KICAD_BIN}
         COMPONENT binary
         )
-    install( TARGETS eeschema_kiface
+    install( TARGETS sch_kiface
         # actual filename subject to change at milestone C)
         # modular-kicad blueprint.
         DESTINATION ${KICAD_KIFACE}
@@ -888,12 +889,12 @@ endif()
 
 if( KICAD_WIN32_INSTALL_PDBS )
     # Get the PDBs to copy over for MSVC
-    install(FILES $<TARGET_PDB_FILE:eeschema> DESTINATION ${KICAD_BIN})
-    install(FILES $<TARGET_PDB_FILE:eeschema_kiface> DESTINATION ${KICAD_KIFACE})
+    install(FILES $<TARGET_PDB_FILE:sch> DESTINATION ${KICAD_BIN})
+    install(FILES $<TARGET_PDB_FILE:sch_kiface> DESTINATION ${KICAD_KIFACE})
 endif()
 
 make_lexer(
-    eeschema_kiface_objects
+    sch_kiface_objects
     dialogs/dialog_bom_cfg.keywords
     dialogs/dialog_bom_cfg_lexer.h
     dialogs/dialog_bom_cfg_keywords.cpp
@@ -901,7 +902,7 @@ make_lexer(
     )
 
 make_lexer(
-    eeschema_kiface_objects
+    sch_kiface_objects
     schematic.keywords
     schematic_lexer.h
     schematic_keywords.cpp

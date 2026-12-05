@@ -390,7 +390,7 @@ int EESCHEMA_JOBS_HANDLER::JobExportPlot( JOB* aJob )
 
     if( font.IsEmpty() )
     {
-        EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "eeschema" );
+        EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "sch" );
         font = cfg ? cfg->m_Appearance.default_font : wxString( KICAD_FONT_NAME );
     }
 

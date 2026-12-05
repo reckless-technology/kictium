@@ -27,7 +27,7 @@
 const int cvpcbSchemaVersion = 0;
 
 CVPCB_SETTINGS::CVPCB_SETTINGS() :
-        PCB_VIEWERS_SETTINGS_BASE( "cvpcb", cvpcbSchemaVersion ),
+        PCB_VIEWERS_SETTINGS_BASE( "fp", cvpcbSchemaVersion ),
         m_FilterFlags( 0 ),
         m_LibrariesWidth( 0 ),
         m_FootprintsWidth( 0 )

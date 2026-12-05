@@ -248,9 +248,7 @@ APP_SETTINGS_BASE::APP_SETTINGS_BASE( const std::string& aFilename, int aSchemaV
     m_params.emplace_back( new PARAM_LIST<wxString>( "system.file_history",
             &m_System.file_history, {} ) );
 
-    if( m_filename == wxS( "pl_editor" )
-        || m_filename == wxS( "eeschema" )
-        || m_filename == wxS( "symbol_editor" ) )
+    if( m_filename == wxS( "dws" ) || m_filename == wxS( "sch" ) || m_filename == wxS( "sch_symbol" ) )
     {
         m_params.emplace_back( new PARAM<int>( "system.units",
                 &m_System.units, static_cast<int>( EDA_UNITS::MILS ) ) );
@@ -500,9 +498,9 @@ void APP_SETTINGS_BASE::addParamsForWindow( WINDOW_SETTINGS* aWindow, const std:
 
     int defaultGridIdx;
 
-    if( ( m_filename == wxS( "eeschema" ) || m_filename == wxS( "symbol_editor" ) ) )
+    if( ( m_filename == wxS( "sch" ) || m_filename == wxS( "sch_symbol" ) ) )
         defaultGridIdx = 1;
-    else if( m_filename == wxS( "pl_editor" ) )
+    else if( m_filename == wxS( "dws" ) )
         defaultGridIdx = 4;
     else
         defaultGridIdx = 15;
@@ -526,7 +524,7 @@ void APP_SETTINGS_BASE::addParamsForWindow( WINDOW_SETTINGS* aWindow, const std:
             &aWindow->grid.user_grid_y, wxEmptyString ) );
 
     // for grid overrides, give just the schematic and symbol editors sane values
-    if( m_filename == wxS( "eeschema" ) || m_filename == wxS( "symbol_editor" ) )
+    if( m_filename == wxS( "sch" ) || m_filename == wxS( "sch_symbol" ) )
     {
         m_params.emplace_back( new PARAM<bool>( aJsonPath + ".grid.overrides_enabled",
                                                 &aWindow->grid.overrides_enabled, true ) );
@@ -612,15 +610,15 @@ void APP_SETTINGS_BASE::addParamsForWindow( WINDOW_SETTINGS* aWindow, const std:
 
 const std::vector<double> APP_SETTINGS_BASE::DefaultZoomList() const
 {
-    if( m_filename == wxS( "eeschema" ) || m_filename == wxS( "symbol_editor" ) )
+    if( m_filename == wxS( "sch" ) || m_filename == wxS( "sch_symbol" ) )
     {
         return { ZOOM_LIST_EESCHEMA };
     }
-    else if( m_filename == wxS( "pl_editor" ) )
+    else if( m_filename == wxS( "dws" ) )
     {
         return { ZOOM_LIST_PL_EDITOR };
     }
-    else if( m_filename == wxS( "gerbview" ) )
+    else if( m_filename == wxS( "gbr" ) )
     {
         return { ZOOM_LIST_GERBVIEW };
     }
@@ -636,14 +634,14 @@ const std::vector<double> APP_SETTINGS_BASE::DefaultZoomList() const
 
 const std::vector<GRID> APP_SETTINGS_BASE::DefaultGridSizeList() const
 {
-    if( m_filename == wxS( "eeschema" ) || m_filename == wxS( "symbol_editor" ) )
+    if( m_filename == wxS( "sch" ) || m_filename == wxS( "sch_symbol" ) )
     {
         return { GRID{ wxEmptyString, wxS( "100 mil" ), wxS( "100 mil" ) },
                  GRID{ wxEmptyString, wxS( "50 mil" ), wxS( "50 mil" ) },
                  GRID{ wxEmptyString, wxS( "25 mil" ), wxS( "25 mil" ) },
                  GRID{ wxEmptyString, wxS( "10 mil" ), wxS( "10 mil" ) } };
     }
-    else if( m_filename == wxS( "pl_editor" ) )
+    else if( m_filename == wxS( "dws" ) )
     {
         return { GRID{ wxEmptyString, wxS( "5.00 mm" ), wxS( "5.00 mm" ) },
                  GRID{ wxEmptyString, wxS( "2.50 mm" ), wxS( "2.50 mm" ) },
@@ -654,7 +652,7 @@ const std::vector<GRID> APP_SETTINGS_BASE::DefaultGridSizeList() const
                  GRID{ wxEmptyString, wxS( "0.20 mm" ), wxS( "0.20 mm" ) },
                  GRID{ wxEmptyString, wxS( "0.10 mm" ), wxS( "0.10 mm" ) } };
     }
-    else if( m_filename == wxS( "gerbview" ) )
+    else if( m_filename == wxS( "gbr" ) )
     {
         return { GRID{ wxEmptyString, wxS( "100 mil" ), wxS( "100 mil" ) },
                  GRID{ wxEmptyString, wxS( "50 mil" ), wxS( "50 mil" ) },

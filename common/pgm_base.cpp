@@ -366,8 +366,8 @@ void PGM_BASE::HideSplash()
 wxString PGM_BASE::DesktopAppIdForProgram( const wxString& aProgramName [[maybe_unused]] )
 {
 #if defined( __WXGTK__ ) && defined( KICAD_DESKTOP_APP_NAME )
-    // The launchers are named by the stock program names (eeschema, not kictium-eeschema): a Kictium program's name is
-    // taken back to its stock name first.
+    // A Kictium program's name is taken back to its stock name (eeschema, not kictium-sch) first, and the launcher is
+    // then named by the short name.
     const wxString aPgmName = GetStockProgramName( aProgramName );
 
     // The prefix varies by build (regular, Flatpak, Nightly, Kictium) and is supplied by CMake. The main
@@ -375,13 +375,20 @@ wxString PGM_BASE::DesktopAppIdForProgram( const wxString& aProgramName [[maybe_
     if( aPgmName == wxT( "kicad" ) )
         return wxT( KICAD_DESKTOP_APP_NAME );
 
-    if( aPgmName == wxT( "eeschema" ) || aPgmName == wxT( "pcbnew" ) || aPgmName == wxT( "gerbview" )
-        || aPgmName == wxT( "pcb_calculator" ) )
-    {
-        // pcb_calculator installs as pcbcalculator to satisfy freedesktop naming rules.
-        wxString appName = aPgmName == wxT( "pcb_calculator" ) ? wxT( "pcbcalculator" ) : aPgmName;
-        return wxString( wxT( KICAD_DESKTOP_APP_PREFIX ) ) + wxT( "." ) + appName;
-    }
+    // The launchers are named by the program's short name (sch, pcb, gbr, calc)
+    wxString shortName;
+
+    if( aPgmName == wxT( "eeschema" ) )
+        shortName = wxT( KICAD_SHORT_EESCHEMA );
+    else if( aPgmName == wxT( "pcbnew" ) )
+        shortName = wxT( KICAD_SHORT_PCBNEW );
+    else if( aPgmName == wxT( "gerbview" ) )
+        shortName = wxT( KICAD_SHORT_GERBVIEW );
+    else if( aPgmName == wxT( "pcb_calculator" ) )
+        shortName = wxT( KICAD_SHORT_PCB_CALCULATOR );
+
+    if( !shortName.IsEmpty() )
+        return wxString( wxT( KICAD_DESKTOP_APP_PREFIX ) ) + wxT( "." ) + shortName;
 #endif
 
     return wxEmptyString;
