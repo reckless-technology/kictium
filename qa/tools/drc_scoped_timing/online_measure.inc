@@ -1,7 +1,12 @@
-// Timings of the on-line check (#340): a whole-board run (g), its cancel latency (h), and one footprint's (k).
+// Timings of the on-line check (#340): a whole-board run (g), its cancel latency (h), one footprint's (k), and the
+// interface thread's ratsnest recalculation beside a whole-board run (l).
 
 #include <chrono>
+#include <cstdint>
+#include <numeric>
 #include <thread>
+
+#include <thread_pool.h>
 
 #include <drc/drc_online_check.h>
 
@@ -207,6 +212,156 @@ void measureCollectFootprint( BOARD* aBoard, DRC_ENGINE& aEngine, FOOTPRINT* aFo
     std::printf( "\n(k) %s\n", TO_UTF8( aFootprint->GetReference() ) );
     printRow( "  Collect (all track errors off, as on-line)", collectSamples, load );
     printRow( "  RunScopedTests (all track errors on, as (f))", engineSamples, load );
+}
+
+/// Mark every net of @p aFootprint dirty, as a commit that touches it does, and time the interface thread's
+/// ratsnest recalculation
+double timeRatsnest( BOARD* aBoard, FOOTPRINT* aFootprint )
+{
+    std::shared_ptr<CONNECTIVITY_DATA> connectivity = aBoard->GetConnectivity();
+
+    for( PAD* pad : aFootprint->Pads() )
+        connectivity->MarkItemNetAsDirty( pad );
+
+    PROF_TIMER timer;
+    connectivity->RecalculateRatsnest();
+    timer.Stop();
+
+    return timer.msecs();
+}
+
+
+/// How long an empty task submitted from the interface thread, at the default priority, waits in the pool
+double timePoolProbe()
+{
+    PROF_TIMER timer;
+    GetKiCadThreadPool()
+            .submit_task(
+                    []()
+                    {
+                    } )
+            .get();
+    timer.Stop();
+
+    return timer.msecs();
+}
+
+
+/// (l) the interface thread's ratsnest recalculation (#340, pool priority): with no run beside it, with a whole-board
+/// run in flight at the default priority, and with the same run at BS::pr::low. The run is on a second copy of the
+/// board with its own engine, as the on-line worker will have it; the timed work is on @p aBoard.
+void measureRatsnestUnderLoad( BOARD* aBoard, const wxFileName& aBoardName, const wxFileName& aRules,
+                               FOOTPRINT* aFootprint, int aSamples, int aPasses )
+{
+    std::unique_ptr<BOARD> runBoard = loadBoard( aBoardName, Pgm().GetSettingsManager() );
+
+    if( !runBoard )
+        return;
+
+    auto runEngine = std::make_shared<DRC_ENGINE>( runBoard.get(), &runBoard->GetDesignSettings() );
+    runBoard->GetDesignSettings().m_DRCEngine = runEngine;
+    runEngine->InitEngine( aRules );
+
+    {
+        DRC_ONLINE_PROGRESS progress; // warm the run's trees, as an editor that has run once has them
+        runWholeBoard( runBoard.get(), *runEngine, progress );
+    }
+
+    struct CONDITION
+    {
+        const char*         label;
+        bool                withRun;
+        std::int8_t         priority;
+        std::vector<double> samples;
+        std::vector<double> probes;       ///< An empty pool task's wait before each sample
+        int                 inFlight = 0; ///< Samples that began and ended with a run in flight
+    };
+
+    std::vector<CONDITION> conditions = { { "no run", false, 0, {}, {} },
+                                          { "run in flight at priority 0", true, 0, {}, {} },
+                                          { "run in flight at BS::pr::low", true, BS::pr::low, {}, {} } };
+
+    std::printf( "\n(l) RecalculateRatsnest of the %s's %zu pads, on the interface thread\n",
+                 TO_UTF8( aFootprint->GetReference() ), aFootprint->Pads().size() );
+
+    for( int pass = 0; pass < aPasses; ++pass )
+    {
+        for( CONDITION& condition : conditions )
+        {
+            std::atomic<bool> stop = false;
+            std::atomic<bool> inFlight = false;
+            std::thread       worker;
+
+            if( condition.withRun )
+            {
+                runEngine->SetPoolPriority( condition.priority );
+
+                worker = std::thread(
+                        [&]()
+                        {
+                            while( !stop )
+                            {
+                                DRC_ONLINE_PROGRESS progress;
+                                inFlight = true;
+                                runWholeBoard( runBoard.get(), *runEngine, progress );
+                                inFlight = false;
+                            }
+                        } );
+
+                // Let the run reach its parallel phases
+                std::this_thread::sleep_for( std::chrono::milliseconds( 400 ) );
+            }
+
+            timeRatsnest( aBoard, aFootprint ); // warm-up
+
+            for( int ii = 0; ii < aSamples; ++ii )
+            {
+                bool before = inFlight;
+                condition.probes.push_back( timePoolProbe() );
+                condition.samples.push_back( timeRatsnest( aBoard, aFootprint ) );
+
+                if( before && inFlight )
+                    ++condition.inFlight;
+
+                // Spread the samples over the run's length
+                std::this_thread::sleep_for( std::chrono::milliseconds( 20 ) );
+            }
+
+            stop = true;
+
+            if( worker.joinable() )
+                worker.join(); // the run in flight ends by itself
+
+            runEngine->SetPoolPriority( 0 );
+        }
+    }
+
+    double load = readOneMinuteLoad();
+
+    auto mean = []( const std::vector<double>& aValues )
+    {
+        return std::accumulate( aValues.begin(), aValues.end(), 0.0 ) / std::max<size_t>( 1, aValues.size() );
+    };
+
+    for( const CONDITION& condition : conditions )
+    {
+        std::string label = std::string( "  " ) + condition.label;
+        printRow( label.c_str(), condition.samples, load );
+        printRow( "    an empty pool task's wait", condition.probes, load );
+        std::printf( "%-52s mean %10.2f ms; samples with the run in flight at both ends: %d of %zu\n", "",
+                     mean( condition.samples ), condition.inFlight, condition.samples.size() );
+    }
+
+    for( size_t ii = 1; ii < conditions.size(); ++ii )
+    {
+        const std::vector<double>& with = conditions[ii].samples;
+        const std::vector<double>& without = conditions[0].samples;
+
+        std::printf( "  difference, %s, against no run: median %+.2f ms, mean %+.2f ms, p95 %+.2f ms\n",
+                     conditions[ii].label, summarize( with ).median - summarize( without ).median,
+                     mean( with ) - mean( without ),
+                     summarize( with ).percentile95 - summarize( without ).percentile95 );
+    }
 }
 
 } // namespace

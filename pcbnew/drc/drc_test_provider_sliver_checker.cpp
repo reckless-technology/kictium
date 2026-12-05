@@ -164,7 +164,7 @@ bool DRC_TEST_PROVIDER_SLIVER_CHECKER::Run()
 
     thread_pool& tp = GetKiCadThreadPool();
 
-    auto returns = tp.submit_loop( 0, copperLayers.size(), build_layer_polys );
+    auto returns = tp.submit_loop( 0, copperLayers.size(), build_layer_polys, 0, m_drcEngine->GetPoolPriority() );
 
     for( auto& ret : returns )
     {

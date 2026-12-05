@@ -449,7 +449,8 @@ bool DRC_CACHE_GENERATOR::cacheZones( const std::vector<ZONE*>& aZones )
                 [cache_zones, zone]
                 {
                     return cache_zones( zone );
-                } ) );
+                },
+                m_drcEngine->GetPoolPriority() ) );
     }
 
     done.store( 1 );
@@ -496,7 +497,8 @@ bool DRC_CACHE_GENERATOR::RebuildCopperItemTree()
                             return m_drcEngine->IsCancelled();
                         },
                         &done );
-            } );
+            },
+            m_drcEngine->GetPoolPriority() );
 
     std::future_status status = retn.wait_for( std::chrono::milliseconds( DRC_PROGRESS_INTERVAL_MS ) );
 

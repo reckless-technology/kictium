@@ -928,7 +928,7 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testTrackClearances()
     // Handing a task to the pool for each of tens of thousands of tracks takes the thread that submits them longer than
     // the interval between two reports of progress, and a block of tracks balances as well
     const size_t blocks = std::min<size_t>( tracks.size(), 16 * tp.get_thread_count() );
-    auto         track_futures = tp.submit_loop( 0, tracks.size(), testTrack, blocks );
+    auto         track_futures = tp.submit_loop( 0, tracks.size(), testTrack, blocks, m_drcEngine->GetPoolPriority() );
 
     while( done < count )
     {
@@ -1408,7 +1408,7 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testPadClearances( )
     };
 
     size_t numFootprints = m_board->Footprints().size();
-    auto returns = tp.submit_loop( 0, numFootprints, fp_check, numFootprints );
+    auto   returns = tp.submit_loop( 0, numFootprints, fp_check, numFootprints, m_drcEngine->GetPoolPriority() );
 
     // Wait for all threads to finish
     for( const std::future<void>& ret : returns )
@@ -1591,7 +1591,8 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testGraphicClearances()
 
                         done.fetch_add( 1 );
                     }
-                } ) );
+                },
+                m_drcEngine->GetPoolPriority() ) );
     }
 
     for( FOOTPRINT* footprint : m_board->Footprints() )
@@ -1633,7 +1634,8 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testGraphicClearances()
                             done.fetch_add( 1 );
                         }
                     }
-                } ) );
+                },
+                m_drcEngine->GetPoolPriority() ) );
     }
 
     // Wait on our own futures, not the pool; the tasks hold done by reference until they return.
@@ -1924,7 +1926,8 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testZonesToZones()
                 [checkZones, pair]()
                 {
                     checkZones( pair.first, pair.second, pair.layer );
-                } ) );
+                },
+                m_drcEngine->GetPoolPriority() ) );
     }
 
     // Wait on our own futures, not the pool; checkZones holds done and poly_segments by reference.

@@ -3760,11 +3760,13 @@ void DRC_ENGINE::InitializeClearanceCache()
                 return localCache;
             };
 
-    auto results = tp.submit_blocks( 0, itemsToProcess.size(),
+    auto results = tp.submit_blocks(
+            0, itemsToProcess.size(),
             [&]( size_t aStart, size_t aEnd ) -> CLEARANCE_MAP
             {
                 return processItems( aStart, aEnd, itemsToProcess );
-            } );
+            },
+            0, GetPoolPriority() );
 
     // Collect all results first WITHOUT holding the lock to avoid deadlock.
     // Worker threads call EvalRules() which needs a read lock on m_clearanceCacheMutex.

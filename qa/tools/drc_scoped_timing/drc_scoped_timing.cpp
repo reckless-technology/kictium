@@ -419,6 +419,11 @@ int main( int argc, char** argv )
         { wxCMD_LINE_SWITCH, nullptr, "online",
           "only the on-line runs: (g) and (h), or with --named-only (k) for each --footprint", wxCMD_LINE_VAL_NONE,
           wxCMD_LINE_PARAM_OPTIONAL },
+        { wxCMD_LINE_SWITCH, nullptr, "pool-priority",
+          "only (l): the ratsnest recalculation beside a whole-board run, with and without pool priority",
+          wxCMD_LINE_VAL_NONE, wxCMD_LINE_PARAM_OPTIONAL },
+        { wxCMD_LINE_OPTION, nullptr, "ratsnest-samples", "samples per condition and pass for (l) (default 40)",
+          wxCMD_LINE_VAL_NUMBER, wxCMD_LINE_PARAM_OPTIONAL },
         { wxCMD_LINE_PARAM, nullptr, nullptr, "board.kicad_pcb", wxCMD_LINE_VAL_STRING, 0 },
         { wxCMD_LINE_NONE, nullptr, nullptr, nullptr, wxCMD_LINE_VAL_NONE, 0 }
     };
@@ -480,6 +485,25 @@ int main( int argc, char** argv )
 
     std::printf( "tracks and vias %zu, footprints %zu, zones %zu, copper layers %d\n", board->Tracks().size(),
                  board->Footprints().size(), board->Zones().size(), board->GetCopperLayerCount() );
+
+    if( parser.Found( "pool-priority" ) )
+    {
+        long samples = 40;
+        parser.Found( "ratsnest-samples", &samples );
+
+        engine->ClearViolationHandler();
+
+        std::vector<FOOTPRINT*> chosen = chooseFootprints( board.get(), references, !references.empty() );
+
+        if( !chosen.empty() )
+        {
+            measureRatsnestUnderLoad( board.get(), boardName, rulesName.Exists() ? rulesName : wxFileName(), chosen[0],
+                                      static_cast<int>( samples ), 2 );
+        }
+
+        std::printf( "\nload average at the end: %.2f\n", readOneMinuteLoad() );
+        return finish( 0 );
+    }
 
     if( parser.Found( "online" ) )
     {

@@ -323,7 +323,7 @@ void DRC_TEST_PROVIDER_EDGE_CLEARANCE::testCopperOutsideBoard( const std::vector
             };
 
     thread_pool& tp = GetKiCadThreadPool();
-    auto         futures = tp.submit_loop( 0, aCopperItems.size(), testItem );
+    auto         futures = tp.submit_loop( 0, aCopperItems.size(), testItem, 0, m_drcEngine->GetPoolPriority() );
 
     futures.wait();
 }
@@ -630,7 +630,7 @@ bool DRC_TEST_PROVIDER_EDGE_CLEARANCE::Run()
 
     thread_pool& tp = GetKiCadThreadPool();
     size_t       numBlocks = count;
-    auto         futures = tp.submit_loop( 0, count, processWorkUnit, numBlocks );
+    auto         futures = tp.submit_loop( 0, count, processWorkUnit, numBlocks, m_drcEngine->GetPoolPriority() );
 
     while( done < count )
     {

@@ -705,7 +705,8 @@ void DRC_TEST_PROVIDER_SOLDER_MASK::testMaskBridges()
 
     thread_pool& tp = GetKiCadThreadPool();
 
-    auto returns = tp.submit_loop( 0, test_items.size(),
+    auto returns = tp.submit_loop(
+            0, test_items.size(),
             [&]( size_t i ) -> bool
             {
                 BOARD_ITEM* item = test_items[ i ];
@@ -747,7 +748,8 @@ void DRC_TEST_PROVIDER_SOLDER_MASK::testMaskBridges()
                 ++count;
 
                 return true;
-            } );
+            },
+            0, m_drcEngine->GetPoolPriority() );
 
     for( auto& ret : returns )
     {

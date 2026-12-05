@@ -403,7 +403,7 @@ void DRC_TEST_PROVIDER_MISC::testAssertions()
             };
 
     thread_pool& tp = GetKiCadThreadPool();
-    auto         itemFutures = tp.submit_loop( 0, itemCount, checkItem, itemCount );
+    auto         itemFutures = tp.submit_loop( 0, itemCount, checkItem, itemCount, m_drcEngine->GetPoolPriority() );
 
     while( itemsDone < itemCount )
     {

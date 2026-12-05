@@ -536,7 +536,8 @@ bool DRC_TEST_PROVIDER_CONNECTION_WIDTH::Run()
                 [&, netcode, layer]()
                 {
                     return build_netlayer_polys( netcode, layer );
-                } ) );
+                },
+                m_drcEngine->GetPoolPriority() ) );
     }
 
     for( auto& ret : returns )
@@ -564,7 +565,8 @@ bool DRC_TEST_PROVIDER_CONNECTION_WIDTH::Run()
                     [min_checker, &itemsPoly, &netLayer, minWidth]()
                     {
                         return min_checker( itemsPoly, netLayer.Layer, minWidth );
-                    } ) );
+                    },
+                    m_drcEngine->GetPoolPriority() ) );
         }
     }
 

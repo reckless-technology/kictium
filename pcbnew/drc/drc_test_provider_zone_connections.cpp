@@ -340,15 +340,18 @@ bool DRC_TEST_PROVIDER_ZONE_CONNECTIONS::Run()
     total_effort = std::max( (size_t) 1, total_effort );
 
     thread_pool& tp = GetKiCadThreadPool();
-    auto returns = tp.submit_loop( 0, zoneLayers.size(),
-                            [&]( const int ii )
-                            {
-                                if( !m_drcEngine->IsCancelled() )
-                                {
-                                    testZoneLayer( zoneLayers[ii].first, zoneLayers[ii].second );
-                                    done.fetch_add( zoneLayers[ii].first->GetFilledPolysList( zoneLayers[ii].second )->FullPointCount() );
-                                }
-                            } );
+    auto         returns = tp.submit_loop(
+            0, zoneLayers.size(),
+            [&]( const int ii )
+            {
+                if( !m_drcEngine->IsCancelled() )
+                {
+                    testZoneLayer( zoneLayers[ii].first, zoneLayers[ii].second );
+                    done.fetch_add(
+                            zoneLayers[ii].first->GetFilledPolysList( zoneLayers[ii].second )->FullPointCount() );
+                }
+            },
+            0, m_drcEngine->GetPoolPriority() );
 
     for( auto& ret : returns )
     {

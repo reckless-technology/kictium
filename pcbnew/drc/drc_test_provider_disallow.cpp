@@ -164,7 +164,7 @@ bool DRC_TEST_PROVIDER_DISALLOW::Run()
             };
 
     thread_pool& tp = GetKiCadThreadPool();
-    auto futures = tp.submit_loop( 0, toCache.size(), query_keepouts, toCache.size() );
+    auto futures = tp.submit_loop( 0, toCache.size(), query_keepouts, toCache.size(), m_drcEngine->GetPoolPriority() );
 
     for( auto& ret : futures )
     {
@@ -372,7 +372,7 @@ bool DRC_TEST_PROVIDER_DISALLOW::Run()
                 return 1;
             };
 
-    auto itemFutures = tp.submit_loop( 0, itemCount, processItem, itemCount );
+    auto itemFutures = tp.submit_loop( 0, itemCount, processItem, itemCount, m_drcEngine->GetPoolPriority() );
 
     while( itemsDone < itemCount )
     {

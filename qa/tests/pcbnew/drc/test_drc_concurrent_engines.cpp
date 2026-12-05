@@ -42,6 +42,7 @@
 #include <drc/drc_item.h>
 #include <drc/drc_rule.h>
 #include <drc/drc_test_provider.h>
+#include <thread_pool.h>
 #include <footprint.h>
 #include <pad.h>
 #include <pcb_marker.h>
@@ -243,6 +244,37 @@ BOOST_AUTO_TEST_CASE( BatchAndScopedRunsAtOnceEqualOneAfterTheOther )
                              "round " << round << ": the scoped run reported " << scopedTogether.size()
                                       << " violations beside a batch run, " << scopedAlone.size() << " alone" );
     }
+}
+
+
+BOOST_AUTO_TEST_CASE( PoolPriorityIsPerEngineAndChangesNoResult )
+{
+    SETTINGS_MANAGER       settingsManager;
+    std::unique_ptr<BOARD> board;
+
+    KI_TEST::LoadBoard( settingsManager, "../../../demos/stickhub/StickHub", board );
+    engineOf( *board ).SetViolationLimit( 10000000 );
+
+    // Engines start at the pool's default priority, and each keeps its own
+    BOOST_CHECK_EQUAL( static_cast<int>( engineOf( *board ).GetPoolPriority() ), 0 );
+
+    DRC_ENGINE other( board.get(), &board->GetDesignSettings() );
+    other.SetPoolPriority( BS::pr::low );
+    BOOST_CHECK_EQUAL( static_cast<int>( other.GetPoolPriority() ), static_cast<int>( BS::pr::low ) );
+    BOOST_CHECK_EQUAL( static_cast<int>( engineOf( *board ).GetPoolPriority() ), 0 );
+
+    // A run at low priority reports what a run at the default does: the priority orders tasks, nothing else
+    VIOLATION_TEXTS normal = runBatch( *board );
+    BOOST_REQUIRE( !normal.empty() );
+
+    engineOf( *board ).SetPoolPriority( BS::pr::low );
+    VIOLATION_TEXTS low = runBatch( *board );
+
+    engineOf( *board ).SetPoolPriority( BS::pr::high );
+    VIOLATION_TEXTS high = runBatch( *board );
+
+    BOOST_CHECK( low == normal );
+    BOOST_CHECK( high == normal );
 }
 
 

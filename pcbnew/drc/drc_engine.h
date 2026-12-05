@@ -20,6 +20,7 @@
 #pragma once
 
 #include <atomic>
+#include <cstdint>
 #include <memory>
 #include <optional>
 #include <mutex>
@@ -221,6 +222,19 @@ public:
      */
     void SetProgressReporter( PROGRESS_REPORTER* aProgRep ) { m_progressReporter = aProgRep; }
     PROGRESS_REPORTER* GetProgressReporter() const { return m_progressReporter; }
+
+    /**
+     * Set the priority at which this engine's providers and cache generator submit tasks to the shared thread pool.
+     *
+     * A task at a higher priority than the queued ones of this engine is taken first, so an engine set to a low
+     * priority (the on-line check uses BS::pr::low) does not hold up other users of the pool, such as the connectivity
+     * work of the interface thread, which submit at the default 0. A task already running is not interrupted. Set it
+     * before a run starts; it is not meant to change during one.
+     *
+     * @param aPriority is a value of BS::pr or any value of BS::priority_t (a signed 8-bit integer); the default is 0.
+     */
+    void        SetPoolPriority( std::int8_t aPriority ) { m_poolPriority = aPriority; }
+    std::int8_t GetPoolPriority() const { return m_poolPriority; }
 
     /*
      * Set an optional reporter for rule parse/compile/run-time errors and log-level progress
@@ -543,6 +557,7 @@ protected:
     bool                                          m_isBufferingViolations = false;
     REPORTER*                  m_logReporter;
     PROGRESS_REPORTER*         m_progressReporter;
+    std::int8_t                                   m_poolPriority = 0; ///< The priority of this engine's pool tasks
 
     /// When PulseProgress() last reported, in the steady clock's milliseconds
     std::atomic<long long> m_lastPulseMilliseconds = 0;
