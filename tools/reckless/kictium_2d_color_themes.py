@@ -87,6 +87,11 @@ ALTIUM_KEEP_OUT = (0xFF, 0x00, 0xFF)
 ALTIUM_MULTI_LAYER = (0xC0, 0xC0, 0xC0)
 ALTIUM_PAD_HOLES = (0x00, 0x91, 0x90)
 ALTIUM_VIA_HOLES = (0x81, 0x62, 0x00)
+
+# The hole colors the themes use: Altium's, darkened with their hues kept until, as drawn at the presets' opacity over a
+# pour, a pad ring and a via ring are each at least 3:1 against their hole in luminance (#199, read by luminance)
+PAD_HOLES = (0, 72, 72)
+VIA_HOLES = (64, 49, 0)
 ALTIUM_CONNECTION_LINES = (0x9E, 0xA1, 0x75)
 ALTIUM_SELECTION = (0xFF, 0xFF, 0xFF)
 ALTIUM_DRC_ERROR = (0x00, 0xFF, 0x00)
@@ -209,9 +214,9 @@ def board_colors(is_transparent):
         # Altium's Multi-Layer: the color of a through-hole pad and of a through via (#199). A theme that does not name
         # it keeps the copper layers' colors for them, and keeps the hole in the board color.
         "multi_layer": ALTIUM_MULTI_LAYER,
-        "pad_plated_hole": ALTIUM_PAD_HOLES,
-        "plated_hole": ALTIUM_PAD_HOLES,
-        "via_hole": ALTIUM_VIA_HOLES,
+        "pad_plated_hole": PAD_HOLES,
+        "plated_hole": PAD_HOLES,
+        "via_hole": VIA_HOLES,
         "via_hole_walls": ALTIUM_MULTI_LAYER,
         "track_net_names": (255, 255, 255, 0.7),
         "pad_net_names": (255, 255, 255, 0.9),
@@ -336,7 +341,7 @@ def render_table():
         lines.append("  board.%-18s %-26s %.2f" % (name, css(value), contrast(value, BOARD_CANVAS)))
 
     lines += ["", "Multi-Layer against what it is drawn beside (WCAG 2 luminance ratio, #199):"]
-    for name, value in [("pad holes", ALTIUM_PAD_HOLES), ("via holes", ALTIUM_VIA_HOLES),
+    for name, value in [("pad holes", PAD_HOLES), ("via holes", VIA_HOLES),
                         ("top copper", ALTIUM_TOP_COPPER), ("bottom copper", ALTIUM_BOTTOM_COPPER),
                         ("board area", ALTIUM_BOARD_AREA)]:
         lines.append("  multi_layer / %-14s %.2f" % (name, contrast(ALTIUM_MULTI_LAYER, value)))

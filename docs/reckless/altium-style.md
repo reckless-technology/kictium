@@ -625,8 +625,8 @@ Altium layer, are marked.
 | Drill guide | #800000 | `Eco2.User` | as above |
 | Keep-out | #FF00FF | `Edge.Cuts` | Altium draws a board outline on the keep-out layer; alpha 0.80 in Transparent |
 | Multi-layer | #C0C0C0 | `board.multi_layer` (`LAYER_VIA_THROUGH`), and `LAYER_VIA_HOLEWALLS` | the color of a through-hole pad and of a through via, on every copper layer they reach (#199, below); the silver is also the via barrel |
-| Pad holes | #009190 | `LAYER_NON_PLATEDHOLES` and `LAYER_PAD_PLATEDHOLES` | a plated pad's hole is drawn in it under a theme that names Multi-Layer (#199), and in the board color otherwise |
-| Via holes | #816200 | `LAYER_VIA_HOLES` | |
+| Pad holes | #009190 | `LAYER_NON_PLATEDHOLES` and `LAYER_PAD_PLATEDHOLES` | a plated pad's hole is drawn in it under a theme that names Multi-Layer (#199), and in the board color otherwise; the themes use #004848, Altium's darkened (see #199 below) |
+| Via holes | #816200 | `LAYER_VIA_HOLES` | the themes use #403100, Altium's darkened (#199) |
 | Connection lines | #9EA175 | `LAYER_RATSNEST` | |
 | Selection and highlight | #FFFFFF | `LAYER_DRC_HIGHLIGHTED` and `LAYER_AUX_ITEMS` | KiCad draws a selected item by brightening its own color, and has no key for that |
 | DRC error | #00FF00 | `LAYER_DRC_ERROR` | alpha 0.8, as KiCad's markers are drawn |
@@ -653,14 +653,16 @@ retired theme lifted; these themes use it as Altium draws it, and the full contr
 
 - **A through-hole pad** (attribute PTH, any padstack mode) and **a through via** are drawn in that color on each copper
   layer they reach (`PCB_RENDER_SETTINGS::GetColor`), at the pad and via opacities. Net colors do not recolor them.
-- **The hole** of a plated pad is drawn in `board.pad_plated_hole` (#009190) instead of the board color, and a via's hole
-  in `board.via_hole` (#816200), which the painter always drew. A via was already a ring round its hole (the copper is
-  drawn as an annulus of the annular width), so under the preset it is a #C0C0C0 annulus round a #816200 hole.
-- **Luminance, not hue** (Jonny is color blind). WCAG 2 ratios of the theme's colors (`--table` on the generator):
-  Multi-Layer against pad holes 2.12, via holes 3.14, top copper 2.20, bottom copper 4.72, board area 11.54. As drawn at
-  0.80 over a pour (`ui_multi_layer_preset` reads the pixels): pad ring against its hole 1.78, against top copper 2.48; via
-  ring against its hole 2.37, against top copper 2.33. Altium's colors are kept as they are; the weakest pair is the pad
-  ring against the pad hole.
+- **The hole** of a plated pad is drawn in `board.pad_plated_hole` instead of the board color, and a via's hole in
+  `board.via_hole`, which the painter always drew. A via was already a ring round its hole (the copper is drawn as an
+  annulus of the annular width), so under the preset it is a #C0C0C0 annulus round a hole.
+- **Hole colors are darker than Altium's, for luminance** (Jonny reads by luminance, not hue). Altium's pad holes are
+  #009190 and its via holes #816200; the themes use #004848 and #403100, the same hues at about half the value, and the
+  rings stay Altium's #C0C0C0. WCAG 2 ratios as drawn at 0.80 over a pour, read from the pixels in `ui_multi_layer_preset`
+  (which fails under 3.0): pad ring against pad hole 1.78 with Altium's color and 3.76 now (ring 190,185,190, hole 38,95,96);
+  via ring against via hole 2.37 with Altium's and 4.43 now (ring 191,178,180, hole 85,71,34). Theme colors, `--table` on
+  the generator: Multi-Layer against pad holes 2.12 with Altium's and 5.71 now, via holes 3.14 and 6.96 now, top copper 2.20, bottom
+  copper 4.72, board area 11.54.
 - **Pour clearances** are not drawn in the board color. Painting a zone's cut-back area (outline minus fill) in the
   board color under the fill works on the zone's own layer, but a zone's layer draws above the copper of the layers
   below it in the stack, so the paint hides their tracks and pads inside every cut (a back-side track disappears for a
