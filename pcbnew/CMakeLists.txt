@@ -508,6 +508,11 @@ set( PCBNEW_CLASS_SRCS
     menubar_footprint_editor.cpp
     interaction/pcb_context_menu.cpp
     interaction/footprint_menus.cpp
+    ipc_land_pattern/ipc_footprint_builder.cpp
+    ipc_land_pattern/ipc_land_pattern.cpp
+    ipc_land_pattern/ipc_package_diagram.cpp
+    ipc_land_pattern/ipc_wizard_model.cpp
+    dialogs/dialog_ipc_footprint_wizard.cpp
     interaction/pcb_menus.cpp
     menubar_pcb_editor.cpp
     padstack.cpp

@@ -35,6 +35,8 @@
 #include <tool/library_editor_control.h>
 #include <tools/pcb_actions.h>
 #include <footprint_editor_settings.h>
+#include <dialogs/dialog_ipc_footprint_wizard.h>
+#include <ipc_land_pattern/ipc_footprint_builder.h>
 #include <eda_doc.h>
 #include <footprint_edit_frame.h>
 #include <pcb_edit_frame.h>
@@ -1109,6 +1111,61 @@ int FOOTPRINT_EDITOR_CONTROL::Manage3DBodies( const TOOL_EVENT& aEvent [[maybe_u
 }
 
 
+int FOOTPRINT_EDITOR_CONTROL::IpcFootprintWizard( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    const LIB_ID   selected = m_frame->GetTargetFPID();
+    const wxString libraryName = selected.GetUniStringLibNickname();
+
+    DIALOG_IPC_FOOTPRINT_WIZARD wizard( m_frame );
+
+    if( wizard.ShowModal() != wxID_OK )
+        return 0;
+
+    const IPC7351::LAND_PATTERN& pattern = wizard.GetLandPattern();
+
+    if( !m_frame->BeginNewFootprint( libraryName ) )
+        return 0;
+
+    FOOTPRINT* newFootprint = m_frame->CreateNewFootprint( wxString::FromUTF8( pattern.m_name.c_str() ), libraryName );
+
+    if( !newFootprint )
+        return 0;
+
+    PopulateFootprintFromLandPattern( *newFootprint, pattern );
+
+    // Give the new footprint a resolvable identity so it opens in its own tab, as a new blank footprint does
+    if( !libraryName.IsEmpty() )
+    {
+        newFootprint->SetFPID( LIB_ID( libraryName, newFootprint->GetFPID().GetLibItemName() ) );
+    }
+    else
+    {
+        newFootprint->SetParent( nullptr );
+        m_frame->CreateUnsavedFootprintTab();
+    }
+
+    canvas()->GetViewControls()->SetCrossHairCursorPosition( VECTOR2D( 0, 0 ), false );
+    m_frame->AddFootprintToBoard( newFootprint );
+
+    board()->BuildListOfNets();
+    newFootprint->SetPosition( VECTOR2I( 0, 0 ) );
+    newFootprint->ClearFlags();
+
+    m_frame->Zoom_Automatique( false );
+    m_frame->GetScreen()->SetContentModified();
+    m_frame->OnModify();
+
+    tryToSaveFootprintInLibrary( *newFootprint, selected );
+
+    m_frame->UpdateView();
+    m_frame->GetCanvas()->ForceRefresh();
+    m_frame->Update3DView( true, true );
+
+    m_frame->SyncLibraryTree( false );
+    return 0;
+}
+
+
 int FOOTPRINT_EDITOR_CONTROL::TogglePcbLibraryPanel( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
     m_frame->TogglePcbLibraryPanel();
@@ -1466,6 +1523,7 @@ void FOOTPRINT_EDITOR_CONTROL::setTransitions()
 
     Go( &FOOTPRINT_EDITOR_CONTROL::Properties,           PCB_ACTIONS::footprintProperties.MakeEvent() );
     Go( &FOOTPRINT_EDITOR_CONTROL::Manage3DBodies,       PCB_ACTIONS::manage3DBodies.MakeEvent() );
+    Go( &FOOTPRINT_EDITOR_CONTROL::IpcFootprintWizard,   PCB_ACTIONS::ipcFootprintWizard.MakeEvent() );
     Go( &FOOTPRINT_EDITOR_CONTROL::TogglePcbLibraryPanel, PCB_ACTIONS::showPcbLibraryPanel.MakeEvent() );
     Go( &FOOTPRINT_EDITOR_CONTROL::UpdatePcbFromFootprints, PCB_ACTIONS::updatePcbFromCurrentFootprint.MakeEvent() );
     Go( &FOOTPRINT_EDITOR_CONTROL::UpdatePcbFromFootprints, PCB_ACTIONS::updatePcbFromAllFootprints.MakeEvent() );

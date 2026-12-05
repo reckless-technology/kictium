@@ -1615,6 +1615,13 @@ TOOL_ACTION PCB_ACTIONS::manage3DBodies( TOOL_ACTION_ARGS()
         .Tooltip( _( "Open the footprint's properties on the 3D Models tab: its 3D models and extruded 3D bodies" ) )
         .Icon( BITMAPS::three_d ) );
 
+TOOL_ACTION PCB_ACTIONS::ipcFootprintWizard( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.ModuleEditor.ipcFootprintWizard" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "IPC Compliant Footprint Wizard..." ) )
+        .Tooltip( _( "Make a footprint of a chip, SOIC, QFN or QFP package from its dimensions, with the IPC-7351 land "
+                     "pattern" ) ) );
+
 TOOL_ACTION PCB_ACTIONS::updatePcbFromCurrentFootprint( TOOL_ACTION_ARGS()
         .Name( "pcbnew.ModuleEditor.updatePcbFromCurrentFootprint" )
         .Scope( AS_GLOBAL )

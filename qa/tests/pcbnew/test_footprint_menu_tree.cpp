@@ -191,6 +191,7 @@ BOOST_AUTO_TEST_CASE( TheToolsMenuHasAltiumsEntriesThatKiCadCanDoInTheirOrder )
     const std::vector<std::string> expected = {
         "pcbnew.ModuleEditor.newFootprint",        // New Blank Footprint
         "pcbnew.ModuleEditor.createFootprint",     // Footprint Wizard
+        "pcbnew.ModuleEditor.ipcFootprintWizard",  // IPC Compliant Footprint Wizard
         "pcbnew.ModuleEditor.deleteFootprint",     // Remove Footprint
         "pcbnew.ModuleEditor.footprintProperties", // Footprint Properties
         "pcbnew.ModuleEditor.manage3DBodies",      // the 3D body manager of the current footprint
@@ -230,13 +231,13 @@ BOOST_AUTO_TEST_CASE( TheEntriesWithNoKiCadCounterpartAreOnTheListOfOmissionsWit
             MENU_TREE_CHECKS::DisappearanceProblems( bar, FootprintMenuOmissions(), tableRows() ),
             "a row is lost, or its keys do not select its action" );
 
-    // The IPC wizard and its batch generator are named, as a later piece
+    // The IPC wizard is built (#303, piece 2); its batch generator is named, as a later piece
     int ipcEntries = 0;
 
     for( const MENU_OMISSION& omission : FootprintMenuOmissions() )
         ipcEntries += std::string( omission.m_sequence ).find( "IPC" ) != std::string::npos ? 1 : 0;
 
-    BOOST_CHECK_EQUAL( ipcEntries, 2 );
+    BOOST_CHECK_EQUAL( ipcEntries, 1 );
 }
 
 

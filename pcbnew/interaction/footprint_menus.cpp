@@ -186,6 +186,7 @@ MENU_DEF FootprintMenuBar()
             _( "&Tools" ),
             { M::Item( _( "&New Blank Footprint" ), PCB_ACTIONS::newFootprint ),
               M::Item( _( "Footprint &Wizard..." ), PCB_ACTIONS::createFootprint ),
+              M::Item( _( "IPC Compliant Footprint Wi&zard..." ), PCB_ACTIONS::ipcFootprintWizard ),
               M::Item( _( "Re&move Footprint" ), PCB_ACTIONS::deleteFootprint ),
               M::Item( _( "Footprint P&roperties..." ), PCB_ACTIONS::footprintProperties ),
               M::Separator(),
@@ -228,8 +229,6 @@ MENU_DEF FootprintMenuBar()
 const std::vector<MENU_OMISSION>& FootprintMenuOmissions()
 {
     static const std::vector<MENU_OMISSION> omissions = {
-        { "T (IPC Compliant Footprint Wizard)", nullptr,
-          "a separate, later piece: it needs IPC-7351 land patterns (the issue's second part)" },
         { "T (IPC Compliant Footprints Batch generator)", nullptr,
           "a separate, later piece: it needs IPC-7351 land patterns (the issue's second part)" },
         { "T (Manage 3D Bodies for Library, Extract 3D Models, 3D Body Placement)", nullptr,

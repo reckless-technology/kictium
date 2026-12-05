@@ -78,6 +78,7 @@ public:
     int ToggleProperties( const TOOL_EVENT& aEvent );
     int Properties( const TOOL_EVENT& aEvent );
     int  Manage3DBodies( const TOOL_EVENT& aEvent );
+    int  IpcFootprintWizard( const TOOL_EVENT& aEvent );
     int  TogglePcbLibraryPanel( const TOOL_EVENT& aEvent );
     int  UpdatePcbFromFootprints( const TOOL_EVENT& aEvent );
     void editFootprintPropertiesFromLibrary( const LIB_ID& aLibId );
