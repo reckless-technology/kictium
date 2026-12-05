@@ -21,6 +21,7 @@
 import difflib
 import os
 import pathlib
+import shutil
 import json
 import re
 
@@ -72,6 +73,26 @@ def _get_cached_kicad_major_version() -> int:
     return _kicad_major_version
 
 
+_config_copies = {}
+
+
+def _config_copy( committed: Path, env: dict ) -> str:
+    """The committed QA settings, copied once per session into the scratch folder: kicad-cli saves settings files it
+    loads, and a run on the committed folder would rewrite tracked files."""
+
+    scratch = env.get( 'KICAD_QA_SCRATCH_HOME' )
+
+    if scratch is None or not committed.is_dir():
+        return str( committed )
+
+    if str( committed ) not in _config_copies:
+        copy = Path( scratch ) / f'committed-config-{len( _config_copies )}'
+        shutil.copytree( committed, copy )
+        _config_copies[str( committed )] = str( copy )
+
+    return _config_copies[str( committed )]
+
+
 def run_and_capture( command: list[str], cwd: Optional[Path] = None ) -> Tuple[ str, str, int ]:
     command = [str( c ) for c in command]
     logger.info("Executing command \"%s\"", " ".join( command ))
@@ -99,7 +120,7 @@ def run_and_capture( command: list[str], cwd: Optional[Path] = None ) -> Tuple[ 
         if base_path is not None:
             logger.info("Using QA data base path '%s'", str(base_path))
             ver = _get_cached_kicad_major_version()
-            env['KICAD_CONFIG_HOME'] = str(base_path / 'config')
+            env['KICAD_CONFIG_HOME'] = _config_copy( base_path / 'config', env )
             env[f'KICAD{ver}_SYMBOL_DIR'] = str(base_path / 'libraries')
             env[f'KICAD{ver}_FOOTPRINT_DIR'] = str(base_path / 'libraries')
         else:
