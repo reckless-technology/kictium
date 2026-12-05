@@ -16,8 +16,9 @@
 """
 Board Insight's hover box needs a real motion over the canvas (#432). The pointer rests over the canvas before the
 editor starts, and the hover is on with a short delay: after several delays with no motion the canvas is unchanged (no
-box at the canvas corner or anywhere else). One move of the pointer and a rest for the delay then draws the box, so the
-region differs from the picture before it.
+box at the canvas corner or anywhere else). A motion at the same position, as the system sends when a window appears
+under a resting pointer, does not open it either. Two moves of the pointer (the first only teaches the position) and a
+rest for the delay then draw the box, so the region differs from the picture before it.
 """
 
 import os
@@ -48,7 +49,17 @@ def case( session, arguments ):
 
     session.check( not session.pictures_differ( before, after ), 'a hover box opened before any pointer motion' )
 
-    # A real motion, then a rest for the delay, opens the box
+    # A synthetic motion at the same position, as the system sends when a window appears under a resting pointer,
+    # does not open it either
+    session.move( *canvas_center )
+    time.sleep( DELAY_SECONDS * 4 )
+    session.wait_idle( None )
+    synthetic = session.capture( 'synthetic_motion', corner )
+
+    session.check( not session.pictures_differ( after, synthetic ), 'a hover box opened after a same-position motion' )
+
+    # The first real motion teaches the position, the next one and a rest for the delay open the box
+    session.move( canvas_center[0] + 20, canvas_center[1] + 15 )
     session.move( canvas_center[0] + 40, canvas_center[1] + 30 )
     time.sleep( DELAY_SECONDS * 4 )
     session.wait_idle( None )

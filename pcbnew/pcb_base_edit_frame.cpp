@@ -403,6 +403,15 @@ void PCB_BASE_EDIT_FRAME::CreateHeadsUp()
                        {
                            aEvent.Skip();
 
+                           // The first motion after the window is activated, shown or resized only teaches the
+                           // position: the system sends one when a window appears under a pointer that has not moved
+                           if( m_isHoverLearningPointer )
+                           {
+                               m_isHoverLearningPointer = false;
+                               m_hoverRestPointer = aEvent.GetPosition();
+                               return;
+                           }
+
                            if( !m_hoverRestPointer || aEvent.GetPosition() != *m_hoverRestPointer )
                            {
                                m_hoverRestPointer = aEvent.GetPosition();
@@ -429,11 +438,21 @@ void PCB_BASE_EDIT_FRAME::CreateHeadsUp()
                            HideHover();
                        } );
 
+    auto forgetPointer = [this]( wxEvent& aEvent )
+    {
+        aEvent.Skip();
+        m_isHoverLearningPointer = true;
+    };
+
+    GetCanvas()->Bind( wxEVT_SIZE, forgetPointer );
+    Bind( wxEVT_SHOW, forgetPointer );
+
     GetCanvas()->Bind( wxEVT_LEAVE_WINDOW,
                        [this]( wxMouseEvent& aEvent )
                        {
                            aEvent.Skip();
                            m_hoverRestPointer.reset();
+                           m_isHoverLearningPointer = true;
                            m_hoverTimer.Stop();
                            HideHover();
                        } );
@@ -802,7 +821,9 @@ void PCB_BASE_EDIT_FRAME::handleActivateEvent( wxActivateEvent& aEvent )
 {
     PCB_BASE_FRAME::handleActivateEvent( aEvent );
 
-    // A frame that was deactivated has lost track of the pointer: wait for the next motion
+    // A frame that was activated or deactivated may have a pointer that moved unseen: learn it from the next motion
+    m_isHoverLearningPointer = true;
+
     if( !aEvent.GetActive() )
     {
         m_hoverRestPointer.reset();
