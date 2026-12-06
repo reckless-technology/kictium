@@ -23,6 +23,7 @@
 #include <view/view_item.h>
 
 #include <gal/color4d.h>
+#include <math/vector2d.h>
 
 #include <widgets/pcb_heads_up_model.h>
 
@@ -47,6 +48,12 @@ public:
     /// The canvas background the box is drawn against. Returns whether that changed anything.
     bool SetBackground( const KIGFX::COLOR4D& aBackground );
 
+    /**
+     * True when \a aScreenPoint, in the canvas's screen coordinates (what the view maps to the world), is on the drawn
+     * Cancel of the box as it is shown on a canvas of \a aCanvasSize.  False while the box is hidden.
+     */
+    bool IsOnCancel( const VECTOR2D& aScreenPoint, const VECTOR2I& aCanvasSize ) const;
+
     // VIEW_ITEM
     wxString         GetClass() const override { return wxS( "PCB_DRC_RUN_BOX" ); }
     const BOX2I      ViewBBox() const override;
@@ -55,6 +62,23 @@ public:
     double           ViewGetLOD( int aLayer, const KIGFX::VIEW* aView ) const override;
 
 private:
+    /// Where the parts of the box are, in screen coordinates, on a canvas of a given size
+    struct LAYOUT
+    {
+        VECTOR2D origin;           ///< the panel's top left corner
+        VECTOR2D size;             ///< the panel's width and height
+        double   textLeft = 0.0;   ///< where the text rows and the bar start
+        double   textTop = 0.0;    ///< the top of the first text row
+        double   rowHeight = 0.0;  ///< from one row to the next
+        double   lineHeight = 0.0; ///< the height of a row of text
+        double   barTop = 0.0;     ///< the bar's top: the bar row is the last
+        double   barRight = 0.0;   ///< the bar's right edge, where Cancel's place starts
+        VECTOR2D cancelOrigin;     ///< where Cancel is written
+        VECTOR2D cancelSize;       ///< the place Cancel takes, which a click on it falls in
+    };
+
+    LAYOUT layout( const VECTOR2I& aCanvasSize, size_t aLineCount, int aWidestLine ) const;
+
     DRC_RUN_BOX_STATE m_state;
     bool              m_isShown = false;
     KIGFX::COLOR4D    m_background = KIGFX::COLOR4D( 0.0, 0.0, 0.0, 1.0 );

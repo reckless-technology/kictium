@@ -94,6 +94,8 @@ set_tests_properties( ui_polygon_pours_menu PROPERTIES TIMEOUT ${KICAD_QA_TIMEOU
 kicad_add_ui_test( ui_drc_overlay              case_drc_overlay.py )
 kicad_add_ui_test( ui_violation_hover          case_violation_hover.py )
 kicad_add_ui_test( ui_online_drc               case_online_drc.py )
+kicad_add_ui_test( ui_online_drc_whole_board   case_online_drc.py --scenario whole_board )
+kicad_add_ui_test( ui_online_drc_drop_undo     case_online_drc.py --scenario drop_undo )
 kicad_add_ui_test( ui_drc_dialog               case_drc_dialog.py )
 kicad_add_ui_test( ui_browse_violations        case_browse_violations.py )
 kicad_add_ui_test( ui_panel_keys              case_panel_keys.py )

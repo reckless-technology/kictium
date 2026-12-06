@@ -2171,6 +2171,10 @@ void PCB_EDIT_FRAME::ShowBoardSetupDialog( const wxString& aInitialPage, wxWindo
 
         Kiway().CommonSettingsChanged( TEXTVARS_CHANGED );
         RefreshProjectSettings();
+
+        // Anything a check reads may have changed: the on-line copy takes the settings and checks the whole board
+        if( DRC_TOOL* drcTool = m_toolManager->GetTool<DRC_TOOL>() )
+            drcTool->NoteOnlineSettingsChanged( true );
     }
 
     GetCanvas()->SetFocus();
@@ -3380,6 +3384,10 @@ void PCB_EDIT_FRAME::CommonSettingsChanged( int aFlags )
     // Netclass definitions could have changed, either by us or by Eeschema, so we need to
     // recompile the implicit rules
     recompileDesignRules();
+
+    // The on-line copy takes them too; and the switch itself may have been turned on or off
+    if( DRC_TOOL* drcTool = m_toolManager->GetTool<DRC_TOOL>() )
+        drcTool->NoteOnlineSettingsChanged( false );
 
     GetCanvas()->GetView()->MarkTargetDirty( KIGFX::TARGET_NONCACHED );
     GetCanvas()->ForceRefresh();

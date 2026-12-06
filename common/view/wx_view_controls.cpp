@@ -55,6 +55,9 @@
 
 using namespace KIGFX;
 
+/// The trace of when each motion is handled (onMotion())
+static const wxChar* const traceInputTimes = wxT( "KICAD_INPUT_TIMES" );
+
 const wxEventType WX_VIEW_CONTROLS::EVT_REFRESH_MOUSE = wxNewEventType();
 
 
@@ -223,6 +226,18 @@ void WX_VIEW_CONTROLS::LoadSettings()
 void WX_VIEW_CONTROLS::onMotion( wxMouseEvent& aEvent )
 {
     EDA_DRAW_PANEL_GAL::NoteInput();
+
+    // When each motion is handled, on the monotonic clock, for a test that measures how long input waits
+    // (WXTRACE=KICAD_INPUT_TIMES with KICAD_ENABLE_WXTRACE)
+    if( wxLog::IsAllowedTraceMask( traceInputTimes ) )
+    {
+        const wxPoint   screen = m_parentPanel->ClientToScreen( aEvent.GetPosition() );
+        const long long now = std::chrono::duration_cast<std::chrono::nanoseconds>(
+                                      std::chrono::steady_clock::now().time_since_epoch() )
+                                      .count();
+
+        wxLogTrace( traceInputTimes, wxS( "input-motion %lld %d %d" ), now, screen.x, screen.y );
+    }
 
 #ifdef KICAD_GAL_PROFILE
     latencyProbeRepaintToMotion.Checkpoint("motion-event");

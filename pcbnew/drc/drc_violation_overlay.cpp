@@ -23,6 +23,8 @@
 #include <cmath>
 #include <functional>
 #include <set>
+#include <unordered_map>
+#include <vector>
 
 #include <board.h>
 #include <board_item.h>
@@ -90,6 +92,66 @@ SHAPE_POLY_SET shapeOf( const BOARD_ITEM& aItem, PCB_LAYER_ID aLayer )
 
     return shape;
 }
+
+
+/**
+ * Which points of a shape's horizontal lines are inside it, for the overlay's marks.  Asking the shape point by point
+ * walks every edge of a zone's fill for each mark, thousands of times per redraw; here each line's crossings with the
+ * edges are found once, and a point is inside when an odd number of them lie to its left (the outlines of a fill or an
+ * item do not overlap, and holes are inside their outlines).
+ */
+class ROW_CROSSINGS
+{
+public:
+    explicit ROW_CROSSINGS( const SHAPE_POLY_SET& aShape ) :
+            m_shape( aShape )
+    {
+    }
+
+    bool IsInside( const VECTOR2D& aPoint )
+    {
+        const std::vector<double>& crossings = at( aPoint.y );
+        const auto                 left = std::lower_bound( crossings.begin(), crossings.end(), aPoint.x );
+
+        return ( left - crossings.begin() ) % 2 == 1;
+    }
+
+private:
+    const std::vector<double>& at( double aY )
+    {
+        auto found = m_rows.find( aY );
+
+        if( found != m_rows.end() )
+            return found->second;
+
+        std::vector<double>& crossings = m_rows[aY];
+
+        for( int outline = 0; outline < m_shape.OutlineCount(); ++outline )
+        {
+            for( int ring = 0; ring < m_shape.HoleCount( outline ) + 1; ++ring )
+            {
+                const SHAPE_LINE_CHAIN& chain =
+                        ring == 0 ? m_shape.COutline( outline ) : m_shape.CHole( outline, ring - 1 );
+                const int count = chain.PointCount();
+
+                for( int ii = 0; ii < count; ++ii )
+                {
+                    const VECTOR2I& from = chain.CPoint( ii );
+                    const VECTOR2I& to = chain.CPoint( ( ii + 1 ) % count );
+
+                    if( ( from.y > aY ) != ( to.y > aY ) )
+                        crossings.push_back( from.x + ( aY - from.y ) * ( to.x - from.x ) / double( to.y - from.y ) );
+                }
+            }
+        }
+
+        std::sort( crossings.begin(), crossings.end() );
+        return crossings;
+    }
+
+    const SHAPE_POLY_SET&                           m_shape;
+    std::unordered_map<double, std::vector<double>> m_rows;
+};
 } // namespace
 
 
@@ -289,6 +351,7 @@ void DRC_VIOLATION_OVERLAY::ViewDraw( int aLayer [[maybe_unused]], KIGFX::VIEW* 
     if( !m_board || m_violators.empty() )
         return;
 
+
     KIGFX::GAL* gal = aView->GetGAL();
 
     // One pixel in world units, and the part of the board in view
@@ -330,9 +393,11 @@ void DRC_VIOLATION_OVERLAY::ViewDraw( int aLayer [[maybe_unused]], KIGFX::VIEW* 
         if( area.GetWidth() <= 0 || area.GetHeight() <= 0 )
             continue;
 
+        ROW_CROSSINGS rows( shape );
+
         auto isInside = [&]( const VECTOR2D& aPoint )
         {
-            return shape.Contains( VECTOR2I( KiROUND( aPoint.x ), KiROUND( aPoint.y ) ) );
+            return rows.IsInside( aPoint );
         };
 
         bool isDrawn = false;

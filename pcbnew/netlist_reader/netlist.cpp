@@ -103,6 +103,10 @@ void PCB_EDIT_FRAME::OnNetlistChanged( BOARD_NETLIST_UPDATER& aUpdater, bool* aD
     {
     }
 
+    // Nets may have been renamed in place and net classes changed, which no commit carries: the on-line check copies
+    // the board again and checks all of it
+    drcTool->ResyncOnline( true );
+
     // Update rendered track/via/pad net labels, and any text items that might reference a
     // netName or netClass
     int netNamesCfg = GetPcbNewSettings()->m_Display.m_NetNames;

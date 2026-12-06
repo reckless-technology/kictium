@@ -48,6 +48,7 @@
 #include <pcb_track.h>
 #include <pcbnew_settings.h>
 #include <settings/settings_manager.h>
+#include <widgets/pcb_drc_run_box.h>
 #include <widgets/pcb_heads_up_model.h>
 
 
@@ -691,6 +692,37 @@ BOOST_AUTO_TEST_CASE( TheRunBoxSaysViolationsAndWhatIsBeingChecked )
     BOOST_CHECK_EQUAL( lines[1], wxS( "Violations : 3" ) );
     BOOST_CHECK_EQUAL( lines[2], wxS( "Checking : Clearance Constraint" ) );
     BOOST_CHECK_EQUAL( BuildDrcCheckingLine( state.checking ), lines[2] );
+}
+
+
+// Cancel is drawn, not a window: the tool hit-tests a click with the box's own layout (decision 48)
+BOOST_AUTO_TEST_CASE( TheRunBoxCancelIsWhereItIsDrawn )
+{
+    PCB_DRC_RUN_BOX box;
+    const VECTOR2I  canvas( 1600, 800 );
+
+    DRC_RUN_BOX_STATE state;
+    state.checking = wxS( "Checking track & via clearances..." );
+    state.fraction = 0.5;
+    box.SetState( state );
+
+    // The middle of Cancel: the panel is 56 characters wide, centered, and Cancel ends its last row
+    const VECTOR2D cancel( 987.0, 71.0 );
+
+    BOOST_CHECK( !box.IsOnCancel( cancel, canvas ) );
+
+    box.SetShown( true );
+
+    BOOST_CHECK( box.IsOnCancel( cancel, canvas ) );
+    BOOST_CHECK( box.IsOnCancel( VECTOR2D( 1020.0, 80.0 ), canvas ) );  // up to the panel's corner
+    BOOST_CHECK( !box.IsOnCancel( VECTOR2D( 800.0, 71.0 ), canvas ) );  // the bar
+    BOOST_CHECK( !box.IsOnCancel( VECTOR2D( 987.0, 30.0 ), canvas ) );  // the text rows
+    BOOST_CHECK( !box.IsOnCancel( VECTOR2D( 987.0, 120.0 ), canvas ) ); // the board below the box
+    BOOST_CHECK( !box.IsOnCancel( VECTOR2D( 1040.0, 71.0 ), canvas ) ); // beside the box
+
+    // On a narrower canvas the box, and Cancel with it, moves
+    BOOST_CHECK( !box.IsOnCancel( cancel, VECTOR2I( 1000, 800 ) ) );
+    BOOST_CHECK( box.IsOnCancel( VECTOR2D( 687.0, 71.0 ), VECTOR2I( 1000, 800 ) ) );
 }
 
 

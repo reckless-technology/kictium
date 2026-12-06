@@ -703,7 +703,7 @@ void DRC_TEST_PROVIDER_SOLDER_MASK::testMaskBridges()
                 return true;
             } );
 
-    thread_pool& tp = GetKiCadThreadPool();
+    thread_pool& tp = m_drcEngine->GetThreadPool();
 
     auto returns = tp.submit_loop(
             0, test_items.size(),

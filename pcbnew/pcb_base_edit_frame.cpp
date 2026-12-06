@@ -41,6 +41,7 @@
 #include <widgets/pcb_heads_up_model.h>
 #include <pgm_base.h>
 #include <board.h>
+#include <vector>
 #include <board_design_settings.h>
 #include <drc/drc_engine.h>
 #include <tool/action_toolbar.h>
@@ -584,10 +585,42 @@ void PCB_BASE_EDIT_FRAME::UpdateDrcOverlay()
         return;
     }
 
+    // The objects whose color changes: those that joined the set or left it
+    std::vector<KIID> recolored;
+
+    for( const KIID& id : settings->GetDrcViolators() )
+    {
+        if( !m_drcOverlay->Violators().contains( id ) )
+            recolored.push_back( id );
+    }
+
+    for( const KIID& id : m_drcOverlay->Violators() )
+    {
+        if( !settings->GetDrcViolators().contains( id ) )
+            recolored.push_back( id );
+    }
+
     settings->SetDrcViolators( m_drcOverlay->Violators(), m_drcOverlay->ShownIds() );
 
-    // The objects' colors depend on the set, and the markers' glyphs on whether they are in it
-    view->UpdateAllLayersColor();
+    // A violator is drawn in the DRC color by its own id alone, so only the objects that joined or left the set are
+    // recolored; recoloring every object of a large board takes most of a second.  A new DRC color recolors them all.
+    const bool isColorChanged = !m_isDrcOverlayColorSet || m_drcOverlayColor != settings->GetDrcViolationColor();
+
+    m_drcOverlayColor = settings->GetDrcViolationColor();
+    m_isDrcOverlayColorSet = true;
+
+    if( isColorChanged )
+    {
+        view->UpdateAllLayersColor();
+    }
+    else if( board )
+    {
+        for( const KIID& id : recolored )
+        {
+            if( BOARD_ITEM* item = board->ResolveItem( id, true ) )
+                view->Update( item, KIGFX::COLOR );
+        }
+    }
 
     if( board )
     {

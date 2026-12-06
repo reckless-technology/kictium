@@ -163,7 +163,7 @@ bool DRC_TEST_PROVIDER_DISALLOW::Run()
                 return 1;
             };
 
-    thread_pool& tp = GetKiCadThreadPool();
+    thread_pool& tp = m_drcEngine->GetThreadPool();
     auto futures = tp.submit_loop( 0, toCache.size(), query_keepouts, toCache.size(), m_drcEngine->GetPoolPriority() );
 
     for( auto& ret : futures )

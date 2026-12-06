@@ -18,7 +18,12 @@
  */
 
 #include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <functional>
 #include <memory>
+#include <string>
+#include <vector>
 
 #include <pcb_edit_frame.h>
 #include <tool/tool_manager.h>
@@ -37,7 +42,10 @@
 #include <unordered_set>
 #include <view/view.h>
 #include <pcb_draw_panel_gal.h>
+#include <drc/drc_check_board.h>
 #include <drc/drc_check_settings.h>
+#include <drc/drc_exclusion.h>
+#include <drc/drc_online_worker.h>
 #include <drc/drc_report.h>
 #include <widgets/messages_pane.h>
 #include <widgets/pcb_messages_source.h>
@@ -54,16 +62,124 @@
 #include <macros.h>
 #include <dialog_exchange_footprints.h>
 #include <pcbnew_settings.h>
+#include <gal/graphics_abstraction_layer.h>
 #include <gal/painter.h>
 #include <pcb_painter.h>
 #include <widgets/pcb_drc_run_box.h>
 #include <pgm_base.h>
 #include <wx/app.h>
 #include <wx/event.h>
+#include <wx/eventfilter.h>
 #include <wx/evtloop.h>
-#include <wx/statusbr.h>
+#include <wx/intl.h>
+#include <wx/log.h>
 #include <wx/timer.h>
+#include <wx/toplevel.h>
 #include <zone.h>
+
+
+namespace
+{
+/// How often the interface takes the worker's results and repaints the box while the worker is busy
+constexpr int ONLINE_POLL_MILLISECONDS = 100;
+
+/// A run that lasts longer than this shows the box
+constexpr int ONLINE_BOX_MILLISECONDS = 250;
+
+/// The box's bar moves at most this often
+constexpr int ONLINE_BOX_REPAINT_MILLISECONDS = 250;
+
+/// The trace of the on-line check (WXTRACE=KICAD_ONLINE_DRC with KICAD_ENABLE_WXTRACE): when the box shows and goes,
+/// what each result published, and the on-line markers on the board after a publish or a batch run
+const wxChar* const traceOnlineDrc = wxT( "KICAD_ONLINE_DRC" );
+
+long long monotonicNanoseconds()
+{
+    return std::chrono::duration_cast<std::chrono::nanoseconds>( std::chrono::steady_clock::now().time_since_epoch() )
+            .count();
+}
+
+class ONLINE_TIMER : public wxTimer
+{
+public:
+    explicit ONLINE_TIMER( std::function<void()> aOnTimer ) :
+            m_onTimer( std::move( aOnTimer ) )
+    {
+    }
+
+    void Notify() override { m_onTimer(); }
+
+private:
+    std::function<void()> m_onTimer;
+};
+} // namespace
+
+
+/**
+ * The box's Cancel and Escape, while the box is shown (decision 48).  A click on the drawn Cancel cancels the run and
+ * goes no further, nor does the release that follows it; every other click is the editor's as usual.  Escape cancels
+ * the run and still does what it does in the editor.
+ */
+class DRC_TOOL::ONLINE_CANCEL_FILTER : public wxEventFilter
+{
+public:
+    explicit ONLINE_CANCEL_FILTER( DRC_TOOL& aTool ) :
+            m_tool( aTool )
+    {
+    }
+
+    int FilterEvent( wxEvent& aEvent ) override
+    {
+        const wxEventType type = aEvent.GetEventType();
+
+        if( type == wxEVT_LEFT_DOWN || type == wxEVT_LEFT_DCLICK )
+        {
+            if( isOnCancel( aEvent ) )
+            {
+                m_tool.CancelOnlineRun();
+                m_isReleaseSwallowed = true;
+                return Event_Processed;
+            }
+        }
+        else if( type == wxEVT_LEFT_UP && m_isReleaseSwallowed )
+        {
+            m_isReleaseSwallowed = false;
+            return Event_Processed;
+        }
+        else if( type == wxEVT_CHAR_HOOK || type == wxEVT_KEY_DOWN )
+        {
+            wxWindow* window = wxDynamicCast( aEvent.GetEventObject(), wxWindow );
+
+            if( window && wxGetTopLevelParent( window ) == m_tool.m_editFrame
+                && static_cast<wxKeyEvent&>( aEvent ).GetKeyCode() == WXK_ESCAPE )
+            {
+                m_tool.CancelOnlineRun();
+            }
+        }
+
+        return Event_Skip;
+    }
+
+private:
+    bool isOnCancel( wxEvent& aEvent ) const
+    {
+        PCB_DRC_RUN_BOX*    box = m_tool.m_editFrame->GetDrcRunBox();
+        EDA_DRAW_PANEL_GAL* canvas = m_tool.m_editFrame->GetCanvas();
+        wxWindow*           window = wxDynamicCast( aEvent.GetEventObject(), wxWindow );
+
+        // The canvas, or the drawing surface it holds
+        if( !box || !canvas || !window || ( window != canvas && window->GetParent() != canvas ) )
+            return false;
+
+        wxPoint at =
+                canvas->ScreenToClient( window->ClientToScreen( static_cast<wxMouseEvent&>( aEvent ).GetPosition() ) );
+
+        return box->IsOnCancel( VECTOR2D( at.x, at.y ), canvas->GetView()->GetGAL()->GetScreenPixelSize() );
+    }
+
+    DRC_TOOL& m_tool;
+    bool      m_isReleaseSwallowed = false;
+};
 
 
 DRC_TOOL::DRC_TOOL() :
@@ -78,8 +194,15 @@ DRC_TOOL::DRC_TOOL() :
 
 DRC_TOOL::~DRC_TOOL()
 {
-    if( m_onlineTimer )
-        m_onlineTimer->Stop();
+    if( m_onlinePollTimer )
+        m_onlinePollTimer->Stop();
+
+    if( m_onlineCancelFilter )
+        wxEvtHandler::RemoveFilter( m_onlineCancelFilter.get() );
+
+    // The only waits for the worker: each cancels its run and frees its copy of the board on its own thread
+    m_onlineWorker.reset();
+    reapRetiredWorkers( true );
 }
 
 
@@ -87,14 +210,40 @@ void DRC_TOOL::Reset( RESET_REASON aReason )
 {
     m_editFrame = getEditFrame<PCB_EDIT_FRAME>();
 
-    // A new model has its own rules and its own items: nothing pending is about it, and the engine reads the rules again
-    if( aReason == MODEL_RELOAD || m_pcb != m_editFrame->GetBoard() )
+    if( aReason == SHUTDOWN )
     {
-        if( m_onlineTimer )
-            m_onlineTimer->Stop();
+        // The frame is closing: nothing more is published, and the workers end here
+        if( m_onlinePollTimer )
+            m_onlinePollTimer->Stop();
 
-        m_onlinePending.Clear();
+        if( m_onlineCancelFilter )
+        {
+            wxEvtHandler::RemoveFilter( m_onlineCancelFilter.get() );
+            m_onlineCancelFilter.reset();
+        }
+
+        m_isOnlineBoxShown = false;
+        m_onlineWorker.reset();
+        reapRetiredWorkers( true );
+        m_isOnlineWorkerWanted = false;
+        m_areOnlineSettingsStale = false;
+    }
+    else if( m_pcb != m_editFrame->GetBoard() )
+    {
+        // A new board has its own rules and its own items: the copy of the old one, and what it found, are dropped.
+        // The worker for the new one starts at the next tick, once the frame has finished putting the board in place.
+        retireOnlineWorker();
+        m_isOnlineWorkerWanted = IsOnlineEnabled();
+        m_areOnlineSettingsStale = false;
         m_isOnlineEngineStale = true;
+        armOnlinePoll();
+    }
+    else if( aReason == MODEL_RELOAD && m_onlineWorker )
+    {
+        // The same board, with its project's settings read again (board setup, the rules editor's settings): the copy
+        // takes them at the next tick, after whatever reloaded them has finished
+        m_areOnlineSettingsStale = true;
+        armOnlinePoll();
     }
 
     if( m_pcb != m_editFrame->GetBoard() )
@@ -429,36 +578,6 @@ void DRC_TOOL::deleteMarkers( bool aIncludeExclusions )
 }
 
 
-namespace
-{
-/// How long after the last commit the on-line check starts, so that a burst of commits is one run
-constexpr int ONLINE_DEBOUNCE_MILLISECONDS = 150;
-
-/// A run that lasts longer than this shows the box
-constexpr int ONLINE_BOX_MILLISECONDS = 250;
-
-/// How often a run looks for a click or Escape
-constexpr int ONLINE_PUMP_MILLISECONDS = 25;
-
-/// How often a run repaints its box and the status bar's Checking line
-constexpr int ONLINE_REPAINT_MILLISECONDS = 100;
-
-class ONLINE_TIMER : public wxTimer
-{
-public:
-    explicit ONLINE_TIMER( std::function<void()> aOnTimer ) :
-            m_onTimer( std::move( aOnTimer ) )
-    {
-    }
-
-    void Notify() override { m_onTimer(); }
-
-private:
-    std::function<void()> m_onTimer;
-};
-} // namespace
-
-
 bool DRC_TOOL::IsOnlineEnabled() const
 {
     const PCBNEW_SETTINGS* settings = m_editFrame ? m_editFrame->GetPcbNewSettings() : nullptr;
@@ -467,286 +586,542 @@ bool DRC_TOOL::IsOnlineEnabled() const
 }
 
 
+bool DRC_TOOL::IsOnlineRunning() const
+{
+    return m_onlineWorker && !m_onlineWorker->GetState().m_isSettled;
+}
+
+
 void DRC_TOOL::NoteBoardEdit( const std::vector<BOARD_ITEM*>& aAdded, const std::vector<BOARD_ITEM*>& aRemoved,
                               const std::vector<BOARD_ITEM*>& aChanged )
 {
+    auto isMarker = []( const BOARD_ITEM* aItem )
+    {
+        return aItem && aItem->Type() == PCB_MARKER_T;
+    };
+
+    // The markers a check puts on the board, this one's or a batch run's, are nothing the copy holds; and handing them
+    // over would supersede the run in flight for nothing
+    if( std::all_of( aAdded.begin(), aAdded.end(), isMarker )
+        && std::all_of( aRemoved.begin(), aRemoved.end(), isMarker )
+        && std::all_of( aChanged.begin(), aChanged.end(), isMarker ) )
+    {
+        return;
+    }
+
     // The engine's implicit rules point at the keepout areas they were made from, and the undo list frees a removed
-    // one later: an edit to one has the rules made again before the next run evaluates them, switch on or off
+    // one later: an edit to one has the rules made again
+    bool isRulesEdit = false;
+
     for( const std::vector<BOARD_ITEM*>* list : { &aAdded, &aRemoved, &aChanged } )
-    {
-        if( m_isOnlineEngineStale )
-            break;
+        isRulesEdit = isRulesEdit || std::any_of( list->begin(), list->end(), &DRC_ENGINE::IsImplicitRuleSource );
 
-        m_isOnlineEngineStale = std::any_of( list->begin(), list->end(), &DRC_ENGINE::IsImplicitRuleSource );
+    if( !IsOnlineEnabled() )
+    {
+        m_isOnlineEngineStale = m_isOnlineEngineStale || isRulesEdit;
+
+        // Switched off: the copy, which can be as large as the board, is let go
+        retireOnlineWorker();
+        m_isOnlineWorkerWanted = false;
+        return;
     }
+
+    // Only ids are kept in a scope, for the items may be gone by the time the run starts
+    DRC_ONLINE_PENDING scope;
+    scope.AddEdit( aAdded, aRemoved, aChanged );
+
+    // Reading the rules again nulls the rule of every marker on the board, so the whole board is checked, which names
+    // each marker's rule again
+    if( isRulesEdit )
+    {
+        try
+        {
+            m_drcEngine->InitEngine( m_editFrame->GetBoard()->GetDesignRulesPath() );
+            m_isOnlineEngineStale = false;
+        }
+        catch( PARSE_ERROR& )
+        {
+            // The worker reads the same file, and its result says so
+        }
+
+        scope.AddWholeBoard();
+    }
+
+    if( !m_onlineWorker )
+    {
+        // The copy is made from the board as it is now, this commit included: only the run is asked for
+        startOnlineWorker();
+        m_onlineWorker->RequestRun( scope );
+    }
+    else
+    {
+        submitVisibilityIfChanged();
+        m_onlineWorker->SetUnits( userUnits() );
+
+        // Every commit goes over, with an empty scope when nothing on-line can change, so the copy stays the board
+        const long long                          captureStart = monotonicNanoseconds();
+        std::unique_ptr<DRC_CHECK_BOARD_CHANGES> changes =
+                DRC_CHECK_BOARD_CHANGES::Capture( *m_editFrame->GetBoard(), aAdded, aRemoved, aChanged );
+        const long long captureEnd = monotonicNanoseconds();
+        const uint64_t  generation = m_onlineWorker->SubmitChanges( std::move( changes ), scope );
+
+        wxLogTrace( traceOnlineDrc,
+                    wxS( "online-submit %lld generation %llu items %d scope %d whole %d capture %.1f ms" ), captureEnd,
+                    static_cast<unsigned long long>( generation ),
+                    static_cast<int>( aAdded.size() + aRemoved.size() + aChanged.size() ),
+                    static_cast<int>( scope.GetIds().size() ), scope.IsWholeBoard() ? 1 : 0,
+                    ( captureEnd - captureStart ) / 1e6 );
+    }
+
+    armOnlinePoll();
+}
+
+
+void DRC_TOOL::NoteOnlineSettingsChanged( bool aIsWholeBoard )
+{
+    if( !IsOnlineEnabled() )
+    {
+        retireOnlineWorker();
+        m_isOnlineWorkerWanted = false;
+        return;
+    }
+
+    DRC_ONLINE_PENDING scope;
+
+    if( aIsWholeBoard )
+        scope.AddWholeBoard();
+
+    if( !m_onlineWorker )
+    {
+        startOnlineWorker();
+        m_onlineWorker->RequestRun( scope );
+    }
+    else
+    {
+        BOARD* board = m_editFrame->GetBoard();
+
+        m_onlineVisibleLayers = board->GetVisibleLayers();
+        m_onlineVisibleElements = board->GetVisibleElements();
+        m_onlineWorker->SetUnits( userUnits() );
+        m_onlineWorker->SubmitSettings( DRC_CHECK_BOARD_SETTINGS::Capture( *board, board->GetDesignRulesPath() ),
+                                        scope );
+    }
+
+    m_areOnlineSettingsStale = false;
+    armOnlinePoll();
+}
+
+
+void DRC_TOOL::ResyncOnline( bool aIsWholeBoard )
+{
+    retireOnlineWorker();
+    m_isOnlineWorkerWanted = false;
+    m_areOnlineSettingsStale = false;
 
     if( !IsOnlineEnabled() )
         return;
 
-    // Only ids are kept, for the items may be gone by the time the run starts
-    if( !m_onlinePending.AddEdit( aAdded, aRemoved, aChanged ) )
-        return;
+    DRC_ONLINE_PENDING scope;
 
-    // A run in flight is about a board that has just changed under it: stop it and do it again with this edit too
-    if( m_isOnlineRunning && m_onlineProgress )
-    {
-        m_isOnlineSuperseded = true;
-        m_onlineProgress->RequestCancel();
-        return;
-    }
+    if( aIsWholeBoard )
+        scope.AddWholeBoard();
 
-    armOnlineTimer();
+    startOnlineWorker();
+    m_onlineWorker->RequestRun( scope );
+    armOnlinePoll();
 }
 
 
-void DRC_TOOL::RequestOnlineWholeBoard()
+void DRC_TOOL::startOnlineWorker()
 {
-    if( !IsOnlineEnabled() )
-        return;
+    BOARD* board = m_editFrame->GetBoard();
 
-    m_isOnlineEngineStale = true;
-    m_onlinePending.AddWholeBoard();
+    retireOnlineWorker();
 
-    if( m_isOnlineRunning && m_onlineProgress )
+    // The editor's engine resolves the rules of what the worker finds, so it reads the rules of this board first
+    if( m_isOnlineEngineStale && m_drcEngine )
     {
-        m_isOnlineSuperseded = true;
-        m_onlineProgress->RequestCancel();
-        return;
+        try
+        {
+            m_drcEngine->InitEngine( board->GetDesignRulesPath() );
+            m_isOnlineEngineStale = false;
+        }
+        catch( PARSE_ERROR& )
+        {
+        }
     }
 
-    armOnlineTimer();
+    DRC_ONLINE_WORKER::OPTIONS options;
+    options.m_units = userUnits();
+
+    // The copy is captured here and built on the worker's thread, which takes a while on a large board and cannot be
+    // cancelled: nothing waits for it, the first run simply starts once it is built
+    m_onlineWorker = DRC_ONLINE_WORKER::Start( *board, board->GetDesignRulesPath(), options );
+    m_onlineVisibleLayers = board->GetVisibleLayers();
+    m_onlineVisibleElements = board->GetVisibleElements();
+    m_isOnlineWorkerWanted = false;
+    m_areOnlineSettingsStale = false;
+    m_wasOnlineSettled = true;
 }
 
 
-void DRC_TOOL::armOnlineTimer()
+void DRC_TOOL::retireOnlineWorker()
 {
-    if( !m_onlineTimer )
-        m_onlineTimer = std::make_unique<ONLINE_TIMER>(
+    if( !m_onlineWorker )
+        return;
+
+    // Its results are about a copy that is no longer kept: they are dropped with it
+    m_onlineWorker->RequestStop();
+    m_retiredWorkers.push_back( std::move( m_onlineWorker ) );
+
+    DRC_ONLINE_WORKER_STATE settled;
+    settled.m_isSettled = true;
+    updateOnlineBox( settled );
+
+    armOnlinePoll();
+}
+
+
+void DRC_TOOL::reapRetiredWorkers( bool aIsWaiting )
+{
+    std::erase_if( m_retiredWorkers,
+                   [&]( const std::unique_ptr<DRC_ONLINE_WORKER>& aWorker )
+                   {
+                       return aIsWaiting || aWorker->HasEnded();
+                   } );
+}
+
+
+void DRC_TOOL::submitVisibilityIfChanged()
+{
+    BOARD* board = m_editFrame->GetBoard();
+
+    if( !m_onlineWorker
+        || ( board->GetVisibleLayers() == m_onlineVisibleLayers
+             && board->GetVisibleElements() == m_onlineVisibleElements ) )
+    {
+        return;
+    }
+
+    // No on-line kind reads what is visible, so nothing is checked for it; the copy just stays equal to the board
+    m_onlineVisibleLayers = board->GetVisibleLayers();
+    m_onlineVisibleElements = board->GetVisibleElements();
+    m_onlineWorker->SubmitSettings( DRC_CHECK_BOARD_SETTINGS::Capture( *board, board->GetDesignRulesPath() ),
+                                    DRC_ONLINE_PENDING() );
+}
+
+
+void DRC_TOOL::armOnlinePoll()
+{
+    if( !m_onlinePollTimer )
+    {
+        m_onlinePollTimer = std::make_unique<ONLINE_TIMER>(
                 [this]()
                 {
-                    RunOnlinePending();
+                    PollOnline();
                 } );
+    }
 
-    // Restarting it is what coalesces a burst: the run starts when the commits stop
-    m_onlineTimer->Start( ONLINE_DEBOUNCE_MILLISECONDS, wxTIMER_ONE_SHOT );
+    if( !m_onlinePollTimer->IsRunning() )
+        m_onlinePollTimer->Start( ONLINE_POLL_MILLISECONDS, wxTIMER_CONTINUOUS );
 }
 
 
 void DRC_TOOL::CancelOnlineRun()
 {
-    if( m_isOnlineRunning && m_onlineProgress )
-        m_onlineProgress->RequestCancel();
+    if( m_onlineWorker )
+        m_onlineWorker->Cancel();
 }
 
 
-void DRC_TOOL::RunOnlinePending()
+bool DRC_TOOL::canPublishOnline() const
 {
-    if( m_onlineTimer )
-        m_onlineTimer->Stop();
-
-    if( m_isOnlineRunning || m_onlinePending.IsEmpty() )
-        return;
-
-    if( !IsOnlineEnabled() )
-    {
-        m_onlinePending.Clear();
-        return;
-    }
-
     ZONE_FILLER_TOOL* zoneFiller = m_toolMgr->GetTool<ZONE_FILLER_TOOL>();
-    wxMouseState      mouse = wxGetMouseState();
     wxEventLoopBase*  activeLoop = wxEventLoopBase::GetActive();
 
-    // Only from the main loop at rest: a timer also fires inside a modal dialog, a menu, another progress box or a
-    // tool's wxYield(), whose callers hold items, commits and tool state that the run's marker commit would change
-    // under them
+    // Only from the main loop at rest: a timer also fires inside a modal dialog, a menu, a progress box or a tool's
+    // wxYield(), whose callers hold items, commits and tool state that the marker commit would change under them
     const bool isNestedLoop =
             !activeLoop || ( wxTheApp && activeLoop != wxTheApp->GetMainLoop() ) || activeLoop->IsYielding();
 
-    // Never while something is being dragged or moved, or while a batch run or a fill has the board
-    if( isNestedLoop || m_drcRunning || zoneFiller->IsBusy() || mouse.LeftIsDown() || mouse.RightIsDown()
-        || mouse.MiddleIsDown() )
-    {
-        armOnlineTimer();
-        return;
-    }
-
-    runOnline();
-}
-
-
-bool DRC_TOOL::runOnline()
-{
-    BOARD*                  board = m_editFrame->GetBoard();
-    std::unordered_set<int> codes = DRC_ONLINE_CHECK::OnlineCodes( board->GetDesignSettings() );
-
-    DRC_ONLINE_PENDING pending = m_onlinePending;
-    m_onlinePending.Clear();
-
-    if( codes.empty() || !m_drcEngine )
+    if( isNestedLoop || m_drcRunning || ( zoneFiller && zoneFiller->IsBusy() ) )
         return false;
 
-    if( m_isOnlineEngineStale )
-    {
-        try
-        {
-            m_drcEngine->InitEngine( board->GetDesignRulesPath() );
-        }
-        catch( PARSE_ERROR& )
-        {
-            m_editFrame->SetStatusText( _( "On-line DRC stopped: could not compile custom design rules" ) );
-            return false;
-        }
-
-        m_isOnlineEngineStale = false;
-    }
-
-    m_isOnlineSuperseded = false;
-    m_isOnlineBoxShown = false;
-    m_onlineViolations = 0;
-    m_onlineRunStart = std::chrono::steady_clock::now();
-    m_onlineLastPump = m_onlineRunStart;
-    m_onlineLastRepaint = m_onlineRunStart;
-
-    DRC_ONLINE_PROGRESS progress;
-    DRC_ONLINE_RESULT   result;
-
-    progress.SetNumPhases( static_cast<int>( m_drcEngine->GetTestProviders().size() ) );
-    progress.SetRefreshHandler(
-            [this, &progress]()
-            {
-                pumpOnlineRun( progress );
-            } );
-
-    {
-        // The run in flight is this frame's progress: the guard ends it on every way out, so the tool never keeps a
-        // pointer to a progress that is gone, nor a batch run and the next on-line run shut out
-        ONLINE_RUN_GUARD runGuard( *this, progress );
-
-        result = DRC_ONLINE_CHECK::Collect( board, *m_drcEngine, m_editFrame->GetUserUnits(), pending, codes, progress,
-                                            [this]( int aCount )
-                                            {
-                                                m_onlineViolations = aCount;
-                                            } );
-    }
-
-    replaceOnlineMarkers( result );
-
-    if( PCB_DRC_RUN_BOX* box = m_editFrame->GetDrcRunBox(); box && box->SetShown( false ) )
-        m_editFrame->GetCanvas()->GetView()->Update( box, KIGFX::REPAINT );
-
-    // A run superseded by a newer edit is done again with that edit, so what it had not reached is not lost
-    if( m_isOnlineSuperseded )
-    {
-        m_onlinePending.Merge( pending );
-        m_editFrame->SetStatusText( wxEmptyString );
-    }
-    else if( result.m_error )
-    {
-        m_editFrame->SetStatusText( _( "On-line DRC incomplete: stopped by an error" ) );
-    }
-    else if( result.m_isIncomplete )
-    {
-        m_editFrame->SetStatusText( _( "On-line DRC incomplete: canceled" ) );
-    }
-    else if( m_isOnlineBoxShown )
-    {
-        m_editFrame->SetStatusText( wxEmptyString );
-    }
-
-    m_isOnlineBoxShown = false;
-
-    m_editFrame->GetCanvas()->Refresh();
-
-    // Reported only now, with the run over and its state put back: it was caught where it could not be handled
-    if( result.m_error )
-        Pgm().HandleException( result.m_error );
-
-    if( !m_onlinePending.IsEmpty() )
-        armOnlineTimer();
-
-    return result.m_wasRun;
-}
-
-
-DRC_TOOL::ONLINE_RUN_GUARD::ONLINE_RUN_GUARD( DRC_TOOL& aTool, DRC_ONLINE_PROGRESS& aProgress ) :
-        m_tool( aTool )
-{
-    m_tool.m_drcRunning = true;
-    m_tool.m_isOnlineRunning = true;
-    m_tool.m_onlineProgress = &aProgress;
-}
-
-
-DRC_TOOL::ONLINE_RUN_GUARD::~ONLINE_RUN_GUARD()
-{
-    m_tool.m_onlineProgress = nullptr;
-    m_tool.m_isOnlineRunning = false;
-    m_tool.m_drcRunning = false;
-}
-
-
-void DRC_TOOL::pumpOnlineRun( DRC_ONLINE_PROGRESS& aProgress )
-{
-    const auto now = std::chrono::steady_clock::now();
-
-    auto millisecondsSince = [&]( const std::chrono::steady_clock::time_point& aThen )
-    {
-        return std::chrono::duration_cast<std::chrono::milliseconds>( now - aThen ).count();
-    };
-
-    if( millisecondsSince( m_onlineLastPump ) < ONLINE_PUMP_MILLISECONDS )
-        return;
-
-    m_onlineLastPump = now;
-
-    // No event is dispatched while the run holds the board: this is called from inside a provider, whose worker
-    // tasks are reading the board, and an event loop here would run timers (the autosave among them), sockets and, on
-    // Windows, every message from WM_USER up, against that board and the engine, and would hand any exception they
-    // threw back into the provider.  The person's input stays in the system's queue, so a click or a key is the
-    // person wanting the board back: the run stops, and the click is handled when the run has returned.  Escape is
-    // Cancel.
+    // Nor while something is being dragged: the markers wait for the button to come up
     wxMouseState mouse = wxGetMouseState();
 
-    if( mouse.LeftIsDown() || mouse.RightIsDown() || mouse.MiddleIsDown() || wxGetKeyState( WXK_ESCAPE ) )
+    return !mouse.LeftIsDown() && !mouse.RightIsDown() && !mouse.MiddleIsDown();
+}
+
+
+void DRC_TOOL::PollOnline()
+{
+    // A dialog that publishing shows (an error) runs a loop of its own, in which this timer fires again
+    if( m_isOnlinePolling || !m_editFrame )
+        return;
+
+    m_isOnlinePolling = true;
+
+    std::exception_ptr error;
+
+    reapRetiredWorkers( false );
+
+    if( !IsOnlineEnabled() )
     {
-        aProgress.RequestCancel();
+        retireOnlineWorker();
+        m_isOnlineWorkerWanted = false;
+    }
+
+    const bool canPublish = canPublishOnline();
+
+    if( canPublish && m_isOnlineWorkerWanted && !m_onlineWorker )
+        startOnlineWorker();
+
+    if( canPublish && m_areOnlineSettingsStale && m_onlineWorker )
+        NoteOnlineSettingsChanged( false );
+
+    if( m_onlineWorker )
+    {
+        if( canPublish )
+        {
+            while( std::unique_ptr<DRC_ONLINE_WORKER_RESULT> result = m_onlineWorker->TakeResult() )
+            {
+                // Reported once the result is on the board and the box is put right
+                if( result->m_error && !error )
+                    error = result->m_error;
+
+                publishOnlineResult( *result );
+            }
+        }
+
+        updateOnlineBox( m_onlineWorker->GetState() );
+    }
+
+    const bool isIdle =
+            ( !m_onlineWorker
+              || ( m_onlineWorker->GetState().m_isSettled && m_onlineWorker->GetState().m_resultsWaiting == 0 ) )
+            && m_retiredWorkers.empty() && !m_isOnlineWorkerWanted && !m_areOnlineSettingsStale;
+
+    if( isIdle && m_onlinePollTimer )
+        m_onlinePollTimer->Stop();
+
+    m_isOnlinePolling = false;
+
+    if( error )
+        Pgm().HandleException( error );
+}
+
+
+void DRC_TOOL::publishOnlineResult( DRC_ONLINE_WORKER_RESULT& aResult )
+{
+    const bool isIncomplete = aResult.m_isIncomplete;
+    const bool isError = aResult.m_error != nullptr;
+    const bool wasRun = aResult.m_wasRun;
+
+    wxLogTrace( traceOnlineDrc, wxS( "online-result %lld generation %llu markers %d" ), monotonicNanoseconds(),
+                static_cast<unsigned long long>( aResult.m_generation ), static_cast<int>( aResult.m_markers.size() ) );
+
+    DRC_ONLINE_RESULT published = m_onlineWorker->Publish( *m_editFrame->GetBoard(), m_drcEngine.get(), aResult );
+
+    // A cancelled run reached only part of its scope: its markers are added, and the ones from before stay but for
+    // those it found again, so a violation the run had not reached does not vanish
+    if( isIncomplete && !published.m_staleMarkerIds.empty() )
+    {
+        std::unordered_set<std::string> foundAgain;
+
+        for( const std::unique_ptr<PCB_MARKER>& marker : published.m_newMarkers )
+            foundAgain.insert( DRC_EXCLUSION::FromMarker( *marker ).GetSortKey() );
+
+        std::vector<KIID> stale;
+
+        for( PCB_MARKER* marker :
+             DRC_ONLINE_CHECK::MarkersStillOnBoard( m_editFrame->GetBoard(), published.m_staleMarkerIds ) )
+        {
+            if( foundAgain.contains( DRC_EXCLUSION::FromMarker( *marker ).GetSortKey() ) )
+                stale.push_back( marker->m_Uuid );
+        }
+
+        published.m_staleMarkerIds = std::move( stale );
+    }
+
+    replaceOnlineMarkers( published );
+
+    if( isError )
+        m_onlineStatusAfterBox = _( "On-line DRC incomplete: stopped by an error" );
+    else if( isIncomplete )
+        m_onlineStatusAfterBox = _( "On-line DRC incomplete: canceled" );
+    else
+        m_onlineStatusAfterBox = wxEmptyString;
+
+    // Said at once for a run that stopped early; a finished run clears the Checking line when the box goes
+    if( isError || isIncomplete || m_isOnlineBoxShown )
+    {
+        m_editFrame->SetStatusText( m_onlineStatusAfterBox );
+        m_onlineStatusShown = m_onlineStatusAfterBox;
+    }
+
+    wxLogTrace( traceOnlineDrc, wxS( "online-publish %lld generation %llu run %d incomplete %d error %d whole %d" ),
+                monotonicNanoseconds(), static_cast<unsigned long long>( aResult.m_generation ), wasRun ? 1 : 0,
+                isIncomplete ? 1 : 0, isError ? 1 : 0, aResult.m_scope.IsWholeBoard() ? 1 : 0 );
+    traceOnlineMarkers( wxS( "online" ) );
+
+    m_editFrame->GetCanvas()->RequestRefresh();
+}
+
+
+void DRC_TOOL::updateOnlineBox( const DRC_ONLINE_WORKER_STATE& aState )
+{
+    PCB_DRC_RUN_BOX* box = m_editFrame ? m_editFrame->GetDrcRunBox() : nullptr;
+    const auto       now = std::chrono::steady_clock::now();
+
+    if( m_wasOnlineSettled && !aState.m_isSettled )
+        m_onlineBusySince = now;
+
+    if( m_wasOnlineSettled != aState.m_isSettled )
+    {
+        wxLogTrace( traceOnlineDrc, wxS( "online-worker %s %lld" ),
+                    aState.m_isSettled ? wxS( "settled" ) : wxS( "busy" ), monotonicNanoseconds() );
+    }
+
+    m_wasOnlineSettled = aState.m_isSettled;
+
+    if( !box || !m_editFrame->GetCanvas() )
+        return;
+
+    KIGFX::VIEW* view = m_editFrame->GetCanvas()->GetView();
+
+    // The box stays up from the first run that lasts until the worker has settled, superseded runs and all
+    const bool isShown =
+            !aState.m_isSettled
+            && ( m_isOnlineBoxShown
+                 || ( aState.m_isRunning
+                      && now - m_onlineBusySince >= std::chrono::milliseconds( ONLINE_BOX_MILLISECONDS ) ) );
+
+    if( !isShown )
+    {
+        if( m_isOnlineBoxShown )
+        {
+            m_isOnlineBoxShown = false;
+
+            if( box->SetShown( false ) )
+                view->Update( box, KIGFX::REPAINT );
+
+            if( m_onlineCancelFilter )
+            {
+                wxEvtHandler::RemoveFilter( m_onlineCancelFilter.get() );
+                m_onlineCancelFilter.reset();
+            }
+
+            m_editFrame->SetStatusText( m_onlineStatusAfterBox );
+            m_onlineStatusShown = m_onlineStatusAfterBox;
+            m_onlineBoxState = DRC_RUN_BOX_STATE();
+            m_editFrame->GetCanvas()->RequestRefresh();
+
+            wxLogTrace( traceOnlineDrc, wxS( "online-box hidden %lld" ), monotonicNanoseconds() );
+        }
+
         return;
     }
 
-    PCB_DRC_RUN_BOX* box = m_editFrame->GetDrcRunBox();
-
-    if( box && millisecondsSince( m_onlineRunStart ) >= ONLINE_BOX_MILLISECONDS
-        && ( !m_isOnlineBoxShown || millisecondsSince( m_onlineLastRepaint ) >= ONLINE_REPAINT_MILLISECONDS ) )
+    if( !m_isOnlineBoxShown )
     {
-        m_onlineLastRepaint = now;
-
-        KIGFX::VIEW* view = m_editFrame->GetCanvas()->GetView();
-
-        DRC_RUN_BOX_STATE state;
-        state.violations = m_onlineViolations;
-        state.checking = aProgress.GetPhaseText();
-        state.fraction = aProgress.GetFraction();
-
-        bool isChanged = box->SetShown( true );
-        isChanged |= box->SetState( state );
-
-        auto* settings = static_cast<KIGFX::PCB_RENDER_SETTINGS*>( view->GetPainter()->GetSettings() );
-        isChanged |= box->SetBackground( settings->GetBackgroundColor() );
-
         m_isOnlineBoxShown = true;
-        m_editFrame->SetStatusText( BuildDrcCheckingLine( state.checking ) );
+        m_onlineStatusAfterBox = wxEmptyString;
 
-        // Painted now, by the canvas and the status bar themselves, rather than by events from the loop
-        if( isChanged )
+        // Cancel and Escape are looked for only while there is a box to cancel
+        m_onlineCancelFilter = std::make_unique<ONLINE_CANCEL_FILTER>( *this );
+        wxEvtHandler::AddFilter( m_onlineCancelFilter.get() );
+
+        wxLogTrace( traceOnlineDrc, wxS( "online-box shown %lld" ), monotonicNanoseconds() );
+    }
+
+    bool isChanged = box->SetShown( true );
+
+    auto* settings = static_cast<KIGFX::PCB_RENDER_SETTINGS*>( view->GetPainter()->GetSettings() );
+    isChanged |= box->SetBackground( settings->GetBackgroundColor() );
+
+    // Between two runs (one superseded, the next not started yet) the box keeps what it said.  The bar moves in steps
+    // of a hundredth, and at most every ONLINE_BOX_REPAINT_MILLISECONDS unless the words change: each repaint redraws
+    // the canvas's overlay, which the pointer is waiting on too.
+    if( aState.m_isRunning )
+    {
+        DRC_RUN_BOX_STATE state;
+        state.violations = aState.m_violations;
+        state.checking = aState.m_phase;
+        state.fraction = std::floor( aState.m_fraction * 100.0 ) / 100.0;
+
+        const bool isWordsChanged =
+                state.checking != m_onlineBoxState.checking || state.violations != m_onlineBoxState.violations;
+        const bool isDue = now - m_onlineLastBoxRepaint >= std::chrono::milliseconds( ONLINE_BOX_REPAINT_MILLISECONDS );
+
+        if( isChanged || isWordsChanged || ( isDue && state.fraction != m_onlineBoxState.fraction ) )
         {
-            view->Update( box, KIGFX::REPAINT );
-            m_editFrame->GetCanvas()->ForceRefresh();
+            m_onlineBoxState = state;
+            isChanged |= box->SetState( state );
         }
 
-        if( wxStatusBar* statusBar = m_editFrame->GetStatusBar() )
-            statusBar->Update();
+        const wxString checkingLine = BuildDrcCheckingLine( m_onlineBoxState.checking );
+
+        if( checkingLine != m_onlineStatusShown )
+        {
+            m_onlineStatusShown = checkingLine;
+            m_editFrame->SetStatusText( checkingLine );
+        }
     }
+
+    // Painted by the canvas when it is next idle, like any other change: input that is waiting comes first
+    if( isChanged )
+    {
+        m_onlineLastBoxRepaint = now;
+        view->Update( box, KIGFX::REPAINT );
+        m_editFrame->GetCanvas()->RequestRefresh();
+    }
+}
+
+
+void DRC_TOOL::traceOnlineMarkers( const wxString& aWhat ) const
+{
+    if( !wxLog::IsAllowedTraceMask( traceOnlineDrc ) )
+        return;
+
+    BOARD*                  board = m_editFrame->GetBoard();
+    std::unordered_set<int> codes = DRC_ONLINE_CHECK::OnlineCodes( board->GetDesignSettings() );
+    std::vector<wxString>   lines;
+
+    for( PCB_MARKER* marker : board->Markers() )
+    {
+        std::shared_ptr<RC_ITEM> item = marker->GetRCItem();
+
+        if( marker->GetMarkerType() != MARKER_BASE::MARKER_DRC || !codes.contains( item->GetErrorCode() ) )
+            continue;
+
+        std::vector<wxString> ids;
+
+        for( const KIID& id : item->GetIDs() )
+        {
+            if( id != niluuid )
+                ids.push_back( id.AsString() );
+        }
+
+        std::sort( ids.begin(), ids.end() );
+
+        wxString line = wxString::Format( wxS( "%d %d %d %d" ), item->GetErrorCode(), marker->GetPos().x,
+                                          marker->GetPos().y, static_cast<int>( marker->GetLayer() ) );
+
+        for( const wxString& id : ids )
+            line << wxS( " " ) << id;
+
+        line << wxS( " " ) << item->GetErrorMessage( false );
+        lines.push_back( line );
+    }
+
+    std::sort( lines.begin(), lines.end() );
+
+    wxLogTrace( traceOnlineDrc, wxS( "%s-markers %lld count %d" ), aWhat, monotonicNanoseconds(),
+                static_cast<int>( lines.size() ) );
+
+    for( const wxString& line : lines )
+        wxLogTrace( traceOnlineDrc, wxS( "%s-marker %s" ), aWhat, line );
 }
 
 
@@ -882,6 +1257,8 @@ void DRC_TOOL::RunBatch( const DRC_BATCH_OPTIONS& aOptions )
 
     if( isCancelled )
         m_editFrame->SetStatusText( _( "Design rule check canceled" ) );
+
+    traceOnlineMarkers( wxS( "batch" ) );
 
     m_editFrame->GetCanvas()->Refresh();
     m_editFrame->ShowMessagesPanel();

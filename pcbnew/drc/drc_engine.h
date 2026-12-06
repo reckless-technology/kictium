@@ -34,6 +34,7 @@
 #include <units_provider.h>
 #include <lset.h>
 #include <drc/drc_rule.h>
+#include <thread_pool.h>
 
 
 /**
@@ -235,6 +236,17 @@ public:
      */
     void        SetPoolPriority( std::int8_t aPriority ) { m_poolPriority = aPriority; }
     std::int8_t GetPoolPriority() const { return m_poolPriority; }
+
+    /**
+     * Give this engine a thread pool of its own for its providers' and cache generator's tasks, in place of the shared
+     * one; null goes back to the shared pool.  The on-line worker gives its engine a pool of half the machine's
+     * threads, so that a run never has every core and the interface thread and the renderer keep the rest.  The pool
+     * must outlive every run of the engine.
+     */
+    void SetThreadPool( thread_pool* aPool ) { m_threadPool = aPool; }
+
+    /// The pool this engine's tasks go to: its own, or the shared one
+    thread_pool& GetThreadPool() const { return m_threadPool ? *m_threadPool : GetKiCadThreadPool(); }
 
     /*
      * Set an optional reporter for rule parse/compile/run-time errors and log-level progress
@@ -569,6 +581,7 @@ protected:
     REPORTER*                  m_logReporter;
     PROGRESS_REPORTER*         m_progressReporter;
     std::int8_t                                   m_poolPriority = 0; ///< The priority of this engine's pool tasks
+    thread_pool*                                  m_threadPool = nullptr; ///< The engine's own pool, or null
 
     /// When PulseProgress() last reported, in the steady clock's milliseconds
     std::atomic<long long> m_lastPulseMilliseconds = 0;

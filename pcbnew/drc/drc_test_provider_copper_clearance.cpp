@@ -923,7 +923,7 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testTrackClearances()
         done.fetch_add( 1 );
     };
 
-    thread_pool& tp = GetKiCadThreadPool();
+    thread_pool& tp = m_drcEngine->GetThreadPool();
 
     // Handing a task to the pool for each of tens of thousands of tracks takes the thread that submits them longer than
     // the interval between two reports of progress, and a block of tracks balances as well
@@ -1333,7 +1333,7 @@ bool DRC_TEST_PROVIDER_COPPER_CLEARANCE::testPadAgainstItem( PAD* pad, const std
 
 void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testPadClearances( )
 {
-    thread_pool&        tp = GetKiCadThreadPool();
+    thread_pool&        tp = m_drcEngine->GetThreadPool();
     std::atomic<size_t> done( 1 );
 
     LSET boardCopperLayers = LSET::AllCuMask( m_board->GetCopperLayerCount() );
@@ -1421,7 +1421,7 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testPadClearances( )
 
 void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testGraphicClearances()
 {
-    thread_pool&        tp = GetKiCadThreadPool();
+    thread_pool&        tp = m_drcEngine->GetThreadPool();
     size_t              count = m_board->Drawings().size();
     std::atomic<size_t> done( 1 );
 
@@ -1700,7 +1700,7 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testZonesToZones()
     std::vector<std::map<PCB_LAYER_ID, std::vector<SEG>>> poly_segments( m_board->m_DRCCopperZones.size() );
     std::vector<std::map<PCB_LAYER_ID, SEG_RTREE>>        seg_rtrees( m_board->m_DRCCopperZones.size() );
 
-    thread_pool&           tp = GetKiCadThreadPool();
+    thread_pool&           tp = m_drcEngine->GetThreadPool();
     std::atomic<size_t>    done( 0 );
     size_t                 count = 0;
     BS::multi_future<void> zone_futures;

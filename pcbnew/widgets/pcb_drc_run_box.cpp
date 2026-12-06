@@ -102,6 +102,60 @@ double PCB_DRC_RUN_BOX::ViewGetLOD( int aLayer [[maybe_unused]], const KIGFX::VI
 }
 
 
+PCB_DRC_RUN_BOX::LAYOUT PCB_DRC_RUN_BOX::layout( const VECTOR2I& aCanvasSize, size_t aLineCount, int aWidestLine ) const
+{
+    LAYOUT box;
+
+    const int widest = std::max( MINIMUM_CHARACTERS, aWidestLine );
+
+    box.lineHeight = GLYPH_HEIGHT * LINE_HEIGHT_FACTOR;
+    box.rowHeight = box.lineHeight + LINE_GAP;
+    box.size.x = widest * CHARACTER_ADVANCE * GLYPH_HEIGHT + PANEL_PADDING * 2.0;
+    box.size.y = ( aLineCount + 1 ) * box.rowHeight + PANEL_PADDING * 2.0;
+
+    // Across the top of the canvas, clear of the heads-up display at its left
+    box.origin = VECTOR2D( std::max( CANVAS_MARGIN, ( aCanvasSize.x - box.size.x ) / 2.0 ), CANVAS_MARGIN );
+
+    box.textLeft = box.origin.x + PANEL_PADDING;
+    box.textTop = box.origin.y + PANEL_PADDING;
+
+    // The bar is the row after the text, with Cancel at its right
+    const double barRowTop = box.textTop + aLineCount * box.rowHeight;
+    const double cancelWidth = CANCEL_CHARACTERS * CHARACTER_ADVANCE * GLYPH_HEIGHT + PANEL_PADDING;
+
+    box.barRight = box.origin.x + box.size.x - PANEL_PADDING - cancelWidth;
+    box.barTop = barRowTop + ( box.lineHeight - BAR_HEIGHT ) / 2.0;
+    box.cancelOrigin = VECTOR2D( box.barRight + PANEL_PADDING, barRowTop );
+    box.cancelSize = VECTOR2D( cancelWidth - PANEL_PADDING, box.lineHeight );
+
+    return box;
+}
+
+
+bool PCB_DRC_RUN_BOX::IsOnCancel( const VECTOR2D& aScreenPoint, const VECTOR2I& aCanvasSize ) const
+{
+    if( !m_isShown )
+        return false;
+
+    const std::vector<wxString> lines = BuildDrcRunBoxLines( m_state );
+
+    int widest = 0;
+
+    for( const wxString& line : lines )
+        widest = std::max( widest, static_cast<int>( line.length() ) );
+
+    const LAYOUT box = layout( aCanvasSize, lines.size(), widest );
+
+    // Cancel's own place, and the gap around it up to the panel's edge: a click a pixel off the word still counts
+    const double left = box.cancelOrigin.x - PANEL_PADDING / 2.0;
+    const double right = box.origin.x + box.size.x;
+    const double top = box.cancelOrigin.y - LINE_GAP;
+    const double bottom = box.origin.y + box.size.y;
+
+    return aScreenPoint.x >= left && aScreenPoint.x <= right && aScreenPoint.y >= top && aScreenPoint.y <= bottom;
+}
+
+
 void PCB_DRC_RUN_BOX::ViewDraw( int aLayer [[maybe_unused]], KIGFX::VIEW* aView ) const
 {
     if( !m_isShown )
@@ -114,19 +168,12 @@ void PCB_DRC_RUN_BOX::ViewDraw( int aLayer [[maybe_unused]], KIGFX::VIEW* aView 
 
     const std::vector<wxString> lines = BuildDrcRunBoxLines( m_state );
 
-    int widest = MINIMUM_CHARACTERS;
+    int widest = 0;
 
     for( const wxString& line : lines )
         widest = std::max( widest, static_cast<int>( line.length() ) );
 
-    const double lineHeight = GLYPH_HEIGHT * LINE_HEIGHT_FACTOR;
-    const double rowHeight = lineHeight + LINE_GAP;
-    const double width = widest * CHARACTER_ADVANCE * GLYPH_HEIGHT + PANEL_PADDING * 2.0;
-    const double height = ( lines.size() + 1 ) * rowHeight + PANEL_PADDING * 2.0;
-
-    // Across the top of the canvas, clear of the heads-up display at its left
-    const VECTOR2I canvas = gal->GetScreenPixelSize();
-    VECTOR2D       origin( std::max( CANVAS_MARGIN, ( canvas.x - width ) / 2.0 ), CANVAS_MARGIN );
+    const LAYOUT box = layout( gal->GetScreenPixelSize(), lines.size(), widest );
 
     const bool           isDarkCanvas = luminance( m_background ) < 0.5;
     const KIGFX::COLOR4D panelColor = isDarkCanvas ? KIGFX::COLOR4D( 0.0, 0.0, 0.0, PANEL_OPACITY )
@@ -146,7 +193,8 @@ void PCB_DRC_RUN_BOX::ViewDraw( int aLayer [[maybe_unused]], KIGFX::VIEW* aView 
     gal->SetLineWidth( static_cast<float>( pixel ) );
     gal->SetFillColor( panelColor );
     gal->SetStrokeColor( textColor.WithAlpha( 0.5 ) );
-    gal->DrawRectangle( toWorld( origin.x, origin.y ), toWorld( origin.x + width, origin.y + height ) );
+    gal->DrawRectangle( toWorld( box.origin.x, box.origin.y ),
+                        toWorld( box.origin.x + box.size.x, box.origin.y + box.size.y ) );
 
     gal->AdvanceDepth();
 
@@ -158,38 +206,35 @@ void PCB_DRC_RUN_BOX::ViewDraw( int aLayer [[maybe_unused]], KIGFX::VIEW* aView 
     gal->SetStrokeColor( textColor );
     gal->SetFillColor( textColor );
 
-    double y = origin.y + PANEL_PADDING;
-    double x = origin.x + PANEL_PADDING;
+    double y = box.textTop;
 
     for( const wxString& line : lines )
     {
-        const VECTOR2D at = toWorld( x, y );
+        const VECTOR2D at = toWorld( box.textLeft, y );
 
         gal->BitmapText( line, VECTOR2I( KiROUND( at.x ), KiROUND( at.y ) ), ANGLE_HORIZONTAL );
-        y += rowHeight;
+        y += box.rowHeight;
     }
 
     // The bar, with Cancel drawn at its right: an outline in the text color, filled as far as the run has got
-    const double cancelWidth = CANCEL_CHARACTERS * CHARACTER_ADVANCE * GLYPH_HEIGHT + PANEL_PADDING;
-    const double barRight = origin.x + width - PANEL_PADDING - cancelWidth;
-    const double barTop = y + ( lineHeight - BAR_HEIGHT ) / 2.0;
-    const double filled = ( barRight - x ) * std::clamp( m_state.fraction, 0.0, 1.0 );
+    const double filled = ( box.barRight - box.textLeft ) * std::clamp( m_state.fraction, 0.0, 1.0 );
 
     gal->SetIsFill( false );
     gal->SetStrokeColor( textColor );
-    gal->DrawRectangle( toWorld( x, barTop ), toWorld( barRight, barTop + BAR_HEIGHT ) );
+    gal->DrawRectangle( toWorld( box.textLeft, box.barTop ), toWorld( box.barRight, box.barTop + BAR_HEIGHT ) );
 
     if( filled > 0.0 )
     {
         gal->SetIsFill( true );
         gal->SetFillColor( textColor );
-        gal->DrawRectangle( toWorld( x, barTop ), toWorld( x + filled, barTop + BAR_HEIGHT ) );
+        gal->DrawRectangle( toWorld( box.textLeft, box.barTop ),
+                            toWorld( box.textLeft + filled, box.barTop + BAR_HEIGHT ) );
     }
 
     gal->SetIsFill( true );
     gal->SetFillColor( textColor );
 
-    const VECTOR2D cancelAt = toWorld( barRight + PANEL_PADDING, y );
+    const VECTOR2D cancelAt = toWorld( box.cancelOrigin.x, box.cancelOrigin.y );
 
     gal->BitmapText( _( "[Cancel]" ), VECTOR2I( KiROUND( cancelAt.x ), KiROUND( cancelAt.y ) ), ANGLE_HORIZONTAL );
     gal->ResetTextAttributes();

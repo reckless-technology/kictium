@@ -517,7 +517,7 @@ bool DRC_TEST_PROVIDER_CONNECTION_WIDTH::Run()
         }
     }
 
-    thread_pool&                     tp = GetKiCadThreadPool();
+    thread_pool&                     tp = m_drcEngine->GetThreadPool();
     size_t                           total_effort = 0;
 
     for( const auto& [ netLayer, itemsPoly ] : dataset )

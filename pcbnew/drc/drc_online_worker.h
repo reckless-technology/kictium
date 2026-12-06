@@ -219,6 +219,16 @@ public:
     /// Cancel the run in flight and join the thread; whatever is still queued is dropped
     ~DRC_ONLINE_WORKER();
 
+    /**
+     * Ask the thread to end, without waiting for it: the run in flight is cancelled and nothing queued is applied.
+     * The thread still frees the check board, which takes a while on a large board, and a check board being built is
+     * finished first.  Once HasEnded() says so, destroying the worker no longer waits.
+     */
+    void RequestStop();
+
+    /// True once the thread has ended, after RequestStop() or the destructor
+    bool HasEnded() const { return m_hasEnded; }
+
     DRC_ONLINE_WORKER( const DRC_ONLINE_WORKER& ) = delete;
     DRC_ONLINE_WORKER& operator=( const DRC_ONLINE_WORKER& ) = delete;
 
@@ -332,6 +342,8 @@ private:
     // The interface thread's own
     uint64_t         m_submittedGeneration = 0;
     DRC_ONLINE_EDITS m_edits;
+
+    std::atomic<bool> m_hasEnded = false;
 
     std::thread m_thread; ///< last: started when everything above exists
 };
