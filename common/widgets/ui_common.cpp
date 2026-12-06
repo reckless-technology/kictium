@@ -32,6 +32,10 @@
 #include <wx/stc/stc.h>
 #include <wx/scrolbar.h>
 #include <wx/grid.h>
+#include <wx/propgrid/propgrid.h>
+#include <wx/listctrl.h>
+#include <wx/treectrl.h>
+#include <wx/combobox.h>
 #include <wx/hyperlink.h>
 #include <wx/notebook.h>
 #include <widgets/ui_common.h>
@@ -407,6 +411,34 @@ bool KIUI::IsTextInputFocused( wxWindow* aFocus )
            && ( dynamic_cast<wxTextEntry*>( aFocus ) || dynamic_cast<wxStyledTextCtrl*>( aFocus )
                 || dynamic_cast<wxSearchCtrl*>( aFocus ) || dynamic_cast<wxSpinCtrl*>( aFocus )
                 || dynamic_cast<wxSpinCtrlDouble*>( aFocus ) );
+}
+
+
+bool KIUI::IsKeyConsumerFocused( wxWindow* aFocus )
+{
+    if( aFocus == nullptr )
+        aFocus = wxWindow::FindFocus();
+
+    if( !aFocus )
+        return false;
+
+    if( IsTextInputFocused( aFocus ) )
+        return true;
+
+    // The focus sits on a child of these (a grid's window, a property grid's editor, a data view's main window)
+    for( wxWindow* window = aFocus; window && !window->IsTopLevel(); window = window->GetParent() )
+    {
+        if( dynamic_cast<wxGrid*>( window ) || dynamic_cast<wxPropertyGrid*>( window )
+            || dynamic_cast<wxDataViewCtrl*>( window ) || dynamic_cast<wxListCtrl*>( window )
+            || dynamic_cast<wxTreeCtrl*>( window ) || dynamic_cast<wxListBox*>( window )
+            || dynamic_cast<wxChoice*>( window ) || dynamic_cast<wxComboBox*>( window )
+            || dynamic_cast<wxSlider*>( window ) )
+        {
+            return true;
+        }
+    }
+
+    return false;
 }
 
 

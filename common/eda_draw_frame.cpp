@@ -179,6 +179,27 @@ EDA_DRAW_FRAME::EDA_DRAW_FRAME( KIWAY* aKiway, wxWindow* aParent, FRAME_T aFrame
     // The panel focus key and the tracking of the panel last used (Altium-style note, 5.11)
     Bind( wxEVT_CHAR_HOOK, &EDA_DRAW_FRAME::onPanelFocusKey, this );
     Bind( wxEVT_CHILD_FOCUS, &EDA_DRAW_FRAME::onChildFocus, this );
+
+    // A menu closing leaves the focus on the frame or on nothing (on Windows, on the menu bar), where a Ctrl chord would
+    // otherwise have to wait for a click on the canvas (#480). Give it to the canvas, but never take it from a control.
+    Bind( wxEVT_MENU_CLOSE,
+          [this]( wxMenuEvent& aEvent )
+          {
+              aEvent.Skip();
+
+              if( aEvent.GetMenu() )
+                  return; // a popup menu, which returns the focus to where it came from
+
+              CallAfter(
+                      [this]()
+                      {
+                          wxWindow* focus = wxWindow::FindFocus();
+
+                          if( ( !focus || focus == this ) && IsActive() && GetCanvas()
+                              && GetCanvas()->IsShownOnScreen() )
+                              GetCanvas()->SetFocus();
+                      } );
+          } );
 }
 
 
@@ -1513,6 +1534,22 @@ void EDA_DRAW_FRAME::onPanelFocusKey( wxKeyEvent& aEvent )
             holder->GetToolDispatcher()->DispatchWxEvent( aEvent );
             return;
         }
+    }
+
+    // A Ctrl chord (Ctrl+Z) and a plain letter or digit (the first key of E G R) act wherever the focus is in the
+    // document window, as in Altium: on a panel, the tab strip, the toolbar, or nothing after a menu closed (#480). A
+    // control that uses them itself (a text box, a list, a grid, the Properties editors) keeps them, and the canvas is
+    // left to the dispatcher bound to it, so the key is not run twice. Tab is the focus traversal key, and Ctrl+Tab
+    // and Ctrl+F4 are taken ahead of here by the editor.
+    const bool isChord = aEvent.ControlDown() && !aEvent.AltDown() && keyCode != WXK_TAB;
+    const bool isPlainCharacter = aEvent.GetModifiers() == wxMOD_NONE
+                                  && ( ( keyCode >= 'A' && keyCode <= 'Z' ) || ( keyCode >= '0' && keyCode <= '9' ) );
+
+    if( focused != GetCanvas() && ( isChord || isPlainCharacter ) && m_toolDispatcher && GetCanvas()
+        && GetCanvas()->IsShownOnScreen() && !KIUI::IsKeyConsumerFocused( focused ) )
+    {
+        m_toolDispatcher->DispatchWxEvent( aEvent );
+        return;
     }
 
     aEvent.Skip();
