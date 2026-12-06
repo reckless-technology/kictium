@@ -293,6 +293,12 @@ public:
 
     DRC_RULE* GetViolatingRule() const { return m_violatingRule; }
 
+    /**
+     * Point at \a aRule, or at no rule, and keep the identity recorded (#GetRuleIdentity): for a violation found by
+     * one engine and kept by another, whose own rule with that identity it then points at.
+     */
+    void RebindViolatingRule( DRC_RULE* aRule ) { m_violatingRule = aRule; }
+
     const DRC_RULE_IDENTITY& GetRuleIdentity() const { return m_ruleIdentity; }
 
     /// Record what the violating check measured; called where the provider formats its message.

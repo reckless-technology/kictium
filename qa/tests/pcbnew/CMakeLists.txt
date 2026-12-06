@@ -255,6 +255,7 @@ set( QA_PCBNEW_SRCS
     drc/test_drc_concurrent_engines.cpp
     drc/test_drc_kept_trees.cpp
     drc/test_drc_check_board.cpp
+    drc/test_drc_online_worker.cpp
     drc/test_drc_violation_overlay.cpp
     drc/test_drc_violation_text.cpp
     drc/test_drc_hover_detail.cpp
@@ -640,6 +641,9 @@ add_pcbnew_test_group( constraints "${PCBNEW_CONSTRAINTS_TESTS}" )
 # On-line DRC's check board compared with the board through every kind of edit, each with a full DRC of both
 add_pcbnew_test_group( drc_check_board "DRCCheckBoard" )
 
+# On-line DRC's worker thread: edits during runs, publishing, cancel, and destroying a worker on the largest demo
+add_pcbnew_test_group( drc_online_worker "DRCOnlineWorker" )
+
 # Catch-all for everything not in a named group.  New tests automatically
 # land here so they are never silently skipped.
 set( PCBNEW_EXCLUDED_FROM_OTHER
@@ -709,7 +713,8 @@ set( PCBNEW_EXCLUDED_FROM_OTHER
 :!SolderMaskExpansionPerformance\
 :!PlanegcsSmokeSolve\
 :!ConstraintSolver*\
-:!DRCCheckBoard" )
+:!DRCCheckBoard\
+:!DRCOnlineWorker" )
 
 add_pcbnew_test_group( other "${PCBNEW_EXCLUDED_FROM_OTHER}" )
 
