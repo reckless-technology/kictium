@@ -23,6 +23,7 @@
 #include <memory>
 #include <vector>
 
+#include <wx/arrstr.h> // for MSVC to see std::vector<wxString> is exported from wx
 #include <wx/panel.h>
 
 class EDITOR_TABS_PANEL;
