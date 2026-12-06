@@ -41,7 +41,6 @@ set( PCBNEW_DIALOGS
     dialogs/dialog_board_statistics_base.cpp
     board_positional_reannotate.cpp
     dialogs/dialog_board_reannotate.cpp
-    dialogs/dialog_layer_stack_manager.cpp
     dialogs/panel_layer_stack_manager.cpp
     dialogs/dialog_pcb_rules.cpp
     dialogs/panel_clearance_matrix.cpp
@@ -626,6 +625,7 @@ set( PCBNEW_CLASS_SRCS
     widgets/pcb_library_model.cpp
     widgets/pcb_3d_view.cpp
     widgets/pcb_document_host.cpp
+    widgets/pcb_document_stackup.cpp
     widgets/pcb_drc_run_box.cpp
     widgets/pcb_heads_up.cpp
     widgets/pcb_heads_up_model.cpp

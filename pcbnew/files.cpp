@@ -57,6 +57,8 @@
 #include <kiplatform/app.h>
 #include <kiplatform/ui.h>
 #include <widgets/appearance_controls.h>
+#include <widgets/pcb_document_host.h>
+#include <widgets/pcb_document_stackup.h>
 #include <widgets/wx_infobar.h>
 #include <widgets/wx_progress_reporters.h>
 #include <settings/settings_manager.h>
@@ -373,6 +375,15 @@ int BOARD_EDITOR_CONTROL::New( const TOOL_EVENT& aEvent [[maybe_unused]] )
 
 bool PCB_EDIT_FRAME::SaveBoard( bool aSaveAs, bool aSaveCopy )
 {
+    // Saving from the Stackup tab applies its edits first, so that the file holds what the tab shows
+    if( m_documentHost && m_documentHost->IsDocumentActive( PCB_STACKUP_DOCUMENT::KEY ) )
+    {
+        PCB_STACKUP_DOCUMENT* stackup = GetStackupDocument();
+
+        if( stackup && stackup->IsModified() && !stackup->Apply() )
+            return false;
+    }
+
     if( !aSaveAs )
     {
         if( !GetBoard()->GetFileName().IsEmpty() )

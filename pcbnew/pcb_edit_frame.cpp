@@ -46,6 +46,7 @@
 #include <pcb_edit_frame.h>
 #include <widgets/pcb_document.h>
 #include <widgets/pcb_document_host.h>
+#include <widgets/pcb_document_stackup.h>
 #include <widgets/pcb_3d_view.h>
 #include <3d_viewer/eda_3d_viewer_frame.h>
 #include <api/api_handler_common.h>
@@ -74,7 +75,6 @@
 #include <dialogs/dialog_exchange_footprints.h>
 #include <dialogs/dialog_migrate_3d_models.h>
 #include <dialog_board_setup.h>
-#include <dialogs/dialog_layer_stack_manager.h>
 #include <dialogs/dialog_pcb_rules.h>
 #include <dialogs/dialog_dimension_properties.h>
 #include <board_tables/generated_table_refresh.h>
@@ -1954,6 +1954,16 @@ bool PCB_EDIT_FRAME::canCloseWindow( wxCloseEvent& aEvent )
     if( !CloseFootprintFieldsTableDialog() )
         return false;
 
+    // A Stackup tab with edits not applied asks first, with its own tab shown, before the board is asked about
+    if( PCB_STACKUP_DOCUMENT* stackup = GetStackupDocument() )
+    {
+        if( stackup->IsModified() )
+            m_documentHost->RaiseDocument( PCB_STACKUP_DOCUMENT::KEY );
+
+        if( !stackup->ResolveEdits() )
+            return false;
+    }
+
     if( IsContentModified() )
     {
         wxFileName fileName = GetBoard()->GetFileName();
@@ -1990,6 +2000,14 @@ bool PCB_EDIT_FRAME::canCloseWindow( wxCloseEvent& aEvent )
 
 void PCB_EDIT_FRAME::doCloseWindow()
 {
+    // The 2D canvas is shown again before it is torn down, as with the 3D view: its GL context is released on a window
+    // that must be shown, and a hidden canvas cannot take it
+    if( m_documentHost )
+    {
+        ShowBoard2D();
+        m_documentHost->RaiseDocument( PCB_BOARD_DOCUMENT::KEY );
+    }
+
     // The Board tab's 3D view draws from the board, and its canvas releases its GL context on a window still shown
     destroyBoard3DView();
 
@@ -2185,14 +2203,24 @@ void PCB_EDIT_FRAME::ShowBoardSetupDialog( const wxString& aInitialPage, wxWindo
 }
 
 
-void PCB_EDIT_FRAME::ShowLayerStackManagerDialog( wxWindow* aParent )
+void PCB_EDIT_FRAME::ShowStackupTab()
 {
-    DIALOG_LAYER_STACK_MANAGER dlg( this, aParent );
+    if( !m_documentHost )
+        return;
 
-    dlg.ShowQuasiModal();
+    // The tab is opened once; asking again raises it with what has been edited in it
+    if( !m_documentHost->FindDocument( PCB_STACKUP_DOCUMENT::KEY ) )
+        m_documentHost->AddDocument( std::make_unique<PCB_STACKUP_DOCUMENT>( this, m_documentHost ) );
+    else
+        m_documentHost->RaiseDocument( PCB_STACKUP_DOCUMENT::KEY );
+}
 
-    GetCanvas()->Refresh();
-    GetCanvas()->SetFocus();
+
+PCB_STACKUP_DOCUMENT* PCB_EDIT_FRAME::GetStackupDocument() const
+{
+    return m_documentHost
+                   ? static_cast<PCB_STACKUP_DOCUMENT*>( m_documentHost->FindDocument( PCB_STACKUP_DOCUMENT::KEY ) )
+                   : nullptr;
 }
 
 

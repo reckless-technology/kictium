@@ -71,6 +71,8 @@ set_tests_properties( ui_rules_editor PROPERTIES TIMEOUT ${KICAD_QA_TIMEOUT_600}
 kicad_add_ui_test( ui_rules_settings           case_rules_settings.py )
 kicad_add_ui_test( ui_rules_priorities         case_rules_priorities.py )
 kicad_add_ui_test( ui_layer_stack_manager      case_layer_stack_manager.py )
+kicad_add_ui_test( ui_stackup_stale            case_stackup_stale.py )
+kicad_add_ui_test( ui_tab_returns_for_command  case_tab_returns_for_command.py )
 kicad_add_ui_test( ui_rule_wizard              case_rule_wizard.py )
 kicad_add_ui_test( ui_clearance_matrix         case_clearance_matrix.py )
 kicad_add_ui_test( ui_query_helper             case_query_helper.py )

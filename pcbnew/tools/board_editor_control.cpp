@@ -682,7 +682,7 @@ int BOARD_EDITOR_CONTROL::BoardSetup( const TOOL_EVENT& aEvent [[maybe_unused]] 
 
 int BOARD_EDITOR_CONTROL::LayerStackManager( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
-    getEditFrame<PCB_EDIT_FRAME>()->ShowLayerStackManagerDialog();
+    getEditFrame<PCB_EDIT_FRAME>()->ShowStackupTab();
     return 0;
 }
 

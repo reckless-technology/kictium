@@ -3,8 +3,23 @@
 Open it with **Design > Layer Stack Manager...** or `D` `K` (also `O` `K`). It is Altium's Layer Stack Manager on
 KiCad's own stackup data (`BOARD_STACKUP`, what Board Setup > Board Stackup edits). Issue #247, first part.
 
-It is a **quasi-modal dialog**, like the rules editor (`D` `R`) and Board Setup: the PCB editor is disabled while it is
-open. Altium opens it as a document tab; pcbnew has no document tabs yet.
+It is a **document tab** beside the board's, as in Altium: the strip over the canvas gains a `[Stackup]` tab titled
+with the board's file name, and `D` `K` opens it or, when it is open, raises it. The board stays editable in its own
+tab while the Stackup tab is open (starting any command shows the Board tab first), and Undo and Redo are off while the
+Stackup tab is shown, so `Ctrl+Z` never changes a board you cannot see. `Ctrl+Tab` steps between the tabs and
+`Ctrl+F4` closes the active one. The same command is **Layer Stack Manager...** in the layer tab bar's menu.
+
+## The tab as a document
+
+- **Apply** (the button under the pages) writes the staged edits to the board and marks the board modified. The
+  edits are not in the board's undo history: a removed copper layer already clears it, as in Board Setup.
+- The tab shows a `*` after its title while it holds edits not applied.
+- Closing the tab with a `*` asks **Apply**, **Discard Changes** or **Cancel**. Closing the editor asks the same, with
+  the Stackup tab shown, before it asks about the board.
+- **Save** (`Ctrl+S`) with the Stackup tab shown applies it and then saves the board, since there is one file.
+- The tab is not modal, so Board Setup can change the stackup while it is open. When the tab is shown again, a tab
+  without edits reads the board's stackup again silently, and a tab with edits asks **Keep My Edits** (they are written
+  over the board's stackup when applied) or **Reload** (they are lost).
 
 ## Stackup tab
 
@@ -22,9 +37,9 @@ open. Altium opens it as a document tab; pcbnew has no document tabs yet.
 - **Properties** beside the table give the layer count, the total thickness (what the board's thickness is computed
   from) and the stack symmetry. A stack is symmetric when it mirrors about its middle in kind, type, material,
   thickness, Dk and Df; silkscreen and paste do not take part. When it does not, the first pair that differs is named.
-- **OK, Apply and Cancel.** Edits are staged. OK and Apply write them through the function Board Setup's Physical
-  Stackup page writes with (`CommitStackupToBoard`), after the copper layer count when it changed, as Board Editor
-  Layers does; items on a removed copper layer are listed first and removed after a yes. Cancel discards.
+- **Apply.** Edits are staged. Apply writes them through the function Board Setup's Physical Stackup page writes with
+  (`CommitStackupToBoard`), after the copper layer count when it changed, as Board Editor Layers does; items on a
+  removed copper layer are listed first and removed after a yes. The Features menu opens under its button.
 
 ## Via Types tab
 

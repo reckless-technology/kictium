@@ -494,4 +494,46 @@ BOOST_AUTO_TEST_CASE( CopperPairRoundTripsIntoTheBoardAndTheSavedFile )
 }
 
 
+BOOST_AUTO_TEST_CASE( StagedStackupStaleness )
+{
+    std::unique_ptr<BOARD> board = fourLayerBoard();
+
+    // Staged from stack A, the board still A: nothing to report, edited or not
+    STACKUP_MODEL staged( *board );
+
+    BOOST_CHECK( staged == STACKUP_MODEL( *board ) );
+    BOOST_CHECK( StackupStaleness( staged, STACKUP_MODEL( *board ), false ) == STACKUP_STALENESS::CURRENT );
+    BOOST_CHECK( StackupStaleness( staged, STACKUP_MODEL( *board ), true ) == STACKUP_STALENESS::CURRENT );
+
+    // The board changes to B (a copper pair more): a clean tab reloads, an edited one reports the conflict
+    STACKUP_MODEL changed( *board );
+
+    BOOST_REQUIRE( changed.AddCopperPair() );
+    BOOST_REQUIRE( SetBoardCopperLayerCount( board.get(), changed.CopperLayerCount() ) );
+    BOOST_REQUIRE( CommitStackupToBoard( board.get(), changed.Stackup() ) );
+
+    BOOST_CHECK( staged != STACKUP_MODEL( *board ) );
+    BOOST_CHECK( StackupStaleness( staged, STACKUP_MODEL( *board ), false ) == STACKUP_STALENESS::RELOAD );
+    BOOST_CHECK( StackupStaleness( staged, STACKUP_MODEL( *board ), true ) == STACKUP_STALENESS::CONFLICT );
+
+    // A change that keeps the layer count and moves only a thickness is a change as well
+    STACKUP_MODEL thicker( *board );
+
+    for( BOARD_STACKUP_ITEM* item : thicker.Stackup().GetList() )
+    {
+        if( item->GetType() == BS_ITEM_TYPE_DIELECTRIC )
+        {
+            item->SetThickness( item->GetThickness() + 1000 );
+            break;
+        }
+    }
+
+    BOOST_CHECK( StackupStaleness( STACKUP_MODEL( *board ), thicker, false ) == STACKUP_STALENESS::RELOAD );
+
+    // Once the board is staged again, the two are equal
+    BOOST_CHECK( StackupStaleness( STACKUP_MODEL( *board ), STACKUP_MODEL( *board ), true )
+                 == STACKUP_STALENESS::CURRENT );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()

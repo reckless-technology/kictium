@@ -149,6 +149,21 @@ STACKUP_MODEL::STACKUP_MODEL( const BOARD_STACKUP& aStackup, int aCopperLayerCou
 }
 
 
+bool STACKUP_MODEL::operator==( const STACKUP_MODEL& aOther ) const
+{
+    return m_copperLayerCount == aOther.m_copperLayerCount && m_stackup == aOther.m_stackup;
+}
+
+
+STACKUP_STALENESS StackupStaleness( const STACKUP_MODEL& aStagedFrom, const STACKUP_MODEL& aBoardNow, bool aIsEdited )
+{
+    if( aStagedFrom == aBoardNow )
+        return STACKUP_STALENESS::CURRENT;
+
+    return aIsEdited ? STACKUP_STALENESS::CONFLICT : STACKUP_STALENESS::RELOAD;
+}
+
+
 wxString STACKUP_MODEL::RowName( const BOARD_STACKUP_ITEM& aItem, int aSublayer )
 {
     if( aItem.GetType() != BS_ITEM_TYPE_DIELECTRIC )
