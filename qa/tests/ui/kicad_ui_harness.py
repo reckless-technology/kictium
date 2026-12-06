@@ -895,6 +895,10 @@ gtk-xft-dpi=98304
         schematic = self.launch_in_manager( 'eeschema', extra_common = extra_common )
         self.close_infobar( 'eeschema' )
 
+        # The editor fitted the sheet when it opened under the strip of sheet tabs, which centers the drawing lower than
+        # where the positions were measured; a click at a pin's measured position lands on the next pin otherwise
+        self.restore_measured_view( 'eeschema' )
+
         pcb = self.open_other_editor( 'pcbnew' )
         self.window_id = pcb
         self.editor_name = 'pcbnew'
