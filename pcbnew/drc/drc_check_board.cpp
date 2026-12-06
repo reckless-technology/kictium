@@ -857,6 +857,7 @@ void DRC_CHECK_BOARD::Apply( std::unique_ptr<DRC_CHECK_BOARD_CHANGES> aChanges )
     std::vector<std::unique_ptr<BOARD_ITEM>> freed;
     bool                                     outlineChanged = false;
     bool                                     fillChanged = false;
+    bool                                     implicitRulesChanged = false;
 
     auto noteItem = [&]( const BOARD_ITEM* aItem )
     {
@@ -865,6 +866,9 @@ void DRC_CHECK_BOARD::Apply( std::unique_ptr<DRC_CHECK_BOARD_CHANGES> aChanges )
 
         if( aItem->Type() == PCB_ZONE_T && static_cast<const ZONE*>( aItem )->IsFilled() )
             fillChanged = true;
+
+        if( DRC_ENGINE::IsImplicitRuleSource( aItem ) )
+            implicitRulesChanged = true;
     };
 
     {
@@ -970,6 +974,12 @@ void DRC_CHECK_BOARD::Apply( std::unique_ptr<DRC_CHECK_BOARD_CHANGES> aChanges )
         // A fill changes which pads and vias flash on a layer, and the board drops its trees for a refill
         if( fillChanged )
             m_board->InvalidateDrcTrees();
+
+        // The engine's implicit rules point at the keepout areas they were made from, and copy their layers and what
+        // they disallow: an area added, taken off or replaced (a footprint's goes with it) has them made again, from
+        // the board as it is now, before what the edit took off is freed.  Inside the edit, so the trees are kept.
+        if( implicitRulesChanged )
+            m_engine->InitEngine( m_rulesPath );
 
         m_board->IncrementTimeStamp();
     }

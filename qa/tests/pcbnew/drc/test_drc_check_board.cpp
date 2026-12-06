@@ -79,6 +79,7 @@
 #include <settings/settings_manager.h>
 #include <tool/tool_manager.h>
 #include <zone.h>
+#include <zone.h>
 #include <zone_filler.h>
 
 
@@ -602,6 +603,10 @@ struct CHECK_BOARD_FIXTURE
 
             if( aRunDrc )
             {
+                // The board's engine reads the rules again first, as a batch run does (DRC_TOOL::RunBatch): its
+                // implicit rules are made from the keepout areas the board has now
+                engine().InitEngine( m_rulesPath );
+
                 CLOCK::time_point        start = CLOCK::now();
                 std::vector<std::string> onBoard = runFullDrc( *m_board, engine() );
                 double                   boardMs = msSince( start );
@@ -651,6 +656,21 @@ struct CHECK_BOARD_FIXTURE
         std::ofstream out( path.GetFullPath().ToStdString() );
         out << text.ToStdString();
         return path;
+    }
+
+    /// The first footprint with a keepout area, which the engine makes an implicit rule of, or null
+    FOOTPRINT* footprintWithKeepout()
+    {
+        for( FOOTPRINT* footprint : m_board->Footprints() )
+        {
+            for( ZONE* zone : footprint->Zones() )
+            {
+                if( zone->GetIsRuleArea() && zone->HasKeepoutParametersSet() )
+                    return footprint;
+            }
+        }
+
+        return nullptr;
     }
 
     /// The editor's kinds of edit, each followed by the check board taking it and a comparison
@@ -896,6 +916,78 @@ struct CHECK_BOARD_FIXTURE
                     m_board->BuildConnectivity();
                     done( "refill " + std::to_string( zones.size() ) + " zones" );
                 }
+            }
+
+            // Edit what the engine's implicit keepout rules are made from: a footprint with a keepout area moved,
+            // flipped, deleted and put back, and copied, then a keepout area of the board's own added, moved and
+            // deleted.  Each adds, replaces or takes off an area the check board's rules were made from.
+            if( FOOTPRINT* footprint = footprintWithKeepout() )
+            {
+                {
+                    BOARD_COMMIT commit( &m_toolManager, true, false );
+                    commit.Modify( footprint );
+                    footprint->Move( VECTOR2I( pcbIUScale.mmToIU( 0.5 ), pcbIUScale.mmToIU( 0.5 ) ) );
+                    push( commit );
+                    done( "move a footprint with a keepout area" );
+                }
+
+                {
+                    BOARD_COMMIT commit( &m_toolManager, true, false );
+                    commit.Modify( footprint );
+                    footprint->Flip( footprint->GetPosition(), FLIP_DIRECTION::LEFT_RIGHT );
+                    push( commit );
+                    done( "flip a footprint with a keepout area" );
+                }
+
+                deleteForUndo( footprint );
+                done( "delete a footprint with a keepout area" );
+                undoDelete( footprint );
+                done( "undo the delete of a footprint with a keepout area" );
+
+                FOOTPRINT* duplicate = static_cast<FOOTPRINT*>( footprint->Duplicate( IGNORE_PARENT_GROUP ) );
+                duplicate->Move( VECTOR2I( pcbIUScale.mmToIU( 3 ), pcbIUScale.mmToIU( 3 ) ) );
+
+                BOARD_COMMIT commit( &m_toolManager, true, false );
+                commit.Add( duplicate );
+                push( commit );
+                done( "add a copy of a footprint with a keepout area" );
+            }
+
+            {
+                FOOTPRINT* under = pickFootprintWithNets();
+                BOX2I      area = under->GetBoundingBox();
+                ZONE*      keepout = new ZONE( m_board.get() );
+
+                keepout->SetIsRuleArea( true );
+                keepout->SetZoneName( wxString::Format( wxS( "K4 keepout %d" ), round ) );
+                keepout->SetLayer( under->GetLayer() );
+                keepout->SetDoNotAllowTracks( true );
+                keepout->SetDoNotAllowVias( true );
+                keepout->SetDoNotAllowZoneFills( true );
+                keepout->SetDoNotAllowPads( false );
+                keepout->SetDoNotAllowFootprints( false );
+                keepout->AppendCorner( area.GetOrigin(), -1 );
+                keepout->AppendCorner( VECTOR2I( area.GetRight(), area.GetTop() ), -1 );
+                keepout->AppendCorner( area.GetEnd(), -1 );
+                keepout->AppendCorner( VECTOR2I( area.GetLeft(), area.GetBottom() ), -1 );
+
+                {
+                    BOARD_COMMIT commit( &m_toolManager, true, false );
+                    commit.Add( keepout );
+                    push( commit );
+                    done( "add a keepout area" );
+                }
+
+                {
+                    BOARD_COMMIT commit( &m_toolManager, true, false );
+                    commit.Modify( keepout );
+                    keepout->Move( VECTOR2I( pcbIUScale.mmToIU( 1 ), 0 ) );
+                    push( commit );
+                    done( "move a keepout area" );
+                }
+
+                deleteForUndo( keepout );
+                done( "delete a keepout area" );
             }
 
             // Change the rules: the default net class's clearance, then a custom rule, as the rules editor and board

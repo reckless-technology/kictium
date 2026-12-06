@@ -255,6 +255,14 @@ public:
     void InitEngine( const std::shared_ptr<DRC_RULE>& rule );
 
     /**
+     * Whether the implicit rules are made from @a aItem: a keepout area, or a footprint with one.  Those rules keep a
+     * pointer to their area, and a copy of its layers and what it disallows, so an engine must be initialized again
+     * after an item like this is added, removed, replaced or changed, before it evaluates anything, and before a
+     * removed or replaced one is freed.
+     */
+    static bool IsImplicitRuleSource( const BOARD_ITEM* aItem );
+
+    /**
      * Run the DRC tests.
      */
     void RunTests( EDA_UNITS aUnits, bool aReportAllTrackErrors, bool aTestFootprints,

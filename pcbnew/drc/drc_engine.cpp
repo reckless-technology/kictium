@@ -241,6 +241,25 @@ std::shared_ptr<DRC_RULE> DRC_ENGINE::createImplicitRule( const wxString&       
 }
 
 
+bool DRC_ENGINE::IsImplicitRuleSource( const BOARD_ITEM* aItem )
+{
+    // As loadImplicitRules() finds them: the board's keepout areas and its footprints' own
+    if( isKeepoutZone( aItem, true ) )
+        return true;
+
+    if( aItem && aItem->Type() == PCB_FOOTPRINT_T )
+    {
+        for( const ZONE* zone : static_cast<const FOOTPRINT*>( aItem )->Zones() )
+        {
+            if( isKeepoutZone( zone, true ) )
+                return true;
+        }
+    }
+
+    return false;
+}
+
+
 void DRC_ENGINE::loadImplicitRules()
 {
     BOARD_DESIGN_SETTINGS& bds = m_board->GetDesignSettings();
