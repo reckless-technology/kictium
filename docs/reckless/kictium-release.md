@@ -8,7 +8,7 @@ done: nothing is renamed outside the product-name layer, no tag is created. Line
 
 Kictium is the name this fork will be released under: a variant of KiCad for engineers moving from Altium (the
 Altium-style behavior, the Altium importer fixes and the house look in `RECKLESS.md` and `docs/reckless/`), distributed
-under the GNU GPL version 3 or later as a derived work of KiCad. The owner decided on 2026-11-28 that the fork will be
+under the GNU GPL version 3 only as a derived work of KiCad. The owner decided on 2026-11-28 that the fork will be
 released as Kictium; the name is public. It is not being released yet, and nothing is renamed, tagged or released until
 the owner says so. The repository was renamed from `reckless-technology/kicad` to `reckless-technology/kictium` on 2026-11-29; GitHub redirects the old name.
 
@@ -317,11 +317,14 @@ and `AUTHORS.txt`. The renaming work never edits them. A script that touches str
   licenses are unchanged, the modifications are the commits `git log upstream/master..reckless/main`, and the date.
 - The About box carries "Based on KiCad" with the KiCad version and a link to KiCad's source, beside the existing
   copyright credit. `kicad-cli --version` prints the same line.
-- Each modified file keeps its header; a file we add carries the same GPL header (`copyright.h`) with our copyright
-  line, and we do not add a header to files we did not otherwise change. The git history is the per-file record of
+- Each modified file keeps its header; a file written wholly for Kictium carries the Kictium GPLv3-only header
+  (SPDX `GPL-3.0-only`, "Copyright Reckless Technology"), and a file split or adapted from a KiCad file keeps
+  KiCad's, and we do not add a header to files we did not otherwise change. The git history is the per-file record of
   changes; `NOTICE` points to it.
 - A notice that the fork is not endorsed by the KiCad project stays.
-- The whole work is licensed under GPLv3 or later as a whole (section 5(c)); `LICENSE.README` already states it.
+- The whole work is licensed under GPLv3 only as a whole (section 5(c)), the owner's decision of 2026-12-05; files from
+  KiCad keep their "or later" notices, which permit version 3, and files written wholly for Kictium carry a
+  GPLv3-only notice. `LICENSE.README` says so.
 
 **Section 6, conveying object code:** every binary is accompanied by the corresponding source, by one of:
 

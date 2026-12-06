@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
-# This program source code file is part of KiCad, a free EDA CAD application.
+# This program source code file is part of Kictium, a free EDA CAD application derived from KiCad.
 #
-# Copyright The KiCad Developers, see AUTHORS.txt for contributors.
+# Copyright Reckless Technology.
 #
-# This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public
-# License as published by the Free Software Foundation; either version 3 of the License, or (at your option) any later
-# version.
+# This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
+# License as published by the Free Software Foundation, version 3 of the License.
 #
 # This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
 # warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
 # details.
 #
 # You should have received a copy of the GNU General Public License along with this program.  If not, see
-# <http://www.gnu.org/licenses/>.
+# <https://www.gnu.org/licenses/>.
+#
+# SPDX-License-Identifier: GPL-3.0-only
 """
 The Design Rule Checker (design section 5.1, piece C6): a fast T then D in pcbnew opens "Design Rule Checker" with the
 unit in its title. Captured: Report Options, and the Electrical page of Rules To Check, a row for each kind of rule with

@@ -9,8 +9,8 @@ Modified: the first modification was made on 2026-11-22. Every change since is a
 listed by `git log upstream/master..reckless/main`, and the date of each is in that history. The modifications are
 described in RECKLESS.md and in the documents under docs/reckless/.
 
-License: unchanged. This work and KiCad are licensed under the GNU General Public License, version 3 or (at your
-option) any later version, as a whole. The license texts are in the files named LICENSE*, and LICENSE.README says
+License: this work as a whole is licensed under the GNU General Public License, version 3 only. Files that come from KiCad
+keep their authors' notices, which permit version 3 or (at your option) any later version. The license texts are in the files named LICENSE*, and LICENSE.README says
 which license applies to which part of the tree. Copyright notices in the source files, and the list of KiCad's
 authors in AUTHORS.txt, are kept as they were.
 

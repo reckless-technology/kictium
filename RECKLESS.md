@@ -7,7 +7,10 @@ This is a modified version of [KiCad](https://www.kicad.org), maintained by Reck
   Files it saves use the KiCad 11 development format, which KiCad 10 cannot open.
 - **Modified:** from 2026-11-22. Branch `reckless/main` is upstream `master` plus our changes, rebased onto upstream
   only when we choose to; every change is a separate commit, listed by `git log upstream/master..reckless/main`.
-- **License:** unchanged, GNU GPL version 3 or later (see `LICENSE` and `LICENSE.README`), as for KiCad itself.
+- **License:** GNU GPL version 3 only (`GPL-3.0-only`; see `LICENSE` and `LICENSE.README`). Kictium as a whole is
+  distributed under version 3 of the License only, never "or later". Files that come from KiCad, or are split or
+  adapted from a KiCad file, keep their authors' notices unchanged (the GPL requires existing notices to be kept, and
+  "or later" permits distribution under version 3); files written wholly for Kictium carry a GPLv3-only notice.
 - **Builds** identify themselves with a `-reckless` suffix in Help > About.
 - **Kictium:** the name this build is released under. Every build is Kictium: the programs call themselves Kictium and
   print the Kictium version beside the KiCad base version (there is no branding option, since 2026-11-29). See `NOTICE`
