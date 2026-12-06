@@ -456,6 +456,14 @@ void BOARD_COMMIT::Push( const wxString& aMessage, int aCommitFlags )
                     bulkAddedItems.push_back( boardItem );
                 }
             }
+            else if( !m_isFootprintEditor )
+            {
+                // Added before the push (a teardrop, say): the listeners hear it with the rest of the commit
+                if( FOOTPRINT* parentFP = boardItem->GetParentFootprint() )
+                    itemsChanged.push_back( parentFP );
+                else
+                    bulkAddedItems.push_back( boardItem );
+            }
 
             if( boardItem->Type() != PCB_MARKER_T )
                 propagateDamage( boardItem, staleZones, staleRuleAreas );
@@ -561,6 +569,14 @@ void BOARD_COMMIT::Push( const wxString& aMessage, int aCommitFlags )
                         board->Remove( boardItem, REMOVE_MODE::BULK );
                         bulkRemovedItems.push_back( boardItem );
                     }
+                }
+                else if( !m_isFootprintEditor )
+                {
+                    // Removed before the push (a stale teardrop, say): the listeners hear it with the rest
+                    if( FOOTPRINT* parentFP = boardItem->GetParentFootprint() )
+                        itemsChanged.push_back( parentFP );
+                    else
+                        bulkRemovedItems.push_back( boardItem );
                 }
 
                 break;
@@ -776,6 +792,15 @@ void BOARD_COMMIT::Push( const wxString& aMessage, int aCommitFlags )
             wxCHECK2( boardItem, continue );
 
             drcTreesEdit.Changed( boardItem );
+
+            // The listeners hear the whole commit, the teardrops it updated with it: a copy of the board kept by
+            // what they hear (the on-line DRC's check board) would otherwise lack them
+            switch( entry.m_type & CHT_TYPE )
+            {
+            case CHT_ADD: bulkAddedItems.push_back( boardItem ); break;
+            case CHT_REMOVE: bulkRemovedItems.push_back( boardItem ); break;
+            default: itemsChanged.push_back( boardItem ); break;
+            }
 
             if( !( aCommitFlags & SKIP_UNDO ) )
             {

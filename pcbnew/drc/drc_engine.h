@@ -395,6 +395,9 @@ public:
      */
     const std::vector<std::shared_ptr<DRC_RULE>>& GetRejectedRules() const { return m_rejectedRules; }
 
+    /// The rules in use, in the order InitEngine() made them
+    const std::vector<std::shared_ptr<DRC_RULE>>& GetRules() const { return m_rules; }
+
     /**
      * Report a violation of the provider that is running.
      *
