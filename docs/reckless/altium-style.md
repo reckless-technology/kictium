@@ -161,7 +161,11 @@ pans. Footprints carry 3D bodies: extruded shapes or embedded STEP models, with 
 Properties (and Components) on the right. With nothing selected, Properties shows document options: the selection
 filter as a set of toggle buttons, units, grids, snap options. A small "Active Bar" of the most used placement
 commands sits at the top center of the canvas. `Tab` and a double-click both land in the Properties panel (the
-owner has "double click runs the inspector" on in both editors).
+owner has "double click runs the inspector" on in both editors). `Ctrl`+`Tab` and `Ctrl`+`Shift`+`Tab` step the document
+(and footprint) tabs; `Ctrl`+`` ` `` opens the layer-preset switcher, and further `` ` `` presses while `Ctrl` is held cycle
+it (on macOS the physical Control key, since `Cmd`+`` ` `` is the system's window cycling). Plain `` ` `` (Highlight Net) and
+`Alt`+`` ` `` (Toggle Net Highlight) are unchanged; `Ctrl`+`Tab` keeps cycling the presets while the Appearance panel has
+the focus.
 
 **3.8 Rules from Altium's documentation that the tables do not show.** Altium's online documentation is no longer
 versioned, so these describe the current product; where the installed 21.7 resource files disagree, the files win.

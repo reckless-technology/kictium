@@ -163,6 +163,39 @@ bool PCB_BASE_EDIT_FRAME::TryBefore( wxEvent& aEvent )
     static bool s_presetSwitcherShown = false;
     static bool s_viewportSwitcherShown = false;
 
+    // Ctrl+` (the physical Control key on macOS) opens the layer-preset switcher and cycles it while the modifier is
+    // held, from any frame, whatever the document tabs and the Appearance panel's focus. The event carries the
+    // modifier, so unlike Ctrl+Tab below no key-state query decides whether it applies.
+    if( ( aEvent.GetEventType() == wxEVT_CHAR || aEvent.GetEventType() == wxEVT_CHAR_HOOK )
+        && IsLayerPresetSwitcherKey( static_cast<wxKeyEvent&>( aEvent ) ) )
+    {
+        if( !s_presetSwitcherShown && m_appearancePanel && this->IsActive() )
+        {
+            const wxArrayString& mru = m_appearancePanel->GetLayerPresetsMRU();
+
+            if( mru.size() > 0 )
+            {
+                EDA_VIEW_SWITCHER switcher( this, mru, PRESET_SWITCH_KEY, PRESET_SWITCHER_STEP_KEY );
+
+                s_presetSwitcherShown = true;
+                const int switcherDialogRet = switcher.ShowModal();
+                s_presetSwitcherShown = false;
+
+                if( switcherDialogRet == wxID_OK )
+                {
+                    int idx = switcher.GetSelection();
+
+                    if( idx >= 0 && idx < (int) mru.size() )
+                        m_appearancePanel->ApplyLayerPreset( mru[idx] );
+                }
+
+                return true;
+            }
+        }
+
+        return PCB_BASE_FRAME::TryBefore( aEvent );
+    }
+
     // wxWidgets generates no key events for the tab key when the ctrl key is held down.  One
     // way around this is to look at all events and inspect the keyboard state of the tab key.
     // However, this runs into issues on some linux VMs where querying the keyboard state is

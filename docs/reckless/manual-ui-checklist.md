@@ -163,6 +163,8 @@ Use only the keyboard and the mouse button, no menus and no toolbar.
      (`Shift`+`S` cycles the modes) → they are not dimmed away. `[` and `]` change the dimming of the other layers.
 6.7. Press `L` → the Appearance panel shows and its Layers tab has the focus; press `L` again in the panel → the
      focus returns to the canvas. `Ctrl`+`D` does the same for its Objects tab.
+6.7a. Apply two layer presets in turn, then hold `Ctrl` (the Control key on macOS) and tap `` ` `` → the layer-preset
+     switcher opens; releasing `Ctrl` applies the selection. `Ctrl`+`Tab` steps the document tabs instead.
 6.8. The layer tab bar under the canvas lists one tab per visible layer in stack order; click one → that layer
      becomes active, with its tab bold and underlined (distinct from the others by brightness, not by color alone).
 

@@ -32,20 +32,21 @@
 #endif
 
 
-EDA_VIEW_SWITCHER::EDA_VIEW_SWITCHER( wxWindow* aParent, const wxArrayString& aItems,
-                                      wxKeyCode aCtrlKey ) :
+EDA_VIEW_SWITCHER::EDA_VIEW_SWITCHER( wxWindow* aParent, const wxArrayString& aItems, wxKeyCode aCtrlKey,
+                                      int aStepKey ) :
         EDA_VIEW_SWITCHER_BASE( aParent ),
-        // Start with the tab marked as "up" so the initial ctrl-tab press advances selection.
-        m_tabState( false ),
+        m_stepKeyState( false ),
         m_receivingEvents( false ),
-        m_ctrlKey( aCtrlKey )
+        m_ctrlKey( aCtrlKey ),
+        m_stepKey( aStepKey )
 {
     m_listBox->InsertItems( aItems, 0 );
     m_listBox->SetSelection( std::min( 0, (int) m_listBox->GetCount() - 1 ) );
 
-    // Without key state polling the tab press that opened the switcher is never seen, so count it now.
-    if( !KIPLATFORM::UI::SupportsKeyState() )
-        advanceSelection();
+    // The press that opened the switcher is the first step, whether or not the key is still down by now. If it is still
+    // down, it must not count again as a leading edge when TryBefore() first polls it.
+    advanceSelection();
+    m_stepKeyState = KIPLATFORM::UI::SupportsKeyState() && wxGetKeyState( static_cast<wxKeyCode>( m_stepKey ) );
 
     int width = 0;
     int height = 0;
@@ -140,7 +141,7 @@ bool EDA_VIEW_SWITCHER::TryBefore( wxEvent& aEvent )
         {
             int keyCode = static_cast<wxKeyEvent&>( aEvent ).GetKeyCode();
 
-            if( keyCode == WXK_TAB )
+            if( keyCode == m_stepKey )
             {
                 advanceSelection();
                 return true;
@@ -160,17 +161,17 @@ bool EDA_VIEW_SWITCHER::TryBefore( wxEvent& aEvent )
     }
 
     // Check for tab key leading edge
-    if( !m_tabState && wxGetKeyState( WXK_TAB ) )
+    if( !m_stepKeyState && wxGetKeyState( static_cast<wxKeyCode>( m_stepKey ) ) )
     {
-        m_tabState = true;
+        m_stepKeyState = true;
         advanceSelection();
         return true;
     }
 
     // Check for tab key trailing edge
-    if( m_tabState && !wxGetKeyState( WXK_TAB ) )
+    if( m_stepKeyState && !wxGetKeyState( static_cast<wxKeyCode>( m_stepKey ) ) )
     {
-        m_tabState = false;
+        m_stepKeyState = false;
     }
 
     // Check for control key trailing edge

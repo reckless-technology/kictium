@@ -81,4 +81,52 @@ BOOST_AUTO_TEST_CASE( TabModifierNeedsControl )
 }
 
 
+namespace
+{
+wxKeyEvent backquoteWith( bool aIsModifierDown, bool aIsShiftDown = false, bool aIsAltDown = false )
+{
+    wxKeyEvent event( wxEVT_CHAR_HOOK );
+    event.m_keyCode = '`';
+
+#ifdef __WXMAC__
+    event.m_rawControlDown = aIsModifierDown;
+#else
+    event.m_controlDown = aIsModifierDown;
+#endif
+    event.m_shiftDown = aIsShiftDown;
+    event.m_altDown = aIsAltDown;
+    return event;
+}
+} // namespace
+
+
+BOOST_AUTO_TEST_CASE( ControlBackquoteOpensTheLayerPresetSwitcher )
+{
+    BOOST_CHECK( IsLayerPresetSwitcherKey( backquoteWith( true ) ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( PlainAndAltBackquoteStayNetHighlighting )
+{
+    BOOST_CHECK( !IsLayerPresetSwitcherKey( backquoteWith( false ) ) );
+    BOOST_CHECK( !IsLayerPresetSwitcherKey( backquoteWith( false, false, true ) ) );
+    BOOST_CHECK( !IsLayerPresetSwitcherKey( backquoteWith( true, false, true ) ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( ControlShiftBackquoteIsNotTheSwitcherKey )
+{
+    BOOST_CHECK( !IsLayerPresetSwitcherKey( backquoteWith( true, true ) ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( ControlTabIsNeverTheLayerPresetSwitcherKey )
+{
+    wxKeyEvent event = backquoteWith( true );
+    event.m_keyCode = WXK_TAB;
+    BOOST_CHECK( !IsLayerPresetSwitcherKey( event ) );
+    BOOST_CHECK( IsDocumentTabModifier( event ) );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
