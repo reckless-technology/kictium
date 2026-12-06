@@ -79,7 +79,7 @@
     "multi_layer": "rgb(192, 192, 192)",
     "pad_plated_hole": "rgb(0, 72, 72)",
     "plated_hole": "rgb(0, 72, 72)",
-    "via_hole": "rgb(64, 49, 0)",
+    "via_hole": "rgb(29, 22, 0)",
     "via_hole_walls": "rgb(192, 192, 192)",
     "track_net_names": "rgba(255, 255, 255, 0.700)",
     "pad_net_names": "rgba(255, 255, 255, 0.900)",
