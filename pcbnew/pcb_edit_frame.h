@@ -357,6 +357,10 @@ public:
     /// True when the Board tab shows the board in 3D (whether or not the Board tab is the active one).
     bool IsBoard3DShown() const { return m_isBoard3DShown; }
 
+    /// The 3D view while it is on screen, so a function key typed elsewhere in the window reaches the 3D view's tools
+    /// and not the 2D ones.
+    TOOLS_HOLDER* GetShownToolsHolder() const override;
+
     /// The 3D view of the Board tab, or nullptr before 3D Layout Mode was first asked for.
     PCB_3D_VIEW* GetBoard3DView() const { return m_board3DView; }
 

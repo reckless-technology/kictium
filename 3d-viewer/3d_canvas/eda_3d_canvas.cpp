@@ -1238,10 +1238,17 @@ void EDA_3D_CANVAS::OnLeftUp( wxMouseEvent& event )
             }
         }
 
+        // A canvas shown in a window that is not a 3D viewer frame selects through its handler. It would mail the
+        // frame from itself, and a handler is the way a window that has its own board does it.
+        if( m_selectionHandler )
+        {
+            auto handler = m_selectionHandler;
+            handler( footprint );
+        }
         // We send a message (by ExpressMail) to the board and schematic editor, but only
         // if the manager of this canvas is a EDA_3D_VIEWER_FRAME, because only this
         // kind of frame has ExpressMail stuff
-        if( EDA_3D_VIEWER_FRAME* frame = dynamic_cast<EDA_3D_VIEWER_FRAME*>( wxGetTopLevelParent( this ) ) )
+        else if( EDA_3D_VIEWER_FRAME* frame = dynamic_cast<EDA_3D_VIEWER_FRAME*>( wxGetTopLevelParent( this ) ) )
         {
             kiapi::common::commands::SyncSelection sync;
 

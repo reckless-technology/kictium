@@ -1474,6 +1474,12 @@ void EDA_DRAW_FRAME::onChildFocus( wxChildFocusEvent& aEvent )
 }
 
 
+TOOLS_HOLDER* EDA_DRAW_FRAME::GetShownToolsHolder() const
+{
+    return GetCanvas() && GetCanvas()->IsShownOnScreen() ? const_cast<EDA_DRAW_FRAME*>( this ) : nullptr;
+}
+
+
 void EDA_DRAW_FRAME::onPanelFocusKey( wxKeyEvent& aEvent )
 {
     // A text box in a panel keeps the keys from the tools, so the key that leaves a panel is taken here, ahead of them.
@@ -1494,13 +1500,19 @@ void EDA_DRAW_FRAME::onPanelFocusKey( wxKeyEvent& aEvent )
     // DispatchWxEvent() lets a key through that no action takes and one typed into an editable control.
     const int keyCode = aEvent.GetKeyCode();
 
-    // The tools only act on a canvas the person can see: with another document's content shown instead, the key keeps
-    // its menu meaning
-    if( focused != GetCanvas() && keyCode >= WXK_F1 && keyCode <= WXK_F24 && m_toolDispatcher && GetCanvas()
-        && GetCanvas()->IsShownOnScreen() )
+    // The tools only act on what the person can see: with another document's content shown instead, the key keeps
+    // its menu meaning. With the 3D view shown in place of the canvas the key goes to the 3D view's tools, not the 2D
+    // ones, which would act on a board that is not on screen.
+    if( focused != GetCanvas() && keyCode >= WXK_F1 && keyCode <= WXK_F24 )
     {
-        m_toolDispatcher->DispatchWxEvent( aEvent );
-        return;
+        TOOLS_HOLDER* holder = GetShownToolsHolder();
+
+        // A key typed in a canvas of the holder reaches its dispatcher by the canvas's own handler
+        if( holder && holder->GetToolDispatcher() && focused != holder->GetToolCanvas() )
+        {
+            holder->GetToolDispatcher()->DispatchWxEvent( aEvent );
+            return;
+        }
     }
 
     aEvent.Skip();

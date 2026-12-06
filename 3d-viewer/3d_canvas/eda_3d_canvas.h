@@ -93,6 +93,18 @@ public:
         m_parentInfoBar = aInfoBar;
     }
 
+    /**
+     * Take over what a plain click on a footprint, or on empty space, does.
+     *
+     * Without a handler the canvas cross-probes by mail, which only a canvas in a 3D viewer frame can do. A canvas
+     * shown in another window (the PCB editor's docked 3D view) sets one that selects in its own board. The handler
+     * gets the footprint under the click, or null for empty space.
+     */
+    void SetSelectionHandler( std::function<void( FOOTPRINT* )> aHandler )
+    {
+        m_selectionHandler = std::move( aHandler );
+    }
+
     /** Consume plain canvas clicks before the normal selection handler. */
     void SetPickHandler( std::function<bool( const RAY& )> aHandler )
     {
@@ -380,6 +392,7 @@ private:
 
 private:
     std::function<bool( const RAY& )>                m_pickHandler;
+    std::function<void( FOOTPRINT* )>                m_selectionHandler;
     std::function<void( const std::optional<RAY>& )> m_hoverHandler;
     std::vector<OVERLAY>                             m_overlays;
 

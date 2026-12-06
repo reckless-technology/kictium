@@ -554,6 +554,13 @@ public:
 
     wxWindow* GetToolCanvas() const override { return GetCanvas(); }
 
+    /**
+     * The holder of the tools that act on what the person can see in the frame's document area, or nullptr when none
+     * do (another document's content is shown). It is the frame itself while its canvas is shown; a frame that can
+     * show something else in the canvas's place (the PCB editor's 3D view) names that view.
+     */
+    virtual TOOLS_HOLDER* GetShownToolsHolder() const;
+
     void ClearToolbarControl( int aId ) override;
 
     /**
