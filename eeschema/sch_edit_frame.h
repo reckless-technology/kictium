@@ -1271,7 +1271,7 @@ private:
 
     /// The center pane: the strip of sheet tabs over the canvas, and the tabs it shows (the root sheet always, then each
     /// sheet visited and not closed).
-    EDITOR_TABS_PANEL*            m_sheetTabsPanel = nullptr;
+    EDITOR_TABS_PANEL*              m_sheetTabsPanel = nullptr;
     std::unique_ptr<SCH_SHEET_TABS> m_sheetTabs;
     DIALOG_SYMBOL_FIELDS_TABLE* m_symbolFieldsTableDialog;
     DIALOG_SCHEMATIC_SETUP*     m_schematicSetupDialog;

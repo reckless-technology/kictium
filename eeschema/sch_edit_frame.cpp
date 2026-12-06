@@ -288,32 +288,29 @@ SCH_EDIT_FRAME::SCH_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     // Center: the strip of sheet tabs over the canvas, which the strip holds and only ever shows
     m_sheetTabsPanel = new EDITOR_TABS_PANEL( this, GetCanvas() );
 
-    m_sheetTabs = std::make_unique<SCH_SHEET_TABS>( m_sheetTabsPanel, SCH_SHEET_TAB_SHEET{ wxS( "/" ), wxEmptyString,
-                                                                                         wxEmptyString } );
+    m_sheetTabs = std::make_unique<SCH_SHEET_TABS>( m_sheetTabsPanel,
+                                                    SCH_SHEET_TAB_SHEET{ wxS( "/" ), wxEmptyString, wxEmptyString } );
 
-    m_sheetTabs->onNavigate =
-            [this]( const wxString& aKey )
-            {
-                navigateToSheetTab( aKey );
-            };
+    m_sheetTabs->onNavigate = [this]( const wxString& aKey )
+    {
+        navigateToSheetTab( aKey );
+    };
 
-    m_sheetTabs->currentKey =
-            [this]() -> wxString
-            {
-                return GetCurrentSheet().PathAsString();
-            };
+    m_sheetTabs->currentKey = [this]() -> wxString
+    {
+        return GetCurrentSheet().PathAsString();
+    };
 
-    m_sheetTabs->isModified =
-            [this]( const wxString& aKey ) -> bool
-            {
-                for( const SCH_SHEET_PATH& path : Schematic().Hierarchy() )
-                {
-                    if( path.PathAsString() == aKey )
-                        return path.LastScreen() && path.LastScreen()->IsContentModified();
-                }
+    m_sheetTabs->isModified = [this]( const wxString& aKey ) -> bool
+    {
+        for( const SCH_SHEET_PATH& path : Schematic().Hierarchy() )
+        {
+            if( path.PathAsString() == aKey )
+                return path.LastScreen() && path.LastScreen()->IsContentModified();
+        }
 
-                return false;
-            };
+        return false;
+    };
 
     m_auimgr.AddPane( m_sheetTabsPanel, EDA_PANE().Canvas().Name( wxS( "DrawFrame" ) ).Center() );
 
