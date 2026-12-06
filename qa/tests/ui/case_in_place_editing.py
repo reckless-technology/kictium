@@ -33,12 +33,22 @@ import kicad_ui_harness as harness
 VALUE_PATTERN = re.compile( r'\(property\s+"Value"\s+"([^"]*)"' )
 ORIGINAL_VALUE = '74HC125'
 SUFFIX = 'ABC'
+VALUE_REGION = ( 580, 400, 140, 60 )   # around the value of U2B, which the selection highlights
 
 
 def field_values( path ):
     """The value fields of a schematic file (placed symbols and library symbols) as a count of the texts."""
     with open( path, 'r' ) as handle:
         return collections.Counter( VALUE_PATTERN.findall( handle.read() ) )
+
+
+def select_value( session ):
+    """Click the value of U2B and wait for its selection highlight to be drawn, so that F2 has something to edit."""
+    region = VALUE_REGION
+    before = session.capture( 'before_select', region )
+    session.click( *session.position( 'eeschema', 'value_click' ) )
+    session.wait_for_change( region, before )
+    session.wait_idle()
 
 
 def save_and_read( session ):
@@ -55,7 +65,7 @@ def case( session, arguments ):
     edited_value = ORIGINAL_VALUE + SUFFIX
 
     # Select the value of U2B, edit it in place, and commit with Enter
-    session.click( *session.position( 'eeschema', 'value_click' ) )
+    select_value( session )
     session.key( 'F2' )
     session.wait_idle()
     session.key( 'End', *SUFFIX, 'Return', refocus = False )
@@ -77,7 +87,7 @@ def case( session, arguments ):
                    % ( ORIGINAL_VALUE, restored[ORIGINAL_VALUE], edited_value, restored[edited_value] ) )
 
     # F2 then Esc leaves the value unchanged
-    session.click( *session.position( 'eeschema', 'value_click' ) )
+    select_value( session )
     session.key( 'F2' )
     session.wait_idle()
     session.key( 'End', *SUFFIX, 'Escape', refocus = False )

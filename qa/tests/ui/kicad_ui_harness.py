@@ -759,6 +759,27 @@ gtk-xft-dpi=98304
         except ( AttributeError, OSError, IndexError, ValueError ):
             return None
 
+    def editor_unread_input_bytes( self ):
+        """
+        How many bytes the editor's sockets hold that it has not read yet (the X server's events, the pointer moves and
+        keys the harness sent, wait in the editor's connection until it reads them). A starved editor on a loaded
+        machine has used almost no processor time while input sits unread, so processor time alone cannot say it has
+        caught up; this can. None when the editor's process or the `ss` tool is not there to ask.
+        """
+        if self.editor is None or shutil.which( 'ss' ) is None:
+            return None
+
+        listing = self._run( [ 'ss', '-xnpH' ], check = False ).stdout.decode( errors = 'replace' )
+        unread = 0
+
+        for line in listing.splitlines():
+            columns = line.split()
+
+            if len( columns ) > 2 and re.search( r'pid=%d,' % self.editor.pid, line ) and columns[2].isdigit():
+                unread += int( columns[2] )
+
+        return unread
+
     def wait_editor_quiet( self, interval = 0.25, quiet_intervals = 2, timeout = 60 ):
         """
         Wait until the editor has used (almost) no processor time over several intervals in a row. The editor reads the
@@ -773,11 +794,35 @@ gtk-xft-dpi=98304
 
         def is_quiet():
             ticks = self.editor_cpu_ticks()
-            state['quiet'] = state['quiet'] + 1 if ticks - state['last'] <= 1 else 0
+            is_caught_up = not self.editor_unread_input_bytes()
+            state['quiet'] = state['quiet'] + 1 if ticks - state['last'] <= 1 and is_caught_up else 0
             state['last'] = ticks
             return state['quiet'] >= quiet_intervals
 
         wait_for( is_quiet, timeout, 'the editor to finish what it was sent', interval = interval )
+
+    def wait_input_handled( self, interval = 0.05, timeout = 60 ):
+        """
+        Wait until the editor has taken in what the harness has sent so far: nothing waits unread in its sockets and it
+        is not working through it (two polls in a row, a moment apart). Call it between the steps of a pointer path:
+        the editor reads the pointer's moves in whatever batches it gets round to, and a starved editor on a loaded
+        machine merges a whole path into one jump, so what depends on the path (a drag's start, a snap, whether a
+        press and release count as a click or a drag) comes out differently from the same steps on a quiet one.
+        Returns at once when the editor's process cannot be read.
+        """
+        state = { 'last': self.editor_cpu_ticks(), 'quiet': 0 }
+
+        if state['last'] is None:
+            return
+
+        def is_handled():
+            ticks = self.editor_cpu_ticks()
+            state['quiet'] = state['quiet'] + 1 if ticks - state['last'] <= 1 and not self.editor_unread_input_bytes() \
+                else 0
+            state['last'] = ticks
+            return state['quiet'] >= 2
+
+        wait_for( is_handled, timeout, 'the editor to take in the pointer and keys it was sent', interval = interval )
 
     def wait_idle( self, region = None, timeout = 60, interval = 0.5, equal_captures = 3 ):
         """
@@ -797,6 +842,9 @@ gtk-xft-dpi=98304
             del ticks[:-equal_captures]
 
             if len( history ) < equal_captures or any( picture != history[0] for picture in history ):
+                return False
+
+            if self.editor_unread_input_bytes():
                 return False
 
             return None in ticks or ticks[-1] - ticks[0] <= self.IDLE_CPU_TICKS * ( equal_captures - 1 )
@@ -1073,6 +1121,7 @@ gtk-xft-dpi=98304
         for step in range( 1, steps + 1 ):
             self.move( start[0] + ( end[0] - start[0] ) * step // steps, start[1] + ( end[1] - start[1] ) * step // steps )
             time.sleep( pause )
+            self.wait_input_handled()
 
         self.wait_idle()
 
@@ -1120,8 +1169,11 @@ gtk-xft-dpi=98304
             for step in range( 1, steps + 1 ):
                 self.move( x0 + ( x1 - x0 ) * step // steps, y0 + ( y1 - y0 ) * step // steps )
                 time.sleep( 0.03 )
+                self.wait_input_handled()
 
-            self.wait_editor_quiet()
+            # The editor asks the X server whether the button is still down when it handles a move, so a release that
+            # comes before it has handled the moves turns the drag into a click (a right button's into a context menu)
+            self.wait_idle( equal_captures = 2, interval = 0.3 )
             self._run( [ 'xdotool', 'mouseup', str( button ) ] )
             self.wait_editor_quiet()
         finally:

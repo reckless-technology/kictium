@@ -46,6 +46,13 @@ with code 77, which `ctest` reports as **skipped** (`SKIP_RETURN_CODE`), so a ma
   half a second apart, a window appearing or going away, a title changing (`*` for modified). There is no bare sleep.
   A panel can fill in a moment after the canvas has stopped moving, which is why one equal pair of captures is not
   enough.
+- **Input the editor has not read yet.** The pointer's moves and the keys wait in the editor's connection to the
+  X server until it reads them, and a starved editor on a loaded machine has used almost no processor time while they
+  wait, so processor time alone cannot say it has caught up. `wait_idle`, `wait_editor_quiet` and `wait_input_handled`
+  also ask `ss` for the bytes the editor has not read, and `carry` and `drag` wait for the editor between the steps of
+  a path and (a drag) before the button is released: the editor asks the X server whether the button is still down
+  when it handles a move, so a release that comes first turns a drag into a click, and a right drag into a context
+  menu. Without `ss` these waits fall back to processor time.
 - **The house fonts as built.** The editors run from the build tree and read its fonts.
 
 ## Checking
