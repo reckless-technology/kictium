@@ -59,8 +59,9 @@ def mean_luminance( picture, mask ):
 
 def case( session, arguments ):
     session.start_editor( 'pcbnew' )
-    # below the heads-up display, which has a swatch of the active layer's color
-    region = ( 35, 215, 985, 405 )
+    # below the heads-up display, which has a swatch of the active layer's color and a last line that names what is
+    # under the pointer (so it is not part of a comparison); the region follows the canvas's top edge
+    region = harness.CanvasTop( 35, 215, 985, 405 )
     baseline = session.capture( 'baseline', region )
 
     red_mask = pixel_mask( baseline, 1, 0, 0, os.path.join( session.work_dir, 'red.png' ) )

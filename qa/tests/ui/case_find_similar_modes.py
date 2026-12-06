@@ -182,7 +182,7 @@ def case( session, arguments ):
     session.check_picture( 'zoomed', zoom_region )
 
     # Zoom to fit the whole board, and a new dialog's Apply zooms back to the same view
-    session.click( *session.position( 'pcbnew', 'zoom_fit' ) )
+    session.zoom_to_fit( 'pcbnew' )
     session.wait_idle( zoom_region )
     fitted = session.capture( 'fitted', zoom_region )
     session.check( session.pictures_differ( first_zoom, fitted ), 'the view was zoomed out' )

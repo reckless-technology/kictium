@@ -90,7 +90,9 @@ def press_ok( session ):
 
 def case( session, arguments ):
     session.start_editor( 'pcbnew' )
-    board = session.region( 'pcbnew_board_pours' )
+    # The board's top left below the heads-up display (its last line names what is under the pointer, which the
+    # captures need not share), following the canvas's top edge
+    board = harness.CanvasTop( 60, 215, 500, 320 )
     default_picture = session.capture( 'default_order', board )
 
     # The page as Altium ships the list, and then with the top paste promoted one place, over the signal layers
