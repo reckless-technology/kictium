@@ -580,7 +580,7 @@ protected:
     bool                                          m_isBufferingViolations = false;
     REPORTER*                  m_logReporter;
     PROGRESS_REPORTER*         m_progressReporter;
-    std::int8_t                                   m_poolPriority = 0; ///< The priority of this engine's pool tasks
+    std::int8_t                                   m_poolPriority = 0;     ///< The priority of this engine's pool tasks
     thread_pool*                                  m_threadPool = nullptr; ///< The engine's own pool, or null
 
     /// When PulseProgress() last reported, in the steady clock's milliseconds
