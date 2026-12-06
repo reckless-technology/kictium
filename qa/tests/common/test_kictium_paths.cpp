@@ -386,7 +386,7 @@ BOOST_AUTO_TEST_CASE( QaConfigHomeIsACopyOfTheCommittedSettings )
     BOOST_CHECK( !std::filesystem::equivalent( committed, home ) );
 
     // Reads see the committed values; a write lands in the copy and leaves the tracked file alone
-    const std::filesystem::path file = std::filesystem::path( "10.99" ) / "pcbnew.json";
+    const std::filesystem::path file = std::filesystem::path( "10.99" ) / "pcb.json";
     BOOST_REQUIRE( std::filesystem::exists( home / file ) );
 
     auto contents = []( const std::filesystem::path& aPath )
