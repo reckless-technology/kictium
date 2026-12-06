@@ -52,8 +52,6 @@
 
 namespace
 {
-constexpr int MINIMUM_WIDTH = 1020;
-constexpr int MINIMUM_HEIGHT = 560;
 
 
 wxString decimalText( double aValue, int aDecimals )
@@ -858,7 +856,11 @@ void PANEL_LAYER_STACK_MANAGER::onFeatures( wxCommandEvent& )
                        removeCopperPair();
                } );
 
-    PopupMenu( &menu, m_featuresButton->GetPosition() + wxPoint( 0, m_featuresButton->GetSize().y ) );
+    // The menu has always opened where the button's position in its page reads as a position in the top-level window
+    // (the dialog the panel was part of); keep that spot, which the UI reference picture holds
+    const wxPoint spot = m_featuresButton->GetPosition() + wxPoint( 0, m_featuresButton->GetSize().y );
+
+    PopupMenu( &menu, ScreenToClient( wxGetTopLevelParent( this )->ClientToScreen( spot ) ) );
 }
 
 
