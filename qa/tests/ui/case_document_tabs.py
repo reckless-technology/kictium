@@ -46,10 +46,16 @@ def case( session, arguments ):
 
     # With one document, Ctrl+Tab changes nothing
     before = session.capture( 'before_tab_key', session.region( 'pcbnew_board' ) )
-    session.key( 'ctrl+Tab' )
+    # (Ctrl is held past the Tab so the layer-preset switcher's key-state query sees it however late it runs: that
+    # switcher must not take Ctrl+Tab from the document tabs, and the case does not depend on timing.)
+    session.key_holding( [ 'ctrl' ], 'Tab' )
     session.wait_idle()
     session.check( not session.pictures_differ( before, session.capture( 'after_tab_key', session.region( 'pcbnew_board' ) ) ),
                    'Ctrl+Tab changed the view with one document open' )
+    session.key_holding( [ 'ctrl', 'shift' ], 'Tab' )
+    session.wait_idle()
+    session.check( not session.pictures_differ( before, session.capture( 'after_shift_tab_key', session.region( 'pcbnew_board' ) ) ),
+                   'Ctrl+Shift+Tab changed the view with one document open' )
 
     # Editing the board puts the mark on its tab: a part is picked and nudged
     session.click( *session.position( 'pcbnew', 'footprint_click' ) )

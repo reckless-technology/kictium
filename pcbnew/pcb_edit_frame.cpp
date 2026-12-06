@@ -42,6 +42,7 @@
 #include <view_presets.h>
 #include <pgm_base.h>
 #include <executable_names.h>
+#include <document_tab_key_routing.h>
 #include <pcb_edit_frame.h>
 #include <widgets/pcb_document.h>
 #include <widgets/pcb_document_host.h>
@@ -2984,7 +2985,10 @@ void PCB_EDIT_FRAME::onDocumentTabKey( wxKeyEvent& aEvent )
     const int  keyCode = aEvent.GetKeyCode();
     const bool isControlOnly = aEvent.ControlDown() && !aEvent.AltDown() && !aEvent.MetaDown();
 
-    if( !m_documentHost || !isControlOnly || ( keyCode != WXK_TAB && keyCode != WXK_F4 ) )
+    // Tab uses the tab modifier (Ctrl, the physical Control key on macOS); Ctrl+F4 keeps the shortcut modifier
+    const bool isTabKey = keyCode == WXK_TAB && IsDocumentTabModifier( aEvent );
+
+    if( !m_documentHost || !( isTabKey || ( isControlOnly && keyCode == WXK_F4 ) ) )
     {
         aEvent.Skip();
         return;
@@ -2997,16 +3001,10 @@ void PCB_EDIT_FRAME::onDocumentTabKey( wxKeyEvent& aEvent )
     }
 
     // The Appearance panel uses Ctrl+Tab to cycle its presets while it has the focus
-    if( m_appearancePanel )
+    if( !DocumentTabsOwnTabKey( ownsDocumentTabKeys(), isFocusInAppearancePanel() ) )
     {
-        for( wxWindow* focus = wxWindow::FindFocus(); focus; focus = focus->GetParent() )
-        {
-            if( focus == m_appearancePanel )
-            {
-                aEvent.Skip();
-                return;
-            }
-        }
+        aEvent.Skip();
+        return;
     }
 
     m_documentHost->AdvanceDocument( !aEvent.ShiftDown() );

@@ -26,6 +26,7 @@
 #include <kiface_base.h>
 #include <kiplatform/ui.h>
 #include <background_jobs_monitor.h>
+#include <document_tab_key_routing.h>
 #include <pcb_base_edit_frame.h>
 #include <3d_viewer/eda_3d_viewer_frame.h>
 #include <tool/tool_manager.h>
@@ -144,6 +145,18 @@ void PCB_BASE_EDIT_FRAME::doCloseWindow()
 }
 
 
+bool PCB_BASE_EDIT_FRAME::isFocusInAppearancePanel() const
+{
+    for( wxWindow* focus = wxWindow::FindFocus(); focus && m_appearancePanel; focus = focus->GetParent() )
+    {
+        if( focus == m_appearancePanel )
+            return true;
+    }
+
+    return false;
+}
+
+
 bool PCB_BASE_EDIT_FRAME::TryBefore( wxEvent& aEvent )
 {
     static bool s_presetSwitcherShown = false;
@@ -160,6 +173,16 @@ bool PCB_BASE_EDIT_FRAME::TryBefore( wxEvent& aEvent )
             && static_cast<wxKeyEvent&>( aEvent ).GetKeyCode() == WXK_TAB )
 #endif
     {
+        // Ctrl+Tab and Ctrl+Shift+Tab belong to the document (or footprint) tabs in a frame that has them, whatever the
+        // frame's active state or the timing of the key-state query: only the Appearance panel keeps them, for its
+        // layer-preset cycle. The tabs' own key hooks run after this, so leave the event alone for them. Frames
+        // without tabs keep the layer-preset and viewport switchers as before.
+        if( DocumentTabsOwnTabKey( ownsDocumentTabKeys(), isFocusInAppearancePanel() )
+            && wxGetKeyState( PRESET_SWITCH_KEY ) )
+        {
+            return PCB_BASE_FRAME::TryBefore( aEvent );
+        }
+
         if( !s_presetSwitcherShown && wxGetKeyState( PRESET_SWITCH_KEY ) )
         {
             if( m_appearancePanel && this->IsActive() )

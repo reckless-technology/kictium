@@ -66,6 +66,13 @@ public:
 
     bool TryBefore( wxEvent& aEvent ) override;
 
+    /// True when the frame has document or footprint tabs, which then own Ctrl+Tab and Ctrl+Shift+Tab (see
+    /// DocumentTabsOwnTabKey()); the layer-preset and viewport switchers keep the keys only in a frame without tabs.
+    virtual bool ownsDocumentTabKeys() const { return false; }
+
+    /// True when the keyboard focus is in the Appearance panel or one of its children.
+    bool isFocusInAppearancePanel() const;
+
     /// Redraw the Selection Filter pane's check boxes from the selection tool's filter after another view of the
     /// filter (the Properties panel's document rows) changed it.
     void RefreshSelectionFilterPanel();

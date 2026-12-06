@@ -20,6 +20,7 @@
 #include <board_commit.h>
 #include <confirm.h>
 #include <dialog_footprint_properties_fp_editor.h>
+#include <document_tab_key_routing.h>
 #include <footprint_edit_frame.h>
 #include <footprint_info.h>
 #include <footprint_tree_pane.h>
@@ -190,23 +191,17 @@ void FOOTPRINT_EDIT_FRAME::OnTabCharHook( wxKeyEvent& aEvent )
         return;
     }
 
-    if( !isTab || !ctrlOnly || !m_tabsPanel )
+    if( !isTab || !IsDocumentTabModifier( aEvent ) || !m_tabsPanel )
     {
         aEvent.Skip();
         return;
     }
 
     // The appearance panel owns Ctrl+Tab for its layer-preset cycle while focused, so defer to it.
-    if( APPEARANCE_CONTROLS* appearance = GetAppearancePanel() )
+    if( !DocumentTabsOwnTabKey( ownsDocumentTabKeys(), isFocusInAppearancePanel() ) )
     {
-        for( wxWindow* focus = wxWindow::FindFocus(); focus; focus = focus->GetParent() )
-        {
-            if( focus == appearance )
-            {
-                aEvent.Skip();
-                return;
-            }
-        }
+        aEvent.Skip();
+        return;
     }
 
     AdvanceFootprintTab( !aEvent.ShiftDown() );

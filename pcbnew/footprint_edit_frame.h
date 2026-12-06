@@ -488,6 +488,8 @@ protected:
      */
     void OnTabCharHook( wxKeyEvent& aEvent );
 
+    bool ownsDocumentTabKeys() const override { return m_tabsPanel != nullptr; }
+
 protected:
     FOOTPRINT_EDITOR_SETTINGS*  m_editorSettings;
 

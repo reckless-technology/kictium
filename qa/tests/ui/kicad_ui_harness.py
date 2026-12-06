@@ -1041,6 +1041,25 @@ gtk-xft-dpi=98304
 
         self._run( [ 'xdotool', 'key', '--clearmodifiers', '--delay', str( delay_ms ) ] + list( keys ) )
 
+    def key_holding( self, modifiers, key, hold_ms = 400, window = None ):
+        """
+        Press a key while the modifiers stay down for hold_ms after it, so that a handler which asks the X server for
+        the modifier state (wxGetKeyState) still sees it down however late it runs. key() releases the modifiers at
+        once, which is what a quick typist does, but a slow machine then answers "no modifier" to such a handler and the
+        case depends on timing. modifiers is a list such as [ 'ctrl', 'shift' ].
+        """
+        self.focus( window )
+
+        for modifier in modifiers:
+            self._run( [ 'xdotool', 'keydown', modifier ] )
+
+        try:
+            self._run( [ 'xdotool', 'key', key ] )
+            time.sleep( hold_ms / 1000.0 )
+        finally:
+            for modifier in reversed( modifiers ):
+                self._run( [ 'xdotool', 'keyup', modifier ] )
+
     def move( self, x, y ):
         self._run( [ 'xdotool', 'mousemove', '--sync', str( x ), str( y ) ] )
 

@@ -954,6 +954,8 @@ private:
     /// Ctrl+Tab and Ctrl+F4 step through and close the document tabs.
     void onDocumentTabKey( wxKeyEvent& aEvent );
 
+    bool ownsDocumentTabKeys() const override { return m_documentHost != nullptr; }
+
     /// The center of the editor: the document tabs and the active document's content.
     PCB_DOCUMENT_HOST* m_documentHost = nullptr;
 

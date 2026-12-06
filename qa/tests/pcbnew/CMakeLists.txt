@@ -84,6 +84,7 @@ set( QA_PCBNEW_SRCS
     test_fields_table_presence.cpp
     test_footprint.cpp
     test_footprint_editor_tabs.cpp
+    test_document_tab_key_routing.cpp
     test_pcb_document_host.cpp
     test_footprint_import_reconciler.cpp
     test_import_local_footprint_libs.cpp
