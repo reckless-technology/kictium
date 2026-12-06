@@ -19,55 +19,29 @@
 
 #pragma once
 
-#include <memory>
-#include <vector>
-
 #include <dialog_shim.h>
 #include <board_stackup_manager/stackup_model.h>
-#include <board_stackup_manager/via_types.h>
 
+class PANEL_LAYER_STACK_MANAGER;
 class PCB_EDIT_FRAME;
-class VIA_BARREL_PANEL;
-class WX_GRID;
-class wxButton;
-class wxGridEvent;
-class wxNotebook;
-class wxPanel;
-class wxStaticText;
+class wxCommandEvent;
 
 
 /**
- * The Layer Stack Manager (`D` `K`), as Altium's: the board's stackup as a table with a layer on each row, shaded by
- * kind, and the totals and the stack's symmetry beside it, and the via types a board of these layers can have.
- *
- * It edits a staged copy (#STACKUP_MODEL) of the stackup Board Setup's Physical Stackup page edits, and writes it
- * through the same function (#CommitStackupToBoard) on OK or Apply. It is quasi-modal, like the rules editor and
- * Board Setup: the frame is disabled while it is open, because pcbnew has no document tabs to open it in yet.
+ * The Layer Stack Manager (`D` `K`) as a dialog: a shell with OK, Cancel and Apply over #PANEL_LAYER_STACK_MANAGER,
+ * which holds the content. It is quasi-modal, like the rules editor and Board Setup: the frame is disabled while it is
+ * open, because pcbnew has no document tabs to open it in yet.
  */
 class DIALOG_LAYER_STACK_MANAGER : public DIALOG_SHIM
 {
 public:
-    /// The table's columns
-    enum COLUMN
-    {
-        COLUMN_NUMBER = 0,
-        COLUMN_NAME,
-        COLUMN_MATERIAL,
-        COLUMN_TYPE,
-        COLUMN_WEIGHT,
-        COLUMN_THICKNESS,
-        COLUMN_DK,
-        COLUMN_DF,
-        COLUMN_COUNT
-    };
-
     explicit DIALOG_LAYER_STACK_MANAGER( PCB_EDIT_FRAME* aFrame, wxWindow* aParent = nullptr );
     ~DIALOG_LAYER_STACK_MANAGER() override;
 
     static wxString TitleText();
 
     /// The staged stackup, for the tests
-    STACKUP_MODEL& GetModel() { return m_model; }
+    STACKUP_MODEL& GetModel();
 
     /// Write the staged stackup to the board, as Apply does. False, with the problem shown, when it cannot be.
     bool Apply();
@@ -75,51 +49,7 @@ public:
 private:
     bool TransferDataFromWindow() override;
 
-    wxPanel* buildStackupPage( wxWindow* aParent );
-    wxPanel* buildImpedancePage( wxWindow* aParent );
-    wxPanel* buildViaTypesPage( wxWindow* aParent );
-
-    /// Fill the table and the totals from the staged stackup, keeping the selected row when it is still there
-    void refreshStackup();
-    void refreshViaTypes();
-    void updateButtons();
-
-    /// The staged stackup's row of the selected table row, or none
-    const STACKUP_ROW* selectedRow();
-
-    void onAdd( wxCommandEvent& aEvent );
-    void onModify( wxCommandEvent& aEvent );
-    void onDelete( wxCommandEvent& aEvent );
-    void onFeatures( wxCommandEvent& aEvent );
     void onApply( wxCommandEvent& aEvent );
-    void onCellDoubleClick( wxGridEvent& aEvent );
 
-    void addDielectric();
-    void removeDielectric();
-    void addCopperPair();
-    void removeCopperPair();
-    void modifyRow();
-
-    /// What has to be asked before the board's copper layers become the staged count. False when the person said no.
-    bool confirmLayerRemoval();
-
-    PCB_EDIT_FRAME* m_frame;
-    STACKUP_MODEL   m_model;
-
-    std::vector<STACKUP_ROW>  m_rows;
-    std::vector<VIA_TYPE_ROW> m_viaTypes;
-
-    wxNotebook*       m_notebook;
-    WX_GRID*          m_grid;
-    wxButton*         m_addButton;
-    wxButton*         m_modifyButton;
-    wxButton*         m_deleteButton;
-    wxButton*         m_featuresButton;
-    wxStaticText*     m_layerCount;
-    wxStaticText*     m_totalThickness;
-    wxStaticText*     m_symmetry;
-    wxStaticText*     m_symmetryDetail;
-    wxStaticText*     m_message;
-    WX_GRID*          m_viaGrid;
-    VIA_BARREL_PANEL* m_barrel;
+    PANEL_LAYER_STACK_MANAGER* m_panel;
 };
