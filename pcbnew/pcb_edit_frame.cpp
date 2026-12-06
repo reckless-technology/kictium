@@ -2962,12 +2962,26 @@ void PCB_EDIT_FRAME::ShowBoard2D()
 }
 
 
+TOOLS_HOLDER* PCB_EDIT_FRAME::GetShownToolsHolder() const
+{
+    if( m_board3DView && m_board3DView->IsShownOnScreen() )
+        return m_board3DView;
+
+    return PCB_BASE_EDIT_FRAME::GetShownToolsHolder();
+}
+
+
 void PCB_EDIT_FRAME::Update3DView( bool aMarkDirty, bool aRefresh, const wxString* aTitle )
 {
     PCB_BASE_EDIT_FRAME::Update3DView( aMarkDirty, aRefresh, aTitle );
 
-    if( m_board3DView && aMarkDirty )
-        m_board3DView->MarkBoardChanged();
+    if( m_board3DView )
+    {
+        if( aMarkDirty )
+            m_board3DView->MarkBoardChanged();
+        else
+            m_board3DView->SelectionChanged(); // asked for by a selection change, to show it in the 3D view
+    }
 }
 
 

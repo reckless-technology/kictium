@@ -29,6 +29,7 @@
 
 class BOARD;
 class EDA_3D_CANVAS;
+class FOOTPRINT;
 class PCB_EDIT_FRAME;
 class WX_INFOBAR;
 class wxShowEvent;
@@ -68,6 +69,12 @@ public:
      */
     void MarkBoardChanged();
 
+    /**
+     * The editor's selection changed. The view draws the selected parts highlighted, reading the selection as it
+     * draws, so a shown view is drawn again and a hidden one needs nothing: it draws when it is next shown.
+     */
+    void SelectionChanged();
+
     /// The editor's board object was replaced (a board was opened): the view takes the new one.
     void SetBoard( BOARD* aBoard );
 
@@ -81,6 +88,9 @@ private:
     void reload();
 
     void onShow( wxShowEvent& aEvent );
+
+    /// A click in the view: select the footprint under it in the editor, or clear the selection when there is none.
+    void selectFootprint( FOOTPRINT* aFootprint );
 
     PCB_EDIT_FRAME* m_frame;
     BOARD_ADAPTER   m_boardAdapter;

@@ -19,11 +19,15 @@
 
 #include "pcb_3d_view.h"
 
+#include <algorithm>
+
 #include <3d_canvas/eda_3d_canvas.h>
 #include <3d_viewer/eda_3d_viewer_settings.h>
 #include <3d_viewer/tools/eda_3d_actions.h>
 #include <3d_viewer/tools/eda_3d_controller.h>
 #include <board.h>
+#include <footprint.h>
+#include <tool/actions.h>
 #include <class_draw_panel_gal.h>
 #include <common_ogl/ogl_attr_list.h>
 #include <pcb_edit_frame.h>
@@ -86,6 +90,14 @@ PCB_3D_VIEW::PCB_3D_VIEW( wxWindow* aParent, PCB_EDIT_FRAME* aFrame ) :
 
     m_canvas->SetVcSettings( EDA_DRAW_PANEL_GAL::GetVcSettings() );
 
+    // A click selects in the editor's board, and the editor cross-probes the schematic as it does for a click on the
+    // 2D canvas. The canvas would otherwise mail a frame it is not in.
+    m_canvas->SetSelectionHandler(
+            [this]( FOOTPRINT* aFootprint )
+            {
+                selectFootprint( aFootprint );
+            } );
+
     m_boardAdapter.SetBoard( aFrame->GetBoard() );
     m_boardAdapter.InitSettings( nullptr, nullptr );
 
@@ -117,6 +129,8 @@ PCB_3D_VIEW::PCB_3D_VIEW( wxWindow* aParent, PCB_EDIT_FRAME* aFrame ) :
 PCB_3D_VIEW::~PCB_3D_VIEW()
 {
     Unbind( wxEVT_SHOW, &PCB_3D_VIEW::onShow, this );
+
+    m_canvas->SetSelectionHandler( {} );
 
     if( m_toolManager )
         m_toolManager->ShutdownAllTools();
@@ -189,6 +203,37 @@ void PCB_3D_VIEW::MarkBoardChanged()
 }
 
 
+void PCB_3D_VIEW::SelectionChanged()
+{
+    if( IsShownOnScreen() )
+        m_canvas->Request_refresh();
+}
+
+
+void PCB_3D_VIEW::selectFootprint( FOOTPRINT* aFootprint )
+{
+    // The canvas names a footprint of the board it last loaded; take only one the editor still has
+    if( aFootprint )
+    {
+        const auto& footprints = m_frame->GetBoard()->Footprints();
+
+        if( std::find( footprints.begin(), footprints.end(), aFootprint ) == footprints.end() )
+            aFootprint = nullptr;
+    }
+
+    TOOL_MANAGER* editorTools = m_frame->GetToolManager();
+
+    editorTools->RunAction( ACTIONS::selectionClear );
+
+    if( aFootprint )
+        editorTools->RunAction<EDA_ITEM*>( ACTIONS::selectItem, aFootprint );
+
+    // The selection tool tells the editor, which reaches SelectionChanged() through Update3DView(); this covers a
+    // selection that did not change
+    SelectionChanged();
+}
+
+
 void PCB_3D_VIEW::SetBoard( BOARD* aBoard )
 {
     m_toolManager->SetEnvironment( aBoard, nullptr, nullptr, m_boardAdapter.m_Cfg, this );
@@ -217,4 +262,6 @@ void PCB_3D_VIEW::onShow( wxShowEvent& aEvent )
     // A board changed while the 2D canvas was shown is loaded as the view comes back, with the camera as it was
     if( aEvent.IsShown() && m_isStale )
         reload();
+    else if( aEvent.IsShown() )
+        m_canvas->Request_refresh(); // the selection may have changed while the 2D canvas was shown
 }
