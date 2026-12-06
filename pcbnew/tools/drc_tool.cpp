@@ -17,6 +17,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <algorithm>
 #include <memory>
 
 #include <pcb_edit_frame.h>
@@ -469,6 +470,16 @@ bool DRC_TOOL::IsOnlineEnabled() const
 void DRC_TOOL::NoteBoardEdit( const std::vector<BOARD_ITEM*>& aAdded, const std::vector<BOARD_ITEM*>& aRemoved,
                               const std::vector<BOARD_ITEM*>& aChanged )
 {
+    // The engine's implicit rules point at the keepout areas they were made from, and the undo list frees a removed
+    // one later: an edit to one has the rules made again before the next run evaluates them, switch on or off
+    for( const std::vector<BOARD_ITEM*>* list : { &aAdded, &aRemoved, &aChanged } )
+    {
+        if( m_isOnlineEngineStale )
+            break;
+
+        m_isOnlineEngineStale = std::any_of( list->begin(), list->end(), &DRC_ENGINE::IsImplicitRuleSource );
+    }
+
     if( !IsOnlineEnabled() )
         return;
 

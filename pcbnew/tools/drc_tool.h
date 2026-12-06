@@ -86,8 +86,9 @@ public:
 
     /**
      * Note a committed edit, from the board's change notification.  With on-line DRC on, the items of the edit are
-     * checked a moment later, once no other edit follows; a run in flight is superseded by it.  Nothing happens
-     * with the switch off.
+     * checked a moment later, once no other edit follows; a run in flight is superseded by it.  With the switch off
+     * only one thing is kept: an edit to a keepout area, or a footprint with one, has the engine's rules made again
+     * before the next run (DRC_ENGINE::IsImplicitRuleSource()).
      */
     void NoteBoardEdit( const std::vector<BOARD_ITEM*>& aAdded, const std::vector<BOARD_ITEM*>& aRemoved,
                         const std::vector<BOARD_ITEM*>& aChanged );
