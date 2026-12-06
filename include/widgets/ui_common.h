@@ -134,6 +134,15 @@ KICOMMON_API bool IsInputControlFocused( wxWindow* aFocus = nullptr );
 KICOMMON_API bool IsTextInputFocused( wxWindow* aFocus = nullptr );
 
 /**
+ * Check if the focus is in a control that uses plain letters and Ctrl chords itself: a control that takes typed text, a
+ * list, a choice, a grid (its cell editors too), a property grid (its editors too), a tree or a data view. A check box,
+ * a button, a tab strip or the frame itself is not one: the editor's keys act with the focus there.
+ *
+ * @param aFocus Control that has focus, if null, wxWidgets will be queried
+ */
+KICOMMON_API bool IsKeyConsumerFocused( wxWindow* aFocus = nullptr );
+
+/**
  * Check if a input control has focus.
  *
  * @param aControl is the control to test if editable.
