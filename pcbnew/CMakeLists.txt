@@ -42,6 +42,7 @@ set( PCBNEW_DIALOGS
     board_positional_reannotate.cpp
     dialogs/dialog_board_reannotate.cpp
     dialogs/dialog_layer_stack_manager.cpp
+    dialogs/panel_layer_stack_manager.cpp
     dialogs/dialog_pcb_rules.cpp
     dialogs/panel_clearance_matrix.cpp
     dialogs/panel_polygon_connect.cpp
