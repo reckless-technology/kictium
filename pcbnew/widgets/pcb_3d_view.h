@@ -22,6 +22,7 @@
 
 #include <3d_canvas/board_adapter.h>
 #include <3d_rendering/track_ball.h>
+#include <3d_viewer/eda_3d_viewer_settings.h>
 #include <3d_viewer/eda_3d_docked_view.h>
 #include <tool/tools_holder.h>
 
@@ -93,6 +94,9 @@ private:
     void selectFootprint( FOOTPRINT* aFootprint );
 
     PCB_EDIT_FRAME* m_frame;
+
+    /// The view's own settings, so its colors do not follow the separate viewer's preset.
+    EDA_3D_VIEWER_SETTINGS m_settings;
     BOARD_ADAPTER   m_boardAdapter;
     TRACK_BALL      m_trackBallCamera;
     CAMERA&         m_currentCamera;

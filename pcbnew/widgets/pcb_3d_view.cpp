@@ -54,11 +54,24 @@ PCB_3D_VIEW::PCB_3D_VIEW( wxWindow* aParent, PCB_EDIT_FRAME* aFrame ) :
     // Made hidden: the host shows it in place of the 2D canvas
     Hide();
 
-    EDA_3D_VIEWER_SETTINGS* cfg = GetAppSettings<EDA_3D_VIEWER_SETTINGS>( "3d_viewer" );
-    ANTIALIASING_MODE       aaMode = ANTIALIASING_MODE::AA_NONE;
+    // The view keeps settings of its own, which start as a copy of the separate viewer's. The viewer changes its
+    // color preset when it opens (the legacy flag becomes "follow plot settings"), and the appearance of a view
+    // that is already on screen must not change with it.
+    m_settings.ResetToDefaults();
 
-    if( cfg )
-        aaMode = static_cast<ANTIALIASING_MODE>( cfg->m_Render.opengl_AA_mode );
+    if( EDA_3D_VIEWER_SETTINGS* viewerSettings = GetAppSettings<EDA_3D_VIEWER_SETTINGS>( "3d_viewer" ) )
+    {
+        m_settings.m_Render = viewerSettings->m_Render;
+        m_settings.m_Camera = viewerSettings->m_Camera;
+        m_settings.m_Viewer = viewerSettings->m_Viewer;
+        m_settings.m_Preview = viewerSettings->m_Preview;
+        m_settings.m_UseStackupColors = viewerSettings->m_UseStackupColors;
+        m_settings.m_LayerPresets = viewerSettings->m_LayerPresets;
+        m_settings.m_CurrentPreset = viewerSettings->m_CurrentPreset;
+    }
+
+    EDA_3D_VIEWER_SETTINGS* cfg = &m_settings;
+    ANTIALIASING_MODE       aaMode = static_cast<ANTIALIASING_MODE>( cfg->m_Render.opengl_AA_mode );
 
     m_canvas = new EDA_3D_CANVAS( this, OGL_ATT_LIST::GetAttributesList( aaMode, true ), m_boardAdapter,
                                   m_currentCamera, PROJECT_PCB::Get3DCacheManager( &aFrame->Prj() ) );
@@ -76,7 +89,6 @@ PCB_3D_VIEW::PCB_3D_VIEW( wxWindow* aParent, PCB_EDIT_FRAME* aFrame ) :
     // The settings the 3D viewer frame applies to its own canvas
     m_boardAdapter.m_MousewheelPanning = Pgm().GetCommonSettings()->m_Input.scroll_modifier_zoom != 0;
 
-    if( cfg )
     {
         m_boardAdapter.m_Cfg = cfg;
 
@@ -112,7 +124,7 @@ PCB_3D_VIEW::PCB_3D_VIEW( wxWindow* aParent, PCB_EDIT_FRAME* aFrame ) :
     m_toolManager->InitTools();
 
     if( EDA_3D_CONTROLLER* controller = m_toolManager->GetTool<EDA_3D_CONTROLLER>() )
-        controller->SetRotationIncrement( cfg ? cfg->m_Camera.rotation_increment : 10.0 );
+        controller->SetRotationIncrement( cfg->m_Camera.rotation_increment );
 
     // The viewer's control tool is always active
     m_toolManager->InvokeTool( "3DViewer.Control" );
