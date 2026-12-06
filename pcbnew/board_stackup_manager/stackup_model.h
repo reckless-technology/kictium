@@ -132,6 +132,10 @@ public:
 
     int CopperLayerCount() const { return m_copperLayerCount; }
 
+    /// Equal when the copper layer counts are and the stackups are
+    bool operator==( const STACKUP_MODEL& aOther ) const;
+    bool operator!=( const STACKUP_MODEL& aOther ) const { return !operator==( aOther ); }
+
     /// The rows of the enabled layers, top of the board first, dielectric sublayers one row each
     std::vector<STACKUP_ROW> Rows();
 
@@ -180,6 +184,23 @@ private:
     int           m_copperLayerCount;
 };
 
+
+/// What a staged stackup owes the board it was staged from, when the board may have changed since
+enum class STACKUP_STALENESS
+{
+    CURRENT, ///< the board's stackup and copper layer count are what the staged copy started from
+    RELOAD,  ///< the board's differ and nothing was edited: the staged copy can read the board again
+    CONFLICT ///< the board's differ and the staged copy has edits of its own: the person decides
+};
+
+/**
+ * Whether a stackup staged from a board still matches the board.
+ *
+ * @param aStagedFrom the stackup and copper layer count the staged copy started from.
+ * @param aBoardNow the board's stackup and copper layer count now.
+ * @param aIsEdited true when the staged copy has edits that were not applied.
+ */
+STACKUP_STALENESS StackupStaleness( const STACKUP_MODEL& aStagedFrom, const STACKUP_MODEL& aBoardNow, bool aIsEdited );
 
 /**
  * Write a stackup to the board the way Board Setup's Physical Stackup page does: the enabled items replace the

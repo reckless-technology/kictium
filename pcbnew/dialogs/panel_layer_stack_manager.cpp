@@ -427,12 +427,14 @@ PANEL_LAYER_STACK_MANAGER::PANEL_LAYER_STACK_MANAGER( wxWindow* aParent, PCB_EDI
         wxPanel( aParent, wxID_ANY ),
         m_frame( aFrame ),
         m_model( *aFrame->GetBoard() ),
+        m_stagedFrom( m_model ),
         m_notebook( nullptr ),
         m_grid( nullptr ),
         m_addButton( nullptr ),
         m_modifyButton( nullptr ),
         m_deleteButton( nullptr ),
         m_featuresButton( nullptr ),
+        m_applyButton( nullptr ),
         m_layerCount( nullptr ),
         m_totalThickness( nullptr ),
         m_symmetry( nullptr ),
@@ -449,7 +451,28 @@ PANEL_LAYER_STACK_MANAGER::PANEL_LAYER_STACK_MANAGER( wxWindow* aParent, PCB_EDI
     m_notebook->AddPage( buildViaTypesPage( m_notebook ), _( "Via Types" ) );
     main->Add( m_notebook, 1, wxEXPAND, 0 );
 
+    // Apply writes the staged stackup to the board, from whichever page is shown
+    m_applyButton = new wxButton( this, wxID_APPLY );
+    m_applyButton->SetToolTip( _( "Write the stackup to the board" ) );
+    m_applyButton->Bind( wxEVT_BUTTON, &PANEL_LAYER_STACK_MANAGER::onApply, this );
+    main->Add( m_applyButton, 0, wxALIGN_RIGHT | wxALL, 8 );
+
     SetSizer( main );
+
+    // Ctrl+S saves the board with this tab shown. The tools hear keys on the canvas alone, which is hidden now, so the
+    // panel takes the one key that has a meaning for the document: the frame applies the staged edits, then saves.
+    Bind( wxEVT_CHAR_HOOK,
+          [this]( wxKeyEvent& aEvent )
+          {
+              if( aEvent.GetKeyCode() == 'S' && aEvent.ControlDown() && !aEvent.ShiftDown() && !aEvent.AltDown() )
+                  m_frame->CallAfter(
+                          [frame = m_frame]()
+                          {
+                              frame->SaveBoard();
+                          } );
+              else
+                  aEvent.Skip();
+          } );
 
     m_notebook->Bind( wxEVT_NOTEBOOK_PAGE_CHANGED,
                       [this]( wxBookCtrlEvent& aEvent )
@@ -733,6 +756,12 @@ void PANEL_LAYER_STACK_MANAGER::refreshStackup()
     m_grid->Refresh();
     GetSizer()->Layout();
     updateButtons();
+
+    // Apply has something to write only while there are edits
+    m_applyButton->Enable( IsModified() );
+
+    if( m_onChanged )
+        m_onChanged();
 }
 
 
@@ -856,11 +885,45 @@ void PANEL_LAYER_STACK_MANAGER::onFeatures( wxCommandEvent& )
                        removeCopperPair();
                } );
 
-    // The menu has always opened where the button's position in its page reads as a position in the top-level window
-    // (the dialog the panel was part of); keep that spot, which the UI reference picture holds
-    const wxPoint spot = m_featuresButton->GetPosition() + wxPoint( 0, m_featuresButton->GetSize().y );
+    // The menu opens under its button
+    const wxPoint spot =
+            ScreenToClient( m_featuresButton->ClientToScreen( wxPoint( 0, m_featuresButton->GetSize().y ) ) );
 
-    PopupMenu( &menu, ScreenToClient( wxGetTopLevelParent( this )->ClientToScreen( spot ) ) );
+    PopupMenu( &menu, spot );
+}
+
+
+void PANEL_LAYER_STACK_MANAGER::onApply( wxCommandEvent& )
+{
+    Apply();
+}
+
+
+STACKUP_STALENESS PANEL_LAYER_STACK_MANAGER::GetStaleness() const
+{
+    return StackupStaleness( m_stagedFrom, STACKUP_MODEL( *m_frame->GetBoard() ), IsModified() );
+}
+
+
+void PANEL_LAYER_STACK_MANAGER::Reload()
+{
+    m_model = STACKUP_MODEL( *m_frame->GetBoard() );
+    m_stagedFrom = m_model;
+    refreshStackup();
+    refreshViaTypes();
+}
+
+
+void PANEL_LAYER_STACK_MANAGER::KeepEditsOverBoard()
+{
+    m_stagedFrom = STACKUP_MODEL( *m_frame->GetBoard() );
+    refreshStackup();
+}
+
+
+void PANEL_LAYER_STACK_MANAGER::FocusTable()
+{
+    m_grid->SetFocus();
 }
 
 
@@ -1001,6 +1064,7 @@ bool PANEL_LAYER_STACK_MANAGER::Apply()
 
     // The staged copy now reads the board again: the names and the order are the board's
     m_model = STACKUP_MODEL( *board );
+    m_stagedFrom = m_model;
     refreshStackup();
     refreshViaTypes();
     return true;

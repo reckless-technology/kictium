@@ -73,6 +73,7 @@ class MESSAGES_PANE;
 class PCB_MESSAGES_SOURCE;
 class WX_INFOBAR;
 class PCB_DOCUMENT_HOST;
+class PCB_STACKUP_DOCUMENT;
 class PCB_3D_VIEW;
 
 class KICAD_API_SERVER;
@@ -426,6 +427,12 @@ public:
 
     void ShowBoardSetupDialog( const wxString& aInitialPage = wxEmptyString, wxWindow* aParent = nullptr );
 
+    /// Open the Stackup document tab, or raise it when it is open: the Layer Stack Manager (`D` `K`)
+    void ShowStackupTab();
+
+    /// The Stackup document tab when it is open, or null
+    PCB_STACKUP_DOCUMENT* GetStackupDocument() const;
+
     /**
      * Open the PCB Rules and Constraints Editor, the one place the design rules are edited.
      *
@@ -433,9 +440,6 @@ public:
      *                      DIALOG_PCB_RULES::SettingsPages()), or empty for the rules.
      * @param aParent is the window it is shown over, when another dialog opens it.
      */
-    /// Open the Layer Stack Manager (`D` `K`), quasi-modal like Board Setup
-    void ShowLayerStackManagerDialog( wxWindow* aParent = nullptr );
-
     void ShowRulesEditorDialog( const wxString& aSettingsPage = wxEmptyString, wxWindow* aParent = nullptr );
 
     void PrepareLayerIndicator( bool aForceRebuild = false );

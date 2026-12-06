@@ -18,7 +18,7 @@ The layer tab menu (#221): a right-click on the F.Cu tab shows the entries Altiu
 first two naming the tab. The menu and the submenus Hide Layers, Show Layers and Layer Tabs options are captured, and
 the picture is read against the capture's list (see layer_tab_menu_steps.MENU_ENTRIES): Hide, Highlight, Hide Layers,
 Show Layers, Layer Stack Manager, Configure Drill Symbols, Layer Drawing Order, Layer Tabs options, the three name
-lengths, Show Layer Numbers and Flipped. Layer Stack Manager opens the Layer Stack Manager.
+lengths, Show Layer Numbers and Flipped. Layer Stack Manager opens the Stackup tab.
 """
 
 import os
@@ -48,13 +48,13 @@ def case( session, arguments ):
 
     steps.close_menu( session )
 
-    # Layer Stack Manager opens the manager (#247), the same window as Design > Layer Stack Manager
+    # Layer Stack Manager opens the Stackup tab (#247, #443), the same tab as Design > Layer Stack Manager
+    content = session.canvas_rectangle()
     steps.open_tab_menu( session )
     steps.choose( session, 'layer_stack_manager' )
-    window = session.wait_for_window( r'^Layer Stack Manager$' )
-    session.wait_idle()
-    session.check_picture( 'layer_stack_manager', session.window_geometry( window ) )
-    session.key( 'Escape' )
+    session.move( content[ 0 ] + 300, content[ 1 ] + content[ 3 ] - 20 )
+    session.wait_idle( content )
+    session.check_picture( 'layer_stack_manager', content )
 
 
 if __name__ == '__main__':
