@@ -88,10 +88,11 @@ ALTIUM_MULTI_LAYER = (0xC0, 0xC0, 0xC0)
 ALTIUM_PAD_HOLES = (0x00, 0x91, 0x90)
 ALTIUM_VIA_HOLES = (0x81, 0x62, 0x00)
 
-# The hole colors the themes use: Altium's, darkened with their hues kept until, as drawn at the presets' opacity over a
-# pour, a pad ring and a via ring are each at least 3:1 against their hole in luminance (#199, read by luminance)
+# The hole colors the themes use: Altium's, darkened with their hues kept (#199, read by luminance). The via hole is
+# darker than the pad hole, by at least 1.5:1 (#471, Jonny reads by luminance and cannot tell the two by hue); each hole
+# is at least 3:1 against the ring it sits on, as drawn at the presets' 0.80 object opacity (docs/reckless/altium-style.md)
 PAD_HOLES = (0, 72, 72)
-VIA_HOLES = (64, 49, 0)
+VIA_HOLES = (29, 22, 0)
 ALTIUM_CONNECTION_LINES = (0x9E, 0xA1, 0x75)
 ALTIUM_SELECTION = (0xFF, 0xFF, 0xFF)
 ALTIUM_DRC_ERROR = (0x00, 0xFF, 0x00)

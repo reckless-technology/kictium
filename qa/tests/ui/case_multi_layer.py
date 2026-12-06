@@ -16,9 +16,10 @@
 """
 Through-hole pads, through vias and pour clearances in the Kictium 2D presets (#199). The test board has two through-hole
 pads and three vias on a two-layer board under a pour on both layers. Under Kictium Transparent 2D the pads and vias
-are drawn in the theme's Multi-Layer color (#C0C0C0) with a hole of their own (a pad's #004848, a via's #403100, Altium's #009190 and #816200 darkened), a via
-is a ring round its hole, and the pour is cut back round them to the board color. The same board in a stock theme
-(KiCad Default) is drawn as stock KiCad draws it, and its picture was taken before the change.
+are drawn in the theme's Multi-Layer color (#C0C0C0) with a hole of their own (a pad's #004848, a via's #1D1600,
+Altium's #009190 and #816200 darkened), a via is a ring round its hole, and the pour is cut back round them
+to the board color. The same board in a stock theme (KiCad Default) is drawn as stock KiCad draws it, and its
+picture was taken before the change.
 
 Without pixels the case checks the luminance of the Multi-Layer color against its neighbors, since the Multi-Layer gray
 beside copper and the holes beside the gray must differ by luminance and not by hue; the ratios are printed.
@@ -41,13 +42,13 @@ VIA_HOLE = ( 707, 525 )     # its hole
 TOP_COPPER = ( 200, 525 )   # a top-layer track
 
 # What Transparent 2D draws there, measured from the picture. The pad and via are Altium's Multi-Layer #C0C0C0 at the
-# object opacity (0.80) on each copper layer it reaches over the pour, the holes are the pad holes #009190 and the via
-# holes #816200, and the track is the top copper #FF0000 at 0.85
+# object opacity (0.80) on each copper layer it reaches over the pour, the holes are the pad holes #004848 and the via
+# holes #1D1600, and the track is the top copper #FF0000 at 0.85
 EXPECTED = {
     'pad ring': ( PAD_RING, ( 190, 185, 190 ) ),
     'pad hole': ( PAD_HOLE, ( 38, 95, 96 ) ),
     'via ring': ( VIA_RING, ( 191, 178, 180 ) ),
-    'via hole': ( VIA_HOLE, ( 85, 71, 34 ) ),
+    'via hole': ( VIA_HOLE, ( 57, 50, 34 ) ),
     'top copper': ( TOP_COPPER, ( 230, 4, 11 ) ),
 }
 

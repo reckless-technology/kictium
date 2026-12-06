@@ -630,7 +630,7 @@ Altium layer, are marked.
 | Keep-out | #FF00FF | `Edge.Cuts` | Altium draws a board outline on the keep-out layer; alpha 0.80 in Transparent |
 | Multi-layer | #C0C0C0 | `board.multi_layer` (`LAYER_VIA_THROUGH`), and `LAYER_VIA_HOLEWALLS` | the color of a through-hole pad and of a through via, on every copper layer they reach (#199, below); the silver is also the via barrel |
 | Pad holes | #009190 | `LAYER_NON_PLATEDHOLES` and `LAYER_PAD_PLATEDHOLES` | a plated pad's hole is drawn in it under a theme that names Multi-Layer (#199), and in the board color otherwise; the themes use #004848, Altium's darkened (see #199 below) |
-| Via holes | #816200 | `LAYER_VIA_HOLES` | the themes use #403100, Altium's darkened (#199) |
+| Via holes | #816200 | `LAYER_VIA_HOLES` | the themes use #1D1600 (#403100 under #199, darkened again for #471), Altium's darkened |
 | Connection lines | #9EA175 | `LAYER_RATSNEST` | |
 | Selection and highlight | #FFFFFF | `LAYER_DRC_HIGHLIGHTED` and `LAYER_AUX_ITEMS` | KiCad draws a selected item by brightening its own color, and has no key for that |
 | DRC error | #00FF00 | `LAYER_DRC_ERROR` | alpha 0.8, as KiCad's markers are drawn |
@@ -661,12 +661,22 @@ retired theme lifted; these themes use it as Altium draws it, and the full contr
   `board.via_hole`, which the painter always drew. A via was already a ring round its hole (the copper is drawn as an
   annulus of the annular width), so under the preset it is a #C0C0C0 annulus round a hole.
 - **Hole colors are darker than Altium's, for luminance** (Jonny reads by luminance, not hue). Altium's pad holes are
-  #009190 and its via holes #816200; the themes use #004848 and #403100, the same hues at about half the value, and the
-  rings stay Altium's #C0C0C0. WCAG 2 ratios as drawn at 0.80 over a pour, read from the pixels in `ui_multi_layer_preset`
-  (which fails under 3.0): pad ring against pad hole 1.78 with Altium's color and 3.76 now (ring 190,185,190, hole 38,95,96);
-  via ring against via hole 2.37 with Altium's and 4.43 now (ring 191,178,180, hole 85,71,34). Theme colors, `--table` on
-  the generator: Multi-Layer against pad holes 2.12 with Altium's and 5.71 now, via holes 3.14 and 6.96 now, top copper 2.20, bottom
-  copper 4.72, board area 11.54.
+  #009190 and its via holes #816200; the themes use #004848 and #1D1600, the same hues at lower value, and the rings
+  stay Altium's #C0C0C0. The pad hole was halved for #199 (it had been #009190, 1.78 against the ring). The via hole
+  was first #403100 (#199: via ring against hole 4.43 as drawn over a pour, but only 1.15 against the pad hole), and
+  #471 darkened it to #1D1600 so the two holes differ by luminance: the via hole is the darker. WCAG 2 ratios as drawn,
+  the hole at the presets' 0.80 opacity over the Multi-Layer ring (192,192,192); the pad hole is unchanged:
+
+  | Pair | #199 (via hole #403100) | now (via hole #1D1600) |
+  |---|---|---|
+  | pad hole against ring | 3.94 | 3.94 |
+  | via hole against ring | 4.55 | 6.43 |
+  | pad hole against via hole | 1.15 | 1.63 |
+
+  Undrawn, the theme values themselves (`--table` on the generator): Multi-Layer against pad holes 5.71, via holes 9.89
+  (6.96 before); pad hole against via hole 1.73. With Altium's own colors the pad ring against its hole is 1.78 and
+  the via ring 2.37. Other theme contrasts: top copper 2.20, bottom copper 4.72, board area 11.54.
+  `ui_multi_layer_preset` fails if a hole is under 3.0 against its ring. Both themes carry the same values.
 - **Pour clearances** are not drawn in the board color. Painting a zone's cut-back area (outline minus fill) in the
   board color under the fill works on the zone's own layer, but a zone's layer draws above the copper of the layers
   below it in the stack, so the paint hides their tracks and pads inside every cut (a back-side track disappears for a
