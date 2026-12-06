@@ -32,6 +32,7 @@
 
 #include <widgets/pcb_heads_up_model.h>
 
+class ACTION_MENU;
 class APPEARANCE_CONTROLS;
 class PCB_LAYER_TAB_BAR;
 class PCB_HEADS_UP;
@@ -72,6 +73,22 @@ public:
 
     /// True when the keyboard focus is in the Appearance panel or one of its children.
     bool isFocusInAppearancePanel() const;
+
+    /**
+     * Add View > Next Tab and Previous Tab, with Control+Tab and Control+Shift+Tab as their key equivalents, on macOS
+     * only; elsewhere add nothing (#493).
+     *
+     * Cocoa takes Control+Tab for its key-view loop before wxWidgets makes a key event of it, so the frames' char
+     * hooks never see the Tab there. A menu key equivalent is matched first. On Linux and Windows the char hooks keep
+     * the keys, and GTK refuses WXK_TAB as a menu accelerator anyway.
+     */
+    void addDocumentTabMenuItems( ACTION_MENU& aParent );
+
+    /// Step the frame's document or footprint tabs, forward or back; a frame with tabs overrides it.
+    virtual void stepDocumentTab( bool aForward ) { wxUnusedVar( aForward ); }
+
+    /// View > Next Tab and Previous Tab (macOS)
+    void onDocumentTabMenu( wxCommandEvent& aEvent );
 
     /// Redraw the Selection Filter pane's check boxes from the selection tool's filter after another view of the
     /// filter (the Properties panel's document rows) changed it.

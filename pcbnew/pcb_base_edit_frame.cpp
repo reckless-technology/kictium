@@ -26,7 +26,10 @@
 #include <kiface_base.h>
 #include <kiplatform/ui.h>
 #include <background_jobs_monitor.h>
+#include <bitmaps.h>
 #include <document_tab_key_routing.h>
+#include <pcbnew_id.h>
+#include <tool/action_menu.h>
 #include <pcb_base_edit_frame.h>
 #include <3d_viewer/eda_3d_viewer_frame.h>
 #include <tool/tool_manager.h>
@@ -112,6 +115,10 @@ PCB_BASE_EDIT_FRAME::PCB_BASE_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent, FRAM
 
     Bind( wxEVT_SYS_COLOUR_CHANGED, wxSysColourChangedEventHandler( PCB_BASE_EDIT_FRAME::onDarkModeToggle ), this );
 
+#ifdef __WXMAC__
+    Bind( wxEVT_MENU, &PCB_BASE_EDIT_FRAME::onDocumentTabMenu, this, ID_NEXT_DOCUMENT_TAB, ID_PREVIOUS_DOCUMENT_TAB );
+#endif
+
     Pgm().GetBackgroundJobMonitor().RegisterStatusBar( static_cast<KISTATUSBAR*>( GetStatusBar() ) );
 }
 
@@ -155,6 +162,27 @@ bool PCB_BASE_EDIT_FRAME::isFocusInAppearancePanel() const
     }
 
     return false;
+}
+
+
+void PCB_BASE_EDIT_FRAME::addDocumentTabMenuItems( ACTION_MENU& aParent )
+{
+#ifdef __WXMAC__
+    aParent.Add( _( "Next Tab" ) + wxS( "\tRawCtrl+Tab" ), _( "Switch to the next tab" ), ID_NEXT_DOCUMENT_TAB,
+                 BITMAPS::INVALID_BITMAP );
+    aParent.Add( _( "Previous Tab" ) + wxS( "\tRawCtrl+Shift+Tab" ), _( "Switch to the previous tab" ),
+                 ID_PREVIOUS_DOCUMENT_TAB, BITMAPS::INVALID_BITMAP );
+#else
+    wxUnusedVar( aParent );
+#endif
+}
+
+
+void PCB_BASE_EDIT_FRAME::onDocumentTabMenu( wxCommandEvent& aEvent )
+{
+    // The Appearance panel keeps the keys while it has the focus, as the char hooks do elsewhere
+    if( DocumentTabsOwnTabKey( ownsDocumentTabKeys(), isFocusInAppearancePanel() ) )
+        stepDocumentTab( aEvent.GetId() == ID_NEXT_DOCUMENT_TAB );
 }
 
 

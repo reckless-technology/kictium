@@ -49,6 +49,8 @@ constexpr const char* EXPORT_PNG = "export-png";
 constexpr const char* CLOSE = "close";
 constexpr const char* PLUGINS = "plugins";
 constexpr const char* LANGUAGES = "languages";
+/// View > Next Tab and Previous Tab, which the frame makes on macOS only (#493)
+constexpr const char* DOCUMENT_TABS = "document-tabs";
 } // namespace FOOTPRINT_MENU_SLOT
 
 #endif // FOOTPRINT_MENUS_H

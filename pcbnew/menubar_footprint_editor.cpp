@@ -67,6 +67,10 @@ void FOOTPRINT_EDIT_FRAME::doReCreateMenuBar()
         {
             AddMenuLanguageList( &aParent, selTool );
         }
+        else if( aSlot == FOOTPRINT_MENU_SLOT::DOCUMENT_TABS )
+        {
+            addDocumentTabMenuItems( aParent );
+        }
     };
 
     // wxWidgets handles the Mac Application menu behind the scenes, but that means we always have to start from

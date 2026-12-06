@@ -81,6 +81,10 @@ enum pcbnew_ids
 
     ID_FPEDIT_SAVE_PNG,
 
+    // View > Next Tab and Previous Tab, made on macOS only (PCB_BASE_EDIT_FRAME::addDocumentTabMenuItems)
+    ID_NEXT_DOCUMENT_TAB,
+    ID_PREVIOUS_DOCUMENT_TAB,
+
     ID_MODVIEW_LIB_FILTER,
     ID_MODVIEW_LIB_LIST,
     ID_MODVIEW_FOOTPRINT_FILTER,

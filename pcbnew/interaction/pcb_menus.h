@@ -61,6 +61,8 @@ constexpr const char* EXIT = "exit";
 constexpr const char* EXPORT_NETLIST = "export-netlist";
 constexpr const char* PLUGINS = "plugins";
 constexpr const char* LANGUAGES = "languages";
+/// View > Next Tab and Previous Tab, which the frame makes on macOS only (#493)
+constexpr const char* DOCUMENT_TABS = "document-tabs";
 } // namespace PCB_MENU_SLOT
 
 #endif // PCB_MENUS_H

@@ -485,13 +485,13 @@ BOOST_AUTO_TEST_CASE( EverySlotIsOneTheFrameFills )
 {
     std::vector<std::string> slots = PcbMenuBar().Slots();
 
-    BOOST_REQUIRE_EQUAL( slots.size(), 5u );
+    BOOST_REQUIRE_EQUAL( slots.size(), 6u );
 
     for( const std::string& slot : slots )
     {
         BOOST_CHECK_MESSAGE( slot == PCB_MENU_SLOT::OPEN_RECENT || slot == PCB_MENU_SLOT::EXIT
                                      || slot == PCB_MENU_SLOT::EXPORT_NETLIST || slot == PCB_MENU_SLOT::PLUGINS
-                                     || slot == PCB_MENU_SLOT::LANGUAGES,
+                                     || slot == PCB_MENU_SLOT::LANGUAGES || slot == PCB_MENU_SLOT::DOCUMENT_TABS,
                              "the frame does not fill the slot " << slot );
     }
 }

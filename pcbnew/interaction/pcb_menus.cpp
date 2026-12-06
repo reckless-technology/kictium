@@ -400,6 +400,7 @@ MENU_DEF PcbMenuBar()
               M::Item( _( "&3D Layout Mode" ), ACTIONS::show3DViewer ),
               M::Separator(),
               M::Item( _( "Full &Screen" ), ACTIONS::fullScreen ),
+              M::Slot( _( "Document Tabs" ), PCB_MENU_SLOT::DOCUMENT_TABS ),
               M::Separator(),
               M::Submenu( _( "&Grids" ), { M::Item( _( "Next &Grid" ), ACTIONS::gridNext ),
                                            M::Item( _( "&Reverse Grid" ), ACTIONS::gridPrev ),
