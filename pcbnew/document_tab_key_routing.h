@@ -55,4 +55,22 @@ inline bool IsDocumentTabModifier( const wxKeyEvent& aEvent )
 #endif
 }
 
+
+/// The key that opens the layer-preset switcher with the modifier held (Ctrl+`, the physical Control key on macOS).
+constexpr int PRESET_SWITCHER_STEP_KEY = '`';
+
+
+/**
+ * Whether a key event is the layer-preset switcher's own key: the backquote with Ctrl alone held.
+ *
+ * Ctrl+Tab belongs to the document tabs; the switcher has Ctrl+` so that both work from anywhere. Plain ` (Highlight
+ * Net) and Alt+` (Toggle Net Highlight) are other keys and never match. The modifier is read from the event itself, so
+ * no key-state query and no timing is involved. On macOS it is the physical Control key, because Cmd+` is the system's
+ * window cycling.
+ */
+inline bool IsLayerPresetSwitcherKey( const wxKeyEvent& aEvent )
+{
+    return aEvent.GetKeyCode() == PRESET_SWITCHER_STEP_KEY && !aEvent.ShiftDown() && IsDocumentTabModifier( aEvent );
+}
+
 #endif // DOCUMENT_TAB_KEY_ROUTING_H

@@ -35,7 +35,12 @@
 class EDA_VIEW_SWITCHER : public EDA_VIEW_SWITCHER_BASE
 {
 public:
-    EDA_VIEW_SWITCHER( wxWindow* aParent, const wxArrayString& aItems, wxKeyCode aCtrlKey );
+    /**
+     * @param aCtrlKey is the modifier whose release applies the selection.
+     * @param aStepKey is the key that advances the selection while the modifier is held (Tab, or the backquote for the
+     *                 layer-preset switcher's own key).
+     */
+    EDA_VIEW_SWITCHER( wxWindow* aParent, const wxArrayString& aItems, wxKeyCode aCtrlKey, int aStepKey = WXK_TAB );
 
     int GetSelection() const { return m_listBox->GetSelection(); }
 
@@ -46,9 +51,10 @@ protected:
     void advanceSelection();
 
 protected:
-    bool      m_tabState;
+    bool      m_stepKeyState;
     bool      m_receivingEvents;
     wxKeyCode m_ctrlKey;
+    int       m_stepKey;
 };
 
 #endif    // EDA_VIEW_SWITCHER_H
