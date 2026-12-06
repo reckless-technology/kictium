@@ -145,6 +145,9 @@ public:
         m_drcShownIds = std::move( aShownIds );
     }
 
+    /// The objects drawn in the DRC color, as SetDrcViolators() was last given them
+    const std::unordered_set<KIID>& GetDrcViolators() const { return m_drcViolators; }
+
     /// True when a marker naming \a aItemId has its objects drawn in the overlay, so it draws no glyph of its own
     bool IsDrcShown( const KIID& aItemId ) const { return m_isDrcOverlayEnabled && m_drcShownIds.contains( aItemId ); }
 

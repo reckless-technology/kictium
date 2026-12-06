@@ -50,6 +50,8 @@
 
 #include <algorithm>
 #include <thread_pool.h>
+#include <tool/tool_manager.h>
+#include <tools/drc_tool.h>
 #include <properties/property_mgr.h>
 
 PCB_NET_INSPECTOR_PANEL::PCB_NET_INSPECTOR_PANEL( wxWindow* parent, PCB_EDIT_FRAME* aFrame ) :
@@ -1925,6 +1927,10 @@ void PCB_NET_INSPECTOR_PANEL::onRenameSelectedNet()
             m_netsList->Select( wxDataViewItem( r.value()->get() ) );
 
         m_frame->OnModify();
+
+        // The rename is no commit: the on-line check copies the board again, nets and all
+        if( DRC_TOOL* drcTool = m_frame->GetToolManager()->GetTool<DRC_TOOL>() )
+            drcTool->ResyncOnline( false );
 
         // Currently only tracks and pads have netname annotations and need to be redrawn,
         // but zones are likely to follow.  Since we don't have a way to ask what is current,

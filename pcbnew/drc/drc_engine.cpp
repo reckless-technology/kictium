@@ -3743,7 +3743,7 @@ void DRC_ENGINE::InitializeClearanceCache()
         m_ownClearanceCache.reserve( itemsToProcess.size() );
     }
 
-    thread_pool& tp = GetKiCadThreadPool();
+    thread_pool& tp = GetThreadPool();
 
     auto processItems =
             [this]( size_t aStart, size_t aEnd, const std::vector<std::pair<const BOARD_ITEM*, PCB_LAYER_ID>>& aItems )

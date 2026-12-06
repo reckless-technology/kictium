@@ -62,6 +62,7 @@
 #include <tool/tool_manager.h>
 #include <tools/pcb_actions.h>
 #include <tools/pcb_selection_tool.h>
+#include <tools/drc_tool.h>
 #include <trace_helpers.h>
 #include <netlist_reader/netlist_reader.h>
 #include <widgets/pcb_design_block_pane.h>
@@ -878,7 +879,13 @@ void PCB_EDIT_FRAME::KiwayMailIn( KIWAY_MAIL_EVENT& mail )
                                      WXLOG_REPORTER::GetInstance() );
 
         if( result.BoardChanged() )
+        {
             OnModify();
+
+            // Nets renamed and fields filled behind the commits' back: the on-line check copies the board again
+            if( DRC_TOOL* drcTool = m_toolManager->GetTool<DRC_TOOL>() )
+                drcTool->ResyncOnline( true );
+        }
 
         // the fields were changed behind the view's back, so it is rebuilt from the board
         if( result.m_footprintsFilled > 0 )

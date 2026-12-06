@@ -339,7 +339,7 @@ bool DRC_TEST_PROVIDER_ZONE_CONNECTIONS::Run()
 
     total_effort = std::max( (size_t) 1, total_effort );
 
-    thread_pool& tp = GetKiCadThreadPool();
+    thread_pool& tp = m_drcEngine->GetThreadPool();
     auto         returns = tp.submit_loop(
             0, zoneLayers.size(),
             [&]( const int ii )

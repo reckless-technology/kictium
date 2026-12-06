@@ -393,7 +393,7 @@ std::vector<ZONE*> DRC_CACHE_GENERATOR::collectZones()
 
 bool DRC_CACHE_GENERATOR::cacheZones( const std::vector<ZONE*>& aZones )
 {
-    thread_pool&        tp = GetKiCadThreadPool();
+    thread_pool&        tp = m_drcEngine->GetThreadPool();
     std::atomic<size_t> done( 1 );
     std::future_status  status;
 
@@ -475,7 +475,7 @@ bool DRC_CACHE_GENERATOR::RebuildCopperItemTree()
 
     int          largestClearance = m_board->m_DRCMaxClearance;
     LSET         boardCopperLayers = LSET::AllCuMask( m_board->GetCopperLayerCount() );
-    thread_pool& tp = GetKiCadThreadPool();
+    thread_pool& tp = m_drcEngine->GetThreadPool();
 
     // One owner of the tree's at a time: tracks, drawings, zones and footprints
     size_t              count = m_board->Tracks().size() + m_board->Drawings().size() + m_board->Zones().size()

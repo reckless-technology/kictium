@@ -417,6 +417,8 @@ protected:
     bool                                   m_isHoverLearningPointer = true; ///< the next motion only learns the pointer
     std::unique_ptr<PCB_DRC_RUN_BOX>       m_drcRunBox;
     std::unique_ptr<DRC_VIOLATION_OVERLAY> m_drcOverlay;
+    KIGFX::COLOR4D                         m_drcOverlayColor; ///< the DRC color the violators were last drawn in
+    bool                                   m_isDrcOverlayColorSet = false;
     std::optional<HEADS_UP_ROUTE>        m_headsUpRoute;
     std::optional<HEADS_UP_MOVE>         m_headsUpMove;
     std::optional<HEADS_UP_MEASURE>        m_headsUpMeasure;

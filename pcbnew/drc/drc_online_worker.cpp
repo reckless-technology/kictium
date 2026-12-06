@@ -18,6 +18,7 @@
 
 #include <drc/drc_online_worker.h>
 
+#include <algorithm>
 #include <map>
 #include <utility>
 
@@ -199,6 +200,7 @@ DRC_ONLINE_WORKER::DRC_ONLINE_WORKER( std::unique_ptr<DRC_CHECK_BOARD_SETTINGS> 
             [this]()
             {
                 threadMain();
+                m_hasEnded = true;
             } );
 }
 
@@ -213,6 +215,17 @@ std::unique_ptr<DRC_ONLINE_WORKER> DRC_ONLINE_WORKER::Start( BOARD& aBoard, cons
 
 DRC_ONLINE_WORKER::~DRC_ONLINE_WORKER()
 {
+    RequestStop();
+
+    if( m_thread.joinable() )
+        m_thread.join();
+
+    // The thread has ended: what it left queued is this thread's to free
+}
+
+
+void DRC_ONLINE_WORKER::RequestStop()
+{
     {
         std::lock_guard<std::mutex> lock( m_mutex );
 
@@ -223,11 +236,6 @@ DRC_ONLINE_WORKER::~DRC_ONLINE_WORKER()
     }
 
     m_wake.notify_all();
-
-    if( m_thread.joinable() )
-        m_thread.join();
-
-    // The thread has ended: what it left queued is this thread's to free
 }
 
 
@@ -557,6 +565,18 @@ std::unique_ptr<DRC_ONLINE_WORKER_RESULT> DRC_ONLINE_WORKER::runOnce( DRC_CHECK_
 
 void DRC_ONLINE_WORKER::threadMain()
 {
+    // The runs' own pool, of half the machine's threads at the lowest priority: a run on every core slows the
+    // interface thread and the renderer down severalfold however low its priority, for they share the cores' caches,
+    // memory and, on most machines, the cores themselves (hyperthreads).  Made first and freed last, after the copy.
+    const unsigned int hardwareThreads = std::max( 1u, std::thread::hardware_concurrency() );
+    const unsigned int runThreads = std::max( 1u, hardwareThreads / 2 );
+
+    thread_pool pool( runThreads,
+                      []
+                      {
+                          BS::this_thread::set_os_thread_priority( BS::os_thread_priority::lowest );
+                      } );
+
     std::unique_ptr<DRC_CHECK_BOARD> check;
     std::exception_ptr               error;
 
@@ -564,7 +584,9 @@ void DRC_ONLINE_WORKER::threadMain()
     {
         check = std::make_unique<DRC_CHECK_BOARD>( std::move( m_initialSettings ), std::move( m_initialItems ) );
 
-        // Its tasks queue behind what the interface thread submits to the shared pool, such as the ratsnest
+        check->GetEngine().SetThreadPool( &pool );
+
+        // Within that pool, its tasks are the only ones; the priority stays for an engine that shares a pool
         check->GetEngine().SetPoolPriority( BS::pr::low );
         check->GetEngine().SetViolationLimit( m_violationLimit );
     }

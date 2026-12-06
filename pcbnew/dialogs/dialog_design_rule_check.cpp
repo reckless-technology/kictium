@@ -37,6 +37,8 @@
 #include <kiface_base.h>
 #include <pcb_edit_frame.h>
 #include <pcbnew_settings.h>
+#include <tool/tool_manager.h>
+#include <tools/drc_tool.h>
 #include <widgets/wx_grid.h>
 
 
@@ -417,7 +419,13 @@ bool DIALOG_DESIGN_RULE_CHECK::TransferDataFromWindow()
 
     // The severities and the on-line flags are in the project, which is saved with the board
     if( m_hasEdits )
+    {
         m_frame->OnModify();
+
+        // The on-line check's copy reads which kinds are on-line from its own settings
+        if( DRC_TOOL* drcTool = m_frame->GetToolManager()->GetTool<DRC_TOOL>() )
+            drcTool->NoteOnlineSettingsChanged( false );
+    }
 
     return true;
 }

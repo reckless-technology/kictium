@@ -26,12 +26,15 @@
 #include <pcb_marker.h>
 #include <geometry/seg.h>
 #include <geometry/shape_poly_set.h>
-#include <atomic>
 #include <chrono>
 #include <memory>
 #include <vector>
 #include <tools/pcb_tool_base.h>
 #include <drc/drc_online_check.h>
+#include <drc/drc_online_worker.h>
+#include <widgets/pcb_heads_up_model.h>
+#include <layer_ids.h>
+#include <lset.h>
 
 
 #define DRC_TOOL_NAME "pcbnew.DRCTool"
@@ -85,27 +88,44 @@ public:
     void RunBatch( const DRC_BATCH_OPTIONS& aOptions );
 
     /**
-     * Note a committed edit, from the board's change notification.  With on-line DRC on, the items of the edit are
-     * checked a moment later, once no other edit follows; a run in flight is superseded by it.  With the switch off
-     * only one thing is kept: an edit to a keepout area, or a footprint with one, has the engine's rules made again
-     * before the next run (DRC_ENGINE::IsImplicitRuleSource()).
+     * Note a committed edit, from the board's change notification.  With on-line DRC on, what the commit changed is
+     * copied and handed to the on-line worker at once, which checks it on its own thread; a run in flight is superseded
+     * by it.  An edit to a keepout area, or a footprint with one, has the engine's rules made again
+     * (DRC_ENGINE::IsImplicitRuleSource()), and with the switch on the whole board is then checked.
      */
     void NoteBoardEdit( const std::vector<BOARD_ITEM*>& aAdded, const std::vector<BOARD_ITEM*>& aRemoved,
                         const std::vector<BOARD_ITEM*>& aChanged );
 
     /// Check the whole board on-line (the rules were changed), once the engine has been given the rules again
-    void RequestOnlineWholeBoard();
+    void RequestOnlineWholeBoard() { NoteOnlineSettingsChanged( true ); }
+
+    /**
+     * Hand the on-line worker what a check reads besides the items, after it changed: the rules, board setup, the
+     * on-line flags and severities, net classes, visibility.  The editor's engine must already have read the rules.
+     *
+     * @param aIsWholeBoard runs a check of the whole board, for a change that can change any violation
+     */
+    void NoteOnlineSettingsChanged( bool aIsWholeBoard );
+
+    /**
+     * Copy the whole board for the on-line worker again, after a change that is not a commit and reaches the items:
+     * nets renamed, a netlist update.
+     *
+     * @param aIsWholeBoard runs a check of the whole board
+     */
+    void ResyncOnline( bool aIsWholeBoard );
 
     /// True while the Preferences switch "On-line DRC" is on
     bool IsOnlineEnabled() const;
 
-    /// True while an on-line run is in flight
-    bool IsOnlineRunning() const { return m_isOnlineRunning; }
+    /// True while the on-line worker has anything queued, being applied or running
+    bool IsOnlineRunning() const;
 
-    /// Run what is pending now, without the wait for further edits: for the editor's idle moments and for tests
-    void RunOnlinePending();
+    /// Take what the on-line worker has finished and bring the box up to date now, rather than at the next tick
+    void PollOnline();
 
-    /// Cancel the on-line run in flight, if any; the markers found so far stay
+    /// Cancel the on-line run in flight, if any; the markers it had found are kept, and so are the ones it had not
+    /// reached
     void CancelOnlineRun();
 
     DIALOG_DRC* GetDRCDialog() { return m_drcDialog; }
@@ -162,32 +182,37 @@ private:
     /// Delete the board's DRC markers (and the waived ones too when \a aIncludeExclusions), view and all
     void deleteMarkers( bool aIncludeExclusions );
 
-    /// Wait the debounce time and then run what is pending
-    void armOnlineTimer();
+    /// Start the on-line worker on a copy of the board as it is now
+    void startOnlineWorker();
 
-    /// The run itself, on the interface thread; returns whether anything was checked
-    bool runOnline();
+    /// Stop the on-line worker without waiting for it: it is destroyed once its thread has ended
+    void retireOnlineWorker();
 
-    /// Called from the run's progress: show the box after 250 ms, look for a Cancel, let the screen repaint
-    void pumpOnlineRun( DRC_ONLINE_PROGRESS& aProgress );
+    /// Destroy the retired workers whose threads have ended, or every one when \a aIsWaiting
+    void reapRetiredWorkers( bool aIsWaiting );
+
+    /// Hand the worker the board's settings, if the visible layers or items have changed since it last had them
+    void submitVisibilityIfChanged();
+
+    /// Keep the pull timer running, 100 ms apart, until the worker has settled and everything is published
+    void armOnlinePoll();
+
+    /// True when nothing holds the board: the main loop at rest, no button down, no batch run or fill
+    bool canPublishOnline() const;
+
+    /// Put what the worker found on the board: decisions 46 and 47, then the board, the view and the lists
+    void publishOnlineResult( DRC_ONLINE_WORKER_RESULT& aResult );
+
+    /// Show, update or hide the box and the status bar's Checking line from the worker's state
+    void updateOnlineBox( const DRC_ONLINE_WORKER_STATE& aState );
 
     /// Replace the stale markers with the new ones on the board, the view, the overlay and Messages
     void replaceOnlineMarkers( DRC_ONLINE_RESULT& aResult );
 
-    /// The on-line run in flight, from its start to its end on every way out: the tool holds the run's progress, and
-    /// keeps the batch run and the next on-line run out, exactly as long as the progress lives
-    class ONLINE_RUN_GUARD
-    {
-    public:
-        ONLINE_RUN_GUARD( DRC_TOOL& aTool, DRC_ONLINE_PROGRESS& aProgress );
-        ~ONLINE_RUN_GUARD();
+    /// Note on the trace the on-line markers on the board, as \a aWhat ("online" or "batch") has left them
+    void traceOnlineMarkers( const wxString& aWhat ) const;
 
-        ONLINE_RUN_GUARD( const ONLINE_RUN_GUARD& ) = delete;
-        ONLINE_RUN_GUARD& operator=( const ONLINE_RUN_GUARD& ) = delete;
-
-    private:
-        DRC_TOOL& m_tool;
-    };
+    class ONLINE_CANCEL_FILTER;
 
     /// Go to the next (\a aStep 1) or previous (-1) violation: show and select it
     void stepMarker( int aStep );
@@ -200,17 +225,24 @@ private:
     std::shared_ptr<DRC_ENGINE> m_drcEngine;
     KIID                        m_lastMarkerId; ///< The violation Next and Previous Marker went to last
 
-    std::unique_ptr<wxTimer> m_onlineTimer;
-    DRC_ONLINE_PENDING       m_onlinePending;
-    DRC_ONLINE_PROGRESS*     m_onlineProgress = nullptr; ///< The run in flight (ONLINE_RUN_GUARD), for a new edit
-    bool                     m_isOnlineRunning = false;
-    bool                     m_isOnlineSuperseded = false;
-    bool                     m_isOnlineEngineStale = true; ///< The rules are read again before the next run
-    bool                     m_isOnlineBoxShown = false;
-    std::atomic<int>         m_onlineViolations = 0;
-    std::chrono::steady_clock::time_point m_onlineRunStart;
-    std::chrono::steady_clock::time_point m_onlineLastPump;
-    std::chrono::steady_clock::time_point m_onlineLastRepaint;
+    std::unique_ptr<DRC_ONLINE_WORKER>              m_onlineWorker;
+    std::vector<std::unique_ptr<DRC_ONLINE_WORKER>> m_retiredWorkers; ///< stopping, not yet ended
+    std::unique_ptr<wxTimer>                        m_onlinePollTimer;
+    std::unique_ptr<ONLINE_CANCEL_FILTER>           m_onlineCancelFilter; ///< installed while the box is shown
+
+    bool              m_isOnlineWorkerWanted = false;   ///< a new board: the worker starts at the next tick
+    bool              m_areOnlineSettingsStale = false; ///< the model was reloaded: the settings go at the next tick
+    bool              m_isOnlineEngineStale = true;     ///< the rules are read again before the worker starts
+    bool              m_isOnlineBoxShown = false;
+    bool              m_isOnlinePolling = false; ///< PollOnline() is on the stack
+    bool              m_wasOnlineSettled = true;
+    LSET              m_onlineVisibleLayers; ///< what the worker's copy has
+    GAL_SET           m_onlineVisibleElements;
+    wxString          m_onlineStatusAfterBox; ///< what the status bar says once the box goes
+    wxString          m_onlineStatusShown;    ///< what the on-line check last put in the status bar
+    DRC_RUN_BOX_STATE m_onlineBoxState;       ///< what the box says now
+    std::chrono::steady_clock::time_point m_onlineLastBoxRepaint;
+    std::chrono::steady_clock::time_point m_onlineBusySince;
 };
 
 
