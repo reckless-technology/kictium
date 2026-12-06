@@ -1,3 +1,8 @@
+Kictium (the Reckless Technology fork of KiCad) as a whole is distributed under the terms of the GPLv3 only
+(GPL-3.0-only), never "or later". Files from KiCad, or split or adapted from a KiCad file, keep their authors' notices
+unchanged: "or later" permits distribution under version 3. Files written wholly for Kictium carry a GPLv3-only notice.
+The rest of this file describes the tree as KiCad's developers describe it.
+
 The majority of KiCad's source code is developed and distributed under the terms
 of the GPLv3 or later. However, it does include some third-party code licensed
 under other licenses (see below for details).

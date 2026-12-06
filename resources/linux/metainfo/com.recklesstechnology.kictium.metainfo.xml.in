@@ -9,7 +9,7 @@
 
     <launchable type="desktop-id">@KICAD_APP_NAME@.desktop</launchable>
 
-    <project_license>GPL-3.0-or-later</project_license>
+    <project_license>GPL-3.0-only</project_license>
     <metadata_license>CC-BY-SA-4.0</metadata_license>
 
     <summary>An EDA suite for schematic and circuit board design</summary>

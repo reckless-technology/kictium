@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
-# This program source code file is part of KiCad, a free EDA CAD application.
+# This program source code file is part of Kictium, a free EDA CAD application derived from KiCad.
 #
-# Copyright The KiCad Developers, see AUTHORS.txt for contributors.
+# Copyright Reckless Technology.
 #
-# This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public
-# License as published by the Free Software Foundation; either version 3 of the License, or (at your option) any later
-# version.
+# This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
+# License as published by the Free Software Foundation, version 3 of the License.
 #
 # This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
 # warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
 # details.
 #
 # You should have received a copy of the GNU General Public License along with this program.  If not, see
-# <http://www.gnu.org/licenses/>.
+# <https://www.gnu.org/licenses/>.
+#
+# SPDX-License-Identifier: GPL-3.0-only
 """
 In-place editing: in eeschema under the Altium-style profile, select the value of U2B ("74HC125", a field outside the
 symbol body), press F2, type a suffix and press Enter. The title shows the schematic modified and the saved file has
