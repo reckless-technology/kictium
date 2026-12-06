@@ -636,6 +636,9 @@ add_pcbnew_test_group( drc_regression "${PCBNEW_DRC_REGRESSION_TESTS}" )
 add_pcbnew_test_group( drc_solder_mask "${PCBNEW_DRC_SOLDER_MASK_TESTS}" )
 add_pcbnew_test_group( constraints "${PCBNEW_CONSTRAINTS_TESTS}" )
 
+# On-line DRC's check board compared with the board through every kind of edit, each with a full DRC of both
+add_pcbnew_test_group( drc_check_board "DRCCheckBoard" )
+
 # Catch-all for everything not in a named group.  New tests automatically
 # land here so they are never silently skipped.
 set( PCBNEW_EXCLUDED_FROM_OTHER
@@ -704,7 +707,8 @@ set( PCBNEW_EXCLUDED_FROM_OTHER
 :!FootprintLevelSolderMaskExpansion\
 :!SolderMaskExpansionPerformance\
 :!PlanegcsSmokeSolve\
-:!ConstraintSolver*" )
+:!ConstraintSolver*\
+:!DRCCheckBoard" )
 
 add_pcbnew_test_group( other "${PCBNEW_EXCLUDED_FROM_OTHER}" )
 

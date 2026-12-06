@@ -673,8 +673,13 @@ struct CHECK_BOARD_FIXTURE
         return nullptr;
     }
 
-    /// The editor's kinds of edit, each followed by the check board taking it and a comparison
-    void runEditSequence( const std::string& aName, unsigned aSeed, int aRounds, bool aDrcEveryEdit )
+    /**
+     * The editor's kinds of edit, each followed by the check board taking it.  With @a aCompareEveryEdit each is
+     * followed by a comparison too, a full DRC of both included; without, the caller compares once at the end.
+     * @a aChangeRules ends each round with the rule changes, each compared.
+     */
+    void runEditSequence( const std::string& aName, unsigned aSeed, int aRounds, bool aCompareEveryEdit,
+                          bool aChangeRules = true )
     {
         std::mt19937                       random( aSeed );
         std::uniform_int_distribution<int> offset( pcbIUScale.mmToIU( -1.5 ), pcbIUScale.mmToIU( 1.5 ) );
@@ -708,7 +713,9 @@ struct CHECK_BOARD_FIXTURE
         {
             std::string context = aName + " edit " + std::to_string( edit++ ) + ": " + aWhat;
             sync( context );
-            compare( context, aDrcEveryEdit || aWhat.find( "rule" ) != std::string::npos );
+
+            if( aCompareEveryEdit )
+                compare( context );
         };
 
         for( int round = 0; round < aRounds; ++round )
@@ -990,13 +997,17 @@ struct CHECK_BOARD_FIXTURE
                 done( "delete a keepout area" );
             }
 
-            // Change the rules: the default net class's clearance, then a custom rule, as the rules editor and board
-            // setup do, each a settings set for the check board
+            // Change the rules: the default net class's clearance, then a custom rule, then the clearance put back, as
+            // the rules editor and board setup do, each a settings set for the check board.  Putting it back keeps the
+            // next round's checks at the board's own count of violations: the wider clearance multiplies them, and the
+            // time of every check after it, several times over.
+            if( aChangeRules )
             {
                 BOARD_DESIGN_SETTINGS&    settings = m_board->GetDesignSettings();
                 std::shared_ptr<NETCLASS> defaultClass = settings.m_NetSettings->GetDefaultNetclass();
+                const int                 clearance = defaultClass->GetClearance();
 
-                defaultClass->SetClearance( defaultClass->GetClearance() + pcbIUScale.mmToIU( 0.02 ) );
+                defaultClass->SetClearance( clearance + pcbIUScale.mmToIU( 0.02 ) );
                 settings.m_NetSettings->ClearAllCaches();
                 m_board->SynchronizeNetsAndNetClasses( false );
                 engine().InitEngine( m_rulesPath );
@@ -1012,6 +1023,14 @@ struct CHECK_BOARD_FIXTURE
 
                 m_check->Apply( DRC_CHECK_BOARD_SETTINGS::Capture( *m_board, m_rulesPath ) );
                 compare( aName + " edit " + std::to_string( edit++ ) + ": a custom rule added" );
+
+                defaultClass->SetClearance( clearance );
+                settings.m_NetSettings->ClearAllCaches();
+                m_board->SynchronizeNetsAndNetClasses( false );
+                engine().InitEngine( m_rulesPath );
+
+                m_check->Apply( DRC_CHECK_BOARD_SETTINGS::Capture( *m_board, m_rulesPath ) );
+                compare( aName + " edit " + std::to_string( edit++ ) + ": a net class clearance rule put back" );
             }
         }
     }
@@ -1024,23 +1043,32 @@ BOOST_AUTO_TEST_SUITE( DRCCheckBoard )
 
 
 // A copy of a board, built and then kept up to date through a varied sequence of edits, must equal the board in
-// every comparison, on three boards of the kept trees' tests and one with custom rules.
+// every comparison, on three boards of the kept trees' tests and one with custom rules.  The two smaller boards take
+// two rounds, the second after the rules have changed; the third, whose footprints have keepout areas, takes one, for
+// its full DRC takes several times as long.
 BOOST_FIXTURE_TEST_CASE( CopyEqualsTheBoardThroughEdits, CHECK_BOARD_FIXTURE )
 {
-    const std::vector<std::pair<wxString, std::string>> boards = {
-        { "../../../demos/pic_programmer/pic_programmer", "pic_programmer" },
-        { "../../../demos/stickhub/StickHub", "StickHub" },
-        { "../../../demos/royalblue54L_feather/RoyalBlue54L-Feather", "RoyalBlue54L-Feather" },
+    struct BOARD_TO_EDIT
+    {
+        wxString    m_path;
+        std::string m_name;
+        int         m_rounds;
+    };
+
+    const std::vector<BOARD_TO_EDIT> boards = {
+        { "../../../demos/pic_programmer/pic_programmer", "pic_programmer", 2 },
+        { "../../../demos/stickhub/StickHub", "StickHub", 2 },
+        { "../../../demos/royalblue54L_feather/RoyalBlue54L-Feather", "RoyalBlue54L-Feather", 1 },
     };
 
     unsigned seed = 344;
 
-    for( const auto& [path, name] : boards )
+    for( const BOARD_TO_EDIT& board : boards )
     {
-        load( path );
-        build( name );
-        compare( name + " as built" );
-        runEditSequence( name, seed++, 2, true );
+        load( board.m_path );
+        build( board.m_name );
+        compare( board.m_name + " as built" );
+        runEditSequence( board.m_name, seed++, board.m_rounds, true );
     }
 
     BOOST_TEST_MESSAGE( m_comparisons << " comparisons, " << m_violationsCompared << " violations compared, "
@@ -1051,7 +1079,10 @@ BOOST_FIXTURE_TEST_CASE( CopyEqualsTheBoardThroughEdits, CHECK_BOARD_FIXTURE )
 
 
 // The largest demo board: 25,000 tracks and vias, ten copper layers, 125 zones and custom rules.  Its copy is timed
-// and its memory measured, and one round of every kind of edit is compared.
+// and its memory measured, and it is compared as built and after one round of every kind of edit, each taken by the
+// check board on its own.  Comparing a board this size takes seconds, so the comparison after every edit, and the rule
+// changes, are the smaller boards' (CopyEqualsTheBoardThroughEdits).  A copy that an edit here put wrong stays wrong
+// unless a later edit replaces the same item, and the comparison at the end finds it.
 BOOST_FIXTURE_TEST_CASE( CopyOfTheLargestDemoEqualsTheBoard, CHECK_BOARD_FIXTURE )
 {
     load( "../../../demos/jetson-agx-thor-baseboard/jetson-agx-thor-baseboard" );
@@ -1060,7 +1091,8 @@ BOOST_FIXTURE_TEST_CASE( CopyOfTheLargestDemoEqualsTheBoard, CHECK_BOARD_FIXTURE
 
     build( "jetson-agx-thor-baseboard" );
     compare( "jetson-agx-thor-baseboard as built" );
-    runEditSequence( "jetson-agx-thor-baseboard", 340, 1, true );
+    runEditSequence( "jetson-agx-thor-baseboard", 340, 1, false, false );
+    compare( "jetson-agx-thor-baseboard after the edits" );
 
     BOOST_TEST_MESSAGE( m_comparisons << " comparisons, " << m_violationsCompared << " violations compared, "
                                       << m_keptTreesChecked << " kept trees of the copy checked" );
