@@ -163,34 +163,59 @@ bool PCB_BASE_EDIT_FRAME::TryBefore( wxEvent& aEvent )
     static bool s_presetSwitcherShown = false;
     static bool s_viewportSwitcherShown = false;
 
+    // A switcher is opened from an event handler of the key that asked for it, and a modal loop run inside that handler
+    // leaves the key's own message in the queue on Windows: the handler is a keyboard-hook callback running during the
+    // event loop's PM_NOREMOVE peek, so the key-down is delivered again after the dialog closes, with the modifier up, and
+    // becomes a plain key press (` runs Highlight Net, Tab moves the focus). So the handler only marks the key handled,
+    // which consumes it, and the switcher opens once the handler has returned. The switcher polls the modifier, so
+    // holding and releasing still work, and it counts the opening press as its first step, so a tap that is over by the
+    // time it opens still steps.
+    auto openSwitcherAfterKey = [this]( bool aIsViewport, int aStepKey )
+    {
+        bool& isShown = aIsViewport ? s_viewportSwitcherShown : s_presetSwitcherShown;
+
+        isShown = true;
+
+        CallAfter(
+                [this, aIsViewport, aStepKey, &isShown]()
+                {
+                    const wxArrayString items = aIsViewport ? m_appearancePanel->GetViewportsMRU()
+                                                            : m_appearancePanel->GetLayerPresetsMRU();
+                    const wxKeyCode     modifier = aIsViewport ? VIEWPORT_SWITCH_KEY : PRESET_SWITCH_KEY;
+
+                    EDA_VIEW_SWITCHER switcher( this, items, modifier, aStepKey );
+
+                    const int switcherDialogRet = switcher.ShowModal();
+                    isShown = false;
+
+                    if( switcherDialogRet == wxID_OK )
+                    {
+                        int idx = switcher.GetSelection();
+
+                        if( idx >= 0 && idx < (int) items.size() )
+                        {
+                            if( aIsViewport )
+                                m_appearancePanel->ApplyViewport( items[idx] );
+                            else
+                                m_appearancePanel->ApplyLayerPreset( items[idx] );
+                        }
+                    }
+                } );
+    };
+
     // Ctrl+` (the physical Control key on macOS) opens the layer-preset switcher and cycles it while the modifier is
     // held, from any frame, whatever the document tabs and the Appearance panel's focus. The event carries the
     // modifier, so unlike Ctrl+Tab below no key-state query decides whether it applies.
     if( ( aEvent.GetEventType() == wxEVT_CHAR || aEvent.GetEventType() == wxEVT_CHAR_HOOK )
         && IsLayerPresetSwitcherKey( static_cast<wxKeyEvent&>( aEvent ) ) )
     {
-        if( !s_presetSwitcherShown && m_appearancePanel && this->IsActive() )
+        if( m_appearancePanel && this->IsActive() && m_appearancePanel->GetLayerPresetsMRU().size() > 0 )
         {
-            const wxArrayString& mru = m_appearancePanel->GetLayerPresetsMRU();
+            // A repeat of the key before the switcher has opened is consumed with it
+            if( !s_presetSwitcherShown )
+                openSwitcherAfterKey( false, PRESET_SWITCHER_STEP_KEY );
 
-            if( mru.size() > 0 )
-            {
-                EDA_VIEW_SWITCHER switcher( this, mru, PRESET_SWITCH_KEY, PRESET_SWITCHER_STEP_KEY );
-
-                s_presetSwitcherShown = true;
-                const int switcherDialogRet = switcher.ShowModal();
-                s_presetSwitcherShown = false;
-
-                if( switcherDialogRet == wxID_OK )
-                {
-                    int idx = switcher.GetSelection();
-
-                    if( idx >= 0 && idx < (int) mru.size() )
-                        m_appearancePanel->ApplyLayerPreset( mru[idx] );
-                }
-
-                return true;
-            }
+            return true;
         }
 
         return PCB_BASE_FRAME::TryBefore( aEvent );
@@ -219,54 +244,18 @@ bool PCB_BASE_EDIT_FRAME::TryBefore( wxEvent& aEvent )
 
         if( !s_presetSwitcherShown && wxGetKeyState( PRESET_SWITCH_KEY ) )
         {
-            if( m_appearancePanel && this->IsActive() )
+            if( m_appearancePanel && this->IsActive() && m_appearancePanel->GetLayerPresetsMRU().size() > 0 )
             {
-                const wxArrayString& mru = m_appearancePanel->GetLayerPresetsMRU();
-
-                if( mru.size() > 0 )
-                {
-                    EDA_VIEW_SWITCHER switcher( this, mru, PRESET_SWITCH_KEY );
-
-                    s_presetSwitcherShown = true;
-                    const int switcherDialogRet = switcher.ShowModal();
-                    s_presetSwitcherShown = false;
-
-                    if( switcherDialogRet == wxID_OK )
-                    {
-                        int idx = switcher.GetSelection();
-
-                        if( idx >= 0 && idx < (int) mru.size() )
-                            m_appearancePanel->ApplyLayerPreset( mru[idx] );
-                    }
-
-                    return true;
-                }
+                openSwitcherAfterKey( false, WXK_TAB );
+                return true;
             }
         }
         else if( !s_viewportSwitcherShown && wxGetKeyState( VIEWPORT_SWITCH_KEY ) )
         {
-            if( m_appearancePanel && this->IsActive() )
+            if( m_appearancePanel && this->IsActive() && m_appearancePanel->GetViewportsMRU().size() > 0 )
             {
-                const wxArrayString& mru = m_appearancePanel->GetViewportsMRU();
-
-                if( mru.size() > 0 )
-                {
-                    EDA_VIEW_SWITCHER switcher( this, mru, VIEWPORT_SWITCH_KEY );
-
-                    s_viewportSwitcherShown = true;
-                    const int switcherDialogRet = switcher.ShowModal();
-                    s_viewportSwitcherShown = false;
-
-                    if( switcherDialogRet == wxID_OK )
-                    {
-                        int idx = switcher.GetSelection();
-
-                        if( idx >= 0 && idx < (int) mru.size() )
-                            m_appearancePanel->ApplyViewport( mru[idx] );
-                    }
-
-                    return true;
-                }
+                openSwitcherAfterKey( true, WXK_TAB );
+                return true;
             }
         }
     }
