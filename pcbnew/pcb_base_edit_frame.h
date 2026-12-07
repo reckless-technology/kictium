@@ -66,6 +66,19 @@ public:
 
     bool TryBefore( wxEvent& aEvent ) override;
 
+    /**
+     * Open the layer-preset switcher (or the viewport switcher) once the event being handled has returned, and apply
+     * what it selects. The switcher is not opened inside the caller: a modal loop run inside a key hook leaves the
+     * key's message queued on Windows, where it is delivered again after the dialog closes. Callable from a key
+     * handler and from a menu command alike.
+     *
+     * @param aIsViewport is true for the viewport switcher, false for the layer-preset switcher.
+     * @param aStepKey is the key that advances the selection while the modifier is held.
+     * @return true when the switcher is scheduled, false when it cannot open (no Appearance panel, the frame is not
+     *         active, nothing to choose from) or is already open or scheduled.
+     */
+    bool OpenViewSwitcher( bool aIsViewport, int aStepKey );
+
     /// True when the frame has document or footprint tabs, which then own Ctrl+Tab and Ctrl+Shift+Tab (see
     /// DocumentTabsOwnTabKey()); the layer-preset and viewport switchers keep the keys only in a frame without tabs.
     virtual bool ownsDocumentTabKeys() const { return false; }
