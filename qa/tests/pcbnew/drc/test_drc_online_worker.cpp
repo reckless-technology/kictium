@@ -1019,7 +1019,8 @@ BOOST_FIXTURE_TEST_CASE( CancelAndABadRulesFileAreResultsNotSurprises, ONLINE_WO
 
 // Destroying the worker in the middle of a whole-board run on the largest demo returns within the cancel latency of
 // a run plus what destroying an idle worker costs (freeing the copy of the board, on the worker's thread, before the
-// join returns): the run in flight does not hold the interface thread up.
+// join returns): the run in flight does not hold the interface thread up.  The two are sampled in alternating pairs
+// of workers made alike, and the allowance for the difference is the baseline's own spread when that is over 100 ms.
 BOOST_FIXTURE_TEST_CASE( DestroyingTheWorkerMidRunReturnsWithinTheCancelLatency, ONLINE_WORKER_FIXTURE )
 {
     load( "../../../demos/jetson-agx-thor-baseboard/jetson-agx-thor-baseboard", false );
@@ -1092,20 +1093,30 @@ BOOST_FIXTURE_TEST_CASE( DestroyingTheWorkerMidRunReturnsWithinTheCancelLatency,
         m_worker->TakeResult();
     }
 
-    // Destroying an idle worker that has run: what freeing the copy and its caches costs
+    // The cancel loop's worker has run many times and its heap is shaped by that: it is let go and is not a sample of
+    // the baseline, whose workers are all made fresh and have run once, as each mid-run one has
+    m_worker.reset();
+
+    // Destroying a worker at a point of a run, and destroying an idle one that has run once, in pairs with the order
+    // alternating: freeing the copy is most of either cost, it varies from one machine's allocator to another's (a
+    // tenth of a second on one, half a second on another), and so does the drift of either through the test
+    auto destroyIdle = [&]()
     {
+        startWorker();
+        requestWholeBoard();
+        BOOST_REQUIRE( m_worker->WaitUntilSettled( std::chrono::minutes( 10 ) ) );
+
         CLOCK::time_point start = CLOCK::now();
         m_worker.reset();
         idleDestroyMs.push_back( msSince( start ) );
-    }
+    };
 
-    // Destroying a worker at the same points of a run
-    for( int ii = 0; ii < samples; ++ii )
+    auto destroyMidRun = [&]( int aSample )
     {
         startWorker();
         requestWholeBoard();
         waitWhile( isNotRunning, std::chrono::minutes( 10 ) );
-        std::this_thread::sleep_for( pointOf( ii ) );
+        std::this_thread::sleep_for( pointOf( aSample ) );
 
         bool wasRunning = isRunning();
 
@@ -1114,17 +1125,19 @@ BOOST_FIXTURE_TEST_CASE( DestroyingTheWorkerMidRunReturnsWithinTheCancelLatency,
 
         if( wasRunning )
             destroyMs.push_back( msSince( start ) );
+    };
 
-        // And an idle one that has run, for the baseline's spread
+    for( int ii = 0; ii < samples; ++ii )
+    {
         if( ii % 2 == 0 )
         {
-            startWorker();
-            requestWholeBoard();
-            BOOST_REQUIRE( m_worker->WaitUntilSettled( std::chrono::minutes( 10 ) ) );
-
-            start = CLOCK::now();
-            m_worker.reset();
-            idleDestroyMs.push_back( msSince( start ) );
+            destroyIdle();
+            destroyMidRun( ii );
+        }
+        else
+        {
+            destroyMidRun( ii );
+            destroyIdle();
         }
     }
 
@@ -1154,15 +1167,20 @@ BOOST_FIXTURE_TEST_CASE( DestroyingTheWorkerMidRunReturnsWithinTheCancelLatency,
     double idle = median( idleDestroyMs );
     double midRun = median( destroyMs );
 
+    // What the baseline itself varies by, on this machine: a tenth of a second is the least the comparison allows
+    double idleSpread = *std::max_element( idleDestroyMs.begin(), idleDestroyMs.end() )
+                        - *std::min_element( idleDestroyMs.begin(), idleDestroyMs.end() );
+    double allowance = std::max( 100.0, idleSpread );
+
     // Under a sanitizer, freeing the copy takes a second or more and varies more than a cancel takes: there the
     // figures are reported and not judged
     if( isSanitized() )
         return;
 
-    BOOST_CHECK_MESSAGE( midRun <= idle + 2.0 * worstCancel + 100.0,
+    BOOST_CHECK_MESSAGE( midRun <= idle + 2.0 * worstCancel + allowance,
                          "destroying mid-run took " << midRun << " ms (median) against " << idle
-                                                    << " ms for an idle worker and a worst cancel of " << worstCancel
-                                                    << " ms" );
+                                                    << " ms for an idle worker (which varied by " << idleSpread
+                                                    << " ms) and a worst cancel of " << worstCancel << " ms" );
 }
 
 
