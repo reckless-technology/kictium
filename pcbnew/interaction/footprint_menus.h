@@ -45,6 +45,8 @@ const std::vector<std::pair<const TOOL_ACTION*, wxUniChar>>& FootprintSequenceRo
 /// The slots in the tree that the frame fills in (see MENU_SLOT_FILLER).
 namespace FOOTPRINT_MENU_SLOT
 {
+/// View > Layer Preset Switcher, which the frame makes on macOS only (#497)
+constexpr const char* LAYER_PRESET_SWITCHER = "layer-preset-switcher";
 constexpr const char* EXPORT_PNG = "export-png";
 constexpr const char* CLOSE = "close";
 constexpr const char* PLUGINS = "plugins";

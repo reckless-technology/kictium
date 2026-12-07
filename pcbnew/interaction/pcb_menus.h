@@ -56,6 +56,8 @@ const std::vector<std::pair<const TOOL_ACTION*, wxUniChar>>& PcbSequenceRoots();
 /// The slots in the tree that the frame fills in (see MENU_SLOT_FILLER).
 namespace PCB_MENU_SLOT
 {
+/// View > Layer Preset Switcher, which the frame makes on macOS only (#497)
+constexpr const char* LAYER_PRESET_SWITCHER = "layer-preset-switcher";
 constexpr const char* OPEN_RECENT = "open-recent";
 constexpr const char* EXIT = "exit";
 constexpr const char* EXPORT_NETLIST = "export-netlist";

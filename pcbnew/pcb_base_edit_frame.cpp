@@ -27,6 +27,9 @@
 #include <kiplatform/ui.h>
 #include <background_jobs_monitor.h>
 #include <document_tab_key_routing.h>
+#include <tool/action_menu.h>
+#include <pcbnew_id.h>
+#include <bitmaps.h>
 #include <pcb_base_edit_frame.h>
 #include <3d_viewer/eda_3d_viewer_frame.h>
 #include <tool/tool_manager.h>
@@ -86,6 +89,10 @@ PCB_BASE_EDIT_FRAME::PCB_BASE_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent, FRAM
         m_tabbedPanel( nullptr )
 {
     m_SelLayerBox = nullptr;
+
+#ifdef __WXMAC__
+    Bind( wxEVT_MENU, &PCB_BASE_EDIT_FRAME::onLayerPresetSwitcherMenu, this, ID_LAYER_PRESET_SWITCHER );
+#endif
 
     // Do not register the idle event handler if we are running in headless mode.
     if( !wxApp::GetGUIInstance() )
@@ -1094,4 +1101,25 @@ void PCB_BASE_EDIT_FRAME::OnVertexEditorPaneClosed( PCB_VERTEX_EDITOR_PANE* aPan
 {
     if( m_vertexEditorPane == aPane )
         m_vertexEditorPane = nullptr;
+}
+
+
+void PCB_BASE_EDIT_FRAME::addLayerPresetSwitcherMenuItem( ACTION_MENU& aParent )
+{
+#ifdef __WXMAC__
+    aParent.Add( _( "Layer Preset Switcher" ) + wxS( "\tRawCtrl+`" ),
+                 _( "Choose a layer preset: ` again while Control is held steps, letting go applies" ),
+                 ID_LAYER_PRESET_SWITCHER, BITMAPS::INVALID_BITMAP );
+#else
+    wxUnusedVar( aParent );
+#endif
+}
+
+
+void PCB_BASE_EDIT_FRAME::onLayerPresetSwitcherMenu( wxCommandEvent& aEvent )
+{
+    wxUnusedVar( aEvent );
+
+    // Control is still held: the switcher's own key handling steps on ` and applies on Control's release
+    OpenViewSwitcher( false, PRESET_SWITCHER_STEP_KEY );
 }

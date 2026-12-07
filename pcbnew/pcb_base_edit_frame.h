@@ -32,6 +32,7 @@
 
 #include <widgets/pcb_heads_up_model.h>
 
+class ACTION_MENU;
 class APPEARANCE_CONTROLS;
 class PCB_LAYER_TAB_BAR;
 class PCB_HEADS_UP;
@@ -85,6 +86,18 @@ public:
 
     /// True when the keyboard focus is in the Appearance panel or one of its children.
     bool isFocusInAppearancePanel() const;
+
+    /**
+     * Add View > Layer Preset Switcher, with Control+` as its key equivalent, on macOS only; elsewhere add nothing (#497).
+     *
+     * On macOS the canvas's tool dispatcher takes Control+` as a plain backquote before the frame's TryBefore sees it,
+     * so the switcher never opened from the key. A menu key equivalent is matched first; its handler opens the switcher
+     * through OpenViewSwitcher, with Control still held, as the key does on the other platforms.
+     */
+    void addLayerPresetSwitcherMenuItem( ACTION_MENU& aParent );
+
+    /// View > Layer Preset Switcher (macOS): OpenViewSwitcher for the layer presets
+    void onLayerPresetSwitcherMenu( wxCommandEvent& aEvent );
 
     /// Redraw the Selection Filter pane's check boxes from the selection tool's filter after another view of the
     /// filter (the Properties panel's document rows) changed it.

@@ -430,6 +430,29 @@ LAYER_PRESET APPEARANCE_CONTROLS::presetBackAssembly( _HKI( "Back Assembly View"
 LAYER_PRESET APPEARANCE_CONTROLS::m_lastBuiltinPreset;
 
 
+/// The layer-preset switcher's chord as the panel names it: on macOS the Control key's own sign, since KiCad's "Ctrl"
+/// there names the Command key everywhere else (#497)
+static wxString presetSwitcherChord()
+{
+#ifdef __WXMAC__
+    return wxS( "\u2303`" );
+#else
+    return KeyNameFromKeyCode( PRESET_SWITCH_KEY ) + wxS( "+`" );
+#endif
+}
+
+
+/// The modifier held while the switcher steps, as the panel's tool tip names it
+static wxString presetSwitcherModifierName()
+{
+#ifdef __WXMAC__
+    return _( "Control" );
+#else
+    return KeyNameFromKeyCode( PRESET_SWITCH_KEY );
+#endif
+}
+
+
 APPEARANCE_CONTROLS::APPEARANCE_CONTROLS( PCB_BASE_FRAME* aParent, wxWindow* aFocusOwner, bool aFpEditorMode ) :
         APPEARANCE_CONTROLS_BASE( aParent ),
         m_frame( aParent ),
@@ -475,11 +498,10 @@ APPEARANCE_CONTROLS::APPEARANCE_CONTROLS( PCB_BASE_FRAME* aParent, wxWindow* aFo
     m_viewportsLabel->SetFont( infoFont );
 
     m_cbLayerPresets->SetToolTip( wxString::Format( _( "Save and restore layer visibility combinations.\n"
-                                                       "Use %s+` to activate selector.\n"
+                                                       "Use %s to activate selector.\n"
                                                        "Successive ` presses while holding %s down will "
                                                        "cycle through presets in the popup." ),
-                                                    KeyNameFromKeyCode( PRESET_SWITCH_KEY ),
-                                                    KeyNameFromKeyCode( PRESET_SWITCH_KEY ) ) );
+                                                    presetSwitcherChord(), presetSwitcherModifierName() ) );
 
     m_cbViewports->SetToolTip( wxString::Format( _( "Save and restore view location and zoom.\n"
                                                     "Use %s+Tab to activate selector.\n"
@@ -2934,7 +2956,7 @@ void APPEARANCE_CONTROLS::rebuildNets()
 
 void APPEARANCE_CONTROLS::rebuildLayerPresetsWidget( bool aReset )
 {
-    m_presetsLabel->SetLabel( wxString::Format( _( "Presets (%s+`):" ), KeyNameFromKeyCode( PRESET_SWITCH_KEY ) ) );
+    m_presetsLabel->SetLabel( wxString::Format( _( "Presets (%s):" ), presetSwitcherChord() ) );
 
     m_cbLayerPresets->Clear();
 

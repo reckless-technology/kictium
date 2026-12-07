@@ -79,6 +79,9 @@ enum pcbnew_ids
 
     ID_TOOLBARH_PCB_ACTION_PLUGIN,
 
+    // View > Layer Preset Switcher, made on macOS only (PCB_BASE_EDIT_FRAME::addLayerPresetSwitcherMenuItem)
+    ID_LAYER_PRESET_SWITCHER,
+
     ID_FPEDIT_SAVE_PNG,
 
     ID_MODVIEW_LIB_FILTER,

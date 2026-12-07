@@ -22,6 +22,38 @@
 
 #include <wx/utils.h>
 
+#ifdef __WXMAC__
+#include <CoreGraphics/CoreGraphics.h>
+#endif
+
+
+namespace
+{
+/**
+ * Whether a key is down now, as the switcher polls its step key.
+ *
+ * wxGetKeyState() on macOS answers for the keys wxWidgets names and logs "Unrecognised keycode" for a printable one
+ * such as the backquote, the layer-preset switcher's step key, so its steps never registered there (#497). On macOS the
+ * backquote is read by its key's position, kVK_ANSI_Grave, through CGEventSourceKeyState as wxWidgets reads the keys it
+ * knows; every other key, and every other platform, asks wxGetKeyState().
+ *
+ * @param aKey the key, a wxKeyCode or a character code.
+ * @return true while the key is held down.
+ */
+bool isKeyDown( int aKey )
+{
+#ifdef __WXMAC__
+    if( aKey == '`' )
+    {
+        constexpr CGKeyCode GRAVE_VIRTUAL_KEY = 0x32; // kVK_ANSI_Grave
+        return CGEventSourceKeyState( kCGEventSourceStateCombinedSessionState, GRAVE_VIRTUAL_KEY );
+    }
+#endif
+
+    return wxGetKeyState( static_cast<wxKeyCode>( aKey ) );
+}
+} // namespace
+
 
 #ifdef __WXGTK__
 #define LIST_BOX_H_PADDING 20
@@ -46,7 +78,7 @@ EDA_VIEW_SWITCHER::EDA_VIEW_SWITCHER( wxWindow* aParent, const wxArrayString& aI
     // The press that opened the switcher is the first step, whether or not the key is still down by now. If it is still
     // down, it must not count again as a leading edge when TryBefore() first polls it.
     advanceSelection();
-    m_stepKeyState = KIPLATFORM::UI::SupportsKeyState() && wxGetKeyState( static_cast<wxKeyCode>( m_stepKey ) );
+    m_stepKeyState = KIPLATFORM::UI::SupportsKeyState() && isKeyDown( m_stepKey );
 
     int width = 0;
     int height = 0;
@@ -161,7 +193,7 @@ bool EDA_VIEW_SWITCHER::TryBefore( wxEvent& aEvent )
     }
 
     // Check for tab key leading edge
-    if( !m_stepKeyState && wxGetKeyState( static_cast<wxKeyCode>( m_stepKey ) ) )
+    if( !m_stepKeyState && isKeyDown( m_stepKey ) )
     {
         m_stepKeyState = true;
         advanceSelection();
@@ -169,7 +201,7 @@ bool EDA_VIEW_SWITCHER::TryBefore( wxEvent& aEvent )
     }
 
     // Check for tab key trailing edge
-    if( m_stepKeyState && !wxGetKeyState( static_cast<wxKeyCode>( m_stepKey ) ) )
+    if( m_stepKeyState && !isKeyDown( m_stepKey ) )
     {
         m_stepKeyState = false;
     }

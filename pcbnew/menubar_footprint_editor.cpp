@@ -46,6 +46,10 @@ void FOOTPRINT_EDIT_FRAME::doReCreateMenuBar()
             aParent.Add( aNode.m_label, _( "Create a PNG file from the current view" ), ID_FPEDIT_SAVE_PNG,
                          BITMAPS::export_png );
         }
+        else if( aSlot == FOOTPRINT_MENU_SLOT::LAYER_PRESET_SWITCHER )
+        {
+            addLayerPresetSwitcherMenuItem( aParent );
+        }
         else if( aSlot == FOOTPRINT_MENU_SLOT::CLOSE )
         {
             aParent.AddClose( _( "Footprint Editor" ) );
