@@ -129,4 +129,82 @@ BOOST_AUTO_TEST_CASE( ControlTabIsNeverTheLayerPresetSwitcherKey )
 }
 
 
+// The echo of the key that opened a view switcher (#497). On Windows a Ctrl+` tap's key-down was processed again after
+// the switcher closed, as wxEVT_KEY_DOWN '`' and then wxEVT_CHAR '`' (Highlight Net), with no char hook of its own and
+// not with the opener's timestamp; a real press is always raised first as a char hook.
+
+using KIND = VIEW_SWITCHER_KEY_ECHO::KIND;
+
+
+BOOST_AUTO_TEST_CASE( NothingIsAnEchoUntilASwitcherOpens )
+{
+    VIEW_SWITCHER_KEY_ECHO echo;
+
+    BOOST_CHECK( !echo.IsEcho( KIND::KEY_DOWN, '`', false ) );
+    BOOST_CHECK( !echo.IsEcho( KIND::CHAR, '`', false ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( TheOpeningKeysLateKeyDownAndCharacterAreTheEcho )
+{
+    VIEW_SWITCHER_KEY_ECHO echo;
+    echo.Watch( '`' );
+
+    BOOST_CHECK( echo.IsEcho( KIND::KEY_DOWN, '`', false ) );
+    BOOST_CHECK( echo.IsWatching() ); // its character still follows
+    BOOST_CHECK( echo.IsEcho( KIND::CHAR, '`', false ) );
+    BOOST_CHECK( !echo.IsWatching() );
+    BOOST_CHECK( !echo.IsEcho( KIND::CHAR, '`', false ) ); // one echo only
+}
+
+
+BOOST_AUTO_TEST_CASE( TheTabSwitchersEchoIsDroppedToo )
+{
+    VIEW_SWITCHER_KEY_ECHO echo;
+    echo.Watch( WXK_TAB );
+
+    BOOST_CHECK( echo.IsEcho( KIND::KEY_DOWN, WXK_TAB, false ) );
+    BOOST_CHECK( echo.IsEcho( KIND::CHAR, WXK_TAB, false ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( ARealPressIsNeverTheEcho )
+{
+    VIEW_SWITCHER_KEY_ECHO echo;
+    echo.Watch( '`' );
+
+    // A plain ` right after the switcher closes, or a second Ctrl+`: its char hook comes first
+    BOOST_CHECK( !echo.IsEcho( KIND::CHAR_HOOK, '`', false ) );
+    BOOST_CHECK( !echo.IsWatching() );
+    BOOST_CHECK( !echo.IsEcho( KIND::KEY_DOWN, '`', false ) );
+    BOOST_CHECK( !echo.IsEcho( KIND::CHAR, '`', false ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( AnotherKeyEndsTheWatch )
+{
+    VIEW_SWITCHER_KEY_ECHO echo;
+    echo.Watch( '`' );
+
+    BOOST_CHECK( !echo.IsEcho( KIND::KEY_DOWN, 'X', false ) );
+    BOOST_CHECK( !echo.IsEcho( KIND::CHAR, '`', false ) );
+
+    echo.Watch( '`' );
+    BOOST_CHECK( !echo.IsEcho( KIND::CHAR, 'x', false ) );
+    BOOST_CHECK( !echo.IsWatching() );
+}
+
+
+BOOST_AUTO_TEST_CASE( AModifierAloneKeepsTheWatch )
+{
+    VIEW_SWITCHER_KEY_ECHO echo;
+    echo.Watch( '`' );
+
+    BOOST_CHECK( !echo.IsEcho( KIND::CHAR_HOOK, WXK_CONTROL, true ) ); // Ctrl's auto-repeat
+    BOOST_CHECK( !echo.IsEcho( KIND::KEY_DOWN, WXK_CONTROL, true ) );
+    BOOST_CHECK( echo.IsWatching() );
+    BOOST_CHECK( echo.IsEcho( KIND::KEY_DOWN, '`', false ) );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()

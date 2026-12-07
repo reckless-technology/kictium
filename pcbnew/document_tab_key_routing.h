@@ -73,4 +73,66 @@ inline bool IsLayerPresetSwitcherKey( const wxKeyEvent& aEvent )
     return aEvent.GetKeyCode() == PRESET_SWITCHER_STEP_KEY && !aEvent.ShiftDown() && IsDocumentTabModifier( aEvent );
 }
 
+
+/**
+ * Recognizes the echo of the key that opened a view switcher, so it can be dropped.
+ *
+ * On Windows the key-down that opens a switcher is processed again only after the switcher has closed, when the
+ * modifier is already up: it comes back as a key-down event and then the character Windows makes of it (a plain ` that
+ * runs Highlight Net, or a Tab), neither with the opening event's timestamp. wxWidgets raises every real press first as
+ * a char hook event, and the echo never is one: so a key-down or character of the opening key, with no char hook of
+ * its own before it, is the echo. On the other platforms no echo arrives and the next real press ends the watch.
+ */
+class VIEW_SWITCHER_KEY_ECHO
+{
+public:
+    /// The key events the rule tells apart.
+    enum class KIND
+    {
+        CHAR_HOOK, ///< wxEVT_CHAR_HOOK, raised first for every real press
+        KEY_DOWN,  ///< wxEVT_KEY_DOWN
+        CHAR       ///< wxEVT_CHAR
+    };
+
+    /**
+     * Start watching for the echo of the key that opened a switcher.
+     *
+     * @param aKeyCode is the opening event's key code.
+     */
+    void Watch( int aKeyCode ) { m_keyCode = aKeyCode; }
+
+    /// Whether an echo is still being watched for.
+    bool IsWatching() const { return m_keyCode != 0; }
+
+    /**
+     * Whether a key event is the opening key's echo. A char hook (a real press), a key of another code or the echo's
+     * character ends the watch; a modifier key on its own leaves it.
+     *
+     * @param aKind is the event's kind.
+     * @param aKeyCode is the event's key code.
+     * @param aIsModifierKey is true for a modifier key on its own (Ctrl, Shift, Alt), whose auto-repeat says nothing
+     *                       about the key that opened the switcher.
+     * @return true when the event is the echo and must be dropped.
+     */
+    bool IsEcho( KIND aKind, int aKeyCode, bool aIsModifierKey )
+    {
+        if( !IsWatching() || aIsModifierKey )
+            return false;
+
+        if( aKind == KIND::CHAR_HOOK || aKeyCode != m_keyCode )
+        {
+            m_keyCode = 0;
+            return false;
+        }
+
+        if( aKind == KIND::CHAR )
+            m_keyCode = 0;
+
+        return true;
+    }
+
+private:
+    int m_keyCode = 0; ///< the key that opened the switcher; 0 when nothing is watched
+};
+
 #endif // DOCUMENT_TAB_KEY_ROUTING_H

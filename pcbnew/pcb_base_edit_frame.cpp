@@ -20,7 +20,12 @@
  */
 
 #include <algorithm>
+#include <memory>
 
+// wx/event.h first: its forward declaration is what makes wxEventFilter, which wx/eventfilter.h declares without an
+// export macro, an import from the wxWidgets DLL rather than a class defined again here
+#include <wx/event.h>
+#include <wx/eventfilter.h>
 #include <wx/utils.h>
 
 #include <kiface_base.h>
@@ -75,6 +80,68 @@
 #include <id.h>
 
 
+namespace
+{
+bool s_isPresetSwitcherPending = false;   ///< The layer-preset switcher is scheduled or open.
+bool s_isViewportSwitcherPending = false; ///< The viewport switcher is scheduled or open.
+
+
+bool isViewSwitcherPending( bool aIsViewport )
+{
+    return aIsViewport ? s_isViewportSwitcherPending : s_isPresetSwitcherPending;
+}
+
+
+/// Drops the echo of the key that opened a view switcher (VIEW_SWITCHER_KEY_ECHO) wherever it is delivered.
+class VIEW_SWITCHER_ECHO_FILTER : public wxEventFilter
+{
+public:
+    int FilterEvent( wxEvent& aEvent ) override
+    {
+        const wxEventType type = aEvent.GetEventType();
+
+        // The switcher's own steps arrive while it is open; the echo comes once it has closed
+        if( ( type != wxEVT_CHAR_HOOK && type != wxEVT_KEY_DOWN && type != wxEVT_CHAR ) || !m_echo.IsWatching()
+            || s_isPresetSwitcherPending || s_isViewportSwitcherPending )
+        {
+            return Event_Skip;
+        }
+
+        const wxKeyEvent& keyEvent = static_cast<const wxKeyEvent&>( aEvent );
+        const int         keyCode = keyEvent.GetKeyCode();
+        const bool        isModifierKey =
+                keyCode == WXK_CONTROL || keyCode == WXK_RAW_CONTROL || keyCode == WXK_SHIFT || keyCode == WXK_ALT;
+
+        const VIEW_SWITCHER_KEY_ECHO::KIND kind = type == wxEVT_CHAR_HOOK  ? VIEW_SWITCHER_KEY_ECHO::KIND::CHAR_HOOK
+                                                  : type == wxEVT_KEY_DOWN ? VIEW_SWITCHER_KEY_ECHO::KIND::KEY_DOWN
+                                                                           : VIEW_SWITCHER_KEY_ECHO::KIND::CHAR;
+
+        return m_echo.IsEcho( kind, keyCode, isModifierKey ) ? Event_Processed : Event_Skip;
+    }
+
+    VIEW_SWITCHER_KEY_ECHO m_echo;
+};
+
+
+std::unique_ptr<VIEW_SWITCHER_ECHO_FILTER> s_switcherEchoFilter;          ///< installed while a frame is open
+int                                        s_switcherEchoFilterUsers = 0; ///< the frames open
+
+
+/// Watch for the echo of the key event that has just opened a view switcher.
+void watchSwitcherKeyEcho( const wxEvent& aEvent )
+{
+    // On macOS the Tab switchers open on the key state, from whatever event comes
+    if( aEvent.GetEventType() != wxEVT_CHAR && aEvent.GetEventType() != wxEVT_CHAR_HOOK )
+        return;
+
+    const wxKeyEvent& keyEvent = static_cast<const wxKeyEvent&>( aEvent );
+
+    if( s_switcherEchoFilter )
+        s_switcherEchoFilter->m_echo.Watch( keyEvent.GetKeyCode() );
+}
+} // namespace
+
+
 PCB_BASE_EDIT_FRAME::PCB_BASE_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent, FRAME_T aFrameType, const wxString& aTitle,
                                           const wxPoint& aPos, const wxSize& aSize, long aStyle,
                                           const wxString& aFrameName ) :
@@ -90,6 +157,12 @@ PCB_BASE_EDIT_FRAME::PCB_BASE_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent, FRAM
         m_tabbedPanel( nullptr )
 {
     m_SelLayerBox = nullptr;
+
+    if( s_switcherEchoFilterUsers++ == 0 )
+    {
+        s_switcherEchoFilter = std::make_unique<VIEW_SWITCHER_ECHO_FILTER>();
+        wxEvtHandler::AddFilter( s_switcherEchoFilter.get() );
+    }
 
 #ifdef __WXMAC__
     Bind( wxEVT_MENU, &PCB_BASE_EDIT_FRAME::onLayerPresetSwitcherMenu, this, ID_LAYER_PRESET_SWITCHER );
@@ -135,6 +208,12 @@ PCB_BASE_EDIT_FRAME::~PCB_BASE_EDIT_FRAME()
     Pgm().GetBackgroundJobMonitor().UnregisterStatusBar( static_cast<KISTATUSBAR*>( GetStatusBar() ) );
     CloseVertexEditor();
     GetCanvas()->GetView()->Clear();
+
+    if( --s_switcherEchoFilterUsers == 0 )
+    {
+        wxEvtHandler::RemoveFilter( s_switcherEchoFilter.get() );
+        s_switcherEchoFilter.reset();
+    }
 }
 
 
@@ -168,19 +247,6 @@ bool PCB_BASE_EDIT_FRAME::isFocusInAppearancePanel() const
 
     return false;
 }
-
-
-namespace
-{
-bool s_isPresetSwitcherPending = false;   ///< The layer-preset switcher is scheduled or open.
-bool s_isViewportSwitcherPending = false; ///< The viewport switcher is scheduled or open.
-
-
-bool isViewSwitcherPending( bool aIsViewport )
-{
-    return aIsViewport ? s_isViewportSwitcherPending : s_isPresetSwitcherPending;
-}
-} // namespace
 
 
 bool PCB_BASE_EDIT_FRAME::OpenViewSwitcher( bool aIsViewport, int aStepKey )
@@ -259,8 +325,14 @@ bool PCB_BASE_EDIT_FRAME::TryBefore( wxEvent& aEvent )
     if( ( aEvent.GetEventType() == wxEVT_CHAR || aEvent.GetEventType() == wxEVT_CHAR_HOOK )
         && IsLayerPresetSwitcherKey( static_cast<wxKeyEvent&>( aEvent ) ) )
     {
+        if( OpenViewSwitcher( false, PRESET_SWITCHER_STEP_KEY ) )
+        {
+            watchSwitcherKeyEcho( aEvent );
+            return true;
+        }
+
         // A repeat of the key before the switcher has opened is consumed with it
-        if( OpenViewSwitcher( false, PRESET_SWITCHER_STEP_KEY ) || isViewSwitcherPending( false ) )
+        if( isViewSwitcherPending( false ) )
             return true;
 
         return PCB_BASE_FRAME::TryBefore( aEvent );
@@ -290,12 +362,18 @@ bool PCB_BASE_EDIT_FRAME::TryBefore( wxEvent& aEvent )
         if( !isViewSwitcherPending( false ) && wxGetKeyState( PRESET_SWITCH_KEY ) )
         {
             if( OpenViewSwitcher( false, WXK_TAB ) )
+            {
+                watchSwitcherKeyEcho( aEvent );
                 return true;
+            }
         }
         else if( !isViewSwitcherPending( true ) && wxGetKeyState( VIEWPORT_SWITCH_KEY ) )
         {
             if( OpenViewSwitcher( true, WXK_TAB ) )
+            {
+                watchSwitcherKeyEcho( aEvent );
                 return true;
+            }
         }
     }
 
