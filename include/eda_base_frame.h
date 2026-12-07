@@ -863,6 +863,7 @@ private:
      */
     virtual bool IsModal() const { return false; }
 
+protected:
 #ifdef __WXMSW__
     /**
      * Windows specific override of the wxWidgets message handler for a window.
@@ -870,7 +871,6 @@ private:
     WXLRESULT MSWWindowProc( WXUINT message, WXWPARAM wParam, WXLPARAM lParam ) override;
 #endif
 
- protected:
     FRAME_T         m_ident;                // Id Type (pcb, schematic, library..)
     wxPoint         m_framePos;
     wxSize          m_frameSize;

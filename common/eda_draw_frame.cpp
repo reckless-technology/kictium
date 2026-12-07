@@ -84,6 +84,10 @@
 #include <wx/fdrepdlg.h>
 #include <tool/editor_conditions.h>
 
+#ifdef __WXMSW__
+#include <wx/msw/wrapwin.h>
+#endif
+
 #define FR_HISTORY_LIST_CNT     10   ///< Maximum size of the find/replace history stacks.
 
 
@@ -1554,6 +1558,76 @@ void EDA_DRAW_FRAME::onPanelFocusKey( wxKeyEvent& aEvent )
 
     aEvent.Skip();
 }
+
+
+int EDA_DRAW_FRAME::MenuBarChordKey( int aMenuChar, bool aIsPopupOpen, bool aIsControlDown, bool aIsAltDown )
+{
+    // A dropped-down menu keeps every key, and Alt (a mnemonic, or AltGr typing a character) is the menu's own. A
+    // plain letter with only the bar active is a mnemonic too, so only Ctrl+A to Ctrl+Z, which the menu has no use
+    // for, count.
+    if( aIsPopupOpen || !aIsControlDown || aIsAltDown || aMenuChar < 1 || aMenuChar > 26 )
+        return 0;
+
+    return 'A' + aMenuChar - 1;
+}
+
+
+void EDA_DRAW_FRAME::forwardMenuBarChord( int aKey, bool aIsShiftDown )
+{
+    wxKeyEvent keyEvent( wxEVT_CHAR_HOOK );
+    keyEvent.m_keyCode = aKey;
+    keyEvent.m_rawCode = static_cast<wxUint32>( aKey );
+    keyEvent.m_uniChar = static_cast<wxChar>( aKey );
+    keyEvent.SetControlDown( true );
+    keyEvent.SetShiftDown( aIsShiftDown );
+
+    wxWindow* focused = wxWindow::FindFocus();
+    keyEvent.SetEventObject( focused ? focused : this );
+
+    // With the focus on the canvas, the canvas's own handler would have given the chord to the tools; elsewhere it
+    // takes the path of a chord typed with that focus, where a control that uses the chord keeps it.
+    if( focused && focused == GetCanvas() )
+    {
+        if( m_toolDispatcher )
+            m_toolDispatcher->DispatchWxEvent( keyEvent );
+    }
+    else
+    {
+        onPanelFocusKey( keyEvent );
+    }
+}
+
+
+#ifdef __WXMSW__
+WXLRESULT EDA_DRAW_FRAME::MSWWindowProc( WXUINT aMessage, WXWPARAM aWParam, WXLPARAM aLParam )
+{
+    // After one Esc closes a menu the mouse opened, the menu loop keeps running with only the bar active, and the next
+    // key ends it as an unmatched mnemonic, so Ctrl+Z needed a second press (#480). The loop sends the menu's handle:
+    // the bar's own while nothing is dropped down.
+    if( aMessage == WM_MENUCHAR )
+    {
+        const bool isPopupOpen = reinterpret_cast<HMENU>( aLParam ) != ::GetMenu( GetHWND() );
+        const int  key = MenuBarChordKey( LOWORD( aWParam ), isPopupOpen, ::GetKeyState( VK_CONTROL ) < 0,
+                                          ::GetKeyState( VK_MENU ) < 0 );
+
+        if( key )
+        {
+            const bool isShiftDown = ::GetKeyState( VK_SHIFT ) < 0;
+
+            // After the loop has ended, so the chord's action does not run inside it
+            CallAfter(
+                    [this, key, isShiftDown]()
+                    {
+                        forwardMenuBarChord( key, isShiftDown );
+                    } );
+
+            return MAKELRESULT( 0, MNC_CLOSE );
+        }
+    }
+
+    return EDA_BASE_FRAME::MSWWindowProc( aMessage, aWParam, aLParam );
+}
+#endif
 
 
 void EDA_DRAW_FRAME::SwitchPanelFocus()
