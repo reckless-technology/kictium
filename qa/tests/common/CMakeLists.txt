@@ -78,6 +78,7 @@ set( QA_COMMON_SRCS
     test_viewer_3d_behavior.cpp
     test_menu_accelerators.cpp
     test_panel_hotkeys.cpp
+    test_menu_bar_chord.cpp
     test_altium_views_settings.cpp
     test_hotkey_defaults_actions.cpp
     test_schematic_behaviors.cpp

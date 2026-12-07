@@ -481,6 +481,18 @@ public:
     void SwitchPanelFocus();
 
     /**
+     * The Ctrl chord a key stands for when the menu loop receives it with only the menu bar active, as on Windows after
+     * one Esc closes a menu the mouse opened: the loop would end and swallow the key (#480).
+     *
+     * @param aMenuChar is the character the menu loop received: 1 to 26 for Ctrl+A to Ctrl+Z.
+     * @param aIsPopupOpen is true while a menu is dropped down, whose keys stay with it.
+     * @param aIsControlDown is true while Ctrl is held.
+     * @param aIsAltDown is true while Alt is held, as for a mnemonic or AltGr.
+     * @return the chord's letter, 'A' to 'Z', or 0 when the key belongs to the menu.
+     */
+    static int MenuBarChordKey( int aMenuChar, bool aIsPopupOpen, bool aIsControlDown, bool aIsAltDown );
+
+    /**
      * Whether a pane is one of the panels #ToggleAllPanes hides and #SwitchPanelFocus visits: not a toolbar, the
      * canvas or the message panel, and with a window.
      */
@@ -646,6 +658,13 @@ public:
     DECLARE_EVENT_TABLE()
 
 protected:
+#ifdef __WXMSW__
+    /**
+     * Give the tools a Ctrl chord typed while only the menu bar is active, which the menu loop would swallow.
+     */
+    WXLRESULT MSWWindowProc( WXUINT aMessage, WXWPARAM aWParam, WXLPARAM aLParam ) override;
+#endif
+
     /**
      * The part of the mouse preset that lives in the editor's own settings, applied once on the same terms.
      *
@@ -751,6 +770,9 @@ private:
 
     /// Takes the key of #SwitchPanelFocus while a panel has the focus, where a text box would keep it from the tools
     void onPanelFocusKey( wxKeyEvent& aEvent );
+
+    /// Sends Ctrl+\a aKey, which the menu loop took (#MenuBarChordKey), where a chord typed with the same focus goes
+    void forwardMenuBarChord( int aKey, bool aIsShiftDown );
 
     BASE_SCREEN*                m_currentScreen;      ///< current used SCREEN
     EDA_DRAW_PANEL_GAL*         m_canvas;
