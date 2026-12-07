@@ -414,7 +414,23 @@ bool KIUI::IsTextInputFocused( wxWindow* aFocus )
 }
 
 
-bool KIUI::IsKeyConsumerFocused( wxWindow* aFocus )
+bool KIUI::DoesPropertyGridKeepKey( bool aIsEditorFocused, int aKeyCode, int aModifiers )
+{
+    if( aIsEditorFocused || aKeyCode == WXK_NONE )
+        return true;
+
+    // Only a Ctrl chord goes to the editor; the plain keys navigate the grid or start an edit
+    if( ( aModifiers & wxMOD_CONTROL ) == 0 || ( aModifiers & wxMOD_ALT ) != 0 )
+        return true;
+
+    const bool isControlOnly = ( aModifiers & ~wxMOD_CONTROL ) == 0;
+
+    // The clipboard keys the grid binds: Ctrl+C and Ctrl+Insert copy, Ctrl+V pastes
+    return isControlOnly && ( aKeyCode == 'C' || aKeyCode == 'V' || aKeyCode == WXK_INSERT );
+}
+
+
+bool KIUI::IsKeyConsumerFocused( wxWindow* aFocus, int aKeyCode, int aModifiers )
 {
     if( aFocus == nullptr )
         aFocus = wxWindow::FindFocus();
@@ -428,11 +444,22 @@ bool KIUI::IsKeyConsumerFocused( wxWindow* aFocus )
     // The focus sits on a child of these (a grid's window, a property grid's editor, a data view's main window)
     for( wxWindow* window = aFocus; window && !window->IsTopLevel(); window = window->GetParent() )
     {
-        if( dynamic_cast<wxGrid*>( window ) || dynamic_cast<wxPropertyGrid*>( window )
-            || dynamic_cast<wxDataViewCtrl*>( window ) || dynamic_cast<wxListCtrl*>( window )
-            || dynamic_cast<wxTreeCtrl*>( window ) || dynamic_cast<wxListBox*>( window )
-            || dynamic_cast<wxChoice*>( window ) || dynamic_cast<wxComboBox*>( window )
-            || dynamic_cast<wxSlider*>( window ) )
+        if( wxPropertyGrid* propertyGrid = dynamic_cast<wxPropertyGrid*>( window ) )
+        {
+            // Inside the grid (its editor) the grid's controls keep every key. On the grid itself, with no editor
+            // open, only the keys the grid binds are its own: Ctrl+Z undoes the document (#480).
+            const bool isEditorFocused = window != aFocus || propertyGrid->IsEditorFocused();
+
+            if( DoesPropertyGridKeepKey( isEditorFocused, aKeyCode, aModifiers ) )
+                return true;
+
+            continue;
+        }
+
+        if( dynamic_cast<wxGrid*>( window ) || dynamic_cast<wxDataViewCtrl*>( window )
+            || dynamic_cast<wxListCtrl*>( window ) || dynamic_cast<wxTreeCtrl*>( window )
+            || dynamic_cast<wxListBox*>( window ) || dynamic_cast<wxChoice*>( window )
+            || dynamic_cast<wxComboBox*>( window ) || dynamic_cast<wxSlider*>( window ) )
         {
             return true;
         }
