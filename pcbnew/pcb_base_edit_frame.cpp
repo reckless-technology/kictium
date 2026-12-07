@@ -123,8 +123,13 @@ public:
 };
 
 
-std::unique_ptr<VIEW_SWITCHER_ECHO_FILTER> s_switcherEchoFilter;          ///< installed while a frame is open
-int                                        s_switcherEchoFilterUsers = 0; ///< the frames open
+std::unique_ptr<VIEW_SWITCHER_ECHO_FILTER> s_switcherEchoFilter; ///< installed while a frame is open
+
+#ifdef __WXMSW__
+// Only Windows echoes the opening key (WM_CHAR is posted again once the switcher closes). On GTK and macOS the filter
+// is not installed, so every key event takes the path it took before the filter existed.
+int s_switcherEchoFilterUsers = 0; ///< the frames open
+#endif
 
 
 /// Watch for the echo of the key event that has just opened a view switcher.
@@ -158,11 +163,13 @@ PCB_BASE_EDIT_FRAME::PCB_BASE_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent, FRAM
 {
     m_SelLayerBox = nullptr;
 
+#ifdef __WXMSW__
     if( s_switcherEchoFilterUsers++ == 0 )
     {
         s_switcherEchoFilter = std::make_unique<VIEW_SWITCHER_ECHO_FILTER>();
         wxEvtHandler::AddFilter( s_switcherEchoFilter.get() );
     }
+#endif
 
 #ifdef __WXMAC__
     Bind( wxEVT_MENU, &PCB_BASE_EDIT_FRAME::onLayerPresetSwitcherMenu, this, ID_LAYER_PRESET_SWITCHER );
@@ -209,11 +216,13 @@ PCB_BASE_EDIT_FRAME::~PCB_BASE_EDIT_FRAME()
     CloseVertexEditor();
     GetCanvas()->GetView()->Clear();
 
+#ifdef __WXMSW__
     if( --s_switcherEchoFilterUsers == 0 )
     {
         wxEvtHandler::RemoveFilter( s_switcherEchoFilter.get() );
         s_switcherEchoFilter.reset();
     }
+#endif
 }
 
 
