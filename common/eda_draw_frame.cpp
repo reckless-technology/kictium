@@ -1546,7 +1546,7 @@ void EDA_DRAW_FRAME::onPanelFocusKey( wxKeyEvent& aEvent )
                                   && ( ( keyCode >= 'A' && keyCode <= 'Z' ) || ( keyCode >= '0' && keyCode <= '9' ) );
 
     if( focused != GetCanvas() && ( isChord || isPlainCharacter ) && m_toolDispatcher && GetCanvas()
-        && GetCanvas()->IsShownOnScreen() && !KIUI::IsKeyConsumerFocused( focused ) )
+        && GetCanvas()->IsShownOnScreen() && !KIUI::IsKeyConsumerFocused( focused, keyCode, aEvent.GetModifiers() ) )
     {
         m_toolDispatcher->DispatchWxEvent( aEvent );
         return;

@@ -222,6 +222,7 @@ set( QA_COMMON_SRCS
     test_overlay_font.cpp
     test_builtin_font_atlas.cpp
     test_house_fonts.cpp
+    test_property_grid_keys.cpp
 
     # Preview item / drawing utility tests
     test_construction_geom.cpp

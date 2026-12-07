@@ -28,6 +28,7 @@
 
 #include <kicommon.h>
 #include "report_severity.h"      // enum SEVERITY
+#include <wx/defs.h>
 #include <wx/string.h>
 #include <wx/font.h>
 
@@ -138,9 +139,26 @@ KICOMMON_API bool IsTextInputFocused( wxWindow* aFocus = nullptr );
  * list, a choice, a grid (its cell editors too), a property grid (its editors too), a tree or a data view. A check box,
  * a button, a tab strip or the frame itself is not one: the editor's keys act with the focus there.
  *
+ * A property grid with the focus on the grid itself, no editor open (after Esc, say), keeps only the chords it binds
+ * (#DoesPropertyGridKeepKey): the other Ctrl chords (Ctrl+Z) are the editor's, not the grid's (#480).
+ *
  * @param aFocus Control that has focus, if null, wxWidgets will be queried
+ * @param aKeyCode Key pressed, or WXK_NONE when not known (a property grid then keeps every key)
+ * @param aModifiers wxMOD_* flags held with the key
  */
-KICOMMON_API bool IsKeyConsumerFocused( wxWindow* aFocus = nullptr );
+KICOMMON_API bool IsKeyConsumerFocused( wxWindow* aFocus = nullptr, int aKeyCode = WXK_NONE,
+                                        int aModifiers = wxMOD_NONE );
+
+/**
+ * Decide whether a property grid keeps a key for itself. With an editor open it keeps every key. With the focus on the
+ * grid itself it keeps the plain keys (they navigate or start an edit) and the clipboard chords it binds (Ctrl+C,
+ * Ctrl+V, Ctrl+Insert, Shift+Insert), and passes the other Ctrl chords on to the editor (Ctrl+Z).
+ *
+ * @param aIsEditorFocused True when the focus is in a property editor (or any window inside the grid).
+ * @param aKeyCode Key pressed, or WXK_NONE when not known (the grid then keeps it).
+ * @param aModifiers wxMOD_* flags held with the key.
+ */
+KICOMMON_API bool DoesPropertyGridKeepKey( bool aIsEditorFocused, int aKeyCode, int aModifiers );
 
 /**
  * Check if a input control has focus.
