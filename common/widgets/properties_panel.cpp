@@ -844,6 +844,22 @@ void PROPERTIES_PANEL::rebuildProperties( const SELECTION& aSelection )
 }
 
 
+bool DoesEditChangeNothing( const std::vector<wxVariant>& aCurrentValues, size_t aEditedCount,
+                            const wxVariant& aNewValue )
+{
+    if( aEditedCount == 0 || aCurrentValues.size() != aEditedCount )
+        return false;
+
+    for( const wxVariant& current : aCurrentValues )
+    {
+        if( !( current == aNewValue ) )
+            return false;
+    }
+
+    return true;
+}
+
+
 bool PROPERTIES_PANEL::getItemValue( EDA_ITEM* aItem, PROPERTY_BASE* aProperty, wxVariant& aValue )
 {
     const wxAny& any = aItem->Get( aProperty );

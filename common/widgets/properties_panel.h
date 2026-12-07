@@ -51,6 +51,20 @@ enum PROPERTIES_PANEL_CONTEXT_MENU_IDS
     ID_CTX_REMOVE_CUSTOM_PROPERTY,
 };
 
+/**
+ * Say whether an edit in the grid changes nothing: every item already holds the value the edit gives. Such an edit must
+ * not make an undo entry, or one Ctrl+Z would only undo that entry and leave the real change (#506).
+ *
+ * @param aCurrentValues is the value each edited item holds now; an item whose value could not be read is left out of
+ *                       it, so an edit that cannot be judged counts as a change
+ * @param aEditedCount is the number of items the edit applies to
+ * @param aNewValue is the value the edit gives each of them
+ * @return true when the edit applies to at least one item and every item already holds aNewValue
+ */
+bool DoesEditChangeNothing( const std::vector<wxVariant>& aCurrentValues, size_t aEditedCount,
+                            const wxVariant& aNewValue );
+
+
 class PROPERTIES_PANEL : public wxPanel
 {
     friend class PROPERTIES_PANEL_GRID;

@@ -112,6 +112,7 @@ kicad_add_ui_test( ui_nudge_keys_pcbnew        case_nudge_keys.py --editor pcbne
 kicad_add_ui_test( ui_find_similar_pcbnew     case_find_similar_pcbnew.py )
 kicad_add_ui_test( ui_find_similar_eeschema   case_find_similar_eeschema.py )
 kicad_add_ui_test( ui_multi_edit              case_multi_edit.py )
+kicad_add_ui_test( ui_properties_width_undo   case_properties_width_undo.py )
 kicad_add_ui_test( ui_find_similar_modes      case_find_similar_modes.py )
 kicad_add_ui_test( ui_selection_memory_pcbnew  case_selection_memory_pcbnew.py )
 kicad_add_ui_test( ui_selection_memory_eeschema case_selection_memory_eeschema.py )

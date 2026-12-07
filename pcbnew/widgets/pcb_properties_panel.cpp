@@ -1197,6 +1197,29 @@ void PCB_PROPERTIES_PANEL::valueChanged( wxPropertyGridEvent& aEvent )
     wxCHECK( getPropertyFromEvent( aEvent ), /* void */ );
 
     wxVariant newValue = aEvent.GetPropertyValue();
+
+    // A width editor commits on Enter and again when it loses the focus, and the second commit carries the value
+    // the first one already applied. It is no edit: pushed, it would be an undo entry that undoes nothing, so that
+    // one Ctrl+Z would seem to do nothing (#506).
+    {
+        std::vector<wxVariant> currentValues;
+
+        for( EDA_ITEM* edaItem : selection )
+        {
+            PROPERTY_BASE* property = m_propMgr.GetProperty( edaItem, aEvent.GetPropertyName() );
+            wxVariant      current;
+
+            if( property && getItemValue( edaItem, property, current ) )
+                currentValues.push_back( current );
+        }
+
+        if( DoesEditChangeNothing( currentValues, selection.GetSize(), newValue ) )
+        {
+            aEvent.Skip();
+            return;
+        }
+    }
+
     BOARD_COMMIT changes( m_frame );
 
     PROPERTY_COMMIT_HANDLER handler( &changes );
