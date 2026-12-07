@@ -119,6 +119,7 @@ MENU_DEF FootprintMenuBar()
               M::CheckItem( _( "Flip &Board" ), PCB_ACTIONS::flipBoard ),
               M::Separator(),
               M::Item( _( "Full &Screen" ), ACTIONS::fullScreen ),
+              M::Slot( _( "Footprint Tabs" ), FOOTPRINT_MENU_SLOT::DOCUMENT_TABS ),
               M::Separator(),
               M::Submenu( _( "&Grids" ), { M::Item( _( "Next &Grid" ), ACTIONS::gridNext ),
                                            M::Item( _( "&Reverse Grid" ), ACTIONS::gridPrev ),

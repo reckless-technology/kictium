@@ -100,6 +100,10 @@ void PCB_EDIT_FRAME::doReCreateMenuBar()
         {
             AddMenuLanguageList( &aParent, selectionTool );
         }
+        else if( aSlot == PCB_MENU_SLOT::DOCUMENT_TABS )
+        {
+            addDocumentTabMenuItems( aParent );
+        }
     };
 
     WX_MENUBAR* menuBar = BuildMenuBar( PcbMenuBar(), selectionTool, fillSlot );

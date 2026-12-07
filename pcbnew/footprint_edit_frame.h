@@ -490,6 +490,8 @@ protected:
 
     bool ownsDocumentTabKeys() const override { return m_tabsPanel != nullptr; }
 
+    void stepDocumentTab( bool aForward ) override { AdvanceFootprintTab( aForward ); }
+
 protected:
     FOOTPRINT_EDITOR_SETTINGS*  m_editorSettings;
 

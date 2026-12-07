@@ -964,6 +964,8 @@ private:
 
     bool ownsDocumentTabKeys() const override { return m_documentHost != nullptr; }
 
+    void stepDocumentTab( bool aForward ) override;
+
     /// The center of the editor: the document tabs and the active document's content.
     PCB_DOCUMENT_HOST* m_documentHost = nullptr;
 

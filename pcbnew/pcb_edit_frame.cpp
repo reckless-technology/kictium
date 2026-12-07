@@ -3026,6 +3026,13 @@ void PCB_EDIT_FRAME::onIdleRaiseOverlays( wxIdleEvent& aEvent )
 }
 
 
+void PCB_EDIT_FRAME::stepDocumentTab( bool aForward )
+{
+    if( m_documentHost )
+        m_documentHost->AdvanceDocument( aForward );
+}
+
+
 void PCB_EDIT_FRAME::onDocumentTabKey( wxKeyEvent& aEvent )
 {
     const int  keyCode = aEvent.GetKeyCode();
