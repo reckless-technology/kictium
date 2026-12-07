@@ -75,6 +75,10 @@ void PCB_EDIT_FRAME::doReCreateMenuBar()
             if( ADVANCED_CFG::GetCfg().m_ShowPcbnewExportNetlist && m_exportNetlistAction )
                 aParent.Add( *m_exportNetlistAction, false, aNode.m_label );
         }
+        else if( aSlot == PCB_MENU_SLOT::LAYER_PRESET_SWITCHER )
+        {
+            addLayerPresetSwitcherMenuItem( aParent );
+        }
         else if( aSlot == PCB_MENU_SLOT::EXIT )
         {
             aParent.AddQuitOrClose( &Kiface(), _( "PCB Editor" ) );

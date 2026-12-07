@@ -145,7 +145,8 @@ MENU_DEF FootprintMenuBar()
               M::Submenu( _( "&Contrast Mode" ),
                           { M::CheckItem( _( "&High Contrast Mode" ), ACTIONS::highContrastMode ),
                             M::Item( _( "&Decrease Layer Opacity" ), PCB_ACTIONS::layerAlphaDec ),
-                            M::Item( _( "&Increase Layer Opacity" ), PCB_ACTIONS::layerAlphaInc ) } ) } );
+                            M::Item( _( "&Increase Layer Opacity" ), PCB_ACTIONS::layerAlphaInc ) } ),
+              M::Slot( _( "Layer Preset Switcher" ), FOOTPRINT_MENU_SLOT::LAYER_PRESET_SWITCHER ) } );
 
     // Project: Altium's Compile and the library tables
     M project = M::Submenu( _( "Proje&ct" ),

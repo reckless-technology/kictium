@@ -465,7 +465,8 @@ MENU_DEF PcbMenuBar()
               M::Submenu( _( "&Contrast Mode" ),
                           { M::CheckItem( _( "&High Contrast Mode" ), ACTIONS::highContrastMode ),
                             M::Item( _( "&Decrease Layer Opacity" ), PCB_ACTIONS::layerAlphaDec ),
-                            M::Item( _( "&Increase Layer Opacity" ), PCB_ACTIONS::layerAlphaInc ) } ) } );
+                            M::Item( _( "&Increase Layer Opacity" ), PCB_ACTIONS::layerAlphaInc ) } ),
+              M::Slot( _( "Layer Preset Switcher" ), PCB_MENU_SLOT::LAYER_PRESET_SWITCHER ) } );
 
     M project = M::Submenu( _( "Proje&ct" ), { M::Item( _( "&Compile" ), PCB_ACTIONS::compileDRC ),
                                                M::Item( _( "Project &Options..." ), PCB_ACTIONS::boardSetup ),

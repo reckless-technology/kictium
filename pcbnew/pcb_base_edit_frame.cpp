@@ -28,8 +28,9 @@
 #include <background_jobs_monitor.h>
 #include <bitmaps.h>
 #include <document_tab_key_routing.h>
-#include <pcbnew_id.h>
 #include <tool/action_menu.h>
+#include <pcbnew_id.h>
+#include <bitmaps.h>
 #include <pcb_base_edit_frame.h>
 #include <3d_viewer/eda_3d_viewer_frame.h>
 #include <tool/tool_manager.h>
@@ -89,6 +90,10 @@ PCB_BASE_EDIT_FRAME::PCB_BASE_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent, FRAM
         m_tabbedPanel( nullptr )
 {
     m_SelLayerBox = nullptr;
+
+#ifdef __WXMAC__
+    Bind( wxEVT_MENU, &PCB_BASE_EDIT_FRAME::onLayerPresetSwitcherMenu, this, ID_LAYER_PRESET_SWITCHER );
+#endif
 
     // Do not register the idle event handler if we are running in headless mode.
     if( !wxApp::GetGUIInstance() )
@@ -165,6 +170,66 @@ bool PCB_BASE_EDIT_FRAME::isFocusInAppearancePanel() const
 }
 
 
+namespace
+{
+bool s_isPresetSwitcherPending = false;   ///< The layer-preset switcher is scheduled or open.
+bool s_isViewportSwitcherPending = false; ///< The viewport switcher is scheduled or open.
+
+
+bool isViewSwitcherPending( bool aIsViewport )
+{
+    return aIsViewport ? s_isViewportSwitcherPending : s_isPresetSwitcherPending;
+}
+} // namespace
+
+
+bool PCB_BASE_EDIT_FRAME::OpenViewSwitcher( bool aIsViewport, int aStepKey )
+{
+    if( isViewSwitcherPending( aIsViewport ) || !m_appearancePanel || !IsActive() )
+        return false;
+
+    if( ( aIsViewport ? m_appearancePanel->GetViewportsMRU() : m_appearancePanel->GetLayerPresetsMRU() ).empty() )
+        return false;
+
+    // Opened once the handler of the key (or menu command) has returned, so the key is consumed and removed from the
+    // queue normally: a modal loop run inside a key hook leaves the key-down queued on Windows, and it is delivered
+    // again after the dialog closes, with the modifier up, as a plain key press (` runs Highlight Net, Tab moves the
+    // focus). The switcher polls the modifier, so holding and releasing still work, and it counts the opening press as
+    // its first step, so a tap that is over by the time it opens still steps.
+    bool& isPending = aIsViewport ? s_isViewportSwitcherPending : s_isPresetSwitcherPending;
+
+    isPending = true;
+
+    CallAfter(
+            [this, aIsViewport, aStepKey, &isPending]()
+            {
+                const wxArrayString items =
+                        aIsViewport ? m_appearancePanel->GetViewportsMRU() : m_appearancePanel->GetLayerPresetsMRU();
+                const wxKeyCode modifier = aIsViewport ? VIEWPORT_SWITCH_KEY : PRESET_SWITCH_KEY;
+
+                EDA_VIEW_SWITCHER switcher( this, items, modifier, aStepKey );
+
+                const int switcherDialogRet = switcher.ShowModal();
+                isPending = false;
+
+                if( switcherDialogRet == wxID_OK )
+                {
+                    int idx = switcher.GetSelection();
+
+                    if( idx >= 0 && idx < (int) items.size() )
+                    {
+                        if( aIsViewport )
+                            m_appearancePanel->ApplyViewport( items[idx] );
+                        else
+                            m_appearancePanel->ApplyLayerPreset( items[idx] );
+                    }
+                }
+            } );
+
+    return true;
+}
+
+
 void PCB_BASE_EDIT_FRAME::addDocumentTabMenuItems( ACTION_MENU& aParent )
 {
 #ifdef __WXMAC__
@@ -188,63 +253,15 @@ void PCB_BASE_EDIT_FRAME::onDocumentTabMenu( wxCommandEvent& aEvent )
 
 bool PCB_BASE_EDIT_FRAME::TryBefore( wxEvent& aEvent )
 {
-    static bool s_presetSwitcherShown = false;
-    static bool s_viewportSwitcherShown = false;
-
-    // A switcher is opened from an event handler of the key that asked for it, and a modal loop run inside that handler
-    // leaves the key's own message in the queue on Windows: the handler is a keyboard-hook callback running during the
-    // event loop's PM_NOREMOVE peek, so the key-down is delivered again after the dialog closes, with the modifier up, and
-    // becomes a plain key press (` runs Highlight Net, Tab moves the focus). So the handler only marks the key handled,
-    // which consumes it, and the switcher opens once the handler has returned. The switcher polls the modifier, so
-    // holding and releasing still work, and it counts the opening press as its first step, so a tap that is over by the
-    // time it opens still steps.
-    auto openSwitcherAfterKey = [this]( bool aIsViewport, int aStepKey )
-    {
-        bool& isShown = aIsViewport ? s_viewportSwitcherShown : s_presetSwitcherShown;
-
-        isShown = true;
-
-        CallAfter(
-                [this, aIsViewport, aStepKey, &isShown]()
-                {
-                    const wxArrayString items = aIsViewport ? m_appearancePanel->GetViewportsMRU()
-                                                            : m_appearancePanel->GetLayerPresetsMRU();
-                    const wxKeyCode     modifier = aIsViewport ? VIEWPORT_SWITCH_KEY : PRESET_SWITCH_KEY;
-
-                    EDA_VIEW_SWITCHER switcher( this, items, modifier, aStepKey );
-
-                    const int switcherDialogRet = switcher.ShowModal();
-                    isShown = false;
-
-                    if( switcherDialogRet == wxID_OK )
-                    {
-                        int idx = switcher.GetSelection();
-
-                        if( idx >= 0 && idx < (int) items.size() )
-                        {
-                            if( aIsViewport )
-                                m_appearancePanel->ApplyViewport( items[idx] );
-                            else
-                                m_appearancePanel->ApplyLayerPreset( items[idx] );
-                        }
-                    }
-                } );
-    };
-
     // Ctrl+` (the physical Control key on macOS) opens the layer-preset switcher and cycles it while the modifier is
     // held, from any frame, whatever the document tabs and the Appearance panel's focus. The event carries the
     // modifier, so unlike Ctrl+Tab below no key-state query decides whether it applies.
     if( ( aEvent.GetEventType() == wxEVT_CHAR || aEvent.GetEventType() == wxEVT_CHAR_HOOK )
         && IsLayerPresetSwitcherKey( static_cast<wxKeyEvent&>( aEvent ) ) )
     {
-        if( m_appearancePanel && this->IsActive() && m_appearancePanel->GetLayerPresetsMRU().size() > 0 )
-        {
-            // A repeat of the key before the switcher has opened is consumed with it
-            if( !s_presetSwitcherShown )
-                openSwitcherAfterKey( false, PRESET_SWITCHER_STEP_KEY );
-
+        // A repeat of the key before the switcher has opened is consumed with it
+        if( OpenViewSwitcher( false, PRESET_SWITCHER_STEP_KEY ) || isViewSwitcherPending( false ) )
             return true;
-        }
 
         return PCB_BASE_FRAME::TryBefore( aEvent );
     }
@@ -270,21 +287,15 @@ bool PCB_BASE_EDIT_FRAME::TryBefore( wxEvent& aEvent )
             return PCB_BASE_FRAME::TryBefore( aEvent );
         }
 
-        if( !s_presetSwitcherShown && wxGetKeyState( PRESET_SWITCH_KEY ) )
+        if( !isViewSwitcherPending( false ) && wxGetKeyState( PRESET_SWITCH_KEY ) )
         {
-            if( m_appearancePanel && this->IsActive() && m_appearancePanel->GetLayerPresetsMRU().size() > 0 )
-            {
-                openSwitcherAfterKey( false, WXK_TAB );
+            if( OpenViewSwitcher( false, WXK_TAB ) )
                 return true;
-            }
         }
-        else if( !s_viewportSwitcherShown && wxGetKeyState( VIEWPORT_SWITCH_KEY ) )
+        else if( !isViewSwitcherPending( true ) && wxGetKeyState( VIEWPORT_SWITCH_KEY ) )
         {
-            if( m_appearancePanel && this->IsActive() && m_appearancePanel->GetViewportsMRU().size() > 0 )
-            {
-                openSwitcherAfterKey( true, WXK_TAB );
+            if( OpenViewSwitcher( true, WXK_TAB ) )
                 return true;
-            }
         }
     }
 
@@ -1116,4 +1127,25 @@ void PCB_BASE_EDIT_FRAME::OnVertexEditorPaneClosed( PCB_VERTEX_EDITOR_PANE* aPan
 {
     if( m_vertexEditorPane == aPane )
         m_vertexEditorPane = nullptr;
+}
+
+
+void PCB_BASE_EDIT_FRAME::addLayerPresetSwitcherMenuItem( ACTION_MENU& aParent )
+{
+#ifdef __WXMAC__
+    aParent.Add( _( "Layer Preset Switcher" ) + wxS( "\tRawCtrl+`" ),
+                 _( "Choose a layer preset: ` again while Control is held steps, letting go applies" ),
+                 ID_LAYER_PRESET_SWITCHER, BITMAPS::INVALID_BITMAP );
+#else
+    wxUnusedVar( aParent );
+#endif
+}
+
+
+void PCB_BASE_EDIT_FRAME::onLayerPresetSwitcherMenu( wxCommandEvent& aEvent )
+{
+    wxUnusedVar( aEvent );
+
+    // Control is still held: the switcher's own key handling steps on ` and applies on Control's release
+    OpenViewSwitcher( false, PRESET_SWITCHER_STEP_KEY );
 }
