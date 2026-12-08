@@ -720,7 +720,7 @@ add_pcb_test_group( other "${PCBNEW_EXCLUDED_FROM_OTHER}" )
 
 # The action names this executable links, for the Altium-style behavior's table check
 set_property( SOURCE ${CMAKE_SOURCE_DIR}/qa/tests/common/test_hotkey_defaults_actions.cpp APPEND PROPERTY
-    COMPILE_DEFINITIONS "HOTKEY_DEFAULTS_QA_PREFIXES=\"common.\",\"pcbnew.\",\"3DViewer.\"" )
+    COMPILE_DEFINITIONS "HOTKEY_DEFAULTS_QA_PREFIXES=\"common.\",\"pcb.\",\"3DViewer.\"" )
 
 # The right-click menu test reads the tools' sources, to compare KiCad's own menu with the Altium-style behavior's
 set_property( SOURCE test_pcb_context_menu.cpp APPEND PROPERTY COMPILE_DEFINITIONS "KICAD_SOURCE_DIR=\"${CMAKE_SOURCE_DIR}\"" )

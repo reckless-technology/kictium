@@ -401,7 +401,7 @@ setup_qa_env( qa_sch )
 
 # The action names this executable links, for the Altium-style behavior's table check
 set_property( SOURCE ${CMAKE_SOURCE_DIR}/qa/tests/common/test_hotkey_defaults_actions.cpp APPEND PROPERTY
-    COMPILE_DEFINITIONS "HOTKEY_DEFAULTS_QA_PREFIXES=\"common.\",\"eeschema.\"" )
+    COMPILE_DEFINITIONS "HOTKEY_DEFAULTS_QA_PREFIXES=\"common.\",\"sch.\"" )
 
 # The right-click menu test reads the tools' sources, to compare KiCad's own menu with the Altium-style behavior's
 set_property( SOURCE test_sch_context_menu.cpp APPEND PROPERTY COMPILE_DEFINITIONS "KICAD_SOURCE_DIR=\"${CMAKE_SOURCE_DIR}\"" )
