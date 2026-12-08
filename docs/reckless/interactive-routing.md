@@ -184,17 +184,17 @@ and pass or each failure has an issue.
 *Tests (`qa/tests/pcb/test_pns_loop_removal.cpp`, suite `PnsLoopRemoval`; each starts a route on a pad, fixes, moves
 onto the end item and commits, with loop removal on unless stated; state of 2026-12-08):*
 
-| Case | Result now | Test |
+| Case | Result now | Test case in `PnsLoopRemoval` |
 |---|---|---|
-| New route closes a loop with an old track on one layer | old path removed | `LoopOnOneLayerRemovesTheOldPath` |
-| Old path includes an arc | old path removed | `LoopThroughAnArcRemovesTheOldPath` |
-| New route has a width change | old path removed | `LoopAcrossAWidthChangeInTheNewRouteRemovesTheOldPath` |
-| New route ends on the middle of the old path | old stretch between removed, rest kept | `EndingOnTheMiddleOfAnOldTrackRemovesTheStretchBetween` |
-| Old path runs through another pad of the net | old path kept, so the pad stays connected | `LoopPassingAnotherPadKeepsTheOldPathThatConnectsIt` |
-| Old path has a locked track | old path kept | `LockedOldTrackKeepsTheOldPath` |
-| Loop removal off (`Shift+D`) | old path kept | `LoopRemovalOffKeepsTheOldPath` |
-| Old path goes through a via pair | **gap: old path and its vias kept** | `LoopThroughAViaPairRemovesTheOldPath` (expected failure) |
-| Old path changes width | **gap: old path kept** | `LoopAcrossAWidthChangeInTheOldPathRemovesTheOldPath` (expected failure) |
+| New route closes a loop with an old track, one layer | removed | `LoopOnOneLayerRemovesTheOldPath` |
+| Old path includes an arc | removed | `LoopThroughAnArcRemovesTheOldPath` |
+| New route has a width change | removed | `LoopAcrossAWidthChangeInTheNewRouteRemovesTheOldPath` |
+| New route ends mid-way on the old path | stretch removed | `EndingOnTheMiddleOfAnOldTrackRemovesTheStretchBetween` |
+| Old path runs through another pad | kept (pad stays on) | `LoopPassingAnotherPadKeepsTheOldPathThatConnectsIt` |
+| Old path has a locked track | kept | `LockedOldTrackKeepsTheOldPath` |
+| Loop removal off (`Shift+D`) | kept | `LoopRemovalOffKeepsTheOldPath` |
+| Old path goes through a via pair | **gap, #541** | `LoopThroughAViaPairRemovesTheOldPath` (expected failure) |
+| Old path changes width | **gap, #542** | `LoopAcrossAWidthChangeInTheOldPathRemovesTheOldPath` (expected failure) |
 
 The two gaps are marked as expected failures, so the suite stays green and the marker has to be removed by whoever
 fixes them. Causes: a line is a same-layer chain, and `JOINT::NextSegment` ends it at a via, so a path through vias is
