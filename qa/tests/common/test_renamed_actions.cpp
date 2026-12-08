@@ -18,6 +18,7 @@
 
 #include <boost/test/unit_test.hpp>
 
+#include <hotkey_defaults.h>
 #include <hotkeys_basic.h>
 #include <json_common.h>
 #include <tool/action_manager.h>
@@ -51,10 +52,12 @@ struct SCRATCH_HOTKEY_FILE
 
     ~SCRATCH_HOTKEY_FILE() { wxRemoveFile( m_path ); }
 
+    /// The text names keys as on Linux and Windows ("Alt+"); it is written as this platform names them ("Option+" on
+    /// macOS), as the default table is read
     void Write( const wxString& aText ) const
     {
         wxFFile file( m_path, wxS( "wb" ) );
-        file.Write( aText );
+        file.Write( wxString::FromUTF8( PlatformKeyNames( aText.ToStdString( wxConvUTF8 ) ) ) );
     }
 
     wxString Read() const
