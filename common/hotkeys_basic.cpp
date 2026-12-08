@@ -382,7 +382,9 @@ void ParseHotKeyConfig( const wxString& aText, std::map<std::string, std::pair<i
 
     while( fileTokenizer.HasMoreTokens() )
     {
-        wxStringTokenizer lineTokenizer( fileTokenizer.GetNextToken(), "\t" );
+        // An unset key is written as an empty field ("name\t\tF5" has only a secondary key), so empty fields count:
+        // the default mode treats a tab as white space and runs two tabs together, which made F5 the primary key
+        wxStringTokenizer lineTokenizer( fileTokenizer.GetNextToken(), "\t", wxTOKEN_RET_EMPTY );
 
         wxString cmdName   = lineTokenizer.GetNextToken();
         wxString primary   = lineTokenizer.GetNextToken();
