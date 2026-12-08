@@ -3,7 +3,7 @@
 
 # This CMakeLists.txt is included from pcbnew, so we are inheriting its include_directories(),
 
-set( PCAD2PCBNEW_SRCS
+set( PCAD2PCB_SRCS
     pcb_io_pcad.cpp
     pcad2kicad_common.cpp
     pcad_pcb.cpp
@@ -24,7 +24,7 @@ set( PCAD2PCBNEW_SRCS
         pcad_via_shape.cpp
     )
 
-add_library( pcad2kicadpcb STATIC ${PCAD2PCBNEW_SRCS} )
+add_library( pcad2kicadpcb STATIC ${PCAD2PCB_SRCS} )
 
 target_link_libraries( pcad2kicadpcb pcbcommon )
 

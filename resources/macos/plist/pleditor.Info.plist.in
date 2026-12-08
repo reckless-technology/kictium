@@ -18,7 +18,7 @@
     <key>CFBundleDevelopmentRegion</key>            <string>English</string>
     <key>CFBundleExecutable</key>                   <string>@KICAD_PROGRAM_PL_EDITOR@</string>
     <key>CFBundleGetInfoString</key>                <string></string>
-    <key>CFBundleIconFile</key>                     <string>@KICAD_ICNS_NAME_pagelayout_editor@</string>
+    <key>CFBundleIconFile</key>                     <string>@KICAD_ICNS_NAME_dws@</string>
     <key>CFBundleIdentifier</key>                   <string>@KICAD_BUNDLE_ID_BASE@.pl_editor</string>
     <key>CFBundleInfoDictionaryVersion</key>        <string>6.0</string>
     <key>CFBundleLongVersionString</key>            <string>@KICAD_PRODUCT_VERSION_FULL@</string>

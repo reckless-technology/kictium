@@ -1,7 +1,7 @@
 
 # Sources for the pcbnew PLUGIN called ALTIUM_DESIGNER_PLUGIN, ALTIUM_CIRCUIT_STUDIO_PLUGIN and ALTIUM_CIRCUIT_MAKER_PLUGIN
 
-set( ALTIUM2PCBNEW_SRCS
+set( ALTIUM2PCB_SRCS
     altium_design_rules.cpp
     altium_parser_pcb.cpp
     altium_pcb.cpp
@@ -14,16 +14,16 @@ set( ALTIUM2PCBNEW_SRCS
     pcb_io_solidworks.cpp
     )
 
-add_library( altium2pcbnew STATIC ${ALTIUM2PCBNEW_SRCS} )
+add_library( altium2pcb STATIC ${ALTIUM2PCB_SRCS} )
 
-target_link_libraries( altium2pcbnew
+target_link_libraries( altium2pcb
     pcbcommon
     compoundfilereader )
 
-target_include_directories( altium2pcbnew
+target_include_directories( altium2pcb
     PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR} )
 
-target_include_directories( altium2pcbnew PRIVATE
+target_include_directories( altium2pcb PRIVATE
     $<TARGET_PROPERTY:magic_enum,INTERFACE_INCLUDE_DIRECTORIES>
     )

@@ -671,16 +671,16 @@ set_source_files_properties( dialogs/dialog_user_defined_signals.cpp
 
 if( APPLE )
     # setup bundle
-    set( EESCHEMA_RESOURCES ${KICAD_ICNS_FILE_eeschema} ${KICAD_DOC_ICNS_FILE_schematic} ${KICAD_ICNS_FILE_libedit}
+    set( EESCHEMA_RESOURCES ${KICAD_ICNS_FILE_sch} ${KICAD_DOC_ICNS_FILE_schematic} ${KICAD_ICNS_FILE_sch_symbol}
          ${KICAD_DOC_ICNS_FILE_symbol} )
     set_source_files_properties(
-        "${KICAD_ICNS_FILE_eeschema}"
+        "${KICAD_ICNS_FILE_sch}"
         "${KICAD_DOC_ICNS_FILE_schematic}"
-        "${KICAD_ICNS_FILE_libedit}"
+        "${KICAD_ICNS_FILE_sch_symbol}"
         "${KICAD_DOC_ICNS_FILE_symbol}"
         PROPERTIES MACOSX_PACKAGE_LOCATION Resources
         )
-    set( MACOSX_BUNDLE_ICON_FILE ${KICAD_ICNS_NAME_eeschema} )
+    set( MACOSX_BUNDLE_ICON_FILE ${KICAD_ICNS_NAME_sch} )
     set( MACOSX_BUNDLE_GUI_IDENTIFIER ${KICAD_BUNDLE_ID} )
     set( MACOSX_BUNDLE_NAME ${KICAD_PROGRAM_EESCHEMA} )
 endif()

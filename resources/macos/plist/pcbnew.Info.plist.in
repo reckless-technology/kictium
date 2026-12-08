@@ -40,7 +40,7 @@
 
     <key>CFBundleExecutable</key>               <string>@KICAD_PROGRAM_PCBNEW@</string>
     <key>CFBundleGetInfoString</key>            <string></string>
-    <key>CFBundleIconFile</key>                 <string>@KICAD_ICNS_NAME_pcbnew@</string>
+    <key>CFBundleIconFile</key>                 <string>@KICAD_ICNS_NAME_pcb@</string>
     <key>CFBundleIdentifier</key>               <string>@KICAD_BUNDLE_ID_BASE@.pcbnew</string>
     <key>CFBundleInfoDictionaryVersion</key>    <string>6.0</string>
     <key>CFBundleLongVersionString</key>        <string>@KICAD_PRODUCT_VERSION_FULL@</string>

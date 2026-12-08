@@ -2,14 +2,14 @@
 
 # This CMakeLists.txt is included from pcbnew, so we inherit its include_directories().
 
-set( TARGET30012PCBNEW_SRCS
+set( TARGET30012PCB_SRCS
     pcb_io_target3001.cpp
     target3001_pcb_builder.cpp
     )
 
-add_library( target30012pcbnew STATIC ${TARGET30012PCBNEW_SRCS} )
+add_library( target30012pcb STATIC ${TARGET30012PCB_SRCS} )
 
-target_link_libraries( target30012pcbnew pcbcommon )
+target_link_libraries( target30012pcb pcbcommon )
 
-target_include_directories( target30012pcbnew PRIVATE
+target_include_directories( target30012pcb PRIVATE
                             "${CMAKE_CURRENT_SOURCE_DIR}/../" )

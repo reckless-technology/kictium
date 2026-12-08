@@ -8,9 +8,9 @@ set( SPRINT_LAYOUT_SRCS
     sprint_layout_parser.cpp
     )
 
-add_library( sprint_layout2pcbnew STATIC ${SPRINT_LAYOUT_SRCS} )
+add_library( sprint_layout2pcb STATIC ${SPRINT_LAYOUT_SRCS} )
 
-target_link_libraries( sprint_layout2pcbnew pcbcommon )
+target_link_libraries( sprint_layout2pcb pcbcommon )
 
-target_include_directories( sprint_layout2pcbnew PRIVATE
+target_include_directories( sprint_layout2pcb PRIVATE
                             "${CMAKE_CURRENT_SOURCE_DIR}/../" )

@@ -59,7 +59,7 @@
     <key>CFBundleDevelopmentRegion</key>            <string>English</string>
     <key>CFBundleExecutable</key>                   <string>@KICAD_PROGRAM_GERBVIEW@</string>
     <key>CFBundleGetInfoString</key>                <string></string>
-    <key>CFBundleIconFile</key>                     <string>@KICAD_ICNS_NAME_gerbview@</string>
+    <key>CFBundleIconFile</key>                     <string>@KICAD_ICNS_NAME_gbr@</string>
     <key>CFBundleIdentifier</key>                   <string>@KICAD_BUNDLE_ID_BASE@.gerbview</string>
     <key>CFBundleInfoDictionaryVersion</key>        <string>6.0</string>
     <key>CFBundleLongVersionString</key>            <string>@KICAD_PRODUCT_VERSION_FULL@</string>

@@ -7,6 +7,6 @@ set( AUTOTRAX_SRCS
     autotrax_parser.cpp
     )
 
-add_library( autotrax2pcbnew STATIC ${AUTOTRAX_SRCS} )
+add_library( autotrax2pcb STATIC ${AUTOTRAX_SRCS} )
 
-target_link_libraries( autotrax2pcbnew pcbcommon )
+target_link_libraries( autotrax2pcb pcbcommon )

@@ -770,17 +770,17 @@ set_source_files_properties(dialogs/dialog_tablecell_properties.cpp
 
 if( APPLE )
 #setup bundle
-    set( PCBNEW_RESOURCES ${KICAD_ICNS_FILE_pcbnew} ${KICAD_DOC_ICNS_FILE_pcb} ${KICAD_ICNS_FILE_fpedit}
+    set( PCBNEW_RESOURCES ${KICAD_ICNS_FILE_pcb} ${KICAD_DOC_ICNS_FILE_pcb} ${KICAD_ICNS_FILE_pcb_footprint}
          ${KICAD_DOC_ICNS_FILE_footprint} ${KICAD_DOC_ICNS_FILE_design_rules} )
     set_source_files_properties(
-        "${KICAD_ICNS_FILE_pcbnew}"
+        "${KICAD_ICNS_FILE_pcb}"
         "${KICAD_DOC_ICNS_FILE_pcb}"
-        "${KICAD_ICNS_FILE_fpedit}"
+        "${KICAD_ICNS_FILE_pcb_footprint}"
         "${KICAD_DOC_ICNS_FILE_footprint}"
         "${KICAD_DOC_ICNS_FILE_design_rules}"
         PROPERTIES MACOSX_PACKAGE_LOCATION Resources
         )
-    set( MACOSX_BUNDLE_ICON_FILE ${KICAD_ICNS_NAME_pcbnew} )
+    set( MACOSX_BUNDLE_ICON_FILE ${KICAD_ICNS_NAME_pcb} )
     set( MACOSX_BUNDLE_GUI_IDENTIFIER ${KICAD_BUNDLE_ID} )
     set( MACOSX_BUNDLE_NAME ${KICAD_PROGRAM_PCBNEW} )
 endif()
@@ -802,7 +802,7 @@ add_subdirectory( pcb_io/easypc )
 add_subdirectory( pcb_io/autotrax )
 add_subdirectory( pcb_io/target3001 )
 
-set( PCBNEW_IO_LIBRARIES pcad2kicadpcb allegro2pcbnew altium2pcbnew cadstar2pcbnew easyeda easyedapro fabmaster ipc2581 odbpp pads2pcbnew sprint_layout2pcbnew diptrace2pcbnew easypc2pcbnew autotrax2pcbnew target30012pcbnew CACHE INTERNAL "")
+set( PCBNEW_IO_LIBRARIES pcad2kicadpcb allegro2pcb altium2pcb cadstar2pcb easyeda easyedapro fabmaster ipc2581 odbpp pads2pcb sprint_layout2pcb diptrace2pcb easypc2pcb autotrax2pcb target30012pcb CACHE INTERNAL "")
 
 #a very small program launcher for pcb_kiface
 add_executable( pcb WIN32 MACOSX_BUNDLE

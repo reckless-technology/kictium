@@ -19,15 +19,15 @@ target_link_libraries( allegro_convert
 )
 
 
-set( ALLEGRO2PCBNEW_SRCS
+set( ALLEGRO2PCB_SRCS
     allegro_builder.cpp
     allegro_db_utils.cpp
     pcb_io_allegro.cpp
 )
 
-add_library( allegro2pcbnew STATIC ${ALLEGRO2PCBNEW_SRCS} )
+add_library( allegro2pcb STATIC ${ALLEGRO2PCB_SRCS} )
 
-target_link_libraries( allegro2pcbnew
+target_link_libraries( allegro2pcb
     PUBLIC
         pcbcommon
         allegro_convert
@@ -35,7 +35,7 @@ target_link_libraries( allegro2pcbnew
         magic_enum
 )
 
-target_include_directories( allegro2pcbnew
+target_include_directories( allegro2pcb
     PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}
 )

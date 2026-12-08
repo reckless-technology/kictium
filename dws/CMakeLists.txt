@@ -55,13 +55,13 @@ endif()
 
 if( APPLE )
     # setup bundle
-    set( PL_EDITOR_RESOURCES ${KICAD_ICNS_FILE_pagelayout_editor} ${KICAD_DOC_ICNS_FILE_drawing_sheet} )
+    set( PL_EDITOR_RESOURCES ${KICAD_ICNS_FILE_dws} ${KICAD_DOC_ICNS_FILE_drawing_sheet} )
     set_source_files_properties(
-        "${KICAD_ICNS_FILE_pagelayout_editor}"
+        "${KICAD_ICNS_FILE_dws}"
         "${KICAD_DOC_ICNS_FILE_drawing_sheet}"
         PROPERTIES MACOSX_PACKAGE_LOCATION Resources
         )
-    set( MACOSX_BUNDLE_ICON_FILE ${KICAD_ICNS_NAME_pagelayout_editor} )
+    set( MACOSX_BUNDLE_ICON_FILE ${KICAD_ICNS_NAME_dws} )
     set( MACOSX_BUNDLE_GUI_IDENTIFIER ${KICAD_BUNDLE_ID} )
     set( MACOSX_BUNDLE_NAME ${KICAD_PROGRAM_PL_EDITOR} )
 endif()

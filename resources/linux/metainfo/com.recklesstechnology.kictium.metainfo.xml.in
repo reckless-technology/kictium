@@ -53,8 +53,8 @@
     </description>
 
     <url type="homepage">https://recklesstechnology.com/</url>
-    <url type="bugtracker">https://github.com/reckless-technology/kicad/issues</url>
-    <url type="vcs-browser">https://github.com/reckless-technology/kicad</url>
+    <url type="bugtracker">https://github.com/reckless-technology/kictium/issues</url>
+    <url type="vcs-browser">https://github.com/reckless-technology/kictium</url>
 
     <developer_name>Reckless Technology</developer_name>
 
