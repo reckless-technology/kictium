@@ -73,9 +73,27 @@ def click( session, editor, point ):
     session.wait_idle( None )
 
 
-def properties( session, editor, name ):
+def properties_now( session, name ):
+    """
+    The PCB editor's Properties panel as it is now (the PCB editor is on top), to wait for a change from. The PCB editor
+    gets a selection by a message the schematic editor sends after it has handled a click, and shows it a moment later:
+    nothing on the schematic editor's screen says it has arrived, so the case waits for the panel to leave this state.
+    """
+    return session.capture( name, session.region( 'properties' ) )
+
+
+def wait_for_selection( session, before ):
+    """Wait for the PCB editor's Properties panel (the PCB editor is on top) to differ from `before`."""
+    session.wait_for_change( session.region( 'properties' ), before, timeout = 60 )
+
+
+def properties( session, editor, name, before = None ):
     session.activate( editor )
     session.move( *AWAY )
+
+    if before:
+        wait_for_selection( session, before )
+
     session.wait_idle( session.region( 'properties' ) )
     session.check_picture( name, session.region( 'properties' ) )
 
@@ -100,6 +118,7 @@ def case( session, arguments ):
 
     session.activate( 'pcb' )
     zoom = session.grab( ZOOM_READOUT )
+    empty = properties_now( session, 'properties_empty' )
     undimmed_ratio = contrast( session )
     session.check( session.top_editor() == 'pcb', 'the PCB editor is not on top' )
 
@@ -108,7 +127,7 @@ def case( session, arguments ):
         properties( session, 'pcb', 'pcb_symbol_mirrors_nothing' )
         press( session, 'sch', 'Escape' )
         click( session, 'sch', session.position( 'sch', 'wire_point' ) )
-        properties( session, 'pcb', 'pcb_net_selected' )
+        properties( session, 'pcb', 'pcb_net_selected', empty )
         session.check_picture( 'pcb_net_selected_board', PCB_BOARD, masks = ( PCB_HUD, ) )
         return
 
@@ -117,15 +136,17 @@ def case( session, arguments ):
         properties( session, 'pcb', 'pcb_symbol_mirrors_nothing' )
         press( session, 'sch', 'Escape' )
         click( session, 'sch', SCHEMATIC_PIN )
-        properties( session, 'pcb', 'pcb_pad_selected' )
+        properties( session, 'pcb', 'pcb_pad_selected', empty )
         return
 
     if arguments.option == 'reposition':
         click( session, 'sch', session.position( 'sch', 'symbol_click' ) )
         session.activate( 'pcb' )
         session.move( *AWAY )
+        wait_for_selection( session, empty )
         session.wait_idle( None )
         session.check_picture( 'pcb_reposition_off', PCB_BOARD, masks = ( PCB_HUD, ) )
+        selected_u2 = properties_now( session, 'properties_u2' )
 
         session.activate( 'sch' )
         press( session, 'sch', 'ctrl+shift+y' )
@@ -136,6 +157,7 @@ def case( session, arguments ):
 
         session.activate( 'pcb' )
         session.move( *AWAY )
+        wait_for_selection( session, selected_u2 )
         session.wait_idle( None )
         session.check_picture( 'pcb_reposition_on', PCB_BOARD, masks = ( PCB_HUD, ) )
         session.check( session.grab( ZOOM_READOUT ) == zoom, 'Reposition changed the zoom' )
@@ -145,12 +167,13 @@ def case( session, arguments ):
 
     if arguments.option == 'focus':
         session.check( session.top_editor() == 'pcb', 'the PCB editor did not come to the top' )
-        properties( session, 'pcb', 'pcb_focused' )
+        properties( session, 'pcb', 'pcb_focused', empty )
         return
 
     session.check( session.top_editor() == 'sch', 'the schematic editor lost the top' )
     session.activate( 'pcb' )
     session.move( *AWAY )
+    wait_for_selection( session, empty )
     session.wait_idle( None )
     properties( session, 'pcb', 'pcb_selected' )
 
