@@ -450,6 +450,25 @@ namespace KIPLATFORM
          * keeps presenting to the destroyed one.  Wayland and other platforms need nothing.
          */
         void RebindOnRealize( wxWindow* aWindow );
+
+        /**
+         * Call \a aHandler each time Command-period is pressed while \a aWindow's top-level window is the key
+         * window, until RemoveCommandPeriodMonitor() is called with the handle returned.
+         *
+         * Command-period is the standard way to stop an operation on macOS, but it never arrives as a wxKeyEvent
+         * there: AppKit takes the key press before any key-down reaches the window and sends the cancel: action
+         * instead, and wxWidgets drops an action that does not come from a key-down it is handling (#494).  So the
+         * key is caught on macOS by a local NSEvent monitor, which sees the key press before AppKit does anything with
+         * it and leaves it to go on as it would have.  Other platforms have no such key and do nothing.
+         *
+         * @return a handle for RemoveCommandPeriodMonitor(), or nullptr where nothing was installed
+         */
+        void* AddCommandPeriodMonitor( wxWindow* aWindow, std::function<void()> aHandler );
+
+        /**
+         * Remove a monitor added by AddCommandPeriodMonitor().  A null handle is ignored.
+         */
+        void RemoveCommandPeriodMonitor( void* aMonitor );
     }
 }
 

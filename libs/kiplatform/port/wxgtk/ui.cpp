@@ -1583,3 +1583,16 @@ void KIPLATFORM::UI::RebindOnRealize( wxWindow* aWindow )
     g_signal_connect( widget, "realize", G_CALLBACK( rebindRealizedWindow ), aWindow );
 #endif
 }
+
+
+void* KIPLATFORM::UI::AddCommandPeriodMonitor( wxWindow*             aWindow [[maybe_unused]],
+                                               std::function<void()> aHandler [[maybe_unused]] )
+{
+    // Command-period is a macOS key
+    return nullptr;
+}
+
+
+void KIPLATFORM::UI::RemoveCommandPeriodMonitor( void* aMonitor [[maybe_unused]] )
+{
+}

@@ -401,3 +401,15 @@ void KIPLATFORM::UI::RebindOnRealize( wxWindow* )
 {
     // Win32 windows keep their HWND when reparented
 }
+
+
+void* KIPLATFORM::UI::AddCommandPeriodMonitor( wxWindow*, std::function<void()> )
+{
+    // Command-period is a macOS key
+    return nullptr;
+}
+
+
+void KIPLATFORM::UI::RemoveCommandPeriodMonitor( void* )
+{
+}
