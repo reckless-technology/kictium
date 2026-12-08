@@ -73,11 +73,16 @@ public:
     virtual LIBEVAL::FUNC_CALL_REF CreateFuncCall( const wxString& aName ) override;
 
     bool HasGeometryDependentFunctions() const { return m_hasGeometryDependentFunctions; }
+
+    /// True if the expression reads a measured property of an item: a coordinate, size, angle or other number.
+    bool ReadsMeasuredProperties() const { return m_readsMeasuredProperties; }
+
     bool RequiresPairItems() const { return m_requiresPairItems; }
     bool ReferencesItemB() const { return m_referencesItemB; }
 
 private:
     bool m_hasGeometryDependentFunctions = false;
+    bool m_readsMeasuredProperties = false;
     bool m_requiresPairItems = false;
     bool m_referencesItemB = false;
 };

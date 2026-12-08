@@ -187,9 +187,15 @@ struct TEMP_CLEARANCE_CACHE_KEY
     PARTICIPANT B;
     bool        Flag;
 
-    static PARTICIPANT makeParticipant( const PNS::ITEM* aItem )
+    /**
+     * @param aIsGeometryKeyed whether the item's end points are part of the key. They are needed only when a clearance
+     *                         rule can read an item's geometry; otherwise an item that has no board item, such as a
+     *                         probe segment the router builds to test a path, would miss the cache at every new
+     *                         position, though its clearance is the same everywhere.
+     */
+    static PARTICIPANT makeParticipant( const PNS::ITEM* aItem, bool aIsGeometryKeyed )
     {
-        const SHAPE* shape = aItem->Shape( aItem->Layer() );
+        const SHAPE* shape = aIsGeometryKeyed ? aItem->Shape( aItem->Layer() ) : nullptr;
 
         // A line has no board item, so its width is part of the key: two lines of one net on one layer can differ in
         // width, and a rule's condition can depend on it.
@@ -211,11 +217,11 @@ struct TEMP_CLEARANCE_CACHE_KEY
                             aItem->IsFreePad() };
     }
 
-    TEMP_CLEARANCE_CACHE_KEY( const PNS::ITEM* aA, const PNS::ITEM* aB, bool aFlag ) :
+    TEMP_CLEARANCE_CACHE_KEY( const PNS::ITEM* aA, const PNS::ITEM* aB, bool aFlag, bool aIsGeometryKeyed ) :
             Flag( aFlag )
     {
-        PARTICIPANT sa = makeParticipant( aA );
-        PARTICIPANT sb = makeParticipant( aB );
+        PARTICIPANT sa = makeParticipant( aA, aIsGeometryKeyed );
+        PARTICIPANT sb = makeParticipant( aB, aIsGeometryKeyed );
 
         // Canonical order so the key is symmetric in (A, B)
         if( sb < sa )
@@ -341,6 +347,7 @@ private:
     BOARD_ITEM* getBoardItem( const PNS::ITEM* aItem, PCB_LAYER_ID aBoardLayer, int aIdx = 0 );
 
     bool hasGeometryDependentRules();
+    bool doClearanceRulesReadGeometry();
 
 private:
     PNS::ROUTER_IFACE* m_routerIface;
@@ -356,6 +363,9 @@ private:
 
     // Cached for the routing session, as above: whether a custom rule's condition depends on an item's geometry.
     std::optional<bool> m_hasGeometryDependentRules;
+
+    // Cached for the routing session, as above: whether a clearance rule's condition can read an item's geometry.
+    std::optional<bool> m_doClearanceRulesReadGeometry;
 
     std::unordered_map<CLEARANCE_CACHE_KEY, int> m_clearanceCache;
     std::unordered_map<TEMP_CLEARANCE_CACHE_KEY, int>    m_tempClearanceCache;
@@ -877,6 +887,7 @@ void PNS_PCBNEW_RULE_RESOLVER::ClearCaches()
     m_hullCache.clear();
     m_hasUserPhysicalConstraint.reset();
     m_hasGeometryDependentRules.reset();
+    m_doClearanceRulesReadGeometry.reset();
 }
 
 
@@ -963,6 +974,20 @@ bool PNS_PCBNEW_RULE_RESOLVER::hasGeometryDependentRules()
 }
 
 
+bool PNS_PCBNEW_RULE_RESOLVER::doClearanceRulesReadGeometry()
+{
+    if( !m_doClearanceRulesReadGeometry.has_value() )
+    {
+        if( std::shared_ptr<DRC_ENGINE> drc = m_board->GetDesignSettings().m_DRCEngine )
+            m_doClearanceRulesReadGeometry = drc->DoClearanceRulesReadGeometry();
+        else
+            m_doClearanceRulesReadGeometry = false;
+    }
+
+    return *m_doClearanceRulesReadGeometry;
+}
+
+
 int PNS_PCBNEW_RULE_RESOLVER::Clearance( const PNS::ITEM* aA, const PNS::ITEM* aB,
                                          bool aUseClearanceEpsilon )
 {
@@ -976,6 +1001,9 @@ int PNS_PCBNEW_RULE_RESOLVER::Clearance( const PNS::ITEM* aA, const PNS::ITEM* a
     const bool isUncacheable =
             !doBothLiveInNode && ( isHeldCopy( aA ) || isHeldCopy( aB ) ) && hasGeometryDependentRules();
 
+    // The temporary cache's key holds an item's end points only when a clearance rule can read geometry
+    const bool isGeometryKeyed = doClearanceRulesReadGeometry();
+
     if( doBothLiveInNode )
     {
         // Search cache (used for actual board items)
@@ -987,7 +1015,8 @@ int PNS_PCBNEW_RULE_RESOLVER::Clearance( const PNS::ITEM* aA, const PNS::ITEM* a
     else if( aA && aB && !isUncacheable )
     {
         // Search cache (used for temporary items within an algorithm)
-        auto it = m_tempClearanceCache.find( TEMP_CLEARANCE_CACHE_KEY( aA, aB, aUseClearanceEpsilon ) );
+        auto it =
+                m_tempClearanceCache.find( TEMP_CLEARANCE_CACHE_KEY( aA, aB, aUseClearanceEpsilon, isGeometryKeyed ) );
 
         if( it != m_tempClearanceCache.end() )
             return it->second;
@@ -1086,7 +1115,7 @@ int PNS_PCBNEW_RULE_RESOLVER::Clearance( const PNS::ITEM* aA, const PNS::ITEM* a
     if( doBothLiveInNode )
         m_clearanceCache[CLEARANCE_CACHE_KEY( aA, aB, aUseClearanceEpsilon )] = rv;
     else if( aA && aB && !isUncacheable )
-        m_tempClearanceCache[TEMP_CLEARANCE_CACHE_KEY( aA, aB, aUseClearanceEpsilon )] = rv;
+        m_tempClearanceCache[TEMP_CLEARANCE_CACHE_KEY( aA, aB, aUseClearanceEpsilon, isGeometryKeyed )] = rv;
 
     return rv;
 }

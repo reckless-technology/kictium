@@ -396,6 +396,13 @@ public:
 
     bool HasGeometryDependentRules() const { return m_hasGeometryDependentRules; }
 
+    /**
+     * True if the condition of a clearance rule, explicit or implicit, can read the geometry of an item: it calls a
+     * geometry-dependent function or reads a measured property, such as a coordinate or a size. When false, the
+     * clearance between two items does not depend on where they are or how large they are.
+     */
+    bool DoClearanceRulesReadGeometry() const { return m_doClearanceRulesReadGeometry; }
+
     bool GetReportAllTrackErrors() const { return m_reportAllTrackErrors; }
     bool GetTestFootprints() const { return m_testFootprints; }
 
@@ -608,4 +615,7 @@ protected:
     bool m_hasGeometryDependentRules = false;
     bool m_hasDiffPairClearanceOverrides = false;
     std::map<DRC_CONSTRAINT_T, std::vector<DRC_ENGINE_CONSTRAINT*>> m_explicitConstraints;
+
+    // Whether a clearance rule's condition can read an item's geometry; see DoClearanceRulesReadGeometry()
+    bool m_doClearanceRulesReadGeometry = false;
 };
