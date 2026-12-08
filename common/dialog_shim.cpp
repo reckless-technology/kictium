@@ -1771,7 +1771,7 @@ void DIALOG_SHIM::OnPaint( wxPaintEvent &event )
 {
     if( m_firstPaintEvent )
     {
-        KIPLATFORM::UI::FixupCancelButtonCmdKeyCollision( this );
+        KIPLATFORM::UI::FixupButtonCmdKeyCollisions( this );
 
         SelectAllInTextCtrls( GetChildren() );
         registerUndoRedoHandlers( GetChildren() );
