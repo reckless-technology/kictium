@@ -321,7 +321,28 @@ uint64_t itemFingerprint( const PNS::ITEM* aItem )
  * so the order the router keeps them in does not matter. Two builds that give the same fingerprint for every move
  * proposed the same board change at every move.
  */
-uint64_t resultFingerprint( PNS::ROUTER& aRouter, bool aDidMove )
+/// Lengths of the router's proposed result after a move, in nanometers, to compare the quality of two builds' results.
+struct RESULT_LENGTHS
+{
+    int64_t m_headLength = 0;  ///< the head traces, the route being drawn or the dragged trace
+    int64_t m_addedLength = 0; ///< every segment and arc the result would add, shoved traces included
+};
+
+
+/// The length of a segment or arc item, or 0 for any other item.
+int64_t itemLength( const PNS::ITEM* aItem )
+{
+    if( aItem->Kind() == PNS::ITEM::SEGMENT_T )
+        return static_cast<int64_t>( static_cast<const PNS::SEGMENT*>( aItem )->Seg().Length() );
+
+    if( aItem->Kind() == PNS::ITEM::ARC_T )
+        return static_cast<int64_t>( std::llround( static_cast<const PNS::ARC*>( aItem )->CArc().GetLength() ) );
+
+    return 0;
+}
+
+
+uint64_t resultFingerprint( PNS::ROUTER& aRouter, bool aDidMove, RESULT_LENGTHS& aLengths )
 {
     std::vector<PNS::ITEM*> removed;
     std::vector<PNS::ITEM*> added;
@@ -334,7 +355,10 @@ uint64_t resultFingerprint( PNS::ROUTER& aRouter, bool aDidMove )
     std::vector<uint64_t> headHashes;
 
     for( const PNS::ITEM* item : added )
+    {
         addedHashes.push_back( itemFingerprint( item ) );
+        aLengths.m_addedLength += itemLength( item );
+    }
 
     for( const PNS::ITEM* item : removed )
         removedHashes.push_back( itemFingerprint( item ) );
@@ -342,6 +366,10 @@ uint64_t resultFingerprint( PNS::ROUTER& aRouter, bool aDidMove )
     for( PNS::ITEM* item : heads )
     {
         headHashes.push_back( itemFingerprint( item ) );
+
+        if( item->Kind() == PNS::ITEM::LINE_T )
+            aLengths.m_headLength += static_cast<const PNS::LINE*>( item )->CLine().Length();
+
         delete item; // GetUpdatedItems() hands out clones of the heads
     }
 
@@ -507,7 +535,9 @@ void printUsage()
             "  --list-paths         print where each route and drag starts\n"
             "  --no-time-limits     lift the shove time limit (see below), so results do not depend on speed\n"
             "  --csv FILE           write one line per move: scenario,repetition,route,move,milliseconds,x,y,\n"
-            "                       did_move,result (x and y in nanometers; result is a fingerprint of the result)\n" );
+            "                       did_move,result,head_length,added_length (x, y and lengths in nanometers; result\n"
+            "                       is a fingerprint of the result, head_length the length of the head traces and\n"
+            "                       added_length that of every segment and arc the result would add)\n" );
 }
 
 
@@ -774,7 +804,7 @@ int main( int aArgc, char** aArgv )
         if( !options.m_csvPath.empty() )
         {
             csv.open( options.m_csvPath );
-            csv << "scenario,repetition,route,move,milliseconds,x,y,did_move,result\n";
+            csv << "scenario,repetition,route,move,milliseconds,x,y,did_move,result,head_length,added_length\n";
         }
 
         std::vector<SCENARIO_RESULT> results( scenarios.size() );
@@ -821,7 +851,8 @@ int main( int aArgc, char** aArgv )
                 if( !aOut )
                     continue;
 
-                uint64_t result = resultFingerprint( router, didMove );
+                RESULT_LENGTHS lengths;
+                uint64_t       result = resultFingerprint( router, didMove, lengths );
                 aOut->m_resultChecksum = foldChecksum( aOut->m_resultChecksum, static_cast<int64_t>( result ) );
                 aOut->m_allMilliseconds.push_back( milliseconds );
                 aRepetitionTimes->push_back( milliseconds );
@@ -836,7 +867,8 @@ int main( int aArgc, char** aArgv )
                                    static_cast<unsigned long long>( result ) );
                     csv << scenarios[aScenarioIndex].m_name << ',' << aRepetition << ',' << aRoute << ',' << moveIndex
                         << ',' << milliseconds << ',' << aPath.m_moves[moveIndex].x << ',' << aPath.m_moves[moveIndex].y
-                        << ',' << ( didMove ? 1 : 0 ) << ',' << resultText << '\n';
+                        << ',' << ( didMove ? 1 : 0 ) << ',' << resultText << ',' << lengths.m_headLength << ','
+                        << lengths.m_addedLength << '\n';
                 }
             }
 
