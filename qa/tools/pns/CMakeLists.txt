@@ -88,6 +88,18 @@ add_executable( qa_pns_regressions
 )
 
 
+# The router's frame-time benchmark (pns_frame_benchmark.cpp explains how to run it). It is a tool, not a test:
+# a large board takes minutes to load and replay, so it is not registered with ctest.
+add_executable( pns_frame_benchmark
+  ${COMMON_SRCS}
+  ../../qa_utils/pcb_test_frame.cpp
+  ../../qa_utils/pcb_test_selection_tool.cpp
+  ../../qa_utils/test_app_main.cpp
+  ../../qa_utils/utility_program.cpp
+  ../../qa_utils/mocks.cpp
+  pns_frame_benchmark.cpp
+)
+
 # Pcbnew tests, so pretend to be pcbnew (for units, etc)
 target_compile_definitions( pns_debug_tool
     PRIVATE PCBNEW
@@ -95,11 +107,15 @@ target_compile_definitions( pns_debug_tool
 target_compile_definitions( qa_pns_regressions
     PRIVATE PCBNEW TEST_APP_NO_MAIN
 )
+target_compile_definitions( pns_frame_benchmark
+    PRIVATE PCBNEW TEST_APP_NO_MAIN
+)
 # Anytime we link to the kiface_objects, we have to add a dependency on the last object
 # to ensure that the generated lexer files are finished being used before the qa runs in a
 # multi-threaded build
 add_dependencies( pns_debug_tool pcb )
 add_dependencies( qa_pns_regressions pcb )
+add_dependencies( pns_frame_benchmark pcb )
 
 
 target_link_libraries( pns_debug_tool
@@ -169,3 +185,25 @@ include_directories(
 kicad_add_boost_test( qa_pns_regressions qa_pns_regressions )
 
 setup_qa_dll_path( qa_pns_regressions )
+
+target_link_libraries( pns_frame_benchmark
+    qa_pcb_utils
+    connectivity
+    pcbcommon
+    pnsrouter
+    gal
+    common
+    gal
+    qa_utils
+    dxflib_qcad
+    tinyspline_lib
+    nanosvg
+    pcbcommon
+    markdown_lib
+    3d-viewer
+    ${PCBNEW_IO_LIBRARIES}
+    ${wxWidgets_LIBRARIES}
+    ${GDI_PLUS_LIBRARIES}
+    Boost::headers
+    ${PCBNEW_EXTRA_LIBS}    # -lrt must follow Boost
+)

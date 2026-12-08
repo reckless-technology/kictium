@@ -493,6 +493,69 @@ large board in each mode and reports the time per move (median and worst), namin
 the benchmark is in `qa/`, its first figures are in this document, and any figure worse than one display frame has an
 issue.
 
+#### R13 baseline: the router's time per mouse move
+
+The benchmark is `pns_frame_benchmark` (`qa/tools/pns/pns_frame_benchmark.cpp`; its header comment says how it works).
+It loads a board, builds a `PNS::ROUTER` with no window and no view, replays a fixed cursor path through
+`ROUTER::Move()` and times each call. The path is a seeded random walk (0.1 mm per move on a 0.025 mm grid, gentle
+turns and now and then a 45 degree corner) from evenly spaced start pads (routing) or track segments (dragging),
+chosen by sorted position; the program prints a checksum of the whole path, and every run below printed the same one
+(video `15b01c89fdca0d03`, Jetson `6e263e937ffa4c48`). It is not a ctest entry: the large board takes about 18
+minutes a run. To run it:
+
+```
+ninja pns_frame_benchmark        # needs -DKICAD_BUILD_QA_TESTS=ON -DKICAD_BUILD_PNS_DEBUG_TOOL=ON
+pns_frame_benchmark --board demos/jetson-agx-thor-baseboard/jetson-agx-thor-baseboard.kicad_pcb
+```
+
+Run it on a quiet machine, at least three times, with `--scenarios` listing the modes in a different order each
+time, and compare the runs. Each run is 4 repetitions of 6 routes of 150 moves per scenario (3,600 timed moves a
+scenario) after 2 uncounted warm-up routes.
+
+**What it measures, and what it does not.** `ROUTER::Move()` only: the router's work for one move. The view update,
+snapping and heads-up display are not in it, so a real frame costs at least this much. The cursor is in free space (no
+end item is passed). The routing settings are the defaults, track width 0.25 mm, one layer (the pad's). A figure here
+is a floor for the frame, not the frame.
+
+**Machine and date.** Linux, 13th Gen Intel Core i9-13900HX, 32 threads, build type RelWithDebInfo (clang 20,
+`-O2`), 2026-12-08. The machine was shared with other sessions: no `ninja` was running at any of the 5-second samples
+during the six runs, and the load average was 1 to 3.5 (on 32 threads). It was not an idle machine; the runs agree
+with each other closely, which is the evidence it was quiet enough.
+
+Milliseconds. Each cell is the lowest and highest of three runs (the pooled figure over all 3,600 moves of a run).
+"Over a frame" is the share of moves slower than 16.7 ms (60 Hz).
+
+| Board | Scenario | Median | 95th percentile | Worst | Over a frame |
+|---|---|---|---|---|---|
+| Jetson AGX Thor baseboard (1,125 footprints, 25,386 tracks and vias) | route, shove | 5.40 to 5.52 | 243 to 252 | 8,887 to 8,987 | 36 to 37% |
+| | route, walk around | 2.15 to 2.24 | 57 to 59 | 506 to 529 | 20% |
+| | route, highlight collisions | 0.199 to 0.204 | 0.47 to 0.49 | 4.7 to 7.4 | 0% |
+| | drag, shove | 26.5 to 27.2 | 205 to 218 | 867 to 890 | 60 to 61% |
+| | drag, walk around | 13.3 to 13.6 | 383 to 397 | 459 to 483 | 50% |
+| | drag, highlight collisions | 0.91 to 0.94 | 131 to 135 | 171 to 180 | 33% |
+| Video demo (189 footprints, 8,740 tracks and vias) | route, shove | 3.06 to 3.09 | 68.8 to 69.1 | 319 to 321 | 17% |
+| | route, walk around | 2.67 to 2.76 | 43 to 45 | 108 to 110 | 29 to 33% |
+| | route, highlight collisions | 0.046 to 0.048 | 0.23 to 0.24 | 0.8 to 6.0 | 0% |
+| | drag, shove | 4.92 to 4.97 | 58.0 to 58.2 | 576 to 671 | 26% |
+| | drag, walk around | 1.79 | 7.4 to 7.6 | 140 to 147 | 2% |
+| | drag, highlight collisions | 0.342 to 0.350 | 1.16 to 1.19 | 1.9 to 16.7 | 0% |
+
+The spread of the median across the four repetitions inside one run is within 5% on the video board and 15 to 30%
+on the large board for shove (route-shove 4.84 to 6.21 ms, drag-shove 23.2 to 30.4 ms in the worst run; the slow
+moves are few and large). Between runs the pooled median differs by under 4% for every scenario except drag-shove
+and drag-highlight on the large board (up to 8% and 14%). A change of a median smaller than those figures is inside
+this baseline's noise. The worst move varies more (the video board's drag-shove worst moved from 576 to 671), so the
+worst is a warning, not a figure to compare.
+
+**Worse than one frame.** Medians: only dragging a segment in shove mode on the large board (about 27 ms). 95th
+percentiles: every scenario except routing in highlight mode on both boards, dragging in highlight mode and
+walkaround on the video board; the large board's drag-highlight p95 (131 ms) is the surprise, since its median is
+under 1 ms. Routing in shove mode has a worst move near 9 seconds on the large board, in all three runs. These
+are the figures that need issues. Also: in drag-shove and drag-walkaround the router reported a failed move (no valid
+result for that cursor position) for 56% (shove) and 33 to 35% (walk around) of moves on the large board, and 42%
+(shove) on the video board; the walk is random and heads into copper, so that share belongs to this path, not to the
+router, but the time of a failing move is real time the hand waits.
+
 **R20. `Tab` widens a selected track to its run, then its net.** *Done when:* the key is in the profile with a key
 test and a selection test.
 
