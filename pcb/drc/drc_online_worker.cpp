@@ -403,8 +403,13 @@ DRC_ONLINE_RESULT DRC_ONLINE_WORKER::Prepare( const BOARD& aBoard, const DRC_ENG
     published.m_isIncomplete = aResult.m_isIncomplete;
     published.m_error = aResult.m_error;
 
+    // A run that stopped early, cancelled or by an error, speaks for none of its scope: its markers are about only the
+    // part it reached, under rules that may differ from those of the markers on the board.  Mixing the two shows
+    // violations that no completed check produced (#492), so the board keeps the markers it had, unchanged, and the
+    // status bar says the check is incomplete.
+    //
     // After a change of settings that touched every item, the run of that change speaks for the whole board
-    if( !aResult.m_wasRun || aEdits.IsWholeBoardEditedSince( aResult.m_generation ) )
+    if( !aResult.m_wasRun || aResult.m_isIncomplete || aEdits.IsWholeBoardEditedSince( aResult.m_generation ) )
     {
         aResult.m_markers.clear();
         aResult.m_ruleKeys.clear();
