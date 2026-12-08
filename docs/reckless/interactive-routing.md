@@ -559,6 +559,75 @@ result for that cursor position) for 56% (shove) and 33 to 35% (walk around) of 
 (shove) on the video board; the walk is random and heads into copper, so that share belongs to this path, not to the
 router, but the time of a failing move is real time the hand waits.
 
+#### R13 after #544 and #545: the same benchmark, before and after
+
+Four changes to the router, one cause each (the pull request for #544 and #545 gives the profiles):
+
+1. **The clearance of a dragged copy was cached by its address.** The traces a drag moves are copies held by an item
+   set, made anew on every move, and their pairs went into the long-lived cache, which only grew: every pair missed,
+   and every node the drag deleted scanned the whole cache to clear it. They now go into the cache keyed by net,
+   layers, kind and board item (and are not cached when a rule's condition depends on geometry).
+2. **The optimizer tested a bypass against the world before the constraints.** The constraints are cheap and turn
+   most bypasses down, and both tests are pure, so testing the constraints first passes the same bypasses. A corner
+   count limit that counted the corners of a copy of the line for every bypass, and accepted every count, no longer
+   counts.
+3. **A probe's clearance was keyed by its end points.** The segments the router builds to test a path missed the
+   cache at every new position and evaluated the design rules again against every obstacle. The end points are now
+   in the key only when a clearance rule can read geometry (a geometry function, or a measured property such as a
+   coordinate or a size). This was the 9-second move: the walkaround of the solids before a shove returned a
+   335-point line around a field of 0402 capacitors, and optimizing it tried 83,562 bypasses, each evaluating the
+   rules afresh.
+4. **The walkaround assembled a cluster's bounding box it never used.** Making the box assembled the whole line of
+   every track the cluster touched; only the shove's area limit reads it.
+
+Every move's result is unchanged in the four scenarios whose results do not depend on time (each move is
+fingerprinted; the same fingerprints with every change). In one run of every scenario, every cache hit (61.6
+million on the video board, 288.8 million on the Jetson) returned what a fresh evaluation of the rules returned.
+Route-shove and drag-walkaround give different results from run to run on the same binary even with the wall-clock
+limits lifted, so for them the check is the regression suite and the cache check, not the fingerprint.
+
+**Method.** Each binary ran one repetition of every scenario (900 timed moves a scenario), in three rounds with the
+baseline and the changed binary alternating, the order reversed in the middle round. Linux, 13th Gen Intel Core
+i9-13900HX, RelWithDebInfo, 2026-12-08; no `ninja` running at the start or end of any run, load average 0.6 to 1.4.
+Each cell is the lowest and highest of the three runs, before and after. The baseline here is the router before the
+four changes, measured in the same rounds; it agrees with the table above.
+
+| Board | Scenario | Median | 95th percentile | Worst | Over a frame |
+|---|---|---|---|---|---|
+| Jetson | route, shove | 4.80-5.11 → 3.80-3.89 | 220-225 → 198-202 | 8,832-8,894 → 1,412-1,445 | 35-36% → 29-30% |
+| | route, walk around | 2.12-2.18 → 1.27-1.28 | 54.8-55.3 → 48.5-49.0 | 487-492 → 435-442 | 19-20% → 18% |
+| | route, highlight collisions | 0.19-0.22 → 0.086-0.105 | 0.47-0.48 → 0.19-0.21 | 1.6-1.7 → 0.28-0.40 | 0% |
+| | drag, shove | 26.4-27.5 → 18.0-18.3 | 196-219 → 122-124 | 857-880 → 330-374 | 57-58% → 53% |
+| | drag, walk around | 13.0-13.1 → 2.7-3.6 | 379-387 → 337-342 | 424-440 → 356-364 | 50% → 47% |
+| | drag, highlight collisions | 0.84 → 0.118 | 111-120 → 10.4 | 125-132 → 23.3-23.6 | 33% → 0.2% |
+| Video | route, shove | 2.90-2.98 → 1.32-1.39 | 65.8-66.2 → 50.9-51.8 | 304-309 → 1,029-1,033 | 17% → 13% |
+| | route, walk around | 2.68-2.71 → 2.13-2.16 | 43.7-44.1 → 35.3-36.0 | 104 → 81-82 | 28-29% → 18-19% |
+| | route, highlight collisions | 0.046-0.047 → 0.029-0.030 | 0.21-0.22 → 0.15-0.16 | 0.60-0.66 → 0.26-0.30 | 0% |
+| | drag, shove | 4.78-4.85 → 2.78-2.84 | 56.7-57.8 → 45.5-46.1 | 135-578 → 139-141 | 26% → 24% |
+| | drag, walk around | 1.72-1.73 → 0.39-0.41 | 7.0-7.1 → 4.95-4.98 | 137-141 → 121-136 | 2% |
+| | drag, highlight collisions | 0.33 → 0.068 | 1.2-1.3 → 0.129 | 1.6-1.7 → 0.37-0.38 | 0% |
+
+**Still over a frame, and why.**
+
+- *Route, shove, worst move (Jetson 1.4 s).* The shove time limit (1 s) bounds only the shove's main loop. The
+  walkaround of the solids before the shove, and the optimizer of the line it returns, are outside it, and so is the
+  walkaround the router falls back to when the shove gives up. The worst move now is that optimizer on the same
+  335-point line (1.39 to 1.41 s of the 1.43 s); the next worst are shoves that run to the 1 s limit and then fall
+  back (about 1.07 s). Keeping every move under the limit plus a frame means giving those stages a share of one
+  budget, which changes what the router produces when the budget runs out: a design decision, not a fix.
+- *Route, shove, video board worst (305 ms before, 1,030 ms after).* The same move (route 4, move 134) ends with the
+  same result in both, but after change 3 its shove runs to the 1 s limit instead of stopping early. The cache check
+  above shows no clearance changed, so the shove took a different course for another reason: the router's results
+  depend on more than its inputs (below), and change 3 changes what memory the rules allocate.
+- *The 95th percentiles of route and drag in shove and walkaround mode*, and drag-shove's median on the large board,
+  are the shove and walkaround algorithms doing their work: the shove's main loop, its walkarounds of solids and the
+  world queries they make. Faster now, not under a frame.
+
+**The router is not deterministic.** On the same binary and the same path, route-shove and drag-walkaround give
+different results from run to run, with the wall-clock limits lifted and with address randomization off. The first
+difference comes at a move of 4 to 13 ms, far from any limit. `OBSTACLE` orders by address, so a set of obstacles is
+visited in an order that depends on where they were allocated; that is the likely cause, not yet proved.
+
 **R20. `Tab` widens a selected track to its run, then its net.** *Done when:* the key is in the profile with a key
 test and a selection test.
 
