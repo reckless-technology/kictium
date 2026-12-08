@@ -116,11 +116,8 @@ wxString FindKicadFile( const wxString& shortname )
                 directoryName = directory;
         }
 
-#ifndef __WXMSW__
+        // GetStockProgramName has dropped any .exe already, so the directory is the same on every platform
         buildDir.AppendDir( directoryName );
-#else
-        buildDir.AppendDir( directoryName.BeforeLast( '.' ) );
-#endif
 
 #ifdef __WXMAC__
         buildDir.AppendDir( shortname + wxT( ".app" ) );
