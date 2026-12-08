@@ -141,6 +141,7 @@ struct TEMP_CLEARANCE_CACHE_KEY
         const void* net;
         VECTOR2I    start;
         VECTOR2I    end;
+        int         width;
         int         layerStart;
         int         layerEnd;
         int         kind;
@@ -148,12 +149,8 @@ struct TEMP_CLEARANCE_CACHE_KEY
 
         bool operator==( const PARTICIPANT& o ) const
         {
-            return boardItem == o.boardItem
-                    && net == o.net
-                    && start == o.start && end == o.end
-                    && layerStart == o.layerStart && layerEnd == o.layerEnd
-                    && kind == o.kind
-                    && freePad == o.freePad;
+            return boardItem == o.boardItem && net == o.net && start == o.start && end == o.end && width == o.width
+                   && layerStart == o.layerStart && layerEnd == o.layerEnd && kind == o.kind && freePad == o.freePad;
         }
 
         bool operator<( const PARTICIPANT& o ) const
@@ -164,11 +161,14 @@ struct TEMP_CLEARANCE_CACHE_KEY
             if( net != o.net )
                 return net < o.net;
 
-            if( start < o.start )
-                return start < o.start;
+            if( start != o.start )
+                return LexicographicalCompare( start, o.start ) < 0;
 
-            if( end < o.end )
-                return end < o.end;
+            if( end != o.end )
+                return LexicographicalCompare( end, o.end ) < 0;
+
+            if( width != o.width )
+                return width < o.width;
 
             if( layerStart != o.layerStart )
                 return layerStart < o.layerStart;
@@ -191,10 +191,20 @@ struct TEMP_CLEARANCE_CACHE_KEY
     {
         const SHAPE* shape = aItem->Shape( aItem->Layer() );
 
+        // A line has no board item, so its width is part of the key: two lines of one net on one layer can differ in
+        // width, and a rule's condition can depend on it.
+        int width = 0;
+
+        if( aItem->Kind() == PNS::ITEM::LINE_T )
+            width = static_cast<const PNS::LINE*>( aItem )->Width();
+        else if( aItem->OfKind( PNS::ITEM::SEGMENT_T | PNS::ITEM::ARC_T ) )
+            width = static_cast<const PNS::LINKED_ITEM*>( aItem )->Width();
+
         return PARTICIPANT{ (const void*) aItem->BoardItem(),
                             (const void*) aItem->Net(),
                             shape ? shape->GetStart() : VECTOR2I(),
                             shape ? shape->GetEnd() : VECTOR2I(),
+                            width,
                             aItem->Layers().Start(),
                             aItem->Layers().End(),
                             (int) aItem->Kind(),
@@ -234,14 +244,10 @@ namespace std
 
             for( const TEMP_CLEARANCE_CACHE_KEY::PARTICIPANT* s : { &k.A, &k.B } )
             {
-                hash_combine( retval,
-                              hash<const void*>()( s->boardItem ),
-                              hash<const void*>()( s->net ),
-                              hash<int>()( s->start.x ), hash<int>()( s->start.y ),
-                              hash<int>()( s->end.x ), hash<int>()( s->end.y ),
-                              hash<int>()( s->layerStart ), hash<int>()( s->layerEnd ),
-                              hash<int>()( s->kind ),
-                              hash<bool>()( s->freePad ) );
+                hash_combine( retval, hash<const void*>()( s->boardItem ), hash<const void*>()( s->net ),
+                              hash<int>()( s->start.x ), hash<int>()( s->start.y ), hash<int>()( s->end.x ),
+                              hash<int>()( s->end.y ), hash<int>()( s->width ), hash<int>()( s->layerStart ),
+                              hash<int>()( s->layerEnd ), hash<int>()( s->kind ), hash<bool>()( s->freePad ) );
             }
 
             hash_combine( retval, hash<bool>()( k.Flag ) );
@@ -334,6 +340,8 @@ public:
 private:
     BOARD_ITEM* getBoardItem( const PNS::ITEM* aItem, PCB_LAYER_ID aBoardLayer, int aIdx = 0 );
 
+    bool hasGeometryDependentRules();
+
 private:
     PNS::ROUTER_IFACE* m_routerIface;
     BOARD*             m_board;
@@ -345,6 +353,9 @@ private:
     // Cached for the routing session; HasUserDefinedPhysicalConstraint runs in the
     // collideSimple inner loop and walks the DRC engine map otherwise.
     std::optional<bool> m_hasUserPhysicalConstraint;
+
+    // Cached for the routing session, as above: whether a custom rule's condition depends on an item's geometry.
+    std::optional<bool> m_hasGeometryDependentRules;
 
     std::unordered_map<CLEARANCE_CACHE_KEY, int> m_clearanceCache;
     std::unordered_map<TEMP_CLEARANCE_CACHE_KEY, int>    m_tempClearanceCache;
@@ -865,6 +876,7 @@ void PNS_PCBNEW_RULE_RESOLVER::ClearCaches()
     m_tempClearanceCache.clear();
     m_hullCache.clear();
     m_hasUserPhysicalConstraint.reset();
+    m_hasGeometryDependentRules.reset();
 }
 
 
@@ -907,12 +919,64 @@ bool PNS_PCBNEW_RULE_RESOLVER::HasUserDefinedPhysicalConstraint()
 }
 
 
+namespace
+{
+
+/**
+ * True if \a aItem lives in a #PNS::NODE, directly or as the hole of a pad or via that does. Such an item keeps its
+ * address while it exists, and its node reports it to ClearCacheForItems() when it deletes it, so a cache keyed by
+ * its address stays valid.
+ */
+bool livesInNode( const PNS::ITEM* aItem )
+{
+    const PNS::ITEM*       holder = aItem->ParentPadVia() ? aItem->ParentPadVia() : aItem;
+    const PNS::ITEM_OWNER* owner = holder->Owner();
+
+    return owner && owner->IsNode();
+}
+
+
+/**
+ * True if \a aItem is a copy held by something other than a node: a line in an #PNS::ITEM_SET (the dragger's
+ * traces), the via a line owns, or the hole of such a via. The router makes new copies of these on every move and
+ * nothing removes them from a cache when they are deleted.
+ */
+bool isHeldCopy( const PNS::ITEM* aItem )
+{
+    return aItem && ( aItem->Owner() || aItem->ParentPadVia() ) && !livesInNode( aItem );
+}
+
+} // namespace
+
+
+bool PNS_PCBNEW_RULE_RESOLVER::hasGeometryDependentRules()
+{
+    if( !m_hasGeometryDependentRules.has_value() )
+    {
+        if( std::shared_ptr<DRC_ENGINE> drc = m_board->GetDesignSettings().m_DRCEngine )
+            m_hasGeometryDependentRules = drc->HasGeometryDependentRules();
+        else
+            m_hasGeometryDependentRules = false;
+    }
+
+    return *m_hasGeometryDependentRules;
+}
+
+
 int PNS_PCBNEW_RULE_RESOLVER::Clearance( const PNS::ITEM* aA, const PNS::ITEM* aB,
                                          bool aUseClearanceEpsilon )
 {
-    const bool bothOwned = aA && aB && aA->Owner() && aB->Owner();
+    // The long-lived cache is keyed by address, so it takes only pairs of items that live in a node. Any other pair
+    // goes to the temporary cache, which is keyed by the items' properties (net, layers, kind, board item). A copy
+    // held by an item set or a line is new on every move, so caching it by address would only fill the long-lived
+    // cache with entries that are never used again and never removed. The properties do not describe a copy's
+    // geometry, so when the rules depend on geometry such a copy is not cached at all, as it effectively was not
+    // when it was cached by address.
+    const bool doBothLiveInNode = aA && aB && livesInNode( aA ) && livesInNode( aB );
+    const bool isUncacheable =
+            !doBothLiveInNode && ( isHeldCopy( aA ) || isHeldCopy( aB ) ) && hasGeometryDependentRules();
 
-    if( bothOwned )
+    if( doBothLiveInNode )
     {
         // Search cache (used for actual board items)
         auto it = m_clearanceCache.find( CLEARANCE_CACHE_KEY( aA, aB, aUseClearanceEpsilon ) );
@@ -920,7 +984,7 @@ int PNS_PCBNEW_RULE_RESOLVER::Clearance( const PNS::ITEM* aA, const PNS::ITEM* a
         if( it != m_clearanceCache.end() )
             return it->second;
     }
-    else if( aA && aB )
+    else if( aA && aB && !isUncacheable )
     {
         // Search cache (used for temporary items within an algorithm)
         auto it = m_tempClearanceCache.find( TEMP_CLEARANCE_CACHE_KEY( aA, aB, aUseClearanceEpsilon ) );
@@ -1019,9 +1083,9 @@ int PNS_PCBNEW_RULE_RESOLVER::Clearance( const PNS::ITEM* aA, const PNS::ITEM* a
     // Remember this result so we don't recompute it. Real board items go in the long-lived
     // cache. Temporary items the router creates while routing go in a separate cache we can
     // clear on their own.
-    if( bothOwned )
+    if( doBothLiveInNode )
         m_clearanceCache[CLEARANCE_CACHE_KEY( aA, aB, aUseClearanceEpsilon )] = rv;
-    else if( aA && aB )
+    else if( aA && aB && !isUncacheable )
         m_tempClearanceCache[TEMP_CLEARANCE_CACHE_KEY( aA, aB, aUseClearanceEpsilon )] = rv;
 
     return rv;
