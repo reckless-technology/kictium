@@ -57,6 +57,9 @@ typedef void* NET_HANDLE;
 class ITEM_OWNER {
 public:
     virtual ~ITEM_OWNER() {};
+
+    /// True for a #NODE, false for any other owner (an #ITEM_SET, or an item that owns its hole or via).
+    virtual bool IsNode() const { return false; }
 };
 
 class OWNABLE_ITEM
