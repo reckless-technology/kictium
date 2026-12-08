@@ -462,6 +462,15 @@ bool EDA_BASE_FRAME::isBlockableSessionEnd() const
 }
 
 
+wxString EDA_BASE_FRAME::GetMruPath() const
+{
+    if( m_mruPath == PATHS::GetDefaultUserProjectsPath() )
+        return PATHS::MadeIfMissing( m_mruPath );
+
+    return m_mruPath;
+}
+
+
 EDA_BASE_FRAME::~EDA_BASE_FRAME()
 {
     Disconnect( ID_AUTO_SAVE_TIMER, wxEVT_TIMER, wxTimerEventHandler( EDA_BASE_FRAME::onAutoSaveTimer ) );

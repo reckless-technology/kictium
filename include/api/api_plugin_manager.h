@@ -103,6 +103,9 @@ public:
     std::shared_ptr<REPORTER> GetReporter() { return m_reloadReporter; }
 
 private:
+    /// Reads the plugins the first time they are asked about, where the API server is on (#550)
+    void ensureLoaded();
+
     wxString pluginName( const wxString& aIdentifier ) const;
 
     void processPluginDependencies();
@@ -168,6 +171,9 @@ private:
     std::unique_ptr<JSON_SCHEMA_VALIDATOR> m_schema_validator;
 
     std::shared_ptr<REPORTER> m_reloadReporter;
+
+    /// Whether the plugins have been read since the program started (ReloadPlugins)
+    bool m_hasLoaded = false;
 
     [[maybe_unused]] long     m_lastPid;
     [[maybe_unused]] wxTimer* m_raiseTimer;

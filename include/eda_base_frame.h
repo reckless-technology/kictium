@@ -475,7 +475,11 @@ public:
 
     void SetMruPath( const wxString& aPath ) { m_mruPath = aPath; }
 
-    wxString GetMruPath() const { return m_mruPath; }
+    /**
+     * @return the most recently used path, for a file dialog's folder; where that is still the default projects
+     *         folder, the folder is made if it is missing, as it is about to be used (#550)
+     */
+    wxString GetMruPath() const;
 
     /**
      * Get the full filename + path of the currently opened file in the frame.

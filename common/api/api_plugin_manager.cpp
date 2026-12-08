@@ -206,9 +206,24 @@ public:
 };
 
 
+void API_PLUGIN_MANAGER::ensureLoaded()
+{
+    // The plugins are read at the first question about them, not at start-up (#550), and only where the API server is
+    // on, as start-up read them before: their folders are under the user's documents, which on macOS asks the user.
+    if( m_hasLoaded )
+        return;
+
+    COMMON_SETTINGS* settings = Pgm().GetCommonSettings();
+
+    if( settings && settings->m_Api.enable_server )
+        ReloadPlugins();
+}
+
+
 void API_PLUGIN_MANAGER::ReloadPlugins( std::optional<wxString> aDirectoryToScan,
                                         std::shared_ptr<REPORTER> aReporter )
 {
+    m_hasLoaded = true;
     m_reloadReporter = std::move( aReporter );
 
     m_plugins.clear();
@@ -315,12 +330,14 @@ void API_PLUGIN_MANAGER::ReloadPlugins( std::optional<wxString> aDirectoryToScan
 
 std::map<int, wxString>& API_PLUGIN_MANAGER::ButtonBindings( FRAME_T aFrame )
 {
+    ensureLoaded();
     return m_buttonBindings[aFrame];
 }
 
 
 std::map<int, wxString>& API_PLUGIN_MANAGER::MenuBindings( FRAME_T aFrame )
 {
+    ensureLoaded();
     return m_menuBindings[aFrame];
 }
 
@@ -373,6 +390,8 @@ bool API_PLUGIN_MANAGER::RecreatePluginEnvironment( const wxString& aIdentifier 
 
 std::optional<const PLUGIN_ACTION*> API_PLUGIN_MANAGER::GetAction( const wxString& aIdentifier )
 {
+    ensureLoaded();
+
     if( !m_actionsCache.contains( aIdentifier ) )
         return std::nullopt;
 
@@ -761,6 +780,8 @@ int API_PLUGIN_MANAGER::InvokeActionSync( const wxString& aIdentifier, std::vect
 
 std::vector<const PLUGIN_ACTION*> API_PLUGIN_MANAGER::GetActionsForScope( PLUGIN_ACTION_SCOPE aScope )
 {
+    ensureLoaded();
+
     std::vector<const PLUGIN_ACTION*> actions;
 
     for( auto& [identifier, action] : m_actionsCache )
