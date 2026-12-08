@@ -885,12 +885,25 @@ void DRC_ENGINE::compileRules()
 
     m_hasExplicitClearanceRules = false;
     m_hasGeometryDependentRules = false;
+    m_doClearanceRulesReadGeometry = false;
     m_explicitConstraints.clear();
 
     for( auto& [constraintType, ruleList] : m_constraintMap )
     {
+        const bool isClearanceType =
+                constraintType == CLEARANCE_CONSTRAINT || constraintType == HOLE_CLEARANCE_CONSTRAINT
+                || constraintType == HOLE_TO_HOLE_CONSTRAINT || constraintType == EDGE_CLEARANCE_CONSTRAINT
+                || constraintType == PHYSICAL_CLEARANCE_CONSTRAINT
+                || constraintType == PHYSICAL_HOLE_CLEARANCE_CONSTRAINT;
+
         for( DRC_ENGINE_CONSTRAINT* c : *ruleList )
         {
+            if( isClearanceType && c->condition
+                && ( c->condition->HasGeometryDependentFunctions() || c->condition->ReadsMeasuredProperties() ) )
+            {
+                m_doClearanceRulesReadGeometry = true;
+            }
+
             if( c->parentRule && !c->parentRule->IsImplicit() )
             {
                 m_explicitConstraints[constraintType].push_back( c );

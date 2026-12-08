@@ -871,6 +871,48 @@ BOOST_AUTO_TEST_CASE( PCBExprGeometryDependentFunctionDetection )
 
 
 /**
+ * Test that PCBEXPR_UCODE identifies the reading of a measured property, such as a coordinate or a size, during
+ * compilation. The router keys its clearance cache by an item's end points only when a clearance rule can read an
+ * item's geometry, so a measured property that went unnoticed would let two items at different places share a
+ * clearance that a rule gives them differently.
+ */
+BOOST_AUTO_TEST_CASE( PCBExprMeasuredPropertyDetection )
+{
+    PCBEXPR_COMPILER compiler( new PCBEXPR_UNIT_RESOLVER() );
+
+    auto compileAndCheck = [&]( const wxString& aExpr, bool aExpectMeasured )
+    {
+        PCBEXPR_UCODE   ucode;
+        PCBEXPR_CONTEXT ctx( 0, F_Cu );
+
+        bool ok = compiler.Compile( aExpr.ToUTF8().data(), &ucode, &ctx );
+        BOOST_CHECK_MESSAGE( ok, "Failed to compile: " + aExpr );
+
+        if( ok )
+        {
+            BOOST_CHECK_MESSAGE( ucode.ReadsMeasuredProperties() == aExpectMeasured,
+                                 wxString::Format( "Expression '%s': expected measured=%s, got %s", aExpr,
+                                                   aExpectMeasured ? "true" : "false",
+                                                   ucode.ReadsMeasuredProperties() ? "true" : "false" ) );
+        }
+    };
+
+    // Names, choices and flags are not measures of an item
+    compileAndCheck( wxT( "A.NetClass == 'Power'" ), false );
+    compileAndCheck( wxT( "A.Type == 'via'" ), false );
+    compileAndCheck( wxT( "A.NetName == '/VCC'" ), false );
+    compileAndCheck( wxT( "A.Layer == 'F.Cu'" ), false );
+    compileAndCheck( wxT( "A.Layer == B.Layer && A.NetClass == 'Power'" ), false );
+
+    // Coordinates and sizes are
+    compileAndCheck( wxT( "A.Start_X > 10mm" ), true );
+    compileAndCheck( wxT( "A.End_Y < 5mm" ), true );
+    compileAndCheck( wxT( "A.Width > 0.2mm" ), true );
+    compileAndCheck( wxT( "A.NetClass == 'Power' && A.Width > 0.2mm" ), true );
+}
+
+
+/**
  * Test that collideSimple handles items with null shapes gracefully.
  *
  * Regression test for https://gitlab.com/kicad/code/kicad/-/issues/23851
