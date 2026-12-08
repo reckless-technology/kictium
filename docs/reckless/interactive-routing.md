@@ -525,15 +525,18 @@ with each other closely, which is the evidence it was quiet enough.
 Milliseconds. Each cell is the lowest and highest of three runs (the pooled figure over all 3,600 moves of a run).
 "Over a frame" is the share of moves slower than 16.7 ms (60 Hz).
 
+The boards: the Jetson AGX Thor baseboard demo (1,125 footprints, 25,386 tracks and vias) and the video demo (189
+footprints, 8,740 tracks and vias).
+
 | Board | Scenario | Median | 95th percentile | Worst | Over a frame |
 |---|---|---|---|---|---|
-| Jetson AGX Thor baseboard (1,125 footprints, 25,386 tracks and vias) | route, shove | 5.40 to 5.52 | 243 to 252 | 8,887 to 8,987 | 36 to 37% |
+| Jetson baseboard | route, shove | 5.40 to 5.52 | 243 to 252 | 8,887 to 8,987 | 36 to 37% |
 | | route, walk around | 2.15 to 2.24 | 57 to 59 | 506 to 529 | 20% |
 | | route, highlight collisions | 0.199 to 0.204 | 0.47 to 0.49 | 4.7 to 7.4 | 0% |
 | | drag, shove | 26.5 to 27.2 | 205 to 218 | 867 to 890 | 60 to 61% |
 | | drag, walk around | 13.3 to 13.6 | 383 to 397 | 459 to 483 | 50% |
 | | drag, highlight collisions | 0.91 to 0.94 | 131 to 135 | 171 to 180 | 33% |
-| Video demo (189 footprints, 8,740 tracks and vias) | route, shove | 3.06 to 3.09 | 68.8 to 69.1 | 319 to 321 | 17% |
+| Video demo | route, shove | 3.06 to 3.09 | 68.8 to 69.1 | 319 to 321 | 17% |
 | | route, walk around | 2.67 to 2.76 | 43 to 45 | 108 to 110 | 29 to 33% |
 | | route, highlight collisions | 0.046 to 0.048 | 0.23 to 0.24 | 0.8 to 6.0 | 0% |
 | | drag, shove | 4.92 to 4.97 | 58.0 to 58.2 | 576 to 671 | 26% |
