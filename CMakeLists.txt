@@ -171,14 +171,6 @@ if( KICAD_BUILD_NATIVE_MODEL_PREVIEW )
     add_compile_definitions( KICAD_NATIVE_MODEL_PREVIEW )
 endif()
 
-set( KICAD_BUNDLE_ID "org.kicad.kicad"
-    CACHE STRING "Bundle identifier for the containing KiCad application" )
-
-# A Kictium bundle has its own identifier, unless the cache value was changed from the default.
-if( KICAD_BUNDLE_ID STREQUAL "org.kicad.kicad" )
-    set( KICAD_BUNDLE_ID "${KICAD_APP_ID}" )
-endif()
-
 cmake_dependent_option( KICAD_WAYLAND
     "Support Wayland features"
     ON "UNIX_NOT_APPLE"
@@ -270,6 +262,15 @@ unset( SRC_PATH )
 
 # What programs, kiface modules and install directories are called (cmake/KictiumNames.cmake).
 include( ${KICAD_CMAKE_MODULE_PATH}/KictiumNames.cmake )
+
+set( KICAD_BUNDLE_ID "org.kicad.kicad"
+    CACHE STRING "Bundle identifier for the containing KiCad application" )
+
+# A Kictium bundle has its own identifier, unless the cache value was changed from the default. This comes after
+# KictiumNames.cmake, which sets KICAD_APP_ID: before it, the identifier was empty.
+if( KICAD_BUNDLE_ID STREQUAL "org.kicad.kicad" )
+    set( KICAD_BUNDLE_ID "${KICAD_APP_ID}" )
+endif()
 
 # Options to build with flatpak platform defaults (only on Linux)
 cmake_dependent_option( KICAD_BUILD_FLATPAK
