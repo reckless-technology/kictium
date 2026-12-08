@@ -513,36 +513,32 @@ bool PATHS::EnsurePathExists( const wxString& aPath, bool aPathToFile )
 }
 
 
-void PATHS::EnsureUserPathsExist()
+void PATHS::EnsureStartupPathsExist()
 {
+    // The cache is not under the user's documents; the folders that are are made at their first use (MadeIfMissing)
     EnsurePathExists( GetUserCachePath() );
-    EnsurePathExists( GetUserPluginsPath() );
-    EnsurePathExists( GetUserScriptingPath() );
-    EnsurePathExists( GetUserTemplatesPath() );
-    EnsurePathExists( GetDefaultUserProjectsPath() );
-    EnsurePathExists( GetDefaultUserSymbolsPath() );
-    EnsurePathExists( GetDefaultUserFootprintsPath() );
-    EnsurePathExists( GetDefaultUser3DModelsPath() );
-    EnsurePathExists( GetDefault3rdPartyPath() );
+}
 
-#ifdef _WIN32
-    // Warn about Controlled folder access
-    wxFileName tmp;
-    getUserDocumentPath( tmp );
 
-    if( !tmp.DirExists() )
+wxString PATHS::MadeIfMissing( const wxString& aPath )
+{
+    if( !EnsurePathExists( aPath ) )
     {
+#ifdef _WIN32
+        // Warn about Controlled folder access, which refuses a program's folders under Documents
         wxString msg = wxString::Format(
                 _PRODUCT( "{product} was unable to use '%s'.\n"
                           "\n"
                           "1. Disable 'Controlled folder access' in Windows settings or Group Policy\n"
                           "2. Make sure no other antivirus software interferes with {product}\n"
                           "3. Make sure you have correct permissions set up" ),
-                tmp.GetPath() );
+                aPath );
 
         wxMessageBox( msg, _( "Warning" ), wxICON_WARNING );
-    }
 #endif
+    }
+
+    return aPath;
 }
 
 

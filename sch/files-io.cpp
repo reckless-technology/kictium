@@ -1250,7 +1250,7 @@ bool SCH_EDIT_FRAME::SaveProject( bool aSaveAs )
             savePath = GetMruPath();
 
             if( !savePath.IsOk() || !savePath.IsDirWritable() )
-                savePath = PATHS::GetDefaultUserProjectsPath();
+                savePath = PATHS::MadeIfMissing( PATHS::GetDefaultUserProjectsPath() );
         }
 
         if( savePath.HasExt() )

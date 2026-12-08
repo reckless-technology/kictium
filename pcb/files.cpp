@@ -187,7 +187,7 @@ bool AskLoadBoardFileName( PCB_EDIT_FRAME* aParent, wxString* aFileName, int aCt
         path = aParent->GetMruPath();
 
         if( path.IsEmpty() )
-            path = PATHS::GetDefaultUserProjectsPath();
+            path = PATHS::MadeIfMissing( PATHS::GetDefaultUserProjectsPath() );
         // leave name empty
     }
 
@@ -412,7 +412,7 @@ bool PCB_EDIT_FRAME::SaveBoard( bool aSaveAs, bool aSaveCopy )
         savePath = GetMruPath();
 
         if( !savePath.IsOk() || !savePath.IsDirWritable() )
-            savePath = PATHS::GetDefaultUserProjectsPath();
+            savePath = PATHS::MadeIfMissing( PATHS::GetDefaultUserProjectsPath() );
     }
 
     wxFileName  fn( savePath.GetPath(), orig_name, FILEEXT::KiCadPcbFileExtension );

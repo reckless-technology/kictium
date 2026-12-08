@@ -404,9 +404,10 @@ bool PGM_BASE::InitPgm( bool aHeadless, bool aIsUnitTest )
     loc.Init();
 #endif
 
-    // Just make sure we init precreate any folders early for later code
-    // In particular, the user cache path is the most likely to be hit by startup code
-    PATHS::EnsureUserPathsExist();
+    // The user cache path is the most likely to be hit by startup code.  Nothing under the user's documents is made
+    // or read here: on macOS that asks the user for permission before they have done anything there (#550), so each
+    // of those folders is made at its first use (PATHS::MadeIfMissing).
+    PATHS::EnsureStartupPathsExist();
 
     KICAD_CURL::Init();
 
@@ -546,8 +547,8 @@ bool PGM_BASE::InitPgm( bool aHeadless, bool aIsUnitTest )
     // Need to create a project early for now (it can have an empty path for the moment)
     GetSettingsManager().LoadProject( "" );
 
-    if( commonSettings->m_Api.enable_server )
-        m_plugin_manager->ReloadPlugins();
+    // The plugins are read when they are first asked for (API_PLUGIN_MANAGER), not here: their folders are under the
+    // user's documents (#550).
 
 #ifdef KICAD_HOUSE_FONTS
     // Reckless build: the interface uses the house serif, at the size the desktop chose. Every GUI program passes

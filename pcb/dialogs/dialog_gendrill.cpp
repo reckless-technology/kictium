@@ -387,7 +387,7 @@ void DIALOG_GENDRILL::onGenReportFile( wxCommandEvent& event [[maybe_unused]] )
     wxString defaultPath = ResolveProjectPath( m_plotOpts.GetOutputDirectory(), &Prj() );
 
     if( defaultPath.IsEmpty() )
-        defaultPath = PATHS::GetDefaultUserProjectsPath();
+        defaultPath = PATHS::MadeIfMissing( PATHS::GetDefaultUserProjectsPath() );
 
     wxFileDialog dlg( this, _( "Save Drill Report File" ), defaultPath, fn.GetFullName(),
                       FILEEXT::ReportFileWildcard(), wxFD_SAVE );
