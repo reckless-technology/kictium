@@ -103,19 +103,25 @@ struct OBSTACLE
     VECTOR2I         m_pos;
     int              m_distFirst;      ///< ... and the distance thereof
     int              m_maxFanoutWidth; ///< worst case (largest) width of the tracks connected to the item
+    uint64_t         m_headSerialNumber = 0; ///< m_head's ITEM::SerialNumber(), kept as the head may be a temporary
+    uint64_t         m_itemSerialNumber = 0; ///< m_item's ITEM::SerialNumber()
 
     bool operator==(const OBSTACLE& other) const
     {
         return m_head == other.m_head && m_item == other.m_item;
     }
 
-    bool operator<(const OBSTACLE& other) const
+    /**
+     * Order by the item, then the head, by their serial numbers. A set of obstacles is visited in this order, and the
+     * first of equally near obstacles is the one taken, so it must not depend on where the items are in memory. An
+     * obstacle put in a set needs both numbers (ITEM::Collide() sets them), or it is taken for any other without them.
+     */
+    bool operator<( const OBSTACLE& aOther ) const
     {
-        if( (uintptr_t)m_head < (uintptr_t)other.m_head )
-            return true;
-        else if ( m_head == other.m_head )
-            return (uintptr_t)m_item < (uintptr_t)other.m_item;
-        return false;
+        if( m_itemSerialNumber != aOther.m_itemSerialNumber )
+            return m_itemSerialNumber < aOther.m_itemSerialNumber;
+
+        return m_headSerialNumber < aOther.m_headSerialNumber;
     }
 };
 
