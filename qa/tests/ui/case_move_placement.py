@@ -143,8 +143,7 @@ def case( session, arguments ):
         """Arrive at a point and stop there, the way a hand does."""
         session.move( *point )
         time.sleep( 0.3 )
-        session.move( point[0] + 1, point[1] )
-        session.move( *point )
+        session.wiggle( point )
         # the part follows the pointer a moment behind it on a loaded machine; the panel below opens at the pointer
         # and freezes the part wherever it has got to, so it must have arrived first
         session.wait_idle()

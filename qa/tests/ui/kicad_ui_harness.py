@@ -1136,6 +1136,17 @@ gtk-xft-dpi=98304
 
         self.wait_idle()
 
+    def wiggle( self, point ):
+        """
+        Move the pointer one pixel aside and back to point, waiting for the editor to take in each move. Two moves
+        sent without a wait can reach the editor as one batch, whose net motion is none: the editor then sees no motion
+        at all, and what a motion does (a snap to a pad, the heads-up display following the pointer) does not happen.
+        """
+        self.move( point[0] + 1, point[1] )
+        self.wait_input_handled()
+        self.move( *point )
+        self.wait_input_handled()
+
     def pointer( self ):
         """Where the pointer is, as ( x, y ) screen coordinates."""
         text = self._run( [ 'xdotool', 'getmouselocation' ] ).stdout.decode()
