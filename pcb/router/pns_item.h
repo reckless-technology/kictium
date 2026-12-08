@@ -23,6 +23,7 @@
 #ifndef PNS_ITEM_H
 #define PNS_ITEM_H
 
+#include <cstdint>
 #include <memory>
 #include <set>
 #include <unordered_set>
@@ -89,6 +90,35 @@ public:
 
 protected:
     const ITEM_OWNER *m_owner;
+};
+
+/**
+ * A number that tells one item object from every other for as long as the process runs. Every item takes the next
+ * number when it is made, a copy included, and an assignment leaves the number of the item assigned to unchanged. The
+ * router makes its items in the same order on every run, so an order by these numbers is the same on every run, which
+ * an order by address is not: it depends on where the allocator put the items.
+ */
+class ITEM_SERIAL_NUMBER
+{
+public:
+    ITEM_SERIAL_NUMBER() :
+            m_value( next() )
+    {
+    }
+
+    ITEM_SERIAL_NUMBER( const ITEM_SERIAL_NUMBER& ) :
+            m_value( next() )
+    {
+    }
+
+    ITEM_SERIAL_NUMBER& operator=( const ITEM_SERIAL_NUMBER& ) { return *this; }
+
+    uint64_t Value() const { return m_value; }
+
+private:
+    static uint64_t next();
+
+    uint64_t m_value;
 };
 
 /**
@@ -315,6 +345,12 @@ public:
 
     virtual const NODE* OwningNode() const;
 
+    /**
+     * @return a number no other item has (see #ITEM_SERIAL_NUMBER): order items by it, never by address, wherever the
+     *         order can change what the router does.
+     */
+    uint64_t SerialNumber() const { return m_serialNumber.Value(); }
+
 private:
     bool collideSimple( const ITEM* aHead, const NODE* aNode, int aLayer,
                         COLLISION_SEARCH_CONTEXT* aCtx ) const;
@@ -337,6 +373,9 @@ protected:
     bool            m_isVirtual;
     bool            m_isFreePad;
     bool            m_isCompoundShapePrimitive;
+
+private:
+    ITEM_SERIAL_NUMBER m_serialNumber;
 };
 
 template<typename T, typename S>

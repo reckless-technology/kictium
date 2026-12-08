@@ -318,13 +318,18 @@ NODE::OPT_OBSTACLE NODE::NearestObstacle( const LINE* aLine,
     DIRECTION_45::CORNER_MODE cornerMode = ROUTER::GetInstance()->Settings().GetCornerMode();
     OBSTACLES                 obstacleSet;
 
+    // One segment item stands for every segment of the line in turn, so an item that collides with several of them
+    // is listed once: the set tells obstacles apart by head and item.
+    SEGMENT s( *aLine, SEG() );
+
     for( int i = 0; i < aLine->CLine().SegmentCount(); i++ )
     {
         // Note: Clearances between &s and other items are cached,
         // which means they'll be the same for all segments in the line.
         // Disabling the cache will lead to slowness.
 
-        const SEGMENT s( *aLine, aLine->CLine().CSegment( i ) );
+        const SEG& segment = aLine->CLine().CSegment( i );
+        s.SetEnds( segment.A, segment.B );
         QueryColliding( &s, obstacleSet, aOpts );
     }
 

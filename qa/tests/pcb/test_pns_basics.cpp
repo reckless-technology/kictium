@@ -587,6 +587,87 @@ BOOST_FIXTURE_TEST_CASE( PNSHoleCollisions, PNS_TEST_FIXTURE )
 }
 
 
+// Every item takes the next serial number when it is made, a copy included, and keeps it when assigned to.
+BOOST_AUTO_TEST_CASE( PNSItemSerialNumbers )
+{
+    PNS::SEGMENT original( SEG( VECTOR2I( 0, 0 ), VECTOR2I( 1000000, 0 ) ), (PNS::NET_HANDLE) 1 );
+    PNS::SEGMENT other( SEG( VECTOR2I( 0, 500000 ), VECTOR2I( 1000000, 500000 ) ), (PNS::NET_HANDLE) 2 );
+
+    BOOST_CHECK_LT( original.SerialNumber(), other.SerialNumber() );
+
+    std::unique_ptr<PNS::SEGMENT> copy( original.Clone() );
+    BOOST_CHECK_GT( copy->SerialNumber(), other.SerialNumber() );
+
+    const uint64_t otherNumber = other.SerialNumber();
+    other = original;
+    BOOST_CHECK_EQUAL( other.SerialNumber(), otherNumber );
+    BOOST_CHECK( other.Seg() == original.Seg() );
+}
+
+
+// A set of obstacles is ordered by the serial numbers of their items, never by the items' addresses.
+BOOST_AUTO_TEST_CASE( PNSObstacleOrderIgnoresAddresses )
+{
+    PNS::SEGMENT  items[2];
+    PNS::OBSTACLE lowerAddress;
+    PNS::OBSTACLE higherAddress;
+
+    lowerAddress.m_item = &items[0];
+    lowerAddress.m_itemSerialNumber = 20;
+    higherAddress.m_item = &items[1];
+    higherAddress.m_itemSerialNumber = 10;
+
+    PNS::NODE::OBSTACLES obstacles;
+    obstacles.insert( lowerAddress );
+    obstacles.insert( higherAddress );
+
+    BOOST_REQUIRE_EQUAL( obstacles.size(), 2 );
+    BOOST_CHECK_EQUAL( obstacles.begin()->m_item, &items[1] );
+}
+
+
+// A query lists every colliding item once, in the order the items were made.
+BOOST_FIXTURE_TEST_CASE( PNSObstaclesInTheOrderItemsWereMade, PNS_TEST_FIXTURE )
+{
+    std::unique_ptr<PNS::NODE> world( new PNS::NODE );
+
+    world->SetMaxClearance( 10000000 );
+    world->SetRuleResolver( &m_ruleResolver );
+
+    PNS::SEGMENT* head = new PNS::SEGMENT( SEG( VECTOR2I( 0, 0 ), VECTOR2I( 1000000, 0 ) ), (PNS::NET_HANDLE) 1 );
+    head->SetLayer( F_Cu );
+    head->SetWidth( 100000 );
+    world->AddRaw( head );
+
+    // Foreign-net segments within clearance of the head, made in this order
+    std::vector<PNS::ITEM*> madeInOrder;
+    const int               offsets[] = { 250000, -250000, 150000, -150000 };
+
+    for( int index = 0; index < 4; ++index )
+    {
+        PNS::SEGMENT* segment =
+                new PNS::SEGMENT( SEG( VECTOR2I( 0, offsets[index] ), VECTOR2I( 1000000, offsets[index] ) ),
+                                  (PNS::NET_HANDLE) (intptr_t) ( index + 2 ) );
+        segment->SetLayer( F_Cu );
+        segment->SetWidth( 100000 );
+        world->AddRaw( segment );
+        madeInOrder.push_back( segment );
+    }
+
+    PNS::NODE::OBSTACLES obstacles;
+    int                  count = world->QueryColliding( head, obstacles );
+
+    BOOST_REQUIRE_EQUAL( count, 4 );
+
+    std::vector<PNS::ITEM*> listed;
+
+    for( const PNS::OBSTACLE& obstacle : obstacles )
+        listed.push_back( obstacle.m_item );
+
+    BOOST_CHECK( listed == madeInOrder );
+}
+
+
 BOOST_FIXTURE_TEST_CASE( PNSViaBackdrillRetention, PNS_TEST_FIXTURE )
 {
     PNS::VIA via( VECTOR2I( 1000, 2000 ), PNS_LAYER_RANGE( F_Cu, B_Cu ), 40000, 20000, nullptr,
