@@ -65,8 +65,7 @@ BOOST_FIXTURE_TEST_SUITE( ProjectFile, PROJECT_FILE_TEST_FIXTURE )
 BOOST_AUTO_TEST_CASE( Ipc2581ExplicitEmptySectionsRoundTrips )
 {
     fs::path projectPath = m_tempDir / "api_kitchen_sink.kicad_pro";
-    fs::copy_file( fs::path( KI_TEST::GetTestDataRootDir() ) / "pcb" / "api_kitchen_sink.kicad_pro",
-                   projectPath );
+    fs::copy_file( fs::path( KI_TEST::GetTestDataRootDir() ) / "pcb" / "api_kitchen_sink.kicad_pro", projectPath );
 
     {
         SETTINGS_MANAGER mgr;

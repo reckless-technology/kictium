@@ -185,13 +185,13 @@ const wxString KIWAY::dso_search_path( FACE_T aFaceId )
         // always say: a Kictium kiface is named for the product (_kictium-sch).
         switch( aFaceId )
         {
-        case FACE_SCH:            dirName = "sch";  break;
-        case FACE_PCB:            dirName = "pcb";  break;
-        case FACE_CVPCB:          dirName = "fp";   break;
-        case FACE_GERBVIEW:       dirName = "gbr";  break;
-        case FACE_PL_EDITOR:      dirName = "dws";  break;
+        case FACE_SCH: dirName = "sch"; break;
+        case FACE_PCB: dirName = "pcb"; break;
+        case FACE_CVPCB: dirName = "fp"; break;
+        case FACE_GERBVIEW: dirName = "gbr"; break;
+        case FACE_PL_EDITOR: dirName = "dws"; break;
         case FACE_PCB_CALCULATOR: dirName = "calc"; break;
-        default:                  dirName = name + 1; break;
+        default: dirName = name + 1; break;
         }
 
         const wxString& buildRoot = PATHS::GetBuildRoot();

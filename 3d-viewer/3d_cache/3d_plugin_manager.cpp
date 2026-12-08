@@ -154,9 +154,9 @@ void S3D_PLUGIN_MANAGER::loadPlugins( void )
 #else
     if( PATHS::RunningFromBuildDir() )
     {
-    	// Exe will be at <build_dir>/pcb/pcbnew.app/Contents/MacOS/pcbnew for standalone
-    	// Plugin will be at <build_dir>/kicad/KiCad.app/Contents/PlugIns/3d
-    	fn.Assign( wxStandardPaths::Get().GetExecutablePath() );
+        // Exe will be at <build_dir>/pcb/pcbnew.app/Contents/MacOS/pcbnew for standalone
+        // Plugin will be at <build_dir>/kicad/KiCad.app/Contents/PlugIns/3d
+        fn.Assign( wxStandardPaths::Get().GetExecutablePath() );
 
         if( fn.GetName() == KICAD_EXE )
         {

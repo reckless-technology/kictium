@@ -831,20 +831,20 @@ TOOL_ACTION ACTIONS::decrementPrimary( TOOL_ACTION_ARGS()
                                                .Parameter( ACTIONS::INCREMENT{ -1, 0 } ) );
 
 TOOL_ACTION
-        ACTIONS::incrementSecondary( TOOL_ACTION_ARGS()
-                                             .Name( "sch.Interactive.incrementSecondary" )
-                                             .Scope( AS_GLOBAL )
-                                             .FriendlyName( _( "Increment Secondary" ) )
-                                             .Tooltip( _( "Increment the secondary field of the selected item(s)" ) )
-                                             .Parameter( ACTIONS::INCREMENT{ 1, 1 } ) );
+ACTIONS::incrementSecondary( TOOL_ACTION_ARGS()
+                                     .Name( "sch.Interactive.incrementSecondary" )
+                                     .Scope( AS_GLOBAL )
+                                     .FriendlyName( _( "Increment Secondary" ) )
+                                     .Tooltip( _( "Increment the secondary field of the selected item(s)" ) )
+                                     .Parameter( ACTIONS::INCREMENT{ 1, 1 } ) );
 
 TOOL_ACTION
-        ACTIONS::decrementSecondary( TOOL_ACTION_ARGS()
-                                             .Name( "sch.Interactive.decrementSecondary" )
-                                             .Scope( AS_GLOBAL )
-                                             .FriendlyName( _( "Decrement Secondary" ) )
-                                             .Tooltip( _( "Decrement the secondary field of the selected item(s)" ) )
-                                             .Parameter( ACTIONS::INCREMENT{ -1, 1 } ) );
+ACTIONS::decrementSecondary( TOOL_ACTION_ARGS()
+                                     .Name( "sch.Interactive.decrementSecondary" )
+                                     .Scope( AS_GLOBAL )
+                                     .FriendlyName( _( "Decrement Secondary" ) )
+                                     .Tooltip( _( "Decrement the secondary field of the selected item(s)" ) )
+                                     .Parameter( ACTIONS::INCREMENT{ -1, 1 } ) );
 
 TOOL_ACTION ACTIONS::selectColumns( TOOL_ACTION_ARGS()
         .Name( "common.InteractiveSelection.SelectColumns" )
