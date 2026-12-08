@@ -318,21 +318,16 @@ bool RESTRICT_VERTEX_RANGE_CONSTRAINT::Check( int aVertex1 [[maybe_unused]], int
 }
 
 
-bool CORNER_COUNT_LIMIT_CONSTRAINT::Check( int aVertex1, int aVertex2, const LINE* aOriginLine,
-                                           const SHAPE_LINE_CHAIN& aCurrentPath,
-                                           const SHAPE_LINE_CHAIN& aReplacement )
+bool CORNER_COUNT_LIMIT_CONSTRAINT::Check( int aVertex1 [[maybe_unused]], int aVertex2 [[maybe_unused]],
+                                           const LINE*             aOriginLine [[maybe_unused]],
+                                           const SHAPE_LINE_CHAIN& aCurrentPath [[maybe_unused]],
+                                           const SHAPE_LINE_CHAIN& aReplacement [[maybe_unused]] )
 {
-    LINE newPath( *aOriginLine, aCurrentPath );
-    newPath.Line().Replace( aVertex1, aVertex2, aReplacement );
-    newPath.Line().Simplify2();
-    int cc = newPath.CountCorners( m_angleMask );
-
-    if( cc >= m_minCorners )
-        return true;
-
-    // fixme: something fishy with the max corneriness limit
-    // (cc <= m_maxCorners)
-
+    // The limit is switched off: it accepted every path whatever its corner count (both outcomes of the test of the
+    // count against the minimum returned true, with the note "something fishy with the max corneriness limit").
+    // Counting the corners of a copy of the whole line, for every bypass the optimizer tried, cost time and decided
+    // nothing, so the count is no longer made. To switch the limit back on, keep the minimum and maximum the
+    // constructor is given, count the corners of the line with the bypass in place, and compare.
     return true;
 }
 
@@ -925,12 +920,11 @@ bool OPTIMIZER::mergeStep( LINE* aLine, SHAPE_LINE_CHAIN& aCurrentPath, int step
             SHAPE_LINE_CHAIN bypass = DIRECTION_45().BuildInitialTrace( s1.A, s2.B, i, cornerMode );
             cost[i] = INT_MAX;
 
-            bool ok = false;
-
-            if( !checkColliding( aLine, bypass ) )
-            {
-                ok = checkConstraints ( n, n + step + 1, aLine, aCurrentPath, bypass );
-            }
+            // The constraints first: they are cheap tests on the path, and the restricted area turns most bypasses
+            // down, while the collision check is a query of the world. Both are pure, so the order does not change
+            // which bypasses pass.
+            bool ok = checkConstraints( n, n + step + 1, aLine, aCurrentPath, bypass )
+                      && !checkColliding( aLine, bypass );
 
             if( ok )
             {
