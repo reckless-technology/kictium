@@ -355,21 +355,15 @@ public:
 class CORNER_COUNT_LIMIT_CONSTRAINT: public OPT_CONSTRAINT
 {
 public:
-    CORNER_COUNT_LIMIT_CONSTRAINT( NODE* aWorld, int aMinCorners, int aMaxCorners [[maybe_unused]],
-                                   int aAngleMask ) :
-        OPT_CONSTRAINT( aWorld ),
-        m_minCorners( aMinCorners ),
-        m_angleMask( aAngleMask )
+    CORNER_COUNT_LIMIT_CONSTRAINT( NODE* aWorld, int aMinCorners [[maybe_unused]], int aMaxCorners [[maybe_unused]],
+                                   int aAngleMask [[maybe_unused]] ) :
+            OPT_CONSTRAINT( aWorld )
     {
-    };
+    }
 
-    virtual bool Check( int aVertex1, int aVertex2, const LINE* aOriginLine,
-                        const SHAPE_LINE_CHAIN& aCurrentPath,
+    /// Accepts every path: the limit is switched off (see the definition).
+    virtual bool Check( int aVertex1, int aVertex2, const LINE* aOriginLine, const SHAPE_LINE_CHAIN& aCurrentPath,
                         const SHAPE_LINE_CHAIN& aReplacement ) override;
-
-private:
-    int m_minCorners;
-    int m_angleMask;
 };
 
 
