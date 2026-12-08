@@ -1234,8 +1234,11 @@ const TOPOLOGY::CLUSTER TOPOLOGY::AssembleCluster( ITEM* aStart, int aLayer, dou
 
     pending.push_back( aStart );
 
-    BOX2I clusterBBox = aStart->Shape( aLayer )->BBox();
-    int64_t initialArea = clusterBBox.GetArea();
+    // The cluster's bounding box serves only the area expansion limit. Without a limit it is not made, as making it
+    // assembles the whole line of every track the cluster touches, again for each item that touches it.
+    const bool                isAreaLimited = aAreaExpansionLimit > 0.0;
+    BOX2I                     clusterBBox = aStart->Shape( aLayer )->BBox();
+    int64_t                   initialArea = clusterBBox.GetArea();
     std::unordered_set<ITEM*> processed;
 
     while( !pending.empty() )
@@ -1264,21 +1267,24 @@ const TOPOLOGY::CLUSTER TOPOLOGY::AssembleCluster( ITEM* aStart, int aLayer, dou
             if( aExcludedNet && obs.m_item->Net() == aExcludedNet )
                 continue;
 
-            if( obs.m_item->OfKind( ITEM::SEGMENT_T | ITEM::ARC_T ) && obs.m_item->Layers().Overlaps( aLayer ) )
+            if( isAreaLimited )
             {
-                auto line = m_world->AssembleLine( static_cast<LINKED_ITEM*>(obs.m_item) );
-                clusterBBox.Merge( line.CLine().BBox() );
-            }
-            else
-            {
-                clusterBBox.Merge( obs.m_item->Shape( aLayer )->BBox() );
-            }
+                if( obs.m_item->OfKind( ITEM::SEGMENT_T | ITEM::ARC_T ) && obs.m_item->Layers().Overlaps( aLayer ) )
+                {
+                    auto line = m_world->AssembleLine( static_cast<LINKED_ITEM*>( obs.m_item ) );
+                    clusterBBox.Merge( line.CLine().BBox() );
+                }
+                else
+                {
+                    clusterBBox.Merge( obs.m_item->Shape( aLayer )->BBox() );
+                }
 
-            const int64_t currentArea = clusterBBox.GetArea();
-            const double areaRatio = (double) currentArea / (double) ( initialArea + 1 );
+                const int64_t currentArea = clusterBBox.GetArea();
+                const double  areaRatio = (double) currentArea / (double) ( initialArea + 1 );
 
-            if( aAreaExpansionLimit > 0.0 && areaRatio > aAreaExpansionLimit )
-                break;
+                if( areaRatio > aAreaExpansionLimit )
+                    break;
+            }
 
             if( processed.find( obs.m_item ) == processed.end() &&
                 obs.m_item->Layers().Overlaps( aLayer ) && !( obs.m_item->Marker() & MK_HEAD ) )
