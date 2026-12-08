@@ -1353,6 +1353,18 @@ gtk-xft-dpi=98304
             self.captures.append( path )
             raise
 
+    def wait_for_picture( self, region, expected, description, timeout = 30, fuzz = 2.0 ):
+        """Wait until the region looks like the expected picture (a path from capture()): what it shows once done."""
+        probe = os.path.join( self.work_dir, 'probe.png' )
+
+        def is_shown():
+            with open( probe, 'wb' ) as handle:
+                handle.write( self.grab( region ) )
+
+            return self.compare_files( probe, expected, fuzz ) == 0
+
+        wait_for( is_shown, timeout, description, interval = 0.2 )
+
     def pictures_differ( self, first, second, fuzz = 2.0, threshold = 0, masks = () ):
         """True if two captures made in this run differ in more than `threshold` pixels."""
         return self.compare_files( first, second, fuzz, threshold, masks ) > threshold
