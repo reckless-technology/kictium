@@ -159,7 +159,8 @@ struct DRC_ONLINE_RESULT
     /// False when nothing was run: no kind is on-line, or nothing of the board was in the scope
     bool m_wasRun = false;
 
-    /// Cancelled, superseded or stopped by an error: the markers found so far are kept, and the status bar says so
+    /// Cancelled, superseded or stopped by an error: the run's markers are the caller's to keep or drop (the worker's
+    /// Prepare() drops them), and the status bar says so
     bool m_isIncomplete = false;
 
     /// The ids of the scope's markers from before; the caller removes and frees those still on the board
