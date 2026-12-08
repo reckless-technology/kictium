@@ -514,16 +514,17 @@ Taken for the owner, each reversible.
 
 1. **Order by friction per route, not by parity.** *Why:* his words judge the result by ease while routing; a
    feature that Altium has and a hand router meets once a year waits behind a key that fails daily.
-2. **Everything is built on the existing router; no second router.** New behavior goes in the tool layer and in new
-   files where it can, with small hooks in the router's algorithms, as #133 requires of the profile. *Why:* the
-   push-and-shove core is the part that already works well, and every change inside it is a merge cost.
+2. **Everything is built on the existing router; no second router.** New behavior goes where it belongs, in the tool
+   layer or in the router's algorithms; Kictium no longer rebases on KiCad, so there is no merge cost to design
+   around. *Why:* the push-and-shove core is the part that already works well, and a second router would have to
+   earn the same trust from nothing.
 3. **Out of scope:** ActiveRoute-style batch routing, autoroute conflict modes, and pin swapping during routing.
    *Why:* they are not hand routing.
 4. **Nothing marked (C) is built to until it has been seen on screen.** *Why:* the documentation was read in part
    and a summary is not a source.
-5. **Every proposed issue is proven at the router or model level** (`qa/tests/pcbnew`), with one row added to
-   `manual-ui-checklist.md` for what only a person can judge. *Why:* a routing behavior that is tested only by hand
-   regresses at the next merge from upstream.
+5. **Every proposed issue is proven at the router or model level** (`qa/tests/pcb` once #457 lands), with one row
+   added to `manual-ui-checklist.md` for what only a person can judge. *Why:* a routing behavior that is tested only
+   by hand regresses at the next change to the router.
 6. **Performance claims wait for R13.** *Why:* no figure was measured for this study.
 7. **Undo, the open keys and component moving stay in #300, #218 and #205.**
 
