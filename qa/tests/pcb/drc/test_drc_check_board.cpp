@@ -284,11 +284,6 @@ std::vector<std::string> runFullDrc( BOARD& aBoard, DRC_ENGINE& aEngine )
             [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPosition, int aLayer,
                  const std::function<void( PCB_MARKER* )>& )
             {
-                // Which solder mask bridges are found depends on thread timing and addresses, on one board as on
-                // two (#468)
-                if( aItem->GetErrorCode() == DRCE_SOLDERMASK_BRIDGE )
-                    return;
-
                 const DRC_RULE* rule = aItem->GetViolatingRule();
                 SEVERITY        severity = rule ? rule->m_Severity : settings.GetSeverity( aItem->GetErrorCode() );
                 std::string     text = std::to_string( aItem->GetErrorCode() );
