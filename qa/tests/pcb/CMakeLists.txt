@@ -247,6 +247,8 @@ set( QA_PCBNEW_SRCS
     drc/test_drc_courtyard_invalid.cpp
     drc/test_drc_courtyard_overlap.cpp
     drc/test_drc_deterministic.cpp
+    drc/test_drc_solder_mask_symmetric.cpp
+    drc/test_drc_hole_pair_symmetric.cpp
     drc/test_drc_check_settings.cpp
     drc/test_drc_error_limit.cpp
     drc/test_drc_online_check.cpp

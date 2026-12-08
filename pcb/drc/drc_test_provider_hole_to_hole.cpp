@@ -241,7 +241,8 @@ bool DRC_TEST_PROVIDER_HOLE_TO_HOLE::testHoleAgainstHole( BOARD_ITEM* aItem, SHA
     if( !reportCoLocation && !reportHole2Hole )
         return false;
 
-    std::shared_ptr<SHAPE> otherHole = aOther->GetEffectiveHoleShape( UNDEFINED_LAYER, HOLE_TO_HOLE_CONSTRAINT );
+    std::shared_ptr<SHAPE> otherHoleOwner = aOther->GetEffectiveHoleShape( UNDEFINED_LAYER, HOLE_TO_HOLE_CONSTRAINT );
+    SHAPE*                 otherHole = otherHoleOwner.get();
     int                    epsilon = m_board->GetDesignSettings().GetDRCEpsilon();
     SEG::ecoord            epsilon_sq = SEG::Square( epsilon );
 
@@ -252,6 +253,14 @@ bool DRC_TEST_PROVIDER_HOLE_TO_HOLE::testHoleAgainstHole( BOARD_ITEM* aItem, SHA
 
         if( ( viaHoleLayers & static_cast<PCB_VIA*>( aOther )->GetLayerSet() ).none() )
             return false;
+    }
+
+    // A pair is tested from the hole the walk reaches first, which depends on the order of the items.  Judge it from the
+    // same side every time, so the position, the rule's items and the shapes do not depend on that order (#468).
+    if( aItem->m_Uuid > aOther->m_Uuid )
+    {
+        std::swap( aItem, aOther );
+        std::swap( aHole, otherHole );
     }
 
     auto holeCenter =
@@ -266,15 +275,10 @@ bool DRC_TEST_PROVIDER_HOLE_TO_HOLE::testHoleAgainstHole( BOARD_ITEM* aItem, SHA
     const VECTOR2I center = holeCenter( aHole );
 
     // Holes at same location generate a separate violation
-    if( ( center - holeCenter( otherHole.get() ) ).SquaredEuclideanNorm() < epsilon_sq )
+    if( ( center - holeCenter( otherHole ) ).SquaredEuclideanNorm() < epsilon_sq )
     {
         if( reportCoLocation )
         {
-            // Generate violations based on a well-defined order so that exclusion checking
-            // against previously-generated violations will work.
-            if( aItem->m_Uuid > aOther->m_Uuid )
-                std::swap( aItem, aOther );
-
             std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( DRCE_DRILLED_HOLES_COLOCATED );
             drcItem->SetItems( aItem, aOther );
             reportTwoPointGeometry( drcItem, center, center, center, UNDEFINED_LAYER );
@@ -291,14 +295,14 @@ bool DRC_TEST_PROVIDER_HOLE_TO_HOLE::testHoleAgainstHole( BOARD_ITEM* aItem, SHA
         if( aHole->Type() == SH_SEGMENT && otherHole->Type() == SH_SEGMENT )
         {
             const SHAPE_SEGMENT* hole = static_cast<const SHAPE_SEGMENT*>( aHole );
-            const SHAPE_SEGMENT* other = static_cast<const SHAPE_SEGMENT*>( otherHole.get() );
+            const SHAPE_SEGMENT* other = static_cast<const SHAPE_SEGMENT*>( otherHole );
 
             actual = hole->GetSeg().Distance( other->GetSeg() );
             actual = std::max( 0, actual - hole->GetWidth() / 2 - other->GetWidth() / 2 );
         }
         else
         {
-            actual = std::max( 0, aHole->GetClearance( otherHole.get() ) );
+            actual = std::max( 0, aHole->GetClearance( otherHole ) );
         }
 
         auto constraint = m_drcEngine->EvalRules( HOLE_TO_HOLE_CONSTRAINT, aItem, aOther,
@@ -310,11 +314,6 @@ bool DRC_TEST_PROVIDER_HOLE_TO_HOLE::testHoleAgainstHole( BOARD_ITEM* aItem, SHA
                 && minClearance >= 0
                 && actual < std::max( 0, minClearance - epsilon ) )
         {
-            // Generate violations based on a well-defined order so that exclusion checking
-            // against previously-generated violations will work.
-            if( aItem->m_Uuid > aOther->m_Uuid )
-                std::swap( aItem, aOther );
-
             std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( DRCE_DRILLED_HOLES_TOO_CLOSE );
             drcItem->SetErrorDetail( formatMsg( _( "(%s min %s; actual %s)" ),
                                                 constraint.GetName(),
@@ -323,7 +322,7 @@ bool DRC_TEST_PROVIDER_HOLE_TO_HOLE::testHoleAgainstHole( BOARD_ITEM* aItem, SHA
             drcItem->SetMeasurement( DRC_MEASUREMENT( minClearance, actual ) );
             drcItem->SetItems( aItem, aOther );
             drcItem->SetViolatingRule( constraint.GetParentRule() );
-            reportTwoShapeGeometry( drcItem, center, aHole, otherHole.get(), UNDEFINED_LAYER, actual );
+            reportTwoShapeGeometry( drcItem, center, aHole, otherHole, UNDEFINED_LAYER, actual );
         }
     }
 

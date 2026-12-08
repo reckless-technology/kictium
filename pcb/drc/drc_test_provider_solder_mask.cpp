@@ -614,15 +614,22 @@ void DRC_TEST_PROVIDER_SOLDER_MASK::testItemAgainstItems( BOARD_ITEM* aItem, con
                     // constitute a bridge when they expose other copper items having at least
                     // two distinct nets.  Record the colliding item now and decide/report bridges
                     // deterministically once all threads have finished.
-                    if( isMaskAperture( aItem ) )
+                    //
+                    // Each pair is tested from one side only (m_checkedPairs), so what is recorded must not
+                    // depend on which side that was: every aperture of the pair records the other item, and a
+                    // pair of copper items is a bridge only if neither side excludes it.
+                    const bool isItemAperture = isMaskAperture( aItem );
+                    const bool isOtherAperture = isMaskAperture( other );
+
+                    if( isItemAperture || isOtherAperture )
                     {
-                        recordMaskAperture( aItem, other, aRefLayer, otherNet, pos );
+                        if( isItemAperture )
+                            recordMaskAperture( aItem, other, aRefLayer, otherNet, pos );
+
+                        if( isOtherAperture )
+                            recordMaskAperture( other, aItem, aRefLayer, itemNet, pos );
                     }
-                    else if( isMaskAperture( other ) )
-                    {
-                        recordMaskAperture( other, aItem, aRefLayer, itemNet, pos );
-                    }
-                    else if( checkItemMask( other, itemNet ) )
+                    else if( checkItemMask( other, itemNet ) && checkItemMask( aItem, otherNet ) )
                     {
                         collectBridge( aItem, other, nullptr, pos, aTargetLayer );
                     }
