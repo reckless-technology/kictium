@@ -465,6 +465,27 @@ bool PANEL_SETUP_CONSTRAINTS::StageEditedDefaults()
 }
 
 
+bool PANEL_SETUP_CONSTRAINTS::HasPendingEdits() const
+{
+    if( m_minResolvedSpokeCountCtrl->GetValue() != m_spokeCountLoaded )
+        return true;
+
+    if( m_useHeightForLengthCalcs->GetValue() != m_BrdSettings->m_UseHeightForLengthCalcs
+        || m_allowExternalFilletsOpt->GetValue() != m_BrdSettings->m_ZoneKeepExternalFillets )
+    {
+        return true;
+    }
+
+    for( const CONSTRAINT_FIELD& field : m_fields )
+    {
+        if( field.m_Binder->GetIntValue() != field.m_Loaded )
+            return true;
+    }
+
+    return false;
+}
+
+
 std::vector<std::pair<wxString, wxString>> PANEL_SETUP_CONSTRAINTS::StaleSearchValues() const
 {
     std::vector<std::pair<wxString, wxString>> stale;
