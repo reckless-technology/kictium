@@ -52,7 +52,9 @@ with code 77, which `ctest` reports as **skipped** (`SKIP_RETURN_CODE`), so a ma
   also ask `ss` for the bytes the editor has not read, and `carry` and `drag` wait for the editor between the steps of
   a path and (a drag) before the button is released: the editor asks the X server whether the button is still down
   when it handles a move, so a release that comes first turns a drag into a click, and a right drag into a context
-  menu. Without `ss` these waits fall back to processor time.
+  menu. Without `ss` these waits fall back to processor time. To prompt a redraw at the same place, use `wiggle`, which
+  waits for the editor after each of its two moves: two moves sent together can be read as one batch with no net
+  motion, so the editor emits no motion event and nothing that follows a motion (a snap to a pad) happens.
 - **The house fonts as built.** The editors run from the build tree and read its fonts.
 
 ## Checking

@@ -66,8 +66,7 @@ def contrast( first, second ):
 
 def settle_at( session, point ):
     """Wiggle the pointer one step and back, so the move redraws for this position, and wait for the screen."""
-    session.move( point[0] + 1, point[1] )
-    session.move( *point )
+    session.wiggle( point )
     session.wait_idle( BOARD_REGION )
 
 
