@@ -192,6 +192,9 @@ private:
     void revertValueEdits();
     bool hasChanges() const;
 
+    /// Take what is still being typed: a grid's cell editor, and the values of the staged pages' fields
+    void settlePendingEdits();
+
     void formatRow( int aGridRow, int aViewRow );
     void updateButtons();
 
