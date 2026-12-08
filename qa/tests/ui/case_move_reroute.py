@@ -71,11 +71,20 @@ def settle_at( session, point ):
     session.wait_idle( BOARD_REGION )
 
 
-def toggle_reroute( session, point ):
-    """Press Shift+R and wait for the display to say the other thing, then settle the pointer at point."""
+def toggle_reroute( session, point, row_when_off = None ):
+    """
+    Press Shift+R and wait for the display to say the other thing, then settle the pointer at point. The move that
+    takes the part back from the router's drag starts a moment after the display's text goes (the drag's rows are taken
+    away first), and a pointer move made before it has started is lost, so the part is not snapped to what is under the
+    pointer: when going to Off, wait for the plain move's own row (a picture of it, row_when_off) to be shown.
+    """
     baseline = session.capture( 'toggle_taken', HUD_REGION )
     session.key( 'shift+r' )
     session.wait_for_change( HUD_REGION, baseline )
+
+    if row_when_off:
+        session.wait_for_picture( REROUTE_ROW, row_when_off, 'the plain move to take the part back' )
+
     settle_at( session, point )
 
 
@@ -88,7 +97,7 @@ def case( session, arguments ):
     session.click( *PART_POINT )
     session.carry( PART_POINT, CARRIED_TO )
     plain = session.capture( 'plain_board_taken', PART_REGION )
-    session.capture( 'off_row_taken', REROUTE_ROW )
+    off_row = session.capture( 'off_row_taken', REROUTE_ROW )
     session.check_picture( 'reroute_off_hud', HUD_REGION )
 
     # Shift+R: the router's drag takes the move over, the part has not moved on the screen, and its tracks follow it
@@ -101,7 +110,7 @@ def case( session, arguments ):
                    'the board looks the same with the tracks following as without' )
 
     # Shift+R again gives the move back, and the tracks stay where they were
-    toggle_reroute( session, CARRIED_FURTHER )
+    toggle_reroute( session, CARRIED_FURTHER, off_row )
     session.check_picture( 'reroute_off_again_hud', HUD_REGION )
     session.key( 'Escape' )
     session.wait_idle( BOARD_REGION )
@@ -139,7 +148,7 @@ def case( session, arguments ):
     session.click( *PART_POINT )
     session.carry( PART_POINT, CARRIED_TO )
     session.check_picture( 'lasts_hud', HUD_REGION )
-    toggle_reroute( session, CARRIED_TO )
+    toggle_reroute( session, CARRIED_TO, off_row )
     session.check_picture( 'lasts_off_hud', HUD_REGION )
 
     # Axes, from Ctrl+E's panel (the move is the plain one again): the point aligns with the pads it passes
