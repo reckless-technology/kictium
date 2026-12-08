@@ -105,7 +105,8 @@ struct DRC_ONLINE_WORKER_RESULT
     /// False when nothing was run: no kind is on-line, or the check board could not be made or its rules read
     bool m_wasRun = false;
 
-    /// Cancelled by the person, or stopped by an error: the markers found so far are kept
+    /// Cancelled by the person, or stopped by an error: Prepare() drops what the run found, and the markers on the
+    /// board stay as they were
     bool m_isIncomplete = false;
 
     /// What stopped the run, or what went wrong applying a change before it; null if nothing did
@@ -277,6 +278,8 @@ public:
      * - A result speaks only for ids that no edit has touched since its generation (decision 46): a marker naming one
      *   is left out of both the markers to remove and the markers to add, for the run of that later edit, already
      *   queued, speaks for it.  After a settings set whose scope was the whole board, an older result says nothing.
+     * - A result marked incomplete, cancelled or stopped by an error, replaces and adds nothing: the board keeps the
+     *   markers it had (#492).
      * - A new marker naming an id no longer on \a aBoard is dropped.
      * - A waived marker found again is waived again, with the same comment.
      * - Each new marker's rule is the rule of \a aEngine its key names, or null, and its provider is null, so a marker

@@ -44,7 +44,6 @@
 #include <pcb_draw_panel_gal.h>
 #include <drc/drc_check_board.h>
 #include <drc/drc_check_settings.h>
-#include <drc/drc_exclusion.h>
 #include <drc/drc_online_worker.h>
 #include <drc/drc_report.h>
 #include <widgets/messages_pane.h>
@@ -923,27 +922,7 @@ void DRC_TOOL::publishOnlineResult( DRC_ONLINE_WORKER_RESULT& aResult )
 
     DRC_ONLINE_RESULT published = m_onlineWorker->Publish( *m_editFrame->GetBoard(), m_drcEngine.get(), aResult );
 
-    // A cancelled run reached only part of its scope: its markers are added, and the ones from before stay but for
-    // those it found again, so a violation the run had not reached does not vanish
-    if( isIncomplete && !published.m_staleMarkerIds.empty() )
-    {
-        std::unordered_set<std::string> foundAgain;
-
-        for( const std::unique_ptr<PCB_MARKER>& marker : published.m_newMarkers )
-            foundAgain.insert( DRC_EXCLUSION::FromMarker( *marker ).GetSortKey() );
-
-        std::vector<KIID> stale;
-
-        for( PCB_MARKER* marker :
-             DRC_ONLINE_CHECK::MarkersStillOnBoard( m_editFrame->GetBoard(), published.m_staleMarkerIds ) )
-        {
-            if( foundAgain.contains( DRC_EXCLUSION::FromMarker( *marker ).GetSortKey() ) )
-                stale.push_back( marker->m_Uuid );
-        }
-
-        published.m_staleMarkerIds = std::move( stale );
-    }
-
+    // A run that stopped early publishes no marker (Prepare() sees to it): the board keeps the ones it had
     replaceOnlineMarkers( published );
 
     if( isError )

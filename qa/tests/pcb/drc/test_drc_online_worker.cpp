@@ -54,6 +54,7 @@
 #include <drc/drc_online_check.h>
 #include <drc/drc_online_worker.h>
 #include <drc/drc_rule.h>
+#include <drc/drc_violation_overlay.h>
 #include <footprint.h>
 #include <netclass.h>
 #include <pad.h>
@@ -1014,6 +1015,78 @@ BOOST_FIXTURE_TEST_CASE( CancelAndABadRulesFileAreResultsNotSurprises, ONLINE_WO
     startWorker();
     requestWholeBoard();
     m_worker.reset();
+}
+
+
+// #492: a run canceled part-way after a change of rules leaves the board as it was.  The markers on the board and the
+// objects the overlay marks as violating are those from before the run: what the partial run found is dropped, and
+// nothing of it is mixed with the markers it did not reach.
+BOOST_FIXTURE_TEST_CASE( ACanceledRunAfterARulesChangeLeavesTheMarkersAndOverlayAsTheyWere, ONLINE_WORKER_FIXTURE )
+{
+    load( "../../../demos/pic_programmer/pic_programmer", true );
+    startWorker();
+
+    requestWholeBoard();
+    BOOST_REQUIRE( m_worker->WaitUntilSettled( std::chrono::minutes( 5 ) ) );
+    publishWaiting();
+    BOOST_REQUIRE( !m_board->Markers().empty() );
+
+    DRC_VIOLATION_OVERLAY overlay;
+
+    auto refreshOverlay = [&]()
+    {
+        overlay.Refresh( m_board.get(), true, EDA_UNITS::MM, KIGFX::COLOR4D( 1.0, 0.0, 0.0, 1.0 ),
+                         KIGFX::COLOR4D( 0.0, 0.0, 0.0, 1.0 ) );
+    };
+
+    bool isCanceled = false;
+
+    for( int attempt = 0; attempt < 20 && !isCanceled; ++attempt )
+    {
+        // A rules change, which makes many more violations or many fewer, so that the run has a great deal to find.
+        // The board's engine reads the rules again, which is what takes the old markers' rule pointers: the board
+        // before the run is the board after that, and only publishing a result changes it from there.
+        changeClearance( pcbIUScale.mmToIU( attempt % 2 == 0 ? 0.3 : -0.3 ) );
+
+        refreshOverlay();
+
+        const std::multiset<std::string> markersBefore = markersOnBoard();
+        const std::unordered_set<KIID>   violatorsBefore = overlay.Violators();
+        const std::unordered_set<KIID>   shownBefore = overlay.ShownIds();
+
+        waitForRunAt( 0.0, std::chrono::seconds( 30 ) );
+
+        if( m_worker->GetState().m_isRunning )
+            m_worker->Cancel();
+
+        BOOST_REQUIRE( m_worker->WaitUntilSettled( std::chrono::minutes( 5 ) ) );
+
+        bool isEveryResultIncomplete = true;
+        int  incompleteCount = 0;
+
+        while( std::unique_ptr<DRC_ONLINE_WORKER_RESULT> result = m_worker->TakeResult() )
+        {
+            BOOST_CHECK( !result->m_error );
+            isEveryResultIncomplete = isEveryResultIncomplete && result->m_isIncomplete;
+            incompleteCount += result->m_isIncomplete ? 1 : 0;
+
+            DRC_ONLINE_RESULT published = m_worker->Publish( *m_board, &engine(), *result );
+            DRC_ONLINE_CHECK::ApplyToBoard( m_board.get(), published );
+        }
+
+        // The run finished before the cancel got to it: a complete result replaced the markers; try again
+        if( !isEveryResultIncomplete || incompleteCount == 0 )
+            continue;
+
+        isCanceled = true;
+        refreshOverlay();
+
+        BOOST_CHECK( markersOnBoard() == markersBefore );
+        BOOST_CHECK( overlay.Violators() == violatorsBefore );
+        BOOST_CHECK( overlay.ShownIds() == shownBefore );
+    }
+
+    BOOST_CHECK( isCanceled );
 }
 
 
