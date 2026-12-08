@@ -26,46 +26,26 @@
 BOOST_AUTO_TEST_SUITE( DrcOnlineCancelKey )
 
 
-// Escape cancels on every platform
-BOOST_AUTO_TEST_CASE( EscapeCancelsEverywhere )
+// The test covers the wx key path only.  On macOS Command-period never arrives there as a key event: AppKit makes it the
+// cancel: action first, and it is caught by a native monitor (KIPLATFORM::UI::AddCommandPeriodMonitor()), which needs
+// a real key press on a Mac to check.
+
+
+// Escape cancels
+BOOST_AUTO_TEST_CASE( EscapeCancels )
 {
-    BOOST_CHECK( IsOnlineDrcCancelKey( WXK_ESCAPE, WXK_NONE, wxMOD_NONE, false ) );
-    BOOST_CHECK( IsOnlineDrcCancelKey( WXK_ESCAPE, WXK_NONE, wxMOD_NONE, true ) );
+    BOOST_CHECK( IsOnlineDrcCancelKey( WXK_ESCAPE ) );
 }
 
 
-// Command-period is wxMOD_CONTROL and a period on macOS (the Control key itself is wxMOD_RAW_CONTROL there)
-BOOST_AUTO_TEST_CASE( CommandPeriodCancelsOnMacintoshOnly )
-{
-    BOOST_CHECK( IsOnlineDrcCancelKey( '.', '.', wxMOD_CONTROL, true ) );
-    BOOST_CHECK( IsOnlineDrcCancelKey( '.', WXK_NONE, wxMOD_CONTROL, true ) );
-    BOOST_CHECK( IsOnlineDrcCancelKey( WXK_NONE, '.', wxMOD_CONTROL, true ) );
-
-    // Control-period elsewhere is not a cancel
-    BOOST_CHECK( !IsOnlineDrcCancelKey( '.', '.', wxMOD_CONTROL, false ) );
-}
-
-
-// A period alone, or with another modifier, and other keys with Command, are not a cancel
+// A period is not a cancel on the wx path, with or without Control or Command, and nor are other keys
 BOOST_AUTO_TEST_CASE( OtherKeysDoNotCancel )
 {
-    for( bool isMacintosh : { false, true } )
-    {
-        BOOST_CHECK( !IsOnlineDrcCancelKey( '.', '.', wxMOD_NONE, isMacintosh ) );
-        BOOST_CHECK( !IsOnlineDrcCancelKey( '.', '.', wxMOD_SHIFT, isMacintosh ) );
-        BOOST_CHECK( !IsOnlineDrcCancelKey( ',', ',', wxMOD_CONTROL, isMacintosh ) );
-        BOOST_CHECK( !IsOnlineDrcCancelKey( 'C', 'C', wxMOD_CONTROL, isMacintosh ) );
-        BOOST_CHECK( !IsOnlineDrcCancelKey( WXK_RETURN, WXK_NONE, wxMOD_NONE, isMacintosh ) );
-    }
-
-    BOOST_CHECK( !IsOnlineDrcCancelKey( '.', '.', wxMOD_CONTROL | wxMOD_SHIFT, true ) );
-
-#ifdef __WXMAC__
-    // The Control key itself, which is not Command there
-    BOOST_CHECK( !IsOnlineDrcCancelKey( '.', '.', wxMOD_RAW_CONTROL, true ) );
-#endif
-
-    BOOST_CHECK( !IsOnlineDrcCancelKey( '.', '.', wxMOD_CONTROL | wxMOD_ALT, true ) );
+    BOOST_CHECK( !IsOnlineDrcCancelKey( '.' ) );
+    BOOST_CHECK( !IsOnlineDrcCancelKey( ',' ) );
+    BOOST_CHECK( !IsOnlineDrcCancelKey( 'C' ) );
+    BOOST_CHECK( !IsOnlineDrcCancelKey( WXK_RETURN ) );
+    BOOST_CHECK( !IsOnlineDrcCancelKey( WXK_NONE ) );
 }
 
 

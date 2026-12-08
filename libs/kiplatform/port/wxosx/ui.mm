@@ -444,3 +444,55 @@ void KIPLATFORM::UI::RebindOnRealize( wxWindow* aWindow [[maybe_unused]] )
 {
     // An NSView keeps its identity when reparented
 }
+
+
+void* KIPLATFORM::UI::AddCommandPeriodMonitor( wxWindow* aWindow, std::function<void()> aHandler )
+{
+    wxTopLevelWindow* topLevel = aWindow ? dynamic_cast<wxTopLevelWindow*>( wxGetTopLevelParent( aWindow ) ) : nullptr;
+
+    if( !topLevel || !aHandler )
+        return nullptr;
+
+    // Compared only, never sent to: the monitor is removed before the window goes
+    NSWindow* window = topLevel->GetWXWindow();
+
+    // A local monitor sees the key press before AppKit makes it the cancel: action (see the declaration)
+    id monitor = [NSEvent addLocalMonitorForEventsMatchingMask:NSEventMaskKeyDown
+                                                       handler:^NSEvent*( NSEvent* aEvent )
+                                                       {
+                                                           NSEventModifierFlags modifiers =
+                                                                   [aEvent modifierFlags]
+                                                                   & NSEventModifierFlagDeviceIndependentFlagsMask;
+
+                                                           // Caps Lock, the function-key flag and the keypad's flag
+                                                           // do not make it another key: AppKit takes the keypad's
+                                                           // period with Command as Command-period too
+                                                           modifiers &= ~( NSEventModifierFlagCapsLock
+                                                                           | NSEventModifierFlagFunction
+                                                                           | NSEventModifierFlagNumericPad );
+
+                                                           if( [aEvent window] == window
+                                                               && modifiers == NSEventModifierFlagCommand
+                                                               && [[aEvent charactersIgnoringModifiers]
+                                                                          isEqualToString:@"."] )
+                                                           {
+                                                               aHandler();
+                                                           }
+
+                                                           return aEvent;
+                                                       }];
+
+    return (void*) [monitor retain];
+}
+
+
+void KIPLATFORM::UI::RemoveCommandPeriodMonitor( void* aMonitor )
+{
+    if( !aMonitor )
+        return;
+
+    id monitor = (id) aMonitor;
+
+    [NSEvent removeMonitor:monitor];
+    [monitor release];
+}

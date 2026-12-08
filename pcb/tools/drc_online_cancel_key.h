@@ -21,22 +21,16 @@
 #include <wx/defs.h>
 
 /**
- * Whether a key press cancels the on-line check's run in flight, apart from the box's drawn Cancel (#494).
+ * Whether a wx key event cancels the on-line check's run in flight, apart from the box's drawn Cancel: Escape, on every
+ * platform.
  *
- * Escape cancels on every platform.  Command-period cancels on macOS, where it is the standard way to stop an
- * operation: wx reports the Command key as wxMOD_CONTROL (the Control key itself is wxMOD_RAW_CONTROL there), so the
- * modifiers must be exactly wxMOD_CONTROL.  Control-period on another platform is not a cancel, nor is a period with
- * any other modifier.
- *
+ * Command-period, the macOS way to stop an operation, is not a wx key event there.  AppKit makes it the cancel: action
+ * before any key-down reaches the window, and wxWidgets drops an action that does not come from a key-down it is
+ * handling, so no event filter ever sees a period with wxMOD_CONTROL (traced with WXTRACE=keyevent, #494).  It is
+ * caught by KIPLATFORM::UI::AddCommandPeriodMonitor() instead, and this function does not claim it.
  * @param aKeyCode is wxKeyEvent::GetKeyCode()
- * @param aUnicodeKey is wxKeyEvent::GetUnicodeKey(), which is WXK_NONE for a key with no character
- * @param aModifiers is wxKeyEvent::GetModifiers()
- * @param aIsMacintosh is true on macOS; a parameter so that every platform can test both answers
  */
-inline bool IsOnlineDrcCancelKey( int aKeyCode, int aUnicodeKey, int aModifiers, bool aIsMacintosh )
+inline bool IsOnlineDrcCancelKey( int aKeyCode )
 {
-    if( aKeyCode == WXK_ESCAPE )
-        return true;
-
-    return aIsMacintosh && aModifiers == wxMOD_CONTROL && ( aKeyCode == '.' || aUnicodeKey == '.' );
+    return aKeyCode == WXK_ESCAPE;
 }

@@ -46,6 +46,7 @@
 #include <drc/drc_check_settings.h>
 #include <drc/drc_online_worker.h>
 #include <tools/drc_online_cancel_key.h>
+#include <kiplatform/ui.h>
 #include <drc/drc_report.h>
 #include <widgets/messages_pane.h>
 #include <widgets/pcb_messages_source.h>
@@ -80,12 +81,6 @@
 
 namespace
 {
-#ifdef __WXMAC__
-constexpr bool IS_MACINTOSH = true;
-#else
-constexpr bool IS_MACINTOSH = false;
-#endif
-
 /// How often the interface takes the worker's results and repaints the box while the worker is busy
 constexpr int ONLINE_POLL_MILLISECONDS = 100;
 
@@ -125,6 +120,9 @@ private:
  * The box's Cancel, Escape and, on macOS, Command-period, while the box is shown (decision 48).  A click on the drawn
  * Cancel cancels the run and goes no further, nor does the release that follows it; every other click is the editor's
  * as usual.  A cancel key cancels the run and still does what it does in the editor.
+ *
+ * Command-period never reaches a wx event filter on macOS, because AppKit makes it the cancel: action before there is
+ * a key-down for wx to report (#494).  The filter holds a native monitor for it instead, for as long as it is installed.
  */
 class DRC_TOOL::ONLINE_CANCEL_FILTER : public wxEventFilter
 {
@@ -132,7 +130,17 @@ public:
     explicit ONLINE_CANCEL_FILTER( DRC_TOOL& aTool ) :
             m_tool( aTool )
     {
+        m_commandPeriodMonitor = KIPLATFORM::UI::AddCommandPeriodMonitor( m_tool.m_editFrame,
+                                                                          [this]()
+                                                                          {
+                                                                              m_tool.CancelOnlineRun();
+                                                                          } );
     }
+
+    ~ONLINE_CANCEL_FILTER() override { KIPLATFORM::UI::RemoveCommandPeriodMonitor( m_commandPeriodMonitor ); }
+
+    ONLINE_CANCEL_FILTER( const ONLINE_CANCEL_FILTER& ) = delete;
+    ONLINE_CANCEL_FILTER& operator=( const ONLINE_CANCEL_FILTER& ) = delete;
 
     int FilterEvent( wxEvent& aEvent ) override
     {
@@ -159,7 +167,7 @@ public:
             const wxKeyEvent& key = static_cast<wxKeyEvent&>( aEvent );
 
             if( window && wxGetTopLevelParent( window ) == m_tool.m_editFrame
-                && IsOnlineDrcCancelKey( key.GetKeyCode(), key.GetUnicodeKey(), key.GetModifiers(), IS_MACINTOSH ) )
+                && IsOnlineDrcCancelKey( key.GetKeyCode() ) )
             {
                 m_tool.CancelOnlineRun();
             }
@@ -187,6 +195,7 @@ private:
 
     DRC_TOOL& m_tool;
     bool      m_isReleaseSwallowed = false;
+    void*     m_commandPeriodMonitor = nullptr;
 };
 
 
