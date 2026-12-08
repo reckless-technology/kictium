@@ -454,7 +454,8 @@ def drop_undo_case( session ):
 
         raise
 
-    elapsed = time.monotonic() - pressed
+    # The time the matching capture returned, not the end of its comparison, which costs ~0.2 s on a slow runner
+    elapsed = grabs[-1][0]
     print( 'the board looked as before the drop %.2f s after Ctrl+Z, load %s' % ( elapsed, load_average() ) )
     print( '  captures (seconds after the key, pixels differing): %s'
            % ', '.join( '%.2f:%d' % grab for grab in grabs ) )
