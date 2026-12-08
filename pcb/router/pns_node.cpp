@@ -22,6 +22,8 @@
 
 #include <algorithm>
 #include <cassert>
+#include <cstdint>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -1293,8 +1295,18 @@ void NODE::FinalizeBulkAdd()
 
 void NODE::FixupVirtualVias()
 {
+    /// Where a virtual via goes, and the first item made of those at its joint, which keeps two at one place apart
+    struct VIRTUAL_VIA_PLACE
+    {
+        VECTOR2I   m_position;
+        int        m_layer;
+        int        m_diameter;
+        NET_HANDLE m_net;
+        uint64_t   m_firstLinkSerialNumber;
+    };
+
     const SEGMENT* locked_seg = nullptr;
-    std::vector<VVIA*> vvias;
+    std::vector<VIRTUAL_VIA_PLACE> places;
 
     for( auto& jointPair : m_joints )
     {
@@ -1312,9 +1324,12 @@ void NODE::FixupVirtualVias()
         int                max_w           = -1;
         bool               is_width_change = false;
         bool               is_locked       = false;
+        uint64_t           firstLinkSerialNumber = UINT64_MAX;
 
         for( const ITEM* item : joint.LinkList() )
         {
+            firstLinkSerialNumber = std::min( firstLinkSerialNumber, item->SerialNumber() );
+
             if( item->OfKind( ITEM::VIA_T ) )
             {
                 n_vias++;
@@ -1358,8 +1373,8 @@ void NODE::FixupVirtualVias()
         {
             // fixme: the hull margin here is an ugly temporary workaround. The real fix
             // is to use octagons for via force propagation.
-            vvias.push_back( new VVIA( joint.Pos(), joint.Layers().Start(),
-                                       max_w + 2 * PNS_HULL_MARGIN, joint.Net() ) );
+            places.push_back( { joint.Pos(), joint.Layers().Start(), max_w + 2 * PNS_HULL_MARGIN, joint.Net(),
+                                firstLinkSerialNumber } );
         }
 
         if( is_locked )
@@ -1368,14 +1383,26 @@ void NODE::FixupVirtualVias()
                                         locked_seg->Seg().B :
                                         locked_seg->Seg().A;
 
-            vvias.push_back( new VVIA( secondPos, joint.Layers().Start(),
-                                       max_w + 2 * PNS_HULL_MARGIN, joint.Net() ) );
+            places.push_back( { secondPos, joint.Layers().Start(), max_w + 2 * PNS_HULL_MARGIN, joint.Net(),
+                                firstLinkSerialNumber } );
         }
     }
 
-    for( auto vvia : vvias )
+    // The joint map hashes the net's address, so the joints come in an order that depends on memory. Make the vias
+    // in an order of their own, so their serial numbers, and every order made from them, are the same on every run.
+    std::sort( places.begin(), places.end(),
+               []( const VIRTUAL_VIA_PLACE& aLeft, const VIRTUAL_VIA_PLACE& aRight )
+               {
+                   return std::tie( aLeft.m_position.x, aLeft.m_position.y, aLeft.m_layer, aLeft.m_diameter,
+                                    aLeft.m_firstLinkSerialNumber )
+                          < std::tie( aRight.m_position.x, aRight.m_position.y, aRight.m_layer, aRight.m_diameter,
+                                      aRight.m_firstLinkSerialNumber );
+               } );
+
+    for( const VIRTUAL_VIA_PLACE& place : places )
     {
-        Add( ItemCast<VIA>( std::unique_ptr<VVIA>( vvia ) ) );
+        auto via = std::make_unique<VVIA>( place.m_position, place.m_layer, place.m_diameter, place.m_net );
+        Add( ItemCast<VIA>( std::move( via ) ) );
     }
 }
 
