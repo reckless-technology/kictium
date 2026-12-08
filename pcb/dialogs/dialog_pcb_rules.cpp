@@ -1839,10 +1839,49 @@ bool DIALOG_PCB_RULES::saveRules()
 }
 
 
+/// Close the cell editor of every grid under \a aWindow, which stores what was typed in it
+static void closeGridEditors( wxWindow* aWindow )
+{
+    if( wxGrid* grid = dynamic_cast<wxGrid*>( aWindow ) )
+        grid->DisableCellEditControl();
+
+    for( wxWindow* child : aWindow->GetChildren() )
+        closeGridEditors( child );
+}
+
+
+void DIALOG_PCB_RULES::settlePendingEdits()
+{
+    m_grid->DisableCellEditControl();
+
+    for( auto& [page, panel] : m_settingsPanels )
+        closeGridEditors( panel );
+
+    // The pages that stage their values are marked changed by the events of their fields; a field that still holds
+    // what was typed into it is read here instead, so that the page is not skipped for want of an event
+    for( auto& [page, panel] : m_settingsPanels )
+    {
+        bool hasPendingEdits = false;
+
+        if( auto* minimums = dynamic_cast<PANEL_SETUP_CONSTRAINTS*>( panel ) )
+            hasPendingEdits = minimums->HasPendingEdits();
+        else if( auto* mask = dynamic_cast<PANEL_SETUP_MASK_AND_PASTE*>( panel ) )
+            hasPendingEdits = mask->HasPendingEdits();
+
+        if( hasPendingEdits )
+        {
+            m_settingsDirty.insert( page );
+            m_settingsChanged = true;
+        }
+    }
+}
+
+
 bool DIALOG_PCB_RULES::TransferDataFromWindow()
 {
-    // A name or priority still being typed is taken first
-    m_grid->DisableCellEditControl();
+    // A name or priority still being typed is taken first, and so is a value in a field of a page of settings that
+    // still has the focus: one OK must apply it, so nothing may wait for the field to be left (#494)
+    settlePendingEdits();
 
     if( !commitPage() )
         return false;

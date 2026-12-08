@@ -115,6 +115,17 @@ bool PANEL_SETUP_MASK_AND_PASTE::StageEditedDefaults()
 }
 
 
+bool PANEL_SETUP_MASK_AND_PASTE::HasPendingEdits() const
+{
+    return m_maskExpansion.GetIntValue() != m_maskExpansionLoaded
+           || m_maskMinWidth.GetIntValue() != m_maskMinWidthLoaded
+           || m_pasteMargin.GetOffsetValue().value_or( 0 ) != m_pasteMarginLoaded
+           || m_maskToCopperClearance.GetIntValue() != m_BrdSettings->m_SolderMaskToCopperClearance
+           || m_pasteMargin.GetRatioValue().value_or( 0.0 ) != m_BrdSettings->m_SolderPasteMarginRatio
+           || m_allowBridges->GetValue() != m_BrdSettings->m_AllowSoldermaskBridgesInFPs;
+}
+
+
 std::vector<std::pair<wxString, wxString>> PANEL_SETUP_MASK_AND_PASTE::StaleSearchValues() const
 {
     std::vector<std::pair<wxString, wxString>> stale;

@@ -21,7 +21,8 @@ D then R opens the editor on the demo, and each page of the Defaults and Limits 
 box and captured: Board Minimums, Solder Mask/Paste, Pre-defined Sizes, Teardrops and Length-tuning Patterns. A minimum
 is typed on the first page and kept with Apply, and after the board is saved the project holds it. O then W opens the
 editor on Pre-defined Sizes, and C then O opens Board Setup, which is captured with its tree open: no Design Rules
-branch, no Pre-defined Sizes, Teardrops, Custom Rules or Violation Severity page.
+branch, no Pre-defined Sizes, Teardrops, Custom Rules or Violation Severity page. A second minimum is typed with the
+focus left in its field, and one click on OK closes the editor and applies it (#494).
 """
 
 import json
@@ -85,6 +86,19 @@ def case( session, arguments ):
     session.key( 'ctrl+s' )
     harness.wait_for( lambda: project()[ 'board' ][ 'design_settings' ][ 'rules' ][ 'min_clearance' ] == 0.15, 15,
                       'the board save to write the minimum' )
+
+    # One OK applies a value still being typed (#494): no Tab, so the field keeps the focus when OK is clicked
+    session.key( 'd', 'r' )
+    editor = Editor( session )
+    open_page( editor, 'Board Minimums' )
+    editor.click( *MINIMUM_CLEARANCE )
+    editor.press( 'ctrl+a' )
+    session.key( *[ KEY_NAMES.get( c, c ) for c in '0.16' ], window = editor.window, refocus = False )
+    editor.click( *OK )
+    harness.wait_for( lambda: not session.search_windows( DIALOG_TITLE ), 10, 'the editor to close at the first OK' )
+    session.key( 'ctrl+s' )
+    harness.wait_for( lambda: project()[ 'board' ][ 'design_settings' ][ 'rules' ][ 'min_clearance' ] == 0.16, 15,
+                      'the board save to write the minimum typed without leaving its field' )
 
     # O then W opens the editor on the page of favorite widths
     session.key( 'o', 'w' )
