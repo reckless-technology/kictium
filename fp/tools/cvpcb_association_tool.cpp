@@ -41,7 +41,7 @@ using namespace std::placeholders;
 
 
 CVPCB_ASSOCIATION_TOOL::CVPCB_ASSOCIATION_TOOL() :
-        TOOL_INTERACTIVE( "cvpcb.Association" ),
+        TOOL_INTERACTIVE( "fp.Association" ),
         m_frame( nullptr )
 {
 }

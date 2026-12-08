@@ -35,7 +35,7 @@ class DIALOG_POSITION_RELATIVE;
  * The interactive edit tool.
  *
  * Allows one to move, rotate, flip and change properties of items selected using the
- * pcbnew.InteractiveSelection tool.
+ * pcb.InteractiveSelection tool.
  */
 
 class POSITION_RELATIVE_TOOL : public PCB_TOOL_BASE

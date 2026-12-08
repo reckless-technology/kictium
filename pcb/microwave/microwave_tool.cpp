@@ -35,7 +35,7 @@
 
 
 MICROWAVE_TOOL::MICROWAVE_TOOL() :
-        PCB_TOOL_BASE( "pcbnew.MicrowaveTool" )
+        PCB_TOOL_BASE( "pcb.MicrowaveTool" )
 {
 }
 

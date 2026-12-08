@@ -297,7 +297,7 @@ static BUS_UNFOLD_PERSISTENT_SETTINGS busUnfoldPersistentSettings = {
 
 
 SCH_LINE_WIRE_BUS_TOOL::SCH_LINE_WIRE_BUS_TOOL() :
-        SCH_TOOL_BASE<SCH_EDIT_FRAME>( "eeschema.InteractiveDrawingLineWireBus" ),
+        SCH_TOOL_BASE<SCH_EDIT_FRAME>( "sch.InteractiveDrawingLineWireBus" ),
         m_inDrawingTool( false )
 {
     m_busUnfold = {};

@@ -318,7 +318,7 @@ BOOST_AUTO_TEST_CASE( RIsTheKeyThatCyclesPushingWhileMoving )
 {
     DEFAULT_HOTKEY_LAYER layer = BuildDefaultHotKeyLayer();
 
-    BOOST_CHECK( layer.m_bindings.at( "pcbnew.InteractiveEdit.cycleComponentPushWhileMoving" ).first == 'R' );
+    BOOST_CHECK( layer.m_bindings.at( "pcb.InteractiveEdit.cycleComponentPushWhileMoving" ).first == 'R' );
     BOOST_CHECK( PCB_ACTIONS::cycleComponentPushWhileMoving.GetScope() == AS_CONTEXT );
 }
 
@@ -441,7 +441,7 @@ BOOST_AUTO_TEST_CASE( CtrlEOpensTheSnapToggles )
 {
     DEFAULT_HOTKEY_LAYER layer = BuildDefaultHotKeyLayer();
 
-    BOOST_CHECK( layer.m_bindings.at( "pcbnew.InteractiveEdit.snapOptionsWhileMoving" ).first == MD_CTRL + 'E' );
+    BOOST_CHECK( layer.m_bindings.at( "pcb.InteractiveEdit.snapOptionsWhileMoving" ).first == MD_CTRL + 'E' );
     BOOST_CHECK( PCB_ACTIONS::snapOptionsWhileMoving.GetScope() == AS_CONTEXT );
 }
 

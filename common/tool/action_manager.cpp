@@ -21,6 +21,7 @@
 
 #include <eda_draw_frame.h>
 #include <tool/action_manager.h>
+#include <tool/renamed_action_names.h>
 #include <tool/tool_action.h>
 #include <tool/tool_manager.h>
 #include <trace_helpers.h>
@@ -29,6 +30,8 @@
 #include <hotkeys_basic.h>
 #include <algorithm>
 #include <cctype>
+#include <string_view>
+#include <utility>
 
 
 ACTION_MANAGER::ACTION_MANAGER( TOOL_MANAGER* aToolManager ) :
@@ -129,6 +132,17 @@ TOOL_ACTION* ACTION_MANAGER::FindAction( const std::string& aActionName ) const
 
     if( it != m_actionNameIndex.end() )
         return it->second;
+
+    // A caller that still has an action under an editor's earlier name (a script, a saved setting) finds it
+    const std::string currentName = MigrateActionName( aActionName );
+
+    if( currentName != aActionName )
+    {
+        it = m_actionNameIndex.find( currentName );
+
+        if( it != m_actionNameIndex.end() )
+            return it->second;
+    }
 
     return nullptr;
 }
@@ -317,24 +331,19 @@ std::string ACTION_MANAGER::FrameNamespacePrefix( FRAME_T aFrameType )
     {
     case FRAME_PCB_EDITOR:
     case FRAME_FOOTPRINT_EDITOR:
-    case FRAME_FOOTPRINT_VIEWER:
-        return "pcbnew.";
+    case FRAME_FOOTPRINT_VIEWER: return "pcb.";
 
     case FRAME_SCH:
     case FRAME_SCH_SYMBOL_EDITOR:
     case FRAME_SCH_VIEWER:
-    case FRAME_SIMULATOR:
-        return "eeschema.";
+    case FRAME_SIMULATOR: return "sch.";
 
     case FRAME_CVPCB:
-    case FRAME_CVPCB_DISPLAY:
-        return "cvpcb.";
+    case FRAME_CVPCB_DISPLAY: return "fp.";
 
-    case FRAME_GERBER:
-        return "gerbview.";
+    case FRAME_GERBER: return "gbr.";
 
-    case FRAME_PL_EDITOR:
-        return "plEditor.";
+    case FRAME_PL_EDITOR: return "dws.";
 
     case KICAD_MAIN_FRAME_T:
         return "kicad.";

@@ -86,6 +86,10 @@ public:
     std::vector<TOOLBAR_ITEM> m_GroupItems;
 };
 
+/// Write and read a toolbar item as the toolbar settings file holds it (reading maps earlier action names, #457)
+KICOMMON_API void to_json( nlohmann::json& aJson, const TOOLBAR_ITEM& aItem );
+KICOMMON_API void from_json( const nlohmann::json& aJson, TOOLBAR_ITEM& aItem );
+
 // Forward declaration for use in TOOLBAR_ITEM_REF
 class TOOLBAR_GROUP_CONFIG;
 

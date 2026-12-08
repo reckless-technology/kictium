@@ -62,7 +62,7 @@ struct DEFAULTS_TEST_ACTIONS
                                                              .DefaultHotkey( 'H' ) );
     /// Compiled with Q, which the table takes for toggleUnits
     TOOL_ACTION customTrackViaSize = TOOL_ACTION( TOOL_ACTION_ARGS()
-                                                          .Name( "pcbnew.InteractiveRouter.CustomTrackViaSize" )
+                                                          .Name( "pcb.InteractiveRouter.CustomTrackViaSize" )
                                                           .FriendlyName( "Custom Track/Via Size" )
                                                           .Scope( AS_GLOBAL )
                                                           .DefaultHotkey( 'Q' ) );
@@ -151,8 +151,8 @@ BOOST_AUTO_TEST_CASE( TableParsing )
 BOOST_AUTO_TEST_CASE( TableKeysTakeTheMacSpelling )
 {
     // macOS's hotkey file says Cmd and Option, and its parser reads no Alt: the tables are rewritten before parsing
-    BOOST_CHECK_EQUAL( MacKeyNames( "pcbnew.A\tCtrl+Alt+G\npcbnew.B\tAlt+F\tCtrl+Shift+G\n" ),
-                       "pcbnew.A\tCmd+Option+G\npcbnew.B\tOption+F\tCmd+Shift+G\n" );
+    BOOST_CHECK_EQUAL( MacKeyNames( "pcb.A\tCtrl+Alt+G\npcbnew.B\tAlt+F\tCtrl+Shift+G\n" ),
+                       "pcb.A\tCmd+Option+G\npcbnew.B\tOption+F\tCmd+Shift+G\n" );
     BOOST_CHECK_EQUAL( MacKeyNames( "common.C\tShift+S\tAltGr+X\n" ), "common.C\tShift+S\tAltGr+X\n" );
 
 #ifdef __WXMAC__
@@ -207,7 +207,7 @@ BOOST_AUTO_TEST_CASE( TheUserFileWinsOverTheTable )
     HOTKEY_BINDING_MAP    userKeys;
 
     userKeys["common.Control.toggleUnits"] = KEYS( 'X', 0 );
-    userKeys["pcbnew.InteractiveRouter.CustomTrackViaSize"] = KEYS( 'Q', 0 );
+    userKeys["pcb.InteractiveRouter.CustomTrackViaSize"] = KEYS( 'Q', 0 );
 
     BOOST_CHECK( resolve( actions.toggleUnits, userKeys ) == KEYS( 'X', 0 ) );
 
@@ -438,8 +438,8 @@ BOOST_AUTO_TEST_CASE( AKeyIsTakenInTheScopeOfTheActionThatBindsIt )
             BuildHotKeyLayerFromText( "common.test.a\tQ\neeschema.test.b\tW\npcbnew.test.c\tW\npcbnew.test.d\tE\n" );
 
     BOOST_CHECK( layer.m_takenKeysByScope.at( "common." ) == std::set<int>( { 'Q' } ) );
-    BOOST_CHECK( layer.m_takenKeysByScope.at( "eeschema." ) == std::set<int>( { 'W' } ) );
-    BOOST_CHECK( layer.m_takenKeysByScope.at( "pcbnew." ) == std::set<int>( { 'W', 'E' } ) );
+    BOOST_CHECK( layer.m_takenKeysByScope.at( "sch." ) == std::set<int>( { 'W' } ) );
+    BOOST_CHECK( layer.m_takenKeysByScope.at( "pcb." ) == std::set<int>( { 'W', 'E' } ) );
     BOOST_CHECK( layer.m_takenKeys == std::set<int>( { 'Q', 'W', 'E' } ) );
 
     auto keyOf = [&]( const char* aName, int aKey, const char* aEditor )
@@ -448,22 +448,22 @@ BOOST_AUTO_TEST_CASE( AKeyIsTakenInTheScopeOfTheActionThatBindsIt )
     };
 
     // A key a common action binds is taken in every editor, from every action
-    BOOST_CHECK_EQUAL( keyOf( "eeschema.test.x", 'Q', "eeschema." ), 0 );
-    BOOST_CHECK_EQUAL( keyOf( "pcbnew.test.x", 'Q', "pcbnew." ), 0 );
-    BOOST_CHECK_EQUAL( keyOf( "common.test.x", 'Q', "eeschema." ), 0 );
-    BOOST_CHECK_EQUAL( keyOf( "common.test.x", 'Q', "pcbnew." ), 0 );
+    BOOST_CHECK_EQUAL( keyOf( "sch.test.x", 'Q', "sch." ), 0 );
+    BOOST_CHECK_EQUAL( keyOf( "pcb.test.x", 'Q', "pcb." ), 0 );
+    BOOST_CHECK_EQUAL( keyOf( "common.test.x", 'Q', "sch." ), 0 );
+    BOOST_CHECK_EQUAL( keyOf( "common.test.x", 'Q', "pcb." ), 0 );
     BOOST_CHECK_EQUAL( keyOf( "common.test.x", 'Q', "" ), 0 );
 
     // A key an editor's action binds is taken in that editor only
-    BOOST_CHECK_EQUAL( keyOf( "eeschema.test.x", 'W', "eeschema." ), 0 );
-    BOOST_CHECK_EQUAL( keyOf( "pcbnew.test.x", 'W', "pcbnew." ), 0 );
-    BOOST_CHECK_EQUAL( keyOf( "eeschema.test.x", 'E', "eeschema." ), 'E' ); // only the PCB editor binds E
-    BOOST_CHECK_EQUAL( keyOf( "pcbnew.test.x", 'E', "pcbnew." ), 0 );
+    BOOST_CHECK_EQUAL( keyOf( "sch.test.x", 'W', "sch." ), 0 );
+    BOOST_CHECK_EQUAL( keyOf( "pcb.test.x", 'W', "pcb." ), 0 );
+    BOOST_CHECK_EQUAL( keyOf( "sch.test.x", 'E', "sch." ), 'E' ); // only the PCB editor binds E
+    BOOST_CHECK_EQUAL( keyOf( "pcb.test.x", 'E', "pcb." ), 0 );
 
     // An action that is in every editor loses the keys of the editor it is resolved for
-    BOOST_CHECK_EQUAL( keyOf( "common.test.x", 'E', "eeschema." ), 'E' );
-    BOOST_CHECK_EQUAL( keyOf( "common.test.x", 'E', "pcbnew." ), 0 );
-    BOOST_CHECK_EQUAL( keyOf( "common.test.x", 'W', "eeschema." ), 0 );
+    BOOST_CHECK_EQUAL( keyOf( "common.test.x", 'E', "sch." ), 'E' );
+    BOOST_CHECK_EQUAL( keyOf( "common.test.x", 'E', "pcb." ), 0 );
+    BOOST_CHECK_EQUAL( keyOf( "common.test.x", 'W', "sch." ), 0 );
 
     // ... and the keys of every editor when the editor is not known (a hotkey editor that lists several)
     BOOST_CHECK_EQUAL( keyOf( "common.test.x", 'E', "" ), 0 );
@@ -473,19 +473,19 @@ BOOST_AUTO_TEST_CASE( AKeyIsTakenInTheScopeOfTheActionThatBindsIt )
     BOOST_CHECK_EQUAL( keyOf( "kicad.test.x", 'Q', "" ), 0 );
 
     // The table's own binding wins over all of it, and a key nobody binds is untouched
-    BOOST_CHECK( ApplyHotKeyLayer( layer, "pcbnew.test.c", KEYS( 'Q', 0 ), "pcbnew." ) == KEYS( 'W', 0 ) );
-    BOOST_CHECK_EQUAL( keyOf( "pcbnew.test.x", 'K', "pcbnew." ), 'K' );
+    BOOST_CHECK( ApplyHotKeyLayer( layer, "pcb.test.c", KEYS( 'Q', 0 ), "pcb." ) == KEYS( 'W', 0 ) );
+    BOOST_CHECK_EQUAL( keyOf( "pcb.test.x", 'K', "pcb." ), 'K' );
 
     // The alternate key is scoped the same way
-    BOOST_CHECK( ApplyHotKeyLayer( layer, "eeschema.test.x", KEYS( 'W', 'E' ), "eeschema." ) == KEYS( 0, 'E' ) );
-    BOOST_CHECK( ApplyHotKeyLayer( layer, "pcbnew.test.x", KEYS( 'E', 'W' ), "pcbnew." ) == KEYS( 0, 0 ) );
+    BOOST_CHECK( ApplyHotKeyLayer( layer, "sch.test.x", KEYS( 'W', 'E' ), "sch." ) == KEYS( 0, 'E' ) );
+    BOOST_CHECK( ApplyHotKeyLayer( layer, "pcb.test.x", KEYS( 'E', 'W' ), "pcb." ) == KEYS( 0, 0 ) );
 
     // The scope of a name
-    BOOST_CHECK_EQUAL( HotKeyScopeOf( "eeschema.Sequence.zoom" ), "eeschema." );
+    BOOST_CHECK_EQUAL( HotKeyScopeOf( "sch.Sequence.zoom" ), "sch." );
     BOOST_CHECK_EQUAL( HotKeyScopeOf( "nodots" ), "" );
 
     // An inactive layer changes nothing in any scope
-    BOOST_CHECK( ApplyHotKeyLayer( DEFAULT_HOTKEY_LAYER(), "pcbnew.test.x", KEYS( 'E', 'W' ), "pcbnew." )
+    BOOST_CHECK( ApplyHotKeyLayer( DEFAULT_HOTKEY_LAYER(), "pcb.test.x", KEYS( 'E', 'W' ), "pcb." )
                  == KEYS( 'E', 'W' ) );
 }
 
@@ -493,15 +493,15 @@ BOOST_AUTO_TEST_CASE( AKeyIsTakenInTheScopeOfTheActionThatBindsIt )
 BOOST_AUTO_TEST_CASE( TheEditorsOwnKeysAreResolvedPerEditorByTheActionManager )
 {
     // The same key means a different action in each editor, because two editor-prefixed actions bind it
-    DEFAULT_HOTKEY_LAYER layer = BuildHotKeyLayerFromText( "eeschema.test.wire\tCtrl+W\npcbnew.test.track\tCtrl+W\n" );
+    DEFAULT_HOTKEY_LAYER layer = BuildHotKeyLayerFromText( "sch.test.wire\tCtrl+W\npcbnew.test.track\tCtrl+W\n" );
 
     TOOL_ACTION stockWire = TOOL_ACTION( TOOL_ACTION_ARGS()
                                                  .Name( "common.test.closeWindow" )
                                                  .FriendlyName( "Close" )
                                                  .Scope( AS_GLOBAL )
                                                  .DefaultHotkey( MD_CTRL + 'W' ) );
-    TOOL_ACTION schWire = TOOL_ACTION( TOOL_ACTION_ARGS().Name( "eeschema.test.wire" ).Scope( AS_GLOBAL ) );
-    TOOL_ACTION pcbTrack = TOOL_ACTION( TOOL_ACTION_ARGS().Name( "pcbnew.test.track" ).Scope( AS_GLOBAL ) );
+    TOOL_ACTION schWire = TOOL_ACTION( TOOL_ACTION_ARGS().Name( "sch.test.wire" ).Scope( AS_GLOBAL ) );
+    TOOL_ACTION pcbTrack = TOOL_ACTION( TOOL_ACTION_ARGS().Name( "pcb.test.track" ).Scope( AS_GLOBAL ) );
 
     auto keys = [&]( const TOOL_ACTION& aAction, const char* aEditor )
     {
@@ -509,18 +509,18 @@ BOOST_AUTO_TEST_CASE( TheEditorsOwnKeysAreResolvedPerEditorByTheActionManager )
                                               aEditor );
     };
 
-    BOOST_CHECK( keys( schWire, "eeschema." ) == KEYS( MD_CTRL + 'W', 0 ) );
-    BOOST_CHECK( keys( pcbTrack, "pcbnew." ) == KEYS( MD_CTRL + 'W', 0 ) );
+    BOOST_CHECK( keys( schWire, "sch." ) == KEYS( MD_CTRL + 'W', 0 ) );
+    BOOST_CHECK( keys( pcbTrack, "pcb." ) == KEYS( MD_CTRL + 'W', 0 ) );
 
     // A common action that has Ctrl+W loses it in each editor, because each binds it
-    BOOST_CHECK( keys( stockWire, "eeschema." ) == KEYS( 0, 0 ) );
-    BOOST_CHECK( keys( stockWire, "pcbnew." ) == KEYS( 0, 0 ) );
+    BOOST_CHECK( keys( stockWire, "sch." ) == KEYS( 0, 0 ) );
+    BOOST_CHECK( keys( stockWire, "pcb." ) == KEYS( 0, 0 ) );
 
     // In an editor that does not bind it, it keeps it
-    BOOST_CHECK( keys( stockWire, "gerbview." ) == KEYS( MD_CTRL + 'W', 0 ) );
+    BOOST_CHECK( keys( stockWire, "gbr." ) == KEYS( MD_CTRL + 'W', 0 ) );
     BOOST_CHECK( ACTION_MANAGER::EditorScopeOf( KICAD_MAIN_FRAME_T ).empty() );
-    BOOST_CHECK_EQUAL( ACTION_MANAGER::EditorScopeOf( FRAME_SCH ), "eeschema." );
-    BOOST_CHECK_EQUAL( ACTION_MANAGER::EditorScopeOf( FRAME_PCB_EDITOR ), "pcbnew." );
+    BOOST_CHECK_EQUAL( ACTION_MANAGER::EditorScopeOf( FRAME_SCH ), "sch." );
+    BOOST_CHECK_EQUAL( ACTION_MANAGER::EditorScopeOf( FRAME_PCB_EDITOR ), "pcb." );
 }
 
 
@@ -733,12 +733,10 @@ BOOST_AUTO_TEST_CASE( AContextActionKeepsItsKeyWhereARootTakesItAndAGlobalOneLos
     // active tool wins its letter, which is Altium's rule that in-command keys win (note, 5.3)
     DEFAULT_HOTKEY_LAYER layer = BuildHotKeyLayerFromText( "common.Sequence.file\tF\n" );
 
-    TOOL_ACTION finish = TOOL_ACTION( TOOL_ACTION_ARGS()
-                                              .Name( "pcbnew.InteractiveRouter.AttemptFinish" )
-                                              .Scope( AS_CONTEXT )
-                                              .DefaultHotkey( 'F' ) );
+    TOOL_ACTION finish = TOOL_ACTION(
+            TOOL_ACTION_ARGS().Name( "pcb.InteractiveRouter.AttemptFinish" ).Scope( AS_CONTEXT ).DefaultHotkey( 'F' ) );
     TOOL_ACTION flip = TOOL_ACTION( TOOL_ACTION_ARGS()
-                                            .Name( "pcbnew.InteractiveEdit.flip" )
+                                            .Name( "pcb.InteractiveEdit.flip" )
                                             .FriendlyName( "Flip" )
                                             .Scope( AS_GLOBAL )
                                             .DefaultHotkey( 'F' ) );
@@ -746,7 +744,7 @@ BOOST_AUTO_TEST_CASE( AContextActionKeepsItsKeyWhereARootTakesItAndAGlobalOneLos
     auto keys = [&]( const TOOL_ACTION& aAction )
     {
         return ACTION_MANAGER::ResolveHotKey( aAction, std::map<std::string, int>(), layer, HOTKEY_BINDING_MAP(),
-                                              "pcbnew." );
+                                              "pcb." );
     };
 
     BOOST_CHECK( keys( finish ) == KEYS( 'F', 0 ) );
@@ -756,9 +754,9 @@ BOOST_AUTO_TEST_CASE( AContextActionKeepsItsKeyWhereARootTakesItAndAGlobalOneLos
     DEFAULT_HOTKEY_LAYER named =
             BuildHotKeyLayerFromText( "common.Sequence.file\tF\npcbnew.InteractiveRouter.AttemptFinish\tShift+F\n" );
 
-    BOOST_CHECK( ACTION_MANAGER::ResolveHotKey( finish, std::map<std::string, int>(), named, HOTKEY_BINDING_MAP(),
-                                                "pcbnew." )
-                 == KEYS( MD_SHIFT + 'F', 0 ) );
+    BOOST_CHECK(
+            ACTION_MANAGER::ResolveHotKey( finish, std::map<std::string, int>(), named, HOTKEY_BINDING_MAP(), "pcb." )
+            == KEYS( MD_SHIFT + 'F', 0 ) );
 }
 
 BOOST_AUTO_TEST_SUITE_END()

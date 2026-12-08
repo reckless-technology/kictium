@@ -44,7 +44,7 @@
 
 
 GERBVIEW_INSPECTION_TOOL::GERBVIEW_INSPECTION_TOOL() :
-        TOOL_INTERACTIVE( "gerbview.Inspection" ),
+        TOOL_INTERACTIVE( "gbr.Inspection" ),
         m_frame( nullptr )
 {
 }

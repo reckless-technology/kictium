@@ -49,21 +49,21 @@
 // CONVERT_TOOL
 //
 TOOL_ACTION PCB_ACTIONS::convertToPoly( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Convert.convertToPoly" )
+        .Name( "pcb.Convert.convertToPoly" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Create Polygon from Selection..." ) )
         .Tooltip( _( "Creates a graphic polygon from the selection" ) )
         .Icon( BITMAPS::add_graphical_polygon ) );
 
 TOOL_ACTION PCB_ACTIONS::convertToZone( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Convert.convertToZone" )
+        .Name( "pcb.Convert.convertToZone" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Create Zone from Selection..." ) )
         .Tooltip( _( "Creates a copper zone from the selection" ) )
         .Icon( BITMAPS::add_zone ) );
 
 TOOL_ACTION PCB_ACTIONS::addConstraintParallel( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ConstraintEditor.addParallel" )
+        .Name( "pcb.ConstraintEditor.addParallel" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Parallel" ) )
         .Tooltip( _( "Constrain the two selected segments to be parallel" ) )
@@ -73,7 +73,7 @@ TOOL_ACTION PCB_ACTIONS::addConstraintParallel( TOOL_ACTION_ARGS()
         .Parameter( PCB_CONSTRAINT_TYPE::PARALLEL ) );
 
 TOOL_ACTION PCB_ACTIONS::addConstraintPerpendicular( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ConstraintEditor.addPerpendicular" )
+        .Name( "pcb.ConstraintEditor.addPerpendicular" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Perpendicular" ) )
         .Tooltip( _( "Constrain the two selected segments to be perpendicular" ) )
@@ -83,7 +83,7 @@ TOOL_ACTION PCB_ACTIONS::addConstraintPerpendicular( TOOL_ACTION_ARGS()
         .Parameter( PCB_CONSTRAINT_TYPE::PERPENDICULAR ) );
 
 TOOL_ACTION PCB_ACTIONS::addConstraintEqualLength( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ConstraintEditor.addEqualLength" )
+        .Name( "pcb.ConstraintEditor.addEqualLength" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Equal Length" ) )
         .Tooltip( _( "Constrain the two selected segments to be of equal length" ) )
@@ -93,7 +93,7 @@ TOOL_ACTION PCB_ACTIONS::addConstraintEqualLength( TOOL_ACTION_ARGS()
         .Parameter( PCB_CONSTRAINT_TYPE::EQUAL_LENGTH ) );
 
 TOOL_ACTION PCB_ACTIONS::addConstraintCollinear( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ConstraintEditor.addCollinear" )
+        .Name( "pcb.ConstraintEditor.addCollinear" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Collinear" ) )
         .Tooltip( _( "Constrain the two selected segments to be collinear" ) )
@@ -103,7 +103,7 @@ TOOL_ACTION PCB_ACTIONS::addConstraintCollinear( TOOL_ACTION_ARGS()
         .Parameter( PCB_CONSTRAINT_TYPE::COLLINEAR ) );
 
 TOOL_ACTION PCB_ACTIONS::addConstraintAngular( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ConstraintEditor.addAngular" )
+        .Name( "pcb.ConstraintEditor.addAngular" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Angular Dimension" ) )
         .Tooltip( _( "Constrain the angle between the two selected segments" ) )
@@ -113,7 +113,7 @@ TOOL_ACTION PCB_ACTIONS::addConstraintAngular( TOOL_ACTION_ARGS()
         .Parameter( PCB_CONSTRAINT_TYPE::ANGULAR_DIMENSION ) );
 
 TOOL_ACTION PCB_ACTIONS::addConstraintTangent( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ConstraintEditor.addTangent" )
+        .Name( "pcb.ConstraintEditor.addTangent" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Tangent" ) )
         .Tooltip( _( "Constrain the selected line and curve, or two curves, to touch tangentially" ) )
@@ -123,7 +123,7 @@ TOOL_ACTION PCB_ACTIONS::addConstraintTangent( TOOL_ACTION_ARGS()
         .Parameter( PCB_CONSTRAINT_TYPE::TANGENT ) );
 
 TOOL_ACTION PCB_ACTIONS::addConstraintHorizontal( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ConstraintEditor.addHorizontal" )
+        .Name( "pcb.ConstraintEditor.addHorizontal" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Horizontal" ) )
         .Tooltip( _( "Constrain the selected segment to be horizontal" ) )
@@ -133,7 +133,7 @@ TOOL_ACTION PCB_ACTIONS::addConstraintHorizontal( TOOL_ACTION_ARGS()
         .Parameter( PCB_CONSTRAINT_TYPE::HORIZONTAL ) );
 
 TOOL_ACTION PCB_ACTIONS::addConstraintVertical( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ConstraintEditor.addVertical" )
+        .Name( "pcb.ConstraintEditor.addVertical" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Vertical" ) )
         .Tooltip( _( "Constrain the selected segment to be vertical" ) )
@@ -143,7 +143,7 @@ TOOL_ACTION PCB_ACTIONS::addConstraintVertical( TOOL_ACTION_ARGS()
         .Parameter( PCB_CONSTRAINT_TYPE::VERTICAL ) );
 
 TOOL_ACTION PCB_ACTIONS::addConstraintFixedLength( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ConstraintEditor.addFixedLength" )
+        .Name( "pcb.ConstraintEditor.addFixedLength" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Fixed Length" ) )
         .Tooltip( _( "Lock the selected segment to its current length" ) )
@@ -153,7 +153,7 @@ TOOL_ACTION PCB_ACTIONS::addConstraintFixedLength( TOOL_ACTION_ARGS()
         .Parameter( PCB_CONSTRAINT_TYPE::FIXED_LENGTH ) );
 
 TOOL_ACTION PCB_ACTIONS::addConstraintConcentric( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ConstraintEditor.addConcentric" )
+        .Name( "pcb.ConstraintEditor.addConcentric" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Concentric" ) )
         .Tooltip( _( "Constrain the two selected circles, arcs or ellipses to share a center" ) )
@@ -163,7 +163,7 @@ TOOL_ACTION PCB_ACTIONS::addConstraintConcentric( TOOL_ACTION_ARGS()
         .Parameter( PCB_CONSTRAINT_TYPE::CONCENTRIC ) );
 
 TOOL_ACTION PCB_ACTIONS::addConstraintEqualRadius( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ConstraintEditor.addEqualRadius" )
+        .Name( "pcb.ConstraintEditor.addEqualRadius" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Equal Radius" ) )
         .Tooltip( _( "Constrain the two selected circles or arcs to be of equal radius" ) )
@@ -173,7 +173,7 @@ TOOL_ACTION PCB_ACTIONS::addConstraintEqualRadius( TOOL_ACTION_ARGS()
         .Parameter( PCB_CONSTRAINT_TYPE::EQUAL_RADIUS ) );
 
 TOOL_ACTION PCB_ACTIONS::addConstraintFixedRadius( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ConstraintEditor.addFixedRadius" )
+        .Name( "pcb.ConstraintEditor.addFixedRadius" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Fixed Radius" ) )
         .Tooltip( _( "Lock the selected circle or arc to its current radius" ) )
@@ -183,7 +183,7 @@ TOOL_ACTION PCB_ACTIONS::addConstraintFixedRadius( TOOL_ACTION_ARGS()
         .Parameter( PCB_CONSTRAINT_TYPE::FIXED_RADIUS ) );
 
 TOOL_ACTION PCB_ACTIONS::addConstraintArcAngle( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ConstraintEditor.addArcAngle" )
+        .Name( "pcb.ConstraintEditor.addArcAngle" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Arc Angle" ) )
         .Tooltip( _( "Drive the selected arc's swept angle" ) )
@@ -193,7 +193,7 @@ TOOL_ACTION PCB_ACTIONS::addConstraintArcAngle( TOOL_ACTION_ARGS()
         .Parameter( PCB_CONSTRAINT_TYPE::ARC_ANGLE ) );
 
 TOOL_ACTION PCB_ACTIONS::addConstraintFixedPosition( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ConstraintEditor.addFixedPosition" )
+        .Name( "pcb.ConstraintEditor.addFixedPosition" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Fix in Place..." ) )
         .Tooltip( _( "Click a point to pin it where it is, grounding the shapes constrained to it" ) )
@@ -203,7 +203,7 @@ TOOL_ACTION PCB_ACTIONS::addConstraintFixedPosition( TOOL_ACTION_ARGS()
         .Parameter( PCB_CONSTRAINT_TYPE::FIXED_POSITION ) );
 
 TOOL_ACTION PCB_ACTIONS::addConstraintCoincident( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ConstraintEditor.addCoincident" )
+        .Name( "pcb.ConstraintEditor.addCoincident" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Coincident..." ) )
         .Tooltip( _( "Click two shape endpoints to make them coincide" ) )
@@ -213,7 +213,7 @@ TOOL_ACTION PCB_ACTIONS::addConstraintCoincident( TOOL_ACTION_ARGS()
         .Parameter( PCB_CONSTRAINT_TYPE::COINCIDENT ) );
 
 TOOL_ACTION PCB_ACTIONS::addConstraintPointOnLine( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ConstraintEditor.addPointOnLine" )
+        .Name( "pcb.ConstraintEditor.addPointOnLine" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Point on Line..." ) )
         .Tooltip( _( "Click an endpoint, then a segment or circle, to put the point on it" ) )
@@ -223,7 +223,7 @@ TOOL_ACTION PCB_ACTIONS::addConstraintPointOnLine( TOOL_ACTION_ARGS()
         .Parameter( PCB_CONSTRAINT_TYPE::POINT_ON_LINE ) );
 
 TOOL_ACTION PCB_ACTIONS::addConstraintMidpoint( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ConstraintEditor.addMidpoint" )
+        .Name( "pcb.ConstraintEditor.addMidpoint" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Midpoint..." ) )
         .Tooltip( _( "Click an endpoint, then a segment, to put the point at its midpoint" ) )
@@ -233,7 +233,7 @@ TOOL_ACTION PCB_ACTIONS::addConstraintMidpoint( TOOL_ACTION_ARGS()
         .Parameter( PCB_CONSTRAINT_TYPE::MIDPOINT ) );
 
 TOOL_ACTION PCB_ACTIONS::addConstraintSymmetric( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ConstraintEditor.addSymmetric" )
+        .Name( "pcb.ConstraintEditor.addSymmetric" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Symmetric..." ) )
         .Tooltip( _( "Click two endpoints, then a segment axis, to mirror them across it" ) )
@@ -243,7 +243,7 @@ TOOL_ACTION PCB_ACTIONS::addConstraintSymmetric( TOOL_ACTION_ARGS()
         .Parameter( PCB_CONSTRAINT_TYPE::SYMMETRIC ) );
 
 TOOL_ACTION PCB_ACTIONS::showConstraints( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ConstraintEditor.showConstraints" )
+        .Name( "pcb.ConstraintEditor.showConstraints" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Always Show Geometric Constraints" ) )
         .Tooltip( _( "Always show the geometric-constraint diagnostics overlay" ) )
@@ -251,7 +251,7 @@ TOOL_ACTION PCB_ACTIONS::showConstraints( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::measurement ) );
 
 TOOL_ACTION PCB_ACTIONS::hideConstraints( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ConstraintEditor.hideConstraints" )
+        .Name( "pcb.ConstraintEditor.hideConstraints" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Show Geometric Constraints on Hover Only" ) )
         .Tooltip( _( "Reveal a shape's geometric constraints only while hovering it" ) )
@@ -259,35 +259,35 @@ TOOL_ACTION PCB_ACTIONS::hideConstraints( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::measurement ) );
 
 TOOL_ACTION PCB_ACTIONS::manageConstraints( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ConstraintEditor.manageConstraints" )
+        .Name( "pcb.ConstraintEditor.manageConstraints" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Geometric Constraints..." ) )
         .Tooltip( _( "List, locate and delete the board's geometric constraints" ) )
         .Icon( BITMAPS::measurement ) );
 
 TOOL_ACTION PCB_ACTIONS::removeConstraints( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ConstraintEditor.removeConstraints" )
+        .Name( "pcb.ConstraintEditor.removeConstraints" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Remove Geometric Constraints" ) )
         .Tooltip( _( "Remove geometric constraints referencing the selected items" ) )
         .Icon( BITMAPS::measurement ) );
 
 TOOL_ACTION PCB_ACTIONS::showConstraintsPanel( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.showConstraintsPanel" )
+        .Name( "pcb.EditorControl.showConstraintsPanel" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Geometric Constraints" ) )
         .Tooltip( _( "Show/hide the geometric constraints panel" ) )
         .Icon( BITMAPS::measurement ) );
 
 TOOL_ACTION PCB_ACTIONS::showMessagesPanel( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.showMessagesPanel" )
+        .Name( "pcb.EditorControl.showMessagesPanel" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Messages" ) )
         .Tooltip( _( "Show/hide the Messages panel (design rule violations)" ) )
         .Icon( BITMAPS::drc ) );
 
 TOOL_ACTION PCB_ACTIONS::toggleAutoConstraints( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ConstraintEditor.toggleAutoConstraints" )
+        .Name( "pcb.ConstraintEditor.toggleAutoConstraints" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Automatic Constraints" ) )
         .Tooltip( _( "Automatically add geometric constraints while drawing" ) )
@@ -295,35 +295,35 @@ TOOL_ACTION PCB_ACTIONS::toggleAutoConstraints( TOOL_ACTION_ARGS()
         .ToolbarState( TOOLBAR_STATE::TOGGLE ) );
 
 TOOL_ACTION PCB_ACTIONS::convertToKeepout( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Convert.convertToKeepout" )
+        .Name( "pcb.Convert.convertToKeepout" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Create Rule Area from Selection..." ) )
         .Tooltip( _( "Creates a rule area from the selection" ) )
         .Icon( BITMAPS::add_keepout_area ) );
 
 TOOL_ACTION PCB_ACTIONS::convertToLines( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Convert.convertToLines" )
+        .Name( "pcb.Convert.convertToLines" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Create Lines from Selection..." ) )
         .Tooltip( _( "Creates graphic lines from the selection" ) )
         .Icon( BITMAPS::add_line ) );
 
 TOOL_ACTION PCB_ACTIONS::convertToArc( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Convert.convertToArc" )
+        .Name( "pcb.Convert.convertToArc" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Create Arc from Selection" ) )
         .Tooltip( _( "Creates an arc from the selected line segment" ) )
         .Icon( BITMAPS::add_arc ) );
 
 TOOL_ACTION PCB_ACTIONS::convertToTracks( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Convert.convertToTracks" )
+        .Name( "pcb.Convert.convertToTracks" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Create Tracks from Selection" ) )
         .Tooltip( _( "Creates tracks from the selected graphic lines" ) )
         .Icon( BITMAPS::add_tracks ) );
 
 TOOL_ACTION PCB_ACTIONS::outsetItems( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Convert.outsetItems" )
+        .Name( "pcb.Convert.outsetItems" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Create Outsets from Selection..." ) )
         .Tooltip( _( "Create outset lines from the selected item" ) )
@@ -333,7 +333,7 @@ TOOL_ACTION PCB_ACTIONS::outsetItems( TOOL_ACTION_ARGS()
 // DRAWING_TOOL
 //
 TOOL_ACTION PCB_ACTIONS::drawLine( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.line" )
+        .Name( "pcb.InteractiveDrawing.line" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( MD_CTRL + MD_SHIFT + 'L' )
         .LegacyHotkeyName( "Draw Line" )
@@ -343,7 +343,7 @@ TOOL_ACTION PCB_ACTIONS::drawLine( TOOL_ACTION_ARGS()
         .Flags( AF_ACTIVATE ) );
 
 TOOL_ACTION PCB_ACTIONS::drawPolygon( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.graphicPolygon" )
+        .Name( "pcb.InteractiveDrawing.graphicPolygon" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( MD_CTRL + MD_SHIFT + 'P' )
         .LegacyHotkeyName( "Draw Graphic Polygon" )
@@ -354,7 +354,7 @@ TOOL_ACTION PCB_ACTIONS::drawPolygon( TOOL_ACTION_ARGS()
         .Parameter( ZONE_MODE::GRAPHIC_POLYGON ) );
 
 TOOL_ACTION PCB_ACTIONS::redefineBoardShape( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.redefineBoardShape" )
+        .Name( "pcb.InteractiveDrawing.redefineBoardShape" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Redefine Board Shape" ) )
         .Tooltip( _( "Draw a new board shape on Edge.Cuts, replacing the present one" ) )
@@ -363,7 +363,7 @@ TOOL_ACTION PCB_ACTIONS::redefineBoardShape( TOOL_ACTION_ARGS()
         .Parameter( ZONE_MODE::GRAPHIC_POLYGON ) );
 
 TOOL_ACTION PCB_ACTIONS::drawViaStitchArea( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.drawViaStitchArea" )
+        .Name( "pcb.InteractiveDrawing.drawViaStitchArea" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( MD_SHIFT + MD_CTRL + 'N' )
         .LegacyHotkeyName( "Draw Via Stitch area" )
@@ -374,7 +374,7 @@ TOOL_ACTION PCB_ACTIONS::drawViaStitchArea( TOOL_ACTION_ARGS()
         .Parameter( ZONE_MODE::STITCH ) );
 
 TOOL_ACTION PCB_ACTIONS::drawRectangle( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.rectangle" )
+        .Name( "pcb.InteractiveDrawing.rectangle" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Draw Rectangles" ) )
         .ToolbarState( TOOLBAR_STATE::TOGGLE )
@@ -382,7 +382,7 @@ TOOL_ACTION PCB_ACTIONS::drawRectangle( TOOL_ACTION_ARGS()
         .Flags( AF_ACTIVATE ) );
 
 TOOL_ACTION PCB_ACTIONS::drawCircle( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.circle" )
+        .Name( "pcb.InteractiveDrawing.circle" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( MD_CTRL + MD_SHIFT + 'C' )
         .LegacyHotkeyName( "Draw Circle" )
@@ -392,7 +392,7 @@ TOOL_ACTION PCB_ACTIONS::drawCircle( TOOL_ACTION_ARGS()
         .Flags( AF_ACTIVATE ) );
 
 TOOL_ACTION PCB_ACTIONS::drawEllipse( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.ellipse" )
+        .Name( "pcb.InteractiveDrawing.ellipse" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Draw Ellipse" ) )
         .Tooltip( _( "Draw an ellipse" ) )
@@ -401,7 +401,7 @@ TOOL_ACTION PCB_ACTIONS::drawEllipse( TOOL_ACTION_ARGS()
         .Flags( AF_ACTIVATE ) );
 
 TOOL_ACTION PCB_ACTIONS::drawEllipseArc( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.ellipseArc" )
+        .Name( "pcb.InteractiveDrawing.ellipseArc" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Draw Elliptical Arcs" ) )
         .Tooltip( _( "Draw an elliptical arc" ) )
@@ -410,7 +410,7 @@ TOOL_ACTION PCB_ACTIONS::drawEllipseArc( TOOL_ACTION_ARGS()
         .Flags( AF_ACTIVATE ) );
 
 TOOL_ACTION PCB_ACTIONS::drawArc( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.arc" )
+        .Name( "pcb.InteractiveDrawing.arc" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( MD_CTRL + MD_SHIFT + 'A' )
         .LegacyHotkeyName( "Draw Arc" )
@@ -420,7 +420,7 @@ TOOL_ACTION PCB_ACTIONS::drawArc( TOOL_ACTION_ARGS()
         .Flags( AF_ACTIVATE ) );
 
 TOOL_ACTION PCB_ACTIONS::drawArcCenter( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.arcCenter" )
+        .Name( "pcb.InteractiveDrawing.arcCenter" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Draw Arc: Center, Start, End" ) )
         .Tooltip( _( "Draw arcs by clicking the center, the start point, then the end point" ) )
@@ -430,7 +430,7 @@ TOOL_ACTION PCB_ACTIONS::drawArcCenter( TOOL_ACTION_ARGS()
         .Parameter( ARC_DRAW_MODE::CENTER_START_END ) );
 
 TOOL_ACTION PCB_ACTIONS::drawArcStartEndMid( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.arcStartEndMid" )
+        .Name( "pcb.InteractiveDrawing.arcStartEndMid" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Draw Arc: Start, End, Midpoint" ) )
         .Tooltip( _( "Draw arcs by clicking the start point, the end point, then a point on the arc" ) )
@@ -440,7 +440,7 @@ TOOL_ACTION PCB_ACTIONS::drawArcStartEndMid( TOOL_ACTION_ARGS()
         .Parameter( ARC_DRAW_MODE::START_END_MID ) );
 
 TOOL_ACTION PCB_ACTIONS::drawArcStartEndCenter( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.arcStartEndCenter" )
+        .Name( "pcb.InteractiveDrawing.arcStartEndCenter" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Draw Arc: Start, End, Center" ) )
         .Tooltip( _( "Draw arcs by clicking the start point, the end point, then the center" ) )
@@ -450,7 +450,7 @@ TOOL_ACTION PCB_ACTIONS::drawArcStartEndCenter( TOOL_ACTION_ARGS()
         .Parameter( ARC_DRAW_MODE::START_END_CENTER ) );
 
 TOOL_ACTION PCB_ACTIONS::drawArcTangent( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.arcTangent" )
+        .Name( "pcb.InteractiveDrawing.arcTangent" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Draw Arc: Tangent" ) )
         .Tooltip( _( "Draw arcs tangent to the previous arc or to the line or arc ending at the start point" ) )
@@ -460,7 +460,7 @@ TOOL_ACTION PCB_ACTIONS::drawArcTangent( TOOL_ACTION_ARGS()
         .Parameter( ARC_DRAW_MODE::TANGENT ) );
 
 TOOL_ACTION PCB_ACTIONS::drawArcStartDirEnd( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.arcStartDirEnd" )
+        .Name( "pcb.InteractiveDrawing.arcStartDirEnd" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Draw Arc: Start, Direction, End" ) )
         .Tooltip( _( "Draw arcs by clicking the start point, a point giving the start direction, then the end point" ) )
@@ -485,7 +485,7 @@ const TOOL_ACTION& PCB_ACTIONS::DrawArcForMode( ARC_DRAW_MODE aMode )
 
 
 TOOL_ACTION PCB_ACTIONS::drawBezier( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.bezier" )
+        .Name( "pcb.InteractiveDrawing.bezier" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( MD_CTRL + MD_SHIFT + 'B' )
         .FriendlyName( _( "Draw Bezier Curve" ) )
@@ -494,7 +494,7 @@ TOOL_ACTION PCB_ACTIONS::drawBezier( TOOL_ACTION_ARGS()
         .Flags( AF_ACTIVATE ) );
 
 TOOL_ACTION PCB_ACTIONS::placeBarcode( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.barcode" )
+        .Name( "pcb.InteractiveDrawing.barcode" )
         .Scope( AS_GLOBAL )
         .LegacyHotkeyName( "Add Barcode" )
         .FriendlyName( _( "Add Barcode" ) )
@@ -504,7 +504,7 @@ TOOL_ACTION PCB_ACTIONS::placeBarcode( TOOL_ACTION_ARGS()
 
 
 TOOL_ACTION PCB_ACTIONS::placeCharacteristics( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.placeCharacteristics" )
+        .Name( "pcb.InteractiveDrawing.placeCharacteristics" )
         .Scope( AS_GLOBAL )
         .LegacyHotkeyName( "Add Board Characteristics" )
         .FriendlyName( _( "Add Board Characteristics" ) )
@@ -513,7 +513,7 @@ TOOL_ACTION PCB_ACTIONS::placeCharacteristics( TOOL_ACTION_ARGS()
         .Flags( AF_ACTIVATE ) );
 
 TOOL_ACTION PCB_ACTIONS::placeStackup( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.placeStackup" )
+        .Name( "pcb.InteractiveDrawing.placeStackup" )
         .Scope( AS_GLOBAL )
         .LegacyHotkeyName( "Add Stackup Table" )
         .FriendlyName( _( "Add Stackup Table" ) )
@@ -522,7 +522,7 @@ TOOL_ACTION PCB_ACTIONS::placeStackup( TOOL_ACTION_ARGS()
         .Flags( AF_ACTIVATE ) );
 
 TOOL_ACTION PCB_ACTIONS::placeDrillChart( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.placeDrillChart" )
+        .Name( "pcb.InteractiveDrawing.placeDrillChart" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Add Drill Chart" ) )
         .Tooltip( _( "Add a drill chart that tracks the board's holes" ) )
@@ -530,7 +530,7 @@ TOOL_ACTION PCB_ACTIONS::placeDrillChart( TOOL_ACTION_ARGS()
         .Flags( AF_ACTIVATE ) );
 
 TOOL_ACTION PCB_ACTIONS::placeDrillMap( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.placeDrillMap" )
+        .Name( "pcb.InteractiveDrawing.placeDrillMap" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Add Drill Map" ) )
         .Tooltip( _( "Draw drill symbols at the holes on a documentation layer" ) )
@@ -538,13 +538,13 @@ TOOL_ACTION PCB_ACTIONS::placeDrillMap( TOOL_ACTION_ARGS()
         .Flags( AF_ACTIVATE ) );
 
 TOOL_ACTION PCB_ACTIONS::showDrillGroups( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.showDrillGroups" )
+        .Name( "pcb.InteractiveDrawing.showDrillGroups" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Drill Groups..." ) )
         .Tooltip( _( "Inspect drill groups and assign symbols" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::placePoint( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.placePoint" )
+        .Name( "pcb.InteractiveDrawing.placePoint" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Place Point" ) )
         .Tooltip( _( "Add reference/snap points" ) )
@@ -553,7 +553,7 @@ TOOL_ACTION PCB_ACTIONS::placePoint( TOOL_ACTION_ARGS()
         .Flags( AF_ACTIVATE ) );
 
 TOOL_ACTION PCB_ACTIONS::placeReferenceImage( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.placeReferenceImage" )
+        .Name( "pcb.InteractiveDrawing.placeReferenceImage" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Place Reference Images" ) )
         .Tooltip( _( "Add bitmap images to be used as reference (images will not be included in any output)" ) )
@@ -563,14 +563,14 @@ TOOL_ACTION PCB_ACTIONS::placeReferenceImage( TOOL_ACTION_ARGS()
         .Parameter<PCB_REFERENCE_IMAGE*>( nullptr ) );
 
 TOOL_ACTION PCB_ACTIONS::convertImageToOutlines( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.convertImageToOutlines" )
+        .Name( "pcb.InteractiveDrawing.convertImageToOutlines" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Convert to Outlines..." ) )
         .Tooltip( _( "Trace the image into board graphics" ) )
         .Icon( BITMAPS::image ) );
 
 TOOL_ACTION PCB_ACTIONS::placeText( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.text" )
+        .Name( "pcb.InteractiveDrawing.text" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( MD_CTRL + MD_SHIFT + 'T' )
         .LegacyHotkeyName( "Add Text" )
@@ -580,7 +580,7 @@ TOOL_ACTION PCB_ACTIONS::placeText( TOOL_ACTION_ARGS()
         .Flags( AF_ACTIVATE ) );
 
 TOOL_ACTION PCB_ACTIONS::drawTextBox( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.textbox" )
+        .Name( "pcb.InteractiveDrawing.textbox" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Draw Text Boxes" ) )
         .ToolbarState( TOOLBAR_STATE::TOGGLE )
@@ -588,7 +588,7 @@ TOOL_ACTION PCB_ACTIONS::drawTextBox( TOOL_ACTION_ARGS()
         .Flags( AF_ACTIVATE ) );
 
 TOOL_ACTION PCB_ACTIONS::drawTable( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.drawTable" )
+        .Name( "pcb.InteractiveDrawing.drawTable" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Draw Tables" ) )
         .ToolbarState( TOOLBAR_STATE::TOGGLE )
@@ -596,7 +596,7 @@ TOOL_ACTION PCB_ACTIONS::drawTable( TOOL_ACTION_ARGS()
         .Flags( AF_ACTIVATE ) );
 
 TOOL_ACTION PCB_ACTIONS::spacingIncrease( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.lengthTuner.SpacingIncrease" )
+        .Name( "pcb.lengthTuner.SpacingIncrease" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( '1' )
         .LegacyHotkeyName( "Increase meander spacing by one step." )
@@ -605,7 +605,7 @@ TOOL_ACTION PCB_ACTIONS::spacingIncrease( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::router_len_tuner_dist_incr ) );
 
 TOOL_ACTION PCB_ACTIONS::spacingDecrease( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.lengthTuner.SpacingDecrease" )
+        .Name( "pcb.lengthTuner.SpacingDecrease" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( '2' )
         .LegacyHotkeyName( "Decrease meander spacing by one step." )
@@ -614,7 +614,7 @@ TOOL_ACTION PCB_ACTIONS::spacingDecrease( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::router_len_tuner_dist_decr ) );
 
 TOOL_ACTION PCB_ACTIONS::amplIncrease( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.lengthTuner.AmplIncrease" )
+        .Name( "pcb.lengthTuner.AmplIncrease" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( '3' )
         .LegacyHotkeyName( "Increase meander amplitude by one step." )
@@ -623,7 +623,7 @@ TOOL_ACTION PCB_ACTIONS::amplIncrease( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::router_len_tuner_amplitude_incr ) );
 
 TOOL_ACTION PCB_ACTIONS::amplDecrease( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.lengthTuner.AmplDecrease" )
+        .Name( "pcb.lengthTuner.AmplDecrease" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( '4' )
         .LegacyHotkeyName( "Decrease meander amplitude by one step." )
@@ -633,7 +633,7 @@ TOOL_ACTION PCB_ACTIONS::amplDecrease( TOOL_ACTION_ARGS()
 
 
 TOOL_ACTION PCB_ACTIONS::drawAlignedDimension( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.alignedDimension" )
+        .Name( "pcb.InteractiveDrawing.alignedDimension" )
         .Scope( AS_GLOBAL )
         .LegacyHotkeyName( "Add Dimension" )
         .FriendlyName( _( "Draw Aligned Dimensions" ) )
@@ -642,7 +642,7 @@ TOOL_ACTION PCB_ACTIONS::drawAlignedDimension( TOOL_ACTION_ARGS()
         .Flags( AF_ACTIVATE ) );
 
 TOOL_ACTION PCB_ACTIONS::drawCenterDimension( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.centerDimension" )
+        .Name( "pcb.InteractiveDrawing.centerDimension" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Draw Center Dimensions" ) )
         .ToolbarState( TOOLBAR_STATE::TOGGLE )
@@ -650,7 +650,7 @@ TOOL_ACTION PCB_ACTIONS::drawCenterDimension( TOOL_ACTION_ARGS()
         .Flags( AF_ACTIVATE ) );
 
 TOOL_ACTION PCB_ACTIONS::drawRadialDimension( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.radialDimension" )
+        .Name( "pcb.InteractiveDrawing.radialDimension" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Draw Radial Dimensions" ) )
         .ToolbarState( TOOLBAR_STATE::TOGGLE )
@@ -658,7 +658,7 @@ TOOL_ACTION PCB_ACTIONS::drawRadialDimension( TOOL_ACTION_ARGS()
         .Flags( AF_ACTIVATE ) );
 
 TOOL_ACTION PCB_ACTIONS::drawOrthogonalDimension( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.orthogonalDimension" )
+        .Name( "pcb.InteractiveDrawing.orthogonalDimension" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( MD_CTRL + MD_SHIFT + 'H' )
         .FriendlyName( _( "Draw Orthogonal Dimensions" ) )
@@ -667,7 +667,7 @@ TOOL_ACTION PCB_ACTIONS::drawOrthogonalDimension( TOOL_ACTION_ARGS()
         .Flags( AF_ACTIVATE ) );
 
 TOOL_ACTION PCB_ACTIONS::drawLeader( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.leader" )
+        .Name( "pcb.InteractiveDrawing.leader" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Draw Leaders" ) )
         .ToolbarState( TOOLBAR_STATE::TOGGLE )
@@ -675,7 +675,7 @@ TOOL_ACTION PCB_ACTIONS::drawLeader( TOOL_ACTION_ARGS()
         .Flags( AF_ACTIVATE ) );
 
 TOOL_ACTION PCB_ACTIONS::drawZone( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.zone" )
+        .Name( "pcb.InteractiveDrawing.zone" )
         .Scope( AS_GLOBAL )
 #ifdef __WXOSX_MAC__
         .DefaultHotkey( MD_ALT + 'Z' )
@@ -690,7 +690,7 @@ TOOL_ACTION PCB_ACTIONS::drawZone( TOOL_ACTION_ARGS()
         .Parameter( ZONE_MODE::ADD ) );
 
 TOOL_ACTION PCB_ACTIONS::drawCopperThievingZone( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.copperThievingZone" )
+        .Name( "pcb.InteractiveDrawing.copperThievingZone" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Draw Copper Thieving Zone" ) )
         .Tooltip( _( "Add a non-electrical thieving zone for plating-balance copper" ) )
@@ -700,7 +700,7 @@ TOOL_ACTION PCB_ACTIONS::drawCopperThievingZone( TOOL_ACTION_ARGS()
         .Parameter( ZONE_MODE::ADD ) );
 
 TOOL_ACTION PCB_ACTIONS::drawVia( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.via" )
+        .Name( "pcb.InteractiveDrawing.via" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( MD_CTRL + MD_SHIFT + 'X' )
         .LegacyHotkeyName( "Add Vias" )
@@ -711,7 +711,7 @@ TOOL_ACTION PCB_ACTIONS::drawVia( TOOL_ACTION_ARGS()
         .Flags( AF_ACTIVATE ) );
 
 TOOL_ACTION PCB_ACTIONS::placeViaStack( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.viaStack" )
+        .Name( "pcb.InteractiveDrawing.viaStack" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Place Microvia Stack" ) )
         .Tooltip( _( "Place a stacked or staggered microvia stack" ) )
@@ -720,14 +720,14 @@ TOOL_ACTION PCB_ACTIONS::placeViaStack( TOOL_ACTION_ARGS()
         .Flags( AF_ACTIVATE ) );
 
 TOOL_ACTION PCB_ACTIONS::makeViaStack( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Generator.makeViaStack" )
+        .Name( "pcb.Generator.makeViaStack" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Create Stack from Selection" ) )
         .Tooltip( _( "Wrap the selected microvias and traces into a microvia stack" ) )
         .Icon( BITMAPS::add_via_stack ) );
 
 TOOL_ACTION PCB_ACTIONS::drawRuleArea( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.ruleArea" )
+        .Name( "pcb.InteractiveDrawing.ruleArea" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( MD_CTRL + MD_SHIFT + 'K' )
         .LegacyHotkeyName( "Add Keepout Area" )
@@ -738,7 +738,7 @@ TOOL_ACTION PCB_ACTIONS::drawRuleArea( TOOL_ACTION_ARGS()
         .Parameter( ZONE_MODE::ADD ) );
 
 TOOL_ACTION PCB_ACTIONS::drawZoneCutout( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.zoneCutout" )
+        .Name( "pcb.InteractiveDrawing.zoneCutout" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( MD_SHIFT + 'C' )
         .LegacyHotkeyName( "Add a Zone Cutout" )
@@ -750,7 +750,7 @@ TOOL_ACTION PCB_ACTIONS::drawZoneCutout( TOOL_ACTION_ARGS()
         .Parameter( ZONE_MODE::CUTOUT ) );
 
 TOOL_ACTION PCB_ACTIONS::drawSimilarZone( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.similarZone" )
+        .Name( "pcb.InteractiveDrawing.similarZone" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( MD_CTRL + MD_SHIFT + '.' )
         .LegacyHotkeyName( "Add a Similar Zone" )
@@ -761,7 +761,7 @@ TOOL_ACTION PCB_ACTIONS::drawSimilarZone( TOOL_ACTION_ARGS()
         .Parameter( ZONE_MODE::SIMILAR ) );
 
 TOOL_ACTION PCB_ACTIONS::placeImportedGraphics( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.placeImportedGraphics" )
+        .Name( "pcb.InteractiveDrawing.placeImportedGraphics" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( MD_CTRL + MD_SHIFT + 'F' )
         .LegacyHotkeyName( "Place DXF" )
@@ -771,7 +771,7 @@ TOOL_ACTION PCB_ACTIONS::placeImportedGraphics( TOOL_ACTION_ARGS()
         .Flags( AF_ACTIVATE ) );
 
 TOOL_ACTION PCB_ACTIONS::setAnchor( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.setAnchor" )
+        .Name( "pcb.InteractiveDrawing.setAnchor" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( MD_CTRL + MD_SHIFT + 'N' )
         .LegacyHotkeyName( "Place the Footprint Anchor" )
@@ -782,14 +782,14 @@ TOOL_ACTION PCB_ACTIONS::setAnchor( TOOL_ACTION_ARGS()
         .Flags( AF_ACTIVATE ) );
 
 TOOL_ACTION PCB_ACTIONS::incWidth( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.incWidth" )
+        .Name( "pcb.InteractiveDrawing.incWidth" )
         .Scope( AS_CONTEXT )
         .DefaultHotkey( MD_CTRL + '+' )
         .LegacyHotkeyName( "Increase Line Width" )
         .FriendlyName( _( "Increase Line Width" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::decWidth( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.decWidth" )
+        .Name( "pcb.InteractiveDrawing.decWidth" )
         .Scope( AS_CONTEXT )
         .DefaultHotkey( MD_CTRL + '-' )
         .LegacyHotkeyName( "Decrease Line Width" )
@@ -797,7 +797,7 @@ TOOL_ACTION PCB_ACTIONS::decWidth( TOOL_ACTION_ARGS()
 
 
 TOOL_ACTION PCB_ACTIONS::changeDimensionArrows( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.changeDimensionArrows" )
+        .Name( "pcb.InteractiveDrawing.changeDimensionArrows" )
         .Scope( AS_CONTEXT )
         .FriendlyName( "Switch Dimension Arrows" )
         .Tooltip( "Switch between inward and outward dimension arrows" ) );
@@ -823,7 +823,7 @@ TOOL_ACTION PCB_ACTIONS::magneticSnapToggle( TOOL_ACTION_ARGS()
         .Tooltip( _( "Toggles between snapping on all visible layers and only the active area" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::closeOutline( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.closeOutline" )
+        .Name( "pcb.InteractiveDrawing.closeOutline" )
         .Scope( AS_CONTEXT )
         .FriendlyName( _( "Close Outline" ) )
         .Tooltip( _( "Close the in progress outline" ) )
@@ -832,40 +832,40 @@ TOOL_ACTION PCB_ACTIONS::closeOutline( TOOL_ACTION_ARGS()
 // DRC
 //
 TOOL_ACTION PCB_ACTIONS::sequenceRoute( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Sequence.route" )
+        .Name( "pcb.Sequence.route" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Route Key Sequence" ) )
         .Tooltip( _( "Start a key sequence: the next keys pick an entry of the Route menu" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::sequenceNets( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Sequence.nets" )
+        .Name( "pcb.Sequence.nets" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Nets Key Sequence" ) )
         .Tooltip( _( "Start a key sequence: the next keys pick an entry of the Nets menu (connections)" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::runDRC( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.DRCTool.runDRC" )
+        .Name( "pcb.DRCTool.runDRC" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Design Rule Checker..." ) )
         .Tooltip( _( "Show the Design Rule Checker: what to check, and run the check" ) )
         .Icon( BITMAPS::erc ) );
 
 TOOL_ACTION PCB_ACTIONS::compileDRC( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.DRCTool.compileDRC" )
+        .Name( "pcb.DRCTool.compileDRC" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Compile (Run DRC)" ) )
         .Tooltip( _( "Run the batch design rule check with the saved settings, without the dialog" ) )
         .Icon( BITMAPS::erc ) );
 
 TOOL_ACTION PCB_ACTIONS::resetErrorMarkers( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.DRCTool.resetErrorMarkers" )
+        .Name( "pcb.DRCTool.resetErrorMarkers" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Reset Error Markers" ) )
         .Tooltip( _( "Delete the design rule check's violations from the board; waived violations stay" ) )
         .Icon( BITMAPS::delete_cursor ) );
 
 TOOL_ACTION PCB_ACTIONS::browseViolations( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.DRCTool.browseViolations" )
+        .Name( "pcb.DRCTool.browseViolations" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Browse Violations" ) )
         .Tooltip( _( "Show the Messages panel on the design rule violations" ) )
@@ -873,7 +873,7 @@ TOOL_ACTION PCB_ACTIONS::browseViolations( TOOL_ACTION_ARGS()
 
 // PCB_DESIGN_BLOCK_CONTROL
 TOOL_ACTION PCB_ACTIONS::placeDesignBlock( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.placeDesignBlock" )
+        .Name( "pcb.InteractiveDrawing.placeDesignBlock" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( MD_SHIFT + 'B' )
         .FriendlyName( _( "Place Design Block" ) )
@@ -883,7 +883,7 @@ TOOL_ACTION PCB_ACTIONS::placeDesignBlock( TOOL_ACTION_ARGS()
         .Parameter<DESIGN_BLOCK*>( nullptr ) );
 
 TOOL_ACTION PCB_ACTIONS::placeLinkedDesignBlock( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.placeLinkedDesignBlock" )
+        .Name( "pcb.InteractiveDrawing.placeLinkedDesignBlock" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Place Linked Design Block" ) )
         .Tooltip( _( "Place design block linked to selected group" ) )
@@ -892,7 +892,7 @@ TOOL_ACTION PCB_ACTIONS::placeLinkedDesignBlock( TOOL_ACTION_ARGS()
         .Parameter<bool*>( nullptr ) );
 
 TOOL_ACTION PCB_ACTIONS::applyDesignBlockLayout( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.applyDesignBlockLayout" )
+        .Name( "pcb.InteractiveDrawing.applyDesignBlockLayout" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Apply Design Block Layout" ) )
         .Tooltip( _( "Apply linked design block layout to selected group" ) )
@@ -900,7 +900,7 @@ TOOL_ACTION PCB_ACTIONS::applyDesignBlockLayout( TOOL_ACTION_ARGS()
         .Flags( AF_ACTIVATE ) );
 
 TOOL_ACTION PCB_ACTIONS::saveToLinkedDesignBlock( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.saveToLinkedDesignBlock" )
+        .Name( "pcb.InteractiveDrawing.saveToLinkedDesignBlock" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Save to Linked Design Block" ) )
         .Tooltip( _( "Save selected group to linked design block" ) )
@@ -908,49 +908,49 @@ TOOL_ACTION PCB_ACTIONS::saveToLinkedDesignBlock( TOOL_ACTION_ARGS()
         .Flags( AF_ACTIVATE ) );
 
 TOOL_ACTION PCB_ACTIONS::showDesignBlockPanel( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.PcbDesignBlockControl.showDesignBlockPanel" )
+        .Name( "pcb.PcbDesignBlockControl.showDesignBlockPanel" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Design Blocks" ) )
         .Tooltip( _( "Show/hide design blocks library" ) )
         .Icon( BITMAPS::search_tree ) );
 
 TOOL_ACTION PCB_ACTIONS::saveBoardAsDesignBlock( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.PcbDesignBlockControl.saveBoardAsDesignBlock" )
+        .Name( "pcb.PcbDesignBlockControl.saveBoardAsDesignBlock" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Save Board as Design Block..." ) )
         .Tooltip( _( "Create a new design block from the current board" ) )
         .Icon( BITMAPS::new_component ) );
 
 TOOL_ACTION PCB_ACTIONS::saveSelectionAsDesignBlock( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.PcbDesignBlockControl.saveSelectionAsDesignBlock" )
+        .Name( "pcb.PcbDesignBlockControl.saveSelectionAsDesignBlock" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Save Selection as Design Block..." ) )
         .Tooltip( _( "Create a new design block from the current selection" ) )
         .Icon( BITMAPS::new_component ) );
 
 TOOL_ACTION PCB_ACTIONS::updateDesignBlockFromBoard( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.PcbDesignBlockControl.updateDesignBlockFromBoard" )
+        .Name( "pcb.PcbDesignBlockControl.updateDesignBlockFromBoard" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Update Design Block from Board" ) )
         .Tooltip( _( "Set design block layout to current board" ) )
         .Icon( BITMAPS::save ) );
 
 TOOL_ACTION PCB_ACTIONS::updateDesignBlockFromSelection( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.PcbDesignBlockControl.updateDesignBlockFromSelection" )
+        .Name( "pcb.PcbDesignBlockControl.updateDesignBlockFromSelection" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Update Design Block from Selection" ) )
         .Tooltip( _( "Set design block layout to current selection" ) )
         .Icon( BITMAPS::save ) );
 
 TOOL_ACTION PCB_ACTIONS::deleteDesignBlock( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.PcbDesignBlockControl.deleteDesignBlock" )
+        .Name( "pcb.PcbDesignBlockControl.deleteDesignBlock" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Delete Design Block" ) )
         .Tooltip( _( "Remove the selected design block from its library" ) )
         .Icon( BITMAPS::trash ) );
 
 TOOL_ACTION PCB_ACTIONS::editDesignBlockProperties( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.PcbDesignBlockControl.editDesignBlockProperties" )
+        .Name( "pcb.PcbDesignBlockControl.editDesignBlockProperties" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Properties..." ) )
         .Tooltip( _( "Edit properties of design block" ) )
@@ -959,7 +959,7 @@ TOOL_ACTION PCB_ACTIONS::editDesignBlockProperties( TOOL_ACTION_ARGS()
 // EDIT_TOOL
 //
 TOOL_ACTION PCB_ACTIONS::editFpInFpEditor( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.EditFpInFpEditor" )
+        .Name( "pcb.EditorControl.EditFpInFpEditor" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( MD_CTRL + 'E' )
         .LegacyHotkeyName( "Edit with Footprint Editor" )
@@ -967,60 +967,60 @@ TOOL_ACTION PCB_ACTIONS::editFpInFpEditor( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::module_editor ) );
 
 TOOL_ACTION PCB_ACTIONS::editLibFpInFpEditor( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.EditLibFpInFpEditor" )
+        .Name( "pcb.EditorControl.EditLibFpInFpEditor" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( MD_CTRL + MD_SHIFT + 'E' )
         .FriendlyName( _( "Edit Library Footprint..." ) )
         .Icon( BITMAPS::module_editor ) );
 
 TOOL_ACTION PCB_ACTIONS::toggleExcludeFromBOM( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.toggleExcludeFromBOM" )
+        .Name( "pcb.InteractiveEdit.toggleExcludeFromBOM" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Exclude from Bill of Materials" ) )
         .Tooltip( _( "Toggle the exclude from bill of materials attribute" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::toggleExcludeFromSim( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.toggleExcludeFromSim" )
+        .Name( "pcb.InteractiveEdit.toggleExcludeFromSim" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Exclude from Simulation" ) )
         .Tooltip( _( "Toggle the exclude from simulation attribute" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::toggleExcludeFromPosFiles( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.toggleExcludeFromPosFiles" )
+        .Name( "pcb.InteractiveEdit.toggleExcludeFromPosFiles" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Exclude from Position Files" ) )
         .Tooltip( _( "Toggle the exclude from position files attribute" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::findByProperties( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.findByProperties" )
+        .Name( "pcb.EditorControl.findByProperties" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Find by Properties..." ) )
         .Tooltip( _( "Find board items matching property criteria or expressions" ) )
         .Icon( BITMAPS::find ) );
 
 TOOL_ACTION PCB_ACTIONS::crossProbe( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.crossProbe" )
+        .Name( "pcb.EditorControl.crossProbe" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Cross Probe" ) )
         .Tooltip( _( "Choose an object to show in the schematic editor, which zooms to it and dims the rest" ) )
         .Icon( BITMAPS::select_same_sheet ) );
 
 TOOL_ACTION PCB_ACTIONS::findSimilar( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.findSimilar" )
+        .Name( "pcb.EditorControl.findSimilar" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Find Similar Objects..." ) )
         .Tooltip( _( "Choose a template object, then find the objects that are like it" ) )
         .Icon( BITMAPS::find ) );
 
 TOOL_ACTION PCB_ACTIONS::findSimilarFromSelection( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.findSimilarFromSelection" )
+        .Name( "pcb.EditorControl.findSimilarFromSelection" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Find Similar Objects..." ) )
         .Tooltip( _( "Find the objects that are like the one under the cursor" ) )
         .Icon( BITMAPS::find ) );
 
 TOOL_ACTION PCB_ACTIONS::getAndPlace( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.FindMove" )
+        .Name( "pcb.InteractiveEdit.FindMove" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( 'T' )
         .LegacyHotkeyName( "Get and Move Footprint" )
@@ -1030,7 +1030,7 @@ TOOL_ACTION PCB_ACTIONS::getAndPlace( TOOL_ACTION_ARGS()
         .Flags( AF_ACTIVATE ) );
 
 TOOL_ACTION PCB_ACTIONS::move( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveMove.move" )
+        .Name( "pcb.InteractiveMove.move" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( 'M' )
         .LegacyHotkeyName( "Move Item" )
@@ -1040,7 +1040,7 @@ TOOL_ACTION PCB_ACTIONS::move( TOOL_ACTION_ARGS()
         .Parameter( ACTIONS::CURSOR_EVENT_TYPE::CURSOR_NONE ) );
 
 TOOL_ACTION PCB_ACTIONS::moveIndividually( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveMove.moveIndividually" )
+        .Name( "pcb.InteractiveMove.moveIndividually" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( MD_CTRL + 'M' )
         .FriendlyName( _( "Move Individually" ) )
@@ -1050,7 +1050,7 @@ TOOL_ACTION PCB_ACTIONS::moveIndividually( TOOL_ACTION_ARGS()
         .Parameter( ACTIONS::CURSOR_EVENT_TYPE::CURSOR_NONE ) );
 
 TOOL_ACTION PCB_ACTIONS::moveWithReference( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveMove.moveWithReference" )
+        .Name( "pcb.InteractiveMove.moveWithReference" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Move with Reference..." ) )
         .Tooltip( _( "Moves the selected item(s) with a specified starting point" ) )
@@ -1059,7 +1059,7 @@ TOOL_ACTION PCB_ACTIONS::moveWithReference( TOOL_ACTION_ARGS()
         .Parameter( ACTIONS::CURSOR_EVENT_TYPE::CURSOR_NONE ) );
 
 TOOL_ACTION PCB_ACTIONS::copyWithReference( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveMove.copyWithReference" )
+        .Name( "pcb.InteractiveMove.copyWithReference" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Copy with Reference..." ) )
         .Tooltip( _( "Copy selected item(s) to clipboard with a specified starting point" ) )
@@ -1067,7 +1067,7 @@ TOOL_ACTION PCB_ACTIONS::copyWithReference( TOOL_ACTION_ARGS()
         .Flags( AF_ACTIVATE ) );
 
 TOOL_ACTION PCB_ACTIONS::duplicateIncrement(TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.duplicateIncrementPads" )
+        .Name( "pcb.InteractiveEdit.duplicateIncrementPads" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( MD_CTRL + MD_SHIFT + 'D' )
         .LegacyHotkeyName( "Duplicate Item and Increment" )
@@ -1076,7 +1076,7 @@ TOOL_ACTION PCB_ACTIONS::duplicateIncrement(TOOL_ACTION_ARGS()
         .Icon( BITMAPS::duplicate ) );
 
 TOOL_ACTION PCB_ACTIONS::moveExact( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.moveExact" )
+        .Name( "pcb.InteractiveEdit.moveExact" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( MD_SHIFT + 'M' )
         .LegacyHotkeyName( "Move Item Exactly" )
@@ -1085,21 +1085,21 @@ TOOL_ACTION PCB_ACTIONS::moveExact( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::move_exactly ) );
 
 TOOL_ACTION PCB_ACTIONS::pointEditorMoveCorner( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.moveCorner" )
+        .Name( "pcb.InteractiveEdit.moveCorner" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Move Corner To..." ) )
         .Tooltip( _( "Move the active corner to an exact location" ) )
         .Icon( BITMAPS::move_exactly ) );
 
 TOOL_ACTION PCB_ACTIONS::pointEditorMoveMidpoint( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.moveMidpoint" )
+        .Name( "pcb.InteractiveEdit.moveMidpoint" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Move Midpoint To..." ) )
         .Tooltip( _( "Move the active midpoint to an exact location" ) )
         .Icon( BITMAPS::move_exactly ) );
 
 TOOL_ACTION PCB_ACTIONS::rotateCw( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.rotateCw" )
+        .Name( "pcb.InteractiveEdit.rotateCw" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( MD_SHIFT + 'R' )
         // Don't be tempted to remove "Modern Toolset only".  It's in the legacy property name.
@@ -1110,7 +1110,7 @@ TOOL_ACTION PCB_ACTIONS::rotateCw( TOOL_ACTION_ARGS()
         .Parameter( -1 ) );
 
 TOOL_ACTION PCB_ACTIONS::rotateCcw( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.rotateCcw" )
+        .Name( "pcb.InteractiveEdit.rotateCcw" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( 'R' )
         .LegacyHotkeyName( "Rotate Item" )
@@ -1120,7 +1120,7 @@ TOOL_ACTION PCB_ACTIONS::rotateCcw( TOOL_ACTION_ARGS()
         .Parameter( 1 ) );
 
 TOOL_ACTION PCB_ACTIONS::flip( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.flip" )
+        .Name( "pcb.InteractiveEdit.flip" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( 'F' )
         .LegacyHotkeyName( "Flip Item" )
@@ -1129,27 +1129,27 @@ TOOL_ACTION PCB_ACTIONS::flip( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::swap_layer ) );
 
 TOOL_ACTION PCB_ACTIONS::mirrorH( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.mirrorHoriontally" )
+        .Name( "pcb.InteractiveEdit.mirrorHoriontally" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Mirror Horizontally" ) )
         .Tooltip( _( "Mirrors selected item(s) across the Y axis" ) )
         .Icon( BITMAPS::mirror_h ) );
 
 TOOL_ACTION PCB_ACTIONS::mirrorV( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.mirrorVertically" )
+        .Name( "pcb.InteractiveEdit.mirrorVertically" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Mirror Vertically" ) )
         .Tooltip( _( "Mirrors selected item(s) across the X axis" ) )
         .Icon( BITMAPS::mirror_v ) );
 
 TOOL_ACTION PCB_ACTIONS::mirrorInteractive( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.mirrorInteractive" )
+        .Name( "pcb.InteractiveEdit.mirrorInteractive" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Mirror Interactive" ) )
         .Tooltip( _( "Mirrors selected item(s) interactively" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::swap( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.swap" )
+        .Name( "pcb.InteractiveEdit.swap" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( MD_ALT + 'S' )
         .FriendlyName( _( "Swap" ) )
@@ -1157,14 +1157,14 @@ TOOL_ACTION PCB_ACTIONS::swap( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::swap ) );
 
 TOOL_ACTION PCB_ACTIONS::swapPadNets( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.swapPadNets" )
+        .Name( "pcb.InteractiveEdit.swapPadNets" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Swap Pad Nets" ) )
         .Tooltip( _( "Swap nets between two selected pads and their connected copper" ) )
         .Icon( BITMAPS::swap ) );
 
 TOOL_ACTION PCB_ACTIONS::swapGateNets( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.swapGateNets" )
+        .Name( "pcb.InteractiveEdit.swapGateNets" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Swap Gate Nets" ) )
         .Tooltip( _( "Swap nets between gates of a footprint and their connected copper" ) )
@@ -1172,7 +1172,7 @@ TOOL_ACTION PCB_ACTIONS::swapGateNets( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::swap ) );
 
 TOOL_ACTION PCB_ACTIONS::packAndMoveFootprints( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.packAndMoveFootprints" )
+        .Name( "pcb.InteractiveEdit.packAndMoveFootprints" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( 'P' )
         .FriendlyName( _( "Pack and Move Footprints" ) )
@@ -1180,7 +1180,7 @@ TOOL_ACTION PCB_ACTIONS::packAndMoveFootprints( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::pack_footprints ) );
 
 TOOL_ACTION PCB_ACTIONS::skip( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.skip" )
+        .Name( "pcb.InteractiveEdit.skip" )
         .Scope( AS_CONTEXT )
         .DefaultHotkey( WXK_TAB )
         .FriendlyName( _( "Skip" ) )
@@ -1188,114 +1188,114 @@ TOOL_ACTION PCB_ACTIONS::skip( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::right ) );
 
 TOOL_ACTION PCB_ACTIONS::changeTrackWidth( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.changeTrackWidth" )
+        .Name( "pcb.InteractiveEdit.changeTrackWidth" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Change Track Width" ) )
         .Tooltip( _( "Updates selected track & via sizes" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::changeTrackLayerNext( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.changeTrackLayerNext" )
+        .Name( "pcb.Control.changeTrackLayerNext" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( MD_CTRL + '+' )
         .FriendlyName( "Switch Track to Next Layer" )
         .Tooltip( _( "Switch track to next enabled copper layer" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::changeTrackLayerPrev( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.changeTrackLayerPrev" )
+        .Name( "pcb.Control.changeTrackLayerPrev" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( MD_CTRL + '-' )
         .FriendlyName( "Switch Track to Previous Layer" )
         .Tooltip( _( "Switch track to previous enabled copper layer" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::filletTracks( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.filletTracks" )
+        .Name( "pcb.InteractiveEdit.filletTracks" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Fillet Tracks" ) )
         .Tooltip( _( "Adds arcs tangent to the selected straight track segments" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::filletLines( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.filletLines" )
+        .Name( "pcb.InteractiveEdit.filletLines" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Fillet Lines..." ) )
         .Tooltip( _( "Adds arcs tangent to the selected lines" ) )
         .Icon( BITMAPS::fillet ) );
 
 TOOL_ACTION PCB_ACTIONS::chamferLines( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.chamferLines" )
+        .Name( "pcb.InteractiveEdit.chamferLines" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Chamfer Lines..." ) )
         .Tooltip( _( "Cut away corners between selected lines" ) )
         .Icon( BITMAPS::chamfer ) );
 
 TOOL_ACTION PCB_ACTIONS::dogboneCorners( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.dogboneCorners" )
+        .Name( "pcb.InteractiveEdit.dogboneCorners" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Dogbone Corners..." ) )
         .Tooltip( _( "Add dogbone corners to selected lines" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::simplifyPolygons( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.simplifyPolygons" )
+        .Name( "pcb.InteractiveEdit.simplifyPolygons" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Simplify Polygons" ) )
         .Tooltip( _( "Simplify polygon outlines, removing superfluous points" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::editVertices( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.editVertices" )
+        .Name( "pcb.InteractiveEdit.editVertices" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Edit Corners..." ) )
         .Tooltip( _( "Edit polygon corners using a table" ) )
         .Icon( BITMAPS::edit ) );
 
 TOOL_ACTION PCB_ACTIONS::healShapes( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.healShapes" )
+        .Name( "pcb.InteractiveEdit.healShapes" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Heal Shapes" ) )
         .Tooltip( _( "Connect shapes, possibly extending or cutting them, or adding extra geometry" ) )
         .Icon( BITMAPS::heal_shapes ) );
 
 TOOL_ACTION PCB_ACTIONS::extendLines( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.extendLines" )
+        .Name( "pcb.InteractiveEdit.extendLines" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Extend Lines to Meet" ) )
         .Tooltip( _( "Extend lines to meet each other" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::extendGraphic( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.GraphicEdit.extend" )
+        .Name( "pcb.GraphicEdit.extend" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Extend Line or Arc" ) )
         .Tooltip( _( "Hover a graphical line or arc to extend it until it meets another" ) )
         .Flags( AF_ACTIVATE ) );
 
 TOOL_ACTION PCB_ACTIONS::trimGraphic( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.GraphicEdit.trim" )
+        .Name( "pcb.GraphicEdit.trim" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Trim Shape" ) )
         .Tooltip( _( "Hover the part of a graphical shape to remove between the nearest crossings" ) )
         .Flags( AF_ACTIVATE ) );
 
 TOOL_ACTION PCB_ACTIONS::mergePolygons( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.mergePolygons" )
+        .Name( "pcb.InteractiveEdit.mergePolygons" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Merge Polygons" ) )
         .Tooltip( _( "Merge selected polygons into a single polygon" ) )
         .Icon( BITMAPS::merge_polygons ) );
 
 TOOL_ACTION PCB_ACTIONS::subtractPolygons( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.subtractPolygons" )
+        .Name( "pcb.InteractiveEdit.subtractPolygons" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Subtract Polygons" ) )
         .Tooltip( _( "Subtract selected polygons from the last one selected" ) )
         .Icon( BITMAPS::subtract_polygons ) );
 
 TOOL_ACTION PCB_ACTIONS::intersectPolygons( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.intersectPolygons" )
+        .Name( "pcb.InteractiveEdit.intersectPolygons" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Intersect Polygons" ) )
         .Tooltip( _( "Create the intersection of the selected polygons" ) )
         .Icon( BITMAPS::intersect_polygons ) );
 
 TOOL_ACTION PCB_ACTIONS::deleteFull( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.deleteFull" )
+        .Name( "pcb.InteractiveEdit.deleteFull" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( MD_SHIFT + static_cast<int>( WXK_DELETE ) )
         .LegacyHotkeyName( "Delete Full Track" )
@@ -1306,7 +1306,7 @@ TOOL_ACTION PCB_ACTIONS::deleteFull( TOOL_ACTION_ARGS()
         .Parameter( PCB_ACTIONS::REMOVE_FLAGS::ALT ) );
 
 TOOL_ACTION PCB_ACTIONS::properties( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.properties" )
+        .Name( "pcb.InteractiveEdit.properties" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( 'E' )
         .LegacyHotkeyName( "Edit Item" )
@@ -1314,132 +1314,132 @@ TOOL_ACTION PCB_ACTIONS::properties( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::edit ) );
 
 TOOL_ACTION PCB_ACTIONS::rotateCcwWhileMoving( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.rotateCcwWhileMoving" )
+        .Name( "pcb.InteractiveEdit.rotateCcwWhileMoving" )
         .Scope( AS_CONTEXT )
         .FriendlyName( _( "Rotate Counterclockwise While Moving" ) )
         .ForwardTo( PCB_ACTIONS::rotateCcw ) );
 
 TOOL_ACTION PCB_ACTIONS::rotateCwWhileMoving( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.rotateCwWhileMoving" )
+        .Name( "pcb.InteractiveEdit.rotateCwWhileMoving" )
         .Scope( AS_CONTEXT )
         .FriendlyName( _( "Rotate Clockwise While Moving" ) )
         .ForwardTo( PCB_ACTIONS::rotateCw ) );
 
 TOOL_ACTION PCB_ACTIONS::flipWhileMoving( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.flipWhileMoving" )
+        .Name( "pcb.InteractiveEdit.flipWhileMoving" )
         .Scope( AS_CONTEXT )
         .FriendlyName( _( "Change Side / Flip While Moving" ) )
         .ForwardTo( PCB_ACTIONS::flip ) );
 
 TOOL_ACTION PCB_ACTIONS::mirrorHWhileMoving( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.mirrorHWhileMoving" )
+        .Name( "pcb.InteractiveEdit.mirrorHWhileMoving" )
         .Scope( AS_CONTEXT )
         .FriendlyName( _( "Mirror Horizontally While Moving" ) )
         .ForwardTo( PCB_ACTIONS::mirrorH ) );
 
 TOOL_ACTION PCB_ACTIONS::mirrorVWhileMoving( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.mirrorVWhileMoving" )
+        .Name( "pcb.InteractiveEdit.mirrorVWhileMoving" )
         .Scope( AS_CONTEXT )
         .FriendlyName( _( "Mirror Vertically While Moving" ) )
         .ForwardTo( PCB_ACTIONS::mirrorV ) );
 
 TOOL_ACTION PCB_ACTIONS::propertiesWhileMoving( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.propertiesWhileMoving" )
+        .Name( "pcb.InteractiveEdit.propertiesWhileMoving" )
         .Scope( AS_CONTEXT )
         .FriendlyName( _( "Properties While Moving" ) )
         .ForwardTo( PCB_ACTIONS::properties ) );
 
 TOOL_ACTION PCB_ACTIONS::cycleNetLineModeWhileMoving( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.cycleNetLineModeWhileMoving" )
+        .Name( "pcb.InteractiveEdit.cycleNetLineModeWhileMoving" )
         .Scope( AS_CONTEXT )
         .FriendlyName( _( "Cycle Net Line Connect Mode While Moving" ) )
         .Tooltip( _( "Show the moving part's net lines Pad To Pad, as Breaks, or Hidden" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::toggleConnectingCopperWhileMoving( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.toggleConnectingCopperWhileMoving" )
+        .Name( "pcb.InteractiveEdit.toggleConnectingCopperWhileMoving" )
         .Scope( AS_CONTEXT )
         .FriendlyName( _( "Toggle Connecting Copper While Moving" ) )
         .Tooltip( _( "Move the tracks and vias that join the moving components along with them, or leave them" ) ) );
 TOOL_ACTION PCB_ACTIONS::toggleComponentRerouteWhileMoving( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.toggleComponentRerouteWhileMoving" )
+        .Name( "pcb.InteractiveEdit.toggleComponentRerouteWhileMoving" )
         .Scope( AS_CONTEXT )
         .FriendlyName( _( "Toggle Component Re-route While Moving" ) )
         .Tooltip( _( "Have the tracks of the moving component follow it, or stay where they are" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::cycleComponentPushWhileMoving( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.cycleComponentPushWhileMoving" )
+        .Name( "pcb.InteractiveEdit.cycleComponentPushWhileMoving" )
         .Scope( AS_CONTEXT )
         .FriendlyName( _( "Cycle Component Pushing While Moving" ) )
         .Tooltip( _( "Ignore the other components, avoid them, or push them out of the way" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::snapOptionsWhileMoving( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.snapOptionsWhileMoving" )
+        .Name( "pcb.InteractiveEdit.snapOptionsWhileMoving" )
         .Scope( AS_CONTEXT )
         .FriendlyName( _( "Snap Options While Moving" ) )
         .Tooltip( _( "Choose what the moving part snaps to" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::rotateCcwWhilePlacing( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.rotateCcwWhilePlacing" )
+        .Name( "pcb.InteractiveDrawing.rotateCcwWhilePlacing" )
         .Scope( AS_CONTEXT )
         .FriendlyName( _( "Rotate Counterclockwise While Placing" ) )
         .ForwardTo( PCB_ACTIONS::rotateCcw ) );
 
 TOOL_ACTION PCB_ACTIONS::rotateCwWhilePlacing( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.rotateCwWhilePlacing" )
+        .Name( "pcb.InteractiveDrawing.rotateCwWhilePlacing" )
         .Scope( AS_CONTEXT )
         .FriendlyName( _( "Rotate Clockwise While Placing" ) )
         .ForwardTo( PCB_ACTIONS::rotateCw ) );
 
 TOOL_ACTION PCB_ACTIONS::flipWhilePlacing( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.flipWhilePlacing" )
+        .Name( "pcb.InteractiveDrawing.flipWhilePlacing" )
         .Scope( AS_CONTEXT )
         .FriendlyName( _( "Change Side / Flip While Placing" ) )
         .ForwardTo( PCB_ACTIONS::flip ) );
 
 TOOL_ACTION PCB_ACTIONS::amplDecreaseWhileTuning( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.amplDecreaseWhileTuning" )
+        .Name( "pcb.InteractiveDrawing.amplDecreaseWhileTuning" )
         .Scope( AS_CONTEXT )
         .FriendlyName( _( "Decrease Amplitude While Tuning" ) )
         .ForwardTo( PCB_ACTIONS::amplDecrease ) );
 
 TOOL_ACTION PCB_ACTIONS::amplIncreaseWhileTuning( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.amplIncreaseWhileTuning" )
+        .Name( "pcb.InteractiveDrawing.amplIncreaseWhileTuning" )
         .Scope( AS_CONTEXT )
         .FriendlyName( _( "Increase Amplitude While Tuning" ) )
         .ForwardTo( PCB_ACTIONS::amplIncrease ) );
 
 TOOL_ACTION PCB_ACTIONS::spacingDecreaseWhileTuning( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.spacingDecreaseWhileTuning" )
+        .Name( "pcb.InteractiveDrawing.spacingDecreaseWhileTuning" )
         .Scope( AS_CONTEXT )
         .FriendlyName( _( "Decrease Spacing While Tuning" ) )
         .ForwardTo( PCB_ACTIONS::spacingDecrease ) );
 
 TOOL_ACTION PCB_ACTIONS::spacingIncreaseWhileTuning( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.spacingIncreaseWhileTuning" )
+        .Name( "pcb.InteractiveDrawing.spacingIncreaseWhileTuning" )
         .Scope( AS_CONTEXT )
         .FriendlyName( _( "Increase Spacing While Tuning" ) )
         .ForwardTo( PCB_ACTIONS::spacingIncrease ) );
 
 TOOL_ACTION PCB_ACTIONS::miterDecreaseWhileTuning( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.miterDecreaseWhileTuning" )
+        .Name( "pcb.InteractiveDrawing.miterDecreaseWhileTuning" )
         .Scope( AS_CONTEXT )
         .FriendlyName( _( "Decrease Miter While Tuning" ) )
         .ForwardTo( PCB_ACTIONS::miterDecrease ) );
 
 TOOL_ACTION PCB_ACTIONS::miterIncreaseWhileTuning( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.miterIncreaseWhileTuning" )
+        .Name( "pcb.InteractiveDrawing.miterIncreaseWhileTuning" )
         .Scope( AS_CONTEXT )
         .FriendlyName( _( "Increase Miter While Tuning" ) )
         .ForwardTo( PCB_ACTIONS::miterIncrease ) );
 
 TOOL_ACTION PCB_ACTIONS::propertiesWhilePlacing( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.propertiesWhilePlacing" )
+        .Name( "pcb.InteractiveDrawing.propertiesWhilePlacing" )
         .Scope( AS_CONTEXT )
         .FriendlyName( _( "Properties While Placing" ) )
         .ForwardTo( PCB_ACTIONS::properties ) );
 
 TOOL_ACTION PCB_ACTIONS::matchProperties( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.MatchProperties.match" )
+        .Name( "pcb.MatchProperties.match" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Match Properties" ) )
         .Tooltip( _( "Copy selected properties from a source item to compatible target items" ) )
@@ -1447,7 +1447,7 @@ TOOL_ACTION PCB_ACTIONS::matchProperties( TOOL_ACTION_ARGS()
 
 // Context scope so the hotkey only takes over from Preferences while the tool has the pointer.
 TOOL_ACTION PCB_ACTIONS::matchPropertiesSettings( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.MatchProperties.settings" )
+        .Name( "pcb.MatchProperties.settings" )
         .Scope( AS_CONTEXT )
         .DefaultHotkey( MD_CTRL + ',' )
         .FriendlyName( _( "Match Properties Settings..." ) )
@@ -1456,7 +1456,7 @@ TOOL_ACTION PCB_ACTIONS::matchPropertiesSettings( TOOL_ACTION_ARGS()
 // ARRAY
 //
 TOOL_ACTION PCB_ACTIONS::createArray( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Array.createArray" )
+        .Name( "pcb.Array.createArray" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( MD_CTRL + 'T' )
         .LegacyHotkeyName( "Create Array" )
@@ -1467,7 +1467,7 @@ TOOL_ACTION PCB_ACTIONS::createArray( TOOL_ACTION_ARGS()
 // FOOTPRINT_EDITOR_CONTROL
 //
 TOOL_ACTION PCB_ACTIONS::newFootprint( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ModuleEditor.newFootprint" )
+        .Name( "pcb.ModuleEditor.newFootprint" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( MD_CTRL + 'N' )
         .LegacyHotkeyName( "New" )
@@ -1476,174 +1476,174 @@ TOOL_ACTION PCB_ACTIONS::newFootprint( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::new_footprint ) );
 
 TOOL_ACTION PCB_ACTIONS::createFootprint( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ModuleEditor.createFootprint" )
+        .Name( "pcb.ModuleEditor.createFootprint" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Create Footprint..." ) )
         .Tooltip( _( "Create a new footprint using the Footprint Wizard" ) )
         .Icon( BITMAPS::module_wizard ) );
 
 TOOL_ACTION PCB_ACTIONS::editFootprint( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ModuleEditor.editFootprint" )
+        .Name( "pcb.ModuleEditor.editFootprint" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Edit Footprint" ) )
         .Tooltip( _( "Show selected footprint on editor canvas" ) )
         .Icon( BITMAPS::edit ) );
 
 TOOL_ACTION PCB_ACTIONS::duplicateFootprint( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ModuleEditor.duplicateFootprint" )
+        .Name( "pcb.ModuleEditor.duplicateFootprint" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Duplicate Footprint" ) )
         .Icon( BITMAPS::duplicate ) );
 
 TOOL_ACTION PCB_ACTIONS::renameFootprint( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ModuleEditor.renameFootprint" )
+        .Name( "pcb.ModuleEditor.renameFootprint" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Rename Footprint..." ) )
         .Icon( BITMAPS::edit ) );
 
 TOOL_ACTION PCB_ACTIONS::deleteFootprint( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ModuleEditor.deleteFootprint" )
+        .Name( "pcb.ModuleEditor.deleteFootprint" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Delete Footprint from Library" ) )
         .Icon( BITMAPS::trash ) );
 
 TOOL_ACTION PCB_ACTIONS::cutFootprint( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ModuleEditor.cutFootprint" )
+        .Name( "pcb.ModuleEditor.cutFootprint" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Cut Footprint" ) )
         .Icon( BITMAPS::cut ) );
 
 TOOL_ACTION PCB_ACTIONS::copyFootprint( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ModuleEditor.copyFootprint" )
+        .Name( "pcb.ModuleEditor.copyFootprint" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Copy Footprint" ) )
         .Icon( BITMAPS::copy ) );
 
 TOOL_ACTION PCB_ACTIONS::pasteFootprint( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ModuleEditor.pasteFootprint" )
+        .Name( "pcb.ModuleEditor.pasteFootprint" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Paste Footprint" ) )
         .Icon( BITMAPS::paste ) );
 
 TOOL_ACTION PCB_ACTIONS::importFootprint( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ModuleEditor.importFootprint" )
+        .Name( "pcb.ModuleEditor.importFootprint" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Import Footprint..." ) )
         .Tooltip( _( "Import footprint from file" ) )
         .Icon( BITMAPS::import_module ) );
 
 TOOL_ACTION PCB_ACTIONS::exportFootprint( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ModuleEditor.exportFootprint" )
+        .Name( "pcb.ModuleEditor.exportFootprint" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Export Current Footprint..." ) )
         .Tooltip( _( "Export edited footprint to file" ) )
         .Icon( BITMAPS::export_module ) );
 
 TOOL_ACTION PCB_ACTIONS::exportFootprintAsSVG( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ModuleEditor.exportFootprintAsSVG" )
+        .Name( "pcb.ModuleEditor.exportFootprintAsSVG" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Export Current Footprint as SVG..." ) )
         .Tooltip( _( "Export the current footprint to an SVG file" ) )
         .Icon( BITMAPS::export_svg ) );
 
 TOOL_ACTION PCB_ACTIONS::compareFpLibraryWithFile( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ModuleEditor.CompareFpLibraryWithFile" )
+        .Name( "pcb.ModuleEditor.CompareFpLibraryWithFile" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Compare Library with File..." ) )
         .Tooltip( _( "Diff the current footprint library against another .pretty directory" ) )
         .Icon( BITMAPS::library ) );
 
 TOOL_ACTION PCB_ACTIONS::showLibFootprintFieldsTable( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ModuleEditor.showLibraryFootprintFieldsTable" )
+        .Name( "pcb.ModuleEditor.showLibraryFootprintFieldsTable" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Bulk Edit Footprint Fields..." ) )
         .Tooltip( _( "Edit a table of fields from all footprints in the library" ) )
         .Icon( BITMAPS::table ) );
 
 TOOL_ACTION PCB_ACTIONS::footprintProperties( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ModuleEditor.footprintProperties" )
+        .Name( "pcb.ModuleEditor.footprintProperties" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Footprint Properties..." ) )
         .Icon( BITMAPS::module_options ) );
 
 TOOL_ACTION PCB_ACTIONS::padTable( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ModuleEditor.padTable" )
+        .Name( "pcb.ModuleEditor.padTable" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Pad Table..." ) )
         .Tooltip( _( "Displays pad table for bulk editing of pads" ) )
         .Icon( BITMAPS::pad_table ) );
 
 TOOL_ACTION PCB_ACTIONS::checkFootprint( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ModuleEditor.checkFootprint" )
+        .Name( "pcb.ModuleEditor.checkFootprint" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Footprint Checker" ) )
         .Tooltip( _( "Show the footprint checker window" ) )
         .Icon( BITMAPS::erc ) );
 
 TOOL_ACTION PCB_ACTIONS::showFootprintUsers( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ModuleEditor.showFootprintUsers" )
+        .Name( "pcb.ModuleEditor.showFootprintUsers" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Footprint Users" ) )
         .Tooltip( _( "Show the symbols that use this footprint" ) )
         .Icon( BITMAPS::module_filtered_list ) );
 
 TOOL_ACTION PCB_ACTIONS::loadFpFromBoard( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ModuleEditor.loadFootprintFromBoard" )
+        .Name( "pcb.ModuleEditor.loadFootprintFromBoard" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Load footprint from current PCB" ) )
         .Tooltip( _( "Load footprint from current board" ) )
         .Icon( BITMAPS::load_module_board ) );
 
 TOOL_ACTION PCB_ACTIONS::saveFpToBoard( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ModuleEditor.saveFootprintToBoard" )
+        .Name( "pcb.ModuleEditor.saveFootprintToBoard" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Insert footprint into PCB" ) )
         .Tooltip( _( "Insert footprint into current board" ) )
         .Icon( BITMAPS::insert_module_board) );
 
 TOOL_ACTION PCB_ACTIONS::showPcbLibraryPanel( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ModuleEditor.showPcbLibraryPanel" )
+        .Name( "pcb.ModuleEditor.showPcbLibraryPanel" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "PCB Library" ) )
         .Tooltip( _( "Show or hide the PCB Library panel: the footprints of the library and the primitives of one" ) )
         .ToolbarState( TOOLBAR_STATE::TOGGLE ) );
 
 TOOL_ACTION PCB_ACTIONS::manage3DBodies( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ModuleEditor.manage3DBodies" )
+        .Name( "pcb.ModuleEditor.manage3DBodies" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Manage 3D Bodies for Current Footprint..." ) )
         .Tooltip( _( "Open the footprint's properties on the 3D Models tab: its 3D models and extruded 3D bodies" ) )
         .Icon( BITMAPS::three_d ) );
 
 TOOL_ACTION PCB_ACTIONS::ipcFootprintWizard( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ModuleEditor.ipcFootprintWizard" )
+        .Name( "pcb.ModuleEditor.ipcFootprintWizard" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "IPC Compliant Footprint Wizard..." ) )
         .Tooltip( _( "Make a footprint of a chip, SOIC, QFN or QFP package from its dimensions, with the IPC-7351 land "
                      "pattern" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::updatePcbFromCurrentFootprint( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ModuleEditor.updatePcbFromCurrentFootprint" )
+        .Name( "pcb.ModuleEditor.updatePcbFromCurrentFootprint" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Update PCB With Current Footprint" ) )
         .Tooltip( _( "Select the footprints in the board editor that use this footprint and update them from the "
                      "library" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::updatePcbFromAllFootprints( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ModuleEditor.updatePcbFromAllFootprints" )
+        .Name( "pcb.ModuleEditor.updatePcbFromAllFootprints" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Update PCB With All Footprints" ) )
         .Tooltip( _( "Update the footprints of the board in the board editor from their libraries" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::previousFootprint( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.previousFootprint" )
+        .Name( "pcb.Control.previousFootprint" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Display previous footprint" ) )
         .Icon( BITMAPS::lib_previous )
         .Parameter<FPVIEWER_CONSTANTS>( FPVIEWER_CONSTANTS::PREVIOUS_PART ) );
 
 TOOL_ACTION PCB_ACTIONS::nextFootprint( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.nextFootprint" )
+        .Name( "pcb.Control.nextFootprint" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Display next footprint" ) )
         .Icon( BITMAPS::lib_next )
@@ -1652,91 +1652,91 @@ TOOL_ACTION PCB_ACTIONS::nextFootprint( TOOL_ACTION_ARGS()
 // GLOBAL_EDIT_TOOL
 //
 TOOL_ACTION PCB_ACTIONS::updateFootprint( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.GlobalEdit.updateFootprint" )
+        .Name( "pcb.GlobalEdit.updateFootprint" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Update Footprint..." ) )
         .Tooltip( _( "Update footprint to include any changes from the library" ) )
         .Icon( BITMAPS::refresh ) );
 
 TOOL_ACTION PCB_ACTIONS::updateFootprints( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.GlobalEdit.updateFootprints" )
+        .Name( "pcb.GlobalEdit.updateFootprints" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Update Footprints from Library..." ) )
         .Tooltip( _( "Update footprints to include any changes from the library" ) )
         .Icon( BITMAPS::refresh ) );
 
 TOOL_ACTION PCB_ACTIONS::migrate3DModels( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.GlobalEdit.migrate3DModels" )
+        .Name( "pcb.GlobalEdit.migrate3DModels" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Migrate 3D Models..." ) )
         .Tooltip( _( "Replace obsolete WRL 3D model references with current STEP models" ) )
         .Icon( BITMAPS::refresh ) );
 
 TOOL_ACTION PCB_ACTIONS::removeUnusedPads( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.GlobalEdit.removeUnusedPads" )
+        .Name( "pcb.GlobalEdit.removeUnusedPads" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Remove Unused Pads..." ) )
         .Tooltip( _( "Remove or restore the unconnected inner layers on through hole pads and vias" ) )
         .Icon( BITMAPS::pads_remove ) );
 
 TOOL_ACTION PCB_ACTIONS::changeFootprint( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.GlobalEdit.changeFootprint" )
+        .Name( "pcb.GlobalEdit.changeFootprint" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Change Footprint..." ) )
         .Tooltip( _( "Assign a different footprint from the library" ) )
         .Icon( BITMAPS::exchange ) );
 
 TOOL_ACTION PCB_ACTIONS::changeFootprints( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.GlobalEdit.changeFootprints" )
+        .Name( "pcb.GlobalEdit.changeFootprints" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Change Footprints..." ) )
         .Tooltip( _( "Assign different footprints from the library" ) )
         .Icon( BITMAPS::exchange ) );
 
 TOOL_ACTION PCB_ACTIONS::swapLayers( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.GlobalEdit.swapLayers" )
+        .Name( "pcb.GlobalEdit.swapLayers" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Swap Layers..." ) )
         .Tooltip( _( "Move tracks or drawings from one layer to another" ) )
         .Icon( BITMAPS::swap_layer ) );
 
 TOOL_ACTION PCB_ACTIONS::editTracksAndVias( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.GlobalEdit.editTracksAndVias" )
+        .Name( "pcb.GlobalEdit.editTracksAndVias" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Edit Track & Via Properties..." ) )
         .Tooltip( _( "Edit track and via properties globally across board" ) )
         .Icon( BITMAPS::width_track_via ) );
 
 TOOL_ACTION PCB_ACTIONS::editTextAndGraphics( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.GlobalEdit.editTextAndGraphics" )
+        .Name( "pcb.GlobalEdit.editTextAndGraphics" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Edit Text & Graphics Properties..." ) )
         .Tooltip( _( "Edit Text and graphics properties globally across board" ) )
         .Icon( BITMAPS::text ) );
 
 TOOL_ACTION PCB_ACTIONS::editTeardrops( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.GlobalEdit.editTeardrops" )
+        .Name( "pcb.GlobalEdit.editTeardrops" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Edit Teardrops..." ) )
         .Tooltip( _( "Add, remove or edit teardrops globally across board" ) )
         .Icon( BITMAPS::via ) );
 
 TOOL_ACTION PCB_ACTIONS::globalDeletions( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.GlobalEdit.globalDeletions" )
+        .Name( "pcb.GlobalEdit.globalDeletions" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Global Deletions..." ) )
         .Tooltip( _( "Delete tracks, footprints and graphic items from board" ) )
         .Icon( BITMAPS::general_deletions ) );
 
 TOOL_ACTION PCB_ACTIONS::cleanupTracksAndVias( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.GlobalEdit.cleanupTracksAndVias" )
+        .Name( "pcb.GlobalEdit.cleanupTracksAndVias" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Cleanup Tracks & Vias..." ) )
         .Tooltip( _( "Cleanup redundant items, shorting items, etc." ) )
         .Icon( BITMAPS::cleanup_tracks_and_vias ) );
 
 TOOL_ACTION PCB_ACTIONS::cleanupGraphics( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.GlobalEdit.cleanupGraphics" )
+        .Name( "pcb.GlobalEdit.cleanupGraphics" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Cleanup Graphics..." ) )
         .Tooltip( _( "Cleanup redundant items, etc." ) )
@@ -1745,7 +1745,7 @@ TOOL_ACTION PCB_ACTIONS::cleanupGraphics( TOOL_ACTION_ARGS()
 // MICROWAVE_TOOL
 //
 TOOL_ACTION PCB_ACTIONS::microwaveCreateGap( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.MicrowaveTool.createGap" )
+        .Name( "pcb.MicrowaveTool.createGap" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Draw Microwave Gaps" ) )
         .Tooltip( _( "Create gap of specified length for microwave applications" ) )
@@ -1754,7 +1754,7 @@ TOOL_ACTION PCB_ACTIONS::microwaveCreateGap( TOOL_ACTION_ARGS()
         .Parameter( MICROWAVE_FOOTPRINT_SHAPE::GAP ) );
 
 TOOL_ACTION PCB_ACTIONS::microwaveCreateStub( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.MicrowaveTool.createStub" )
+        .Name( "pcb.MicrowaveTool.createStub" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Draw Microwave Stubs" ) )
         .Tooltip( _( "Create stub of specified length for microwave applications" ) )
@@ -1763,7 +1763,7 @@ TOOL_ACTION PCB_ACTIONS::microwaveCreateStub( TOOL_ACTION_ARGS()
         .Parameter( MICROWAVE_FOOTPRINT_SHAPE::STUB ) );
 
 TOOL_ACTION PCB_ACTIONS::microwaveCreateStubArc( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.MicrowaveTool.createStubArc" )
+        .Name( "pcb.MicrowaveTool.createStubArc" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Draw Microwave Arc Stubs" ) )
         .Tooltip( _( "Create stub (arc) of specified size for microwave applications" ) )
@@ -1772,7 +1772,7 @@ TOOL_ACTION PCB_ACTIONS::microwaveCreateStubArc( TOOL_ACTION_ARGS()
         .Parameter( MICROWAVE_FOOTPRINT_SHAPE::STUB_ARC ) );
 
 TOOL_ACTION PCB_ACTIONS::microwaveCreateFunctionShape( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.MicrowaveTool.createFunctionShape" )
+        .Name( "pcb.MicrowaveTool.createFunctionShape" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Draw Microwave Polygonal Shapes" ) )
         .Tooltip( _( "Create a microwave polygonal shape from a list of vertices" ) )
@@ -1781,7 +1781,7 @@ TOOL_ACTION PCB_ACTIONS::microwaveCreateFunctionShape( TOOL_ACTION_ARGS()
         .Parameter( MICROWAVE_FOOTPRINT_SHAPE::FUNCTION_SHAPE ) );
 
 TOOL_ACTION PCB_ACTIONS::microwaveCreateLine( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.MicrowaveTool.createLine" )
+        .Name( "pcb.MicrowaveTool.createLine" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Draw Microwave Lines" ) )
         .Tooltip( _( "Create line of specified length for microwave applications" ) )
@@ -1792,28 +1792,28 @@ TOOL_ACTION PCB_ACTIONS::microwaveCreateLine( TOOL_ACTION_ARGS()
 // PAD_TOOL
 //
 TOOL_ACTION PCB_ACTIONS::copyPadSettings( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.PadTool.CopyPadSettings" )
+        .Name( "pcb.PadTool.CopyPadSettings" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Copy Pad Properties to Default" ) )
         .Tooltip( _( "Copy current pad's properties" ) )
         .Icon( BITMAPS::copy_pad_settings ) );
 
 TOOL_ACTION PCB_ACTIONS::applyPadSettings( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.PadTool.ApplyPadSettings" )
+        .Name( "pcb.PadTool.ApplyPadSettings" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Paste Default Pad Properties to Selected" ) )
         .Tooltip( _( "Replace the current pad's properties with those copied earlier" ) )
         .Icon( BITMAPS::apply_pad_settings ) );
 
 TOOL_ACTION PCB_ACTIONS::pushPadSettings( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.PadTool.PushPadSettings" )
+        .Name( "pcb.PadTool.PushPadSettings" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Push Pad Properties to Other Pads..." ) )
         .Tooltip( _( "Copy the current pad's properties to other pads" ) )
         .Icon( BITMAPS::push_pad_settings ) );
 
 TOOL_ACTION PCB_ACTIONS::enumeratePads( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.PadTool.enumeratePads" )
+        .Name( "pcb.PadTool.enumeratePads" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Renumber Pads..." ) )
         .Tooltip( _( "Renumber pads by clicking on them in the desired order" ) )
@@ -1821,7 +1821,7 @@ TOOL_ACTION PCB_ACTIONS::enumeratePads( TOOL_ACTION_ARGS()
         .Flags( AF_ACTIVATE ) );
 
 TOOL_ACTION PCB_ACTIONS::placePad( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.PadTool.placePad" )
+        .Name( "pcb.PadTool.placePad" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Add Pad" ) )
         .Tooltip( _( "Add a pad of the most recently-placed type, or a copy of the selected pad" ) )
@@ -1830,7 +1830,7 @@ TOOL_ACTION PCB_ACTIONS::placePad( TOOL_ACTION_ARGS()
         .Flags( AF_ACTIVATE ) );
 
 TOOL_ACTION PCB_ACTIONS::placeThtPad( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.PadTool.placeThtPad" )
+        .Name( "pcb.PadTool.placeThtPad" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Add a THT Pad" ) )
         .Tooltip( _( "Add a through-hole pad" ) )
@@ -1839,7 +1839,7 @@ TOOL_ACTION PCB_ACTIONS::placeThtPad( TOOL_ACTION_ARGS()
         .Flags( AF_ACTIVATE ) );
 
 TOOL_ACTION PCB_ACTIONS::placeSmdPad( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.PadTool.placeSmdPad" )
+        .Name( "pcb.PadTool.placeSmdPad" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Add an SMD Pad" ) )
         .Tooltip( _( "Add a surface-mount pad" ) )
@@ -1848,7 +1848,7 @@ TOOL_ACTION PCB_ACTIONS::placeSmdPad( TOOL_ACTION_ARGS()
         .Flags( AF_ACTIVATE ) );
 
 TOOL_ACTION PCB_ACTIONS::placeNpthPad( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.PadTool.placeNpthPad" )
+        .Name( "pcb.PadTool.placeNpthPad" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Add an NPTH Pad" ) )
         .Tooltip( _( "Add a non-plated through-hole pad" ) )
@@ -1857,7 +1857,7 @@ TOOL_ACTION PCB_ACTIONS::placeNpthPad( TOOL_ACTION_ARGS()
         .Flags( AF_ACTIVATE ) );
 
 TOOL_ACTION PCB_ACTIONS::placePasteAperturePad( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.PadTool.placePasteAperturePad" )
+        .Name( "pcb.PadTool.placePasteAperturePad" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Add a Paste Aperture Pad" ) )
         .Tooltip( _( "Add a paste aperture pad" ) )
@@ -1866,7 +1866,7 @@ TOOL_ACTION PCB_ACTIONS::placePasteAperturePad( TOOL_ACTION_ARGS()
         .Flags( AF_ACTIVATE ) );
 
 TOOL_ACTION PCB_ACTIONS::explodePad( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.PadTool.explodePad" )
+        .Name( "pcb.PadTool.explodePad" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( MD_CTRL + 'E' )
         .FriendlyName( _( "Edit Pad as Graphic Shapes" ) )
@@ -1874,7 +1874,7 @@ TOOL_ACTION PCB_ACTIONS::explodePad( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::custom_pad_to_primitives ) );
 
 TOOL_ACTION PCB_ACTIONS::recombinePad( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.PadTool.recombinePad" )
+        .Name( "pcb.PadTool.recombinePad" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( MD_CTRL + 'E' )
         .FriendlyName( _( "Finish Pad Edit" ) )
@@ -1884,28 +1884,28 @@ TOOL_ACTION PCB_ACTIONS::recombinePad( TOOL_ACTION_ARGS()
 // BOARD_EDITOR_CONTROL
 //
 TOOL_ACTION PCB_ACTIONS::appendBoard( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.appendBoard" )
+        .Name( "pcb.EditorControl.appendBoard" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Append Board..." ) )
         .Tooltip( _( "Open another board and append its contents to this board" ) )
         .Icon( BITMAPS::add_board ) );
 
 TOOL_ACTION PCB_ACTIONS::rescueAutosave( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.rescueAutosave" )
+        .Name( "pcb.EditorControl.rescueAutosave" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Rescue" ) )
         .Tooltip( _( "Clear board and get last rescue file automatically saved by PCB editor" ) )
         .Icon( BITMAPS::rescue ) );
 
 TOOL_ACTION PCB_ACTIONS::openNonKicadBoard( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.openNonKicadBoard" )
+        .Name( "pcb.EditorControl.openNonKicadBoard" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Import Non-KiCad Board File..." ) )
         .Tooltip( _( "Import board file from other applications" ) )
         .Icon( BITMAPS::import_brd_file ) );
 
 TOOL_ACTION PCB_ACTIONS::exportFootprints( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.exportFootprints" )
+        .Name( "pcb.EditorControl.exportFootprints" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Export Footprints..." ) )
         .Tooltip( _( "Add footprints from board to a new or an existing footprint library\n"
@@ -1913,187 +1913,187 @@ TOOL_ACTION PCB_ACTIONS::exportFootprints( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::library_archive ) );
 
 TOOL_ACTION PCB_ACTIONS::boardSetup( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.boardSetup" )
+        .Name( "pcb.EditorControl.boardSetup" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Board Setup..." ) )
         .Tooltip( _( "Edit board setup including layers, design rules and various defaults" ) )
         .Icon( BITMAPS::options_board ) );
 
 TOOL_ACTION PCB_ACTIONS::boardShapeFromSelection( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.boardShapeFromSelection" )
+        .Name( "pcb.Control.boardShapeFromSelection" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Define Board Shape from Selected Objects" ) )
         .Tooltip( _( "Make the selected closed graphic shapes the board shape, on Edge.Cuts" ) )
         .Icon( BITMAPS::add_graphical_polygon ) );
 
 TOOL_ACTION PCB_ACTIONS::boardShapeCutout( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.boardShapeCutout" )
+        .Name( "pcb.Control.boardShapeCutout" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Define Board Cutout" ) )
         .Tooltip( _( "Make the selected closed graphic shapes a cutout of the board, or draw a polygon on Edge.Cuts" ) )
         .Icon( BITMAPS::add_graphical_polygon ) );
 
 TOOL_ACTION PCB_ACTIONS::boardShapePrimitives( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.boardShapePrimitives" )
+        .Name( "pcb.Control.boardShapePrimitives" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Create Primitives From Board Shape" ) )
         .Tooltip( _( "Copy the board shape from Edge.Cuts to the active drawing layer as graphic shapes" ) )
         .Icon( BITMAPS::add_graphical_segments ) );
 
 TOOL_ACTION PCB_ACTIONS::layerStackManager( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.layerStackManager" )
+        .Name( "pcb.EditorControl.layerStackManager" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Layer Stack Manager..." ) )
         .Tooltip( _( "Edit the board's layer stack: copper, dielectric, mask and silkscreen layers, and the via types" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::editBoardShape( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.editBoardShape" )
+        .Name( "pcb.Control.editBoardShape" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Edit Board Shape" ) )
         .Tooltip( _( "Select the board shape on Edge.Cuts to drag its corners" ) )
         .Icon( BITMAPS::add_graphical_polygon ) );
 
 TOOL_ACTION PCB_ACTIONS::moveBoardShape( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.moveBoardShape" )
+        .Name( "pcb.Control.moveBoardShape" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Move Board Shape" ) )
         .Tooltip( _( "Move the board shape on Edge.Cuts, and nothing else" ) )
         .Icon( BITMAPS::move ) );
 
 TOOL_ACTION PCB_ACTIONS::importNetlist( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.importNetlist" )
+        .Name( "pcb.EditorControl.importNetlist" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Import Netlist..." ) )
         .Tooltip( _( "Read netlist and update board connectivity" ) )
         .Icon( BITMAPS::netlist ) );
 
 TOOL_ACTION PCB_ACTIONS::importSpecctraSession( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.importSpecctraSession" )
+        .Name( "pcb.EditorControl.importSpecctraSession" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Import Specctra Session..." ) )
         .Tooltip( _( "Import routed Specctra session (*.ses) file" ) )
         .Icon( BITMAPS::import ) );
 
 TOOL_ACTION PCB_ACTIONS::exportSpecctraDSN( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.exportSpecctraDSN" )
+        .Name( "pcb.EditorControl.exportSpecctraDSN" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Export Specctra DSN..." ) )
         .Tooltip( _( "Export Specctra DSN routing info" ) )
         .Icon( BITMAPS::export_dsn ) );
 
 TOOL_ACTION PCB_ACTIONS::editFootprintFields( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.editFootprintFields" )
+        .Name( "pcb.EditorControl.editFootprintFields" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Bulk Edit Footprint Fields..." ) )
         .Tooltip( _( "Edit a table of fields from all footprints in the board" ) )
         .Icon( BITMAPS::spreadsheet ) );
 
 TOOL_ACTION PCB_ACTIONS::generateGerbers( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.generateGerbers" )
+        .Name( "pcb.EditorControl.generateGerbers" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Gerbers (.gbr)..." ) )
         .Tooltip( _( "Generate Gerbers for fabrication" ) )
         .Icon( BITMAPS::post_gerber ) );
 
 TOOL_ACTION PCB_ACTIONS::generateDrillFiles( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.generateDrillFiles" )
+        .Name( "pcb.EditorControl.generateDrillFiles" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Drill Files (.drl)..." ) )
         .Tooltip( _( "Generate Excellon drill file(s)" ) )
         .Icon( BITMAPS::post_drill ) );
 
 TOOL_ACTION PCB_ACTIONS::generatePosFile( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.generatePosFile" )
+        .Name( "pcb.EditorControl.generatePosFile" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Component Placement (.pos, .gbr)..." ) )
         .Tooltip( _( "Generate component placement file(s) for pick and place" ) )
         .Icon( BITMAPS::post_compo ) );
 
 TOOL_ACTION PCB_ACTIONS::generateReportFile( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.generateReportFile" )
+        .Name( "pcb.EditorControl.generateReportFile" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Footprint Report (.rpt)..." ) )
         .Tooltip( _( "Create report of all footprints from current board" ) )
         .Icon( BITMAPS::post_rpt ) );
 
 TOOL_ACTION PCB_ACTIONS::generateIPC2581File( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.generateIPC2581File" )
+        .Name( "pcb.EditorControl.generateIPC2581File" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "IPC-2581 File (.xml)..." ) )
         .Tooltip( _( "Generate an IPC-2581 file" ) )
         .Icon( BITMAPS::post_xml ) );
 
 TOOL_ACTION PCB_ACTIONS::generateODBPPFile( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.generateODBPPFile" )
+        .Name( "pcb.EditorControl.generateODBPPFile" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "ODB++ Output File..." ) )
         .Tooltip( _( "Generate ODB++ output files" ) )
         .Icon( BITMAPS::post_odb ) );
 
 TOOL_ACTION PCB_ACTIONS::generateD356File( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.generateD356File" )
+        .Name( "pcb.EditorControl.generateD356File" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "IPC-D-356 Netlist File..." ) )
         .Tooltip( _( "Generate IPC-D-356 netlist file" ) )
         .Icon( BITMAPS::post_d356 ) );
 
 TOOL_ACTION PCB_ACTIONS::generateBOM( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.generateBOM" )
+        .Name( "pcb.EditorControl.generateBOM" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Bill of Materials..." ) )
         .Tooltip( _( "Create bill of materials from board" ) )
         .Icon( BITMAPS::post_bom ) );
 
 TOOL_ACTION PCB_ACTIONS::generateBOMLegacy( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.generateBOMLegacy" )
+        .Name( "pcb.EditorControl.generateBOMLegacy" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Generate Legacy Bill of Materials..." ) )
         .Tooltip( _( "Generate a bill of materials for the current board using the legacy exporter" ) )
         .Icon( BITMAPS::file_bom ) );
 
 TOOL_ACTION PCB_ACTIONS::exportGenCAD( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.exportGenCAD" )
+        .Name( "pcb.EditorControl.exportGenCAD" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Export GenCAD..." ) )
         .Tooltip( _( "Export GenCAD board representation" ) )
         .Icon( BITMAPS::post_gencad ) );
 
 TOOL_ACTION PCB_ACTIONS::exportVRML( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.exportVRML" )
+        .Name( "pcb.EditorControl.exportVRML" )
         .Scope( AS_GLOBAL )
         .FriendlyName(  _( "Export VRML..." ) )
         .Tooltip( _( "Export VRML 3D board representation" ) )
         .Icon( BITMAPS::export3d ) );
 
 TOOL_ACTION PCB_ACTIONS::exportIDF( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.exportIDF" )
+        .Name( "pcb.EditorControl.exportIDF" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Export IDFv3..." ) )
         .Tooltip( _( "Export IDF 3D board representation" ) )
         .Icon( BITMAPS::export_idf ) );
 
 TOOL_ACTION PCB_ACTIONS::exportSTEP( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.exportSTEP" )
+        .Name( "pcb.EditorControl.exportSTEP" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Export STEP/GLB/BREP/XAO/PLY/STL..." ) )
         .Tooltip( _( "Export STEP, GLB, BREP, XAO, PLY or STL 3D board representation" ) )
         .Icon( BITMAPS::export_step ) );
 
 TOOL_ACTION PCB_ACTIONS::exportCmpFile( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.exportFootprintAssociations" )
+        .Name( "pcb.EditorControl.exportFootprintAssociations" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Export Footprint Association (.cmp) File..." ) )
         .Tooltip( _( "Export footprint association file (*.cmp) for schematic back annotation" ) )
         .Icon( BITMAPS::export_cmp ) );
 
 TOOL_ACTION PCB_ACTIONS::exportHyperlynx( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.exportHyperlynx" )
+        .Name( "pcb.EditorControl.exportHyperlynx" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Hyperlynx..." ) )
         .Icon( BITMAPS::export_step ) );
 
 TOOL_ACTION PCB_ACTIONS::collect3DModels( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.collect3DModels" )
+        .Name( "pcb.EditorControl.collect3DModels" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Collect And Embed 3D Models" ) )
         .Tooltip( _( "Collect footprint 3D models and embed them into the board" ) )
@@ -2102,7 +2102,7 @@ TOOL_ACTION PCB_ACTIONS::collect3DModels( TOOL_ACTION_ARGS()
 
 // Track & via size control
 TOOL_ACTION PCB_ACTIONS::trackWidthInc( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.trackWidthInc" )
+        .Name( "pcb.EditorControl.trackWidthInc" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( 'W' )
         .LegacyHotkeyName( "Switch Track Width To Next" )
@@ -2110,7 +2110,7 @@ TOOL_ACTION PCB_ACTIONS::trackWidthInc( TOOL_ACTION_ARGS()
         .Tooltip( _( "Change track width to next pre-defined size" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::trackWidthDec( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.trackWidthDec" )
+        .Name( "pcb.EditorControl.trackWidthDec" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( MD_SHIFT + 'W' )
         .LegacyHotkeyName( "Switch Track Width To Previous" )
@@ -2118,7 +2118,7 @@ TOOL_ACTION PCB_ACTIONS::trackWidthDec( TOOL_ACTION_ARGS()
         .Tooltip( _( "Change track width to previous pre-defined size" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::viaSizeInc( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.viaSizeInc" )
+        .Name( "pcb.EditorControl.viaSizeInc" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( '\'' )
         .LegacyHotkeyName( "Increase Via Size" )
@@ -2126,7 +2126,7 @@ TOOL_ACTION PCB_ACTIONS::viaSizeInc( TOOL_ACTION_ARGS()
         .Tooltip( _( "Change via size to next pre-defined size" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::viaSizeDec( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.viaSizeDec" )
+        .Name( "pcb.EditorControl.viaSizeDec" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( '\\' )
         .LegacyHotkeyName( "Decrease Via Size" )
@@ -2134,7 +2134,7 @@ TOOL_ACTION PCB_ACTIONS::viaSizeDec( TOOL_ACTION_ARGS()
         .Tooltip( _( "Change via size to previous pre-defined size" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::autoTrackWidth( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.autoTrackWidth" )
+        .Name( "pcb.EditorControl.autoTrackWidth" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Automatically select track width" ) )
         .Tooltip( _( "When routing from an existing track use its width instead "
@@ -2143,54 +2143,54 @@ TOOL_ACTION PCB_ACTIONS::autoTrackWidth( TOOL_ACTION_ARGS()
         .ToolbarState( TOOLBAR_STATE::TOGGLE ) );
 
 TOOL_ACTION PCB_ACTIONS::trackViaSizeChanged( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.trackViaSizeChanged" )
+        .Name( "pcb.EditorControl.trackViaSizeChanged" )
         .Scope( AS_GLOBAL )
         .Flags( AF_NOTIFY ) );
 
 TOOL_ACTION PCB_ACTIONS::assignNetClass( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.assignNetclass" )
+        .Name( "pcb.EditorControl.assignNetclass" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Assign Netclass..." ) )
         .Tooltip( _( "Assign a netclass to nets matching a pattern" ) )
         .Icon( BITMAPS::netlist ) );
 
 TOOL_ACTION PCB_ACTIONS::zoneMerge( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.zoneMerge" )
+        .Name( "pcb.EditorControl.zoneMerge" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Merge Zones" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::zoneDuplicate( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.zoneDuplicate" )
+        .Name( "pcb.EditorControl.zoneDuplicate" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Duplicate Zone onto Layer..." ) )
         .Icon( BITMAPS::zone_duplicate ) );
 
 TOOL_ACTION PCB_ACTIONS::zonePriorityMoveToTop( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.zonePriorityMoveToTop" )
+        .Name( "pcb.EditorControl.zonePriorityMoveToTop" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Move to Top" ) )
         .Icon( BITMAPS::small_up ) );
 
 TOOL_ACTION PCB_ACTIONS::zonePriorityRaise( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.zonePriorityRaise" )
+        .Name( "pcb.EditorControl.zonePriorityRaise" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Raise" ) )
         .Icon( BITMAPS::small_up ) );
 
 TOOL_ACTION PCB_ACTIONS::zonePriorityLower( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.zonePriorityLower" )
+        .Name( "pcb.EditorControl.zonePriorityLower" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Lower" ) )
         .Icon( BITMAPS::small_down ) );
 
 TOOL_ACTION PCB_ACTIONS::zonePriorityMoveToBottom( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.zonePriorityMoveToBottom" )
+        .Name( "pcb.EditorControl.zonePriorityMoveToBottom" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Move to Bottom" ) )
         .Icon( BITMAPS::small_down ) );
 
 TOOL_ACTION PCB_ACTIONS::placeFootprint( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.placeFootprint" )
+        .Name( "pcb.EditorControl.placeFootprint" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( 'A' )
         .LegacyHotkeyName( "Add Footprint" )
@@ -2201,7 +2201,7 @@ TOOL_ACTION PCB_ACTIONS::placeFootprint( TOOL_ACTION_ARGS()
         .Parameter<FOOTPRINT*>( nullptr ) );
 
 TOOL_ACTION PCB_ACTIONS::drillOrigin( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.drillOrigin" )
+        .Name( "pcb.EditorControl.drillOrigin" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Drill/Place File Origin" ) )
         .Tooltip( _( "Place origin point for drill files and component placement files" ) )
@@ -2209,18 +2209,18 @@ TOOL_ACTION PCB_ACTIONS::drillOrigin( TOOL_ACTION_ARGS()
         .Flags( AF_ACTIVATE ) );
 
 TOOL_ACTION PCB_ACTIONS::drillResetOrigin( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.drillResetOrigin" )
+        .Name( "pcb.EditorControl.drillResetOrigin" )
         .Scope( AS_GLOBAL )
         .LegacyHotkeyName( "Reset Drill Origin" )
         .FriendlyName( _( "Reset Drill Origin" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::drillSetOrigin( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.drillSetOrigin" )
+        .Name( "pcb.EditorControl.drillSetOrigin" )
         .Scope( AS_CONTEXT )
         .Parameter( VECTOR2I() ) );
 
 TOOL_ACTION PCB_ACTIONS::toggleLock( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.toggleLock" )
+        .Name( "pcb.EditorControl.toggleLock" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( 'L' )
         .LegacyHotkeyName( "Lock/Unlock Footprint" )
@@ -2230,7 +2230,7 @@ TOOL_ACTION PCB_ACTIONS::toggleLock( TOOL_ACTION_ARGS()
 
 // Line mode grouping and events (for PCB and Footprint editors)
 TOOL_ACTION PCB_ACTIONS::lineModeFree( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.lineModeFree" )
+        .Name( "pcb.EditorControl.lineModeFree" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Line Modes" ) )
         .Tooltip( _( "Draw and drag at any angle" ) )
@@ -2239,7 +2239,7 @@ TOOL_ACTION PCB_ACTIONS::lineModeFree( TOOL_ACTION_ARGS()
         .Parameter( LEADER_MODE::DIRECT ) );
 
 TOOL_ACTION PCB_ACTIONS::lineMode90( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.lineModeOrthonal" )
+        .Name( "pcb.EditorControl.lineModeOrthonal" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Line Modes" ) )
         .Tooltip( _( "Constrain drawing and dragging to horizontal or vertical motions" ) )
@@ -2248,7 +2248,7 @@ TOOL_ACTION PCB_ACTIONS::lineMode90( TOOL_ACTION_ARGS()
         .Parameter( LEADER_MODE::DEG90 ) );
 
 TOOL_ACTION PCB_ACTIONS::lineMode45( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.lineMode45" )
+        .Name( "pcb.EditorControl.lineMode45" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Line Modes" ) )
         .Tooltip( _( "Constrain drawing and dragging to horizontal, vertical, or 45-degree angle motions" ) )
@@ -2257,33 +2257,33 @@ TOOL_ACTION PCB_ACTIONS::lineMode45( TOOL_ACTION_ARGS()
         .Parameter( LEADER_MODE::DEG45 ) );
 
 TOOL_ACTION PCB_ACTIONS::lineModeNext( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.lineModeNext" )
+        .Name( "pcb.EditorControl.lineModeNext" )
         .DefaultHotkey( MD_SHIFT + ' ' )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Line Modes" ) )
         .Tooltip( _( "Switch to next angle snapping mode" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::angleSnapModeChanged( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.angleSnapModeChanged" )
+        .Name( "pcb.EditorControl.angleSnapModeChanged" )
         .Scope( AS_GLOBAL )
         .Flags( AF_NOTIFY ) );
 
 TOOL_ACTION PCB_ACTIONS::lock( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.lock" )
+        .Name( "pcb.EditorControl.lock" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Lock" ) )
         .Tooltip( _( "Prevent items from being moved and/or resized on the canvas" ) )
         .Icon( BITMAPS::locked ) );
 
 TOOL_ACTION PCB_ACTIONS::unlock( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.unlock" )
+        .Name( "pcb.EditorControl.unlock" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Unlock" ) )
         .Tooltip( _( "Allow items to be moved and/or resized on the canvas" ) )
         .Icon( BITMAPS::unlocked ) );
 
 TOOL_ACTION PCB_ACTIONS::highlightNet( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.highlightNet" )
+        .Name( "pcb.EditorControl.highlightNet" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( '`' )
         // Don't be tempted to remove "Modern Toolset only".  It's in the legacy property name.
@@ -2294,7 +2294,7 @@ TOOL_ACTION PCB_ACTIONS::highlightNet( TOOL_ACTION_ARGS()
         .Parameter<int>( 0 ) );
 
 TOOL_ACTION PCB_ACTIONS::highlightNetAdd( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.highlightNetAdd" )
+        .Name( "pcb.EditorControl.highlightNetAdd" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Add Net to Highlight" ) )
         .Tooltip( _( "Add the net under the cursor to the highlighted nets" ) )
@@ -2302,20 +2302,20 @@ TOOL_ACTION PCB_ACTIONS::highlightNetAdd( TOOL_ACTION_ARGS()
         .Parameter<int>( 0 ) );
 
 TOOL_ACTION PCB_ACTIONS::toggleLastNetHighlight( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.toggleLastNetHighlight" )
+        .Name( "pcb.EditorControl.toggleLastNetHighlight" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Toggle Last Net Highlight" ) )
         .Tooltip( _( "Toggle between last two highlighted nets" ) )
         .Parameter<int>( 0 ) );
 
 TOOL_ACTION PCB_ACTIONS::clearHighlight( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.clearHighlight" )
+        .Name( "pcb.EditorControl.clearHighlight" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( '~' )
         .FriendlyName( _( "Clear Net Highlighting" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::toggleNetHighlight( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.toggleNetHighlight" )
+        .Name( "pcb.EditorControl.toggleNetHighlight" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( MD_ALT + '`' )
         .FriendlyName( _( "Toggle Net Highlight" ) )
@@ -2324,7 +2324,7 @@ TOOL_ACTION PCB_ACTIONS::toggleNetHighlight( TOOL_ACTION_ARGS()
         .Parameter<int>( 0 ) );
 
 TOOL_ACTION PCB_ACTIONS::highlightNetSelection( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.highlightNetSelection" )
+        .Name( "pcb.EditorControl.highlightNetSelection" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Highlight Net" ) )
         .Tooltip( _( "Highlight all copper items on the selected net(s)" ) )
@@ -2332,24 +2332,24 @@ TOOL_ACTION PCB_ACTIONS::highlightNetSelection( TOOL_ACTION_ARGS()
         .Parameter<int>( 0 ) );
 
 TOOL_ACTION PCB_ACTIONS::highlightNetChain( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.highlightNetChain" )
+        .Name( "pcb.EditorControl.highlightNetChain" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Highlight Net Chain" ) )
         .Tooltip( _( "Highlight every net in the net chain" ) )
         .Icon( BITMAPS::net_highlight ) );
 
 TOOL_ACTION PCB_ACTIONS::setTerminalPad( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.setTerminalPad" )
+        .Name( "pcb.EditorControl.setTerminalPad" )
         .Scope( AS_GLOBAL )
         .Parameter<std::pair<KIID, KIID>>( { niluuid, niluuid } )
         .FriendlyName( _( "Set Terminal Pad" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::highlightItem( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.highlightItem" )
+        .Name( "pcb.EditorControl.highlightItem" )
         .Scope( AS_GLOBAL ) );
 
 TOOL_ACTION PCB_ACTIONS::hideNetInRatsnest( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.hideNet" )
+        .Name( "pcb.EditorControl.hideNet" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Hide Net in Ratsnest" ) )
         .Tooltip( _( "Hide the selected net in the ratsnest of unconnected net lines/arcs" ) )
@@ -2357,7 +2357,7 @@ TOOL_ACTION PCB_ACTIONS::hideNetInRatsnest( TOOL_ACTION_ARGS()
         .Parameter<int>( 0 ) );    // Default to hiding selected net
 
 TOOL_ACTION PCB_ACTIONS::showNetInRatsnest( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.showNet" )
+        .Name( "pcb.EditorControl.showNet" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Show Net in Ratsnest" ) )
         .Tooltip( _( "Show the selected net in the ratsnest of unconnected net lines/arcs" ) )
@@ -2365,7 +2365,7 @@ TOOL_ACTION PCB_ACTIONS::showNetInRatsnest( TOOL_ACTION_ARGS()
         .Parameter<int>( 0 ) );    // Default to showing selected net
 
 TOOL_ACTION PCB_ACTIONS::showEeschema( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.EditorControl.showEeschema" )
+        .Name( "pcb.EditorControl.showEeschema" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Switch to Schematic Editor" ) )
         .Tooltip( _( "Open schematic in schematic editor" ) )
@@ -2373,19 +2373,19 @@ TOOL_ACTION PCB_ACTIONS::showEeschema( TOOL_ACTION_ARGS()
 
 // DESIGN RULE EDITOR
 TOOL_ACTION PCB_ACTIONS::predefinedSizes( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.DRETool.predefinedSizes" )
+        .Name( "pcb.DRETool.predefinedSizes" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Pre-defined Sizes..." ) )
         .Tooltip( _( "Edit the favorite track widths and via sizes in the PCB Rules and Constraints Editor" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::rulesEditor( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.DRETool.rulesEditor" )
+        .Name( "pcb.DRETool.rulesEditor" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Rules..." ) )
         .Tooltip( _( "Edit the design rules: the PCB Rules and Constraints Editor" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::ruleWizard( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.DRETool.ruleWizard" )
+        .Name( "pcb.DRETool.ruleWizard" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Rule Wizard..." ) )
         .Tooltip( _( "Add a design rule step by step: its type, its scope and its priority" ) ) );
@@ -2394,7 +2394,7 @@ TOOL_ACTION PCB_ACTIONS::ruleWizard( TOOL_ACTION_ARGS()
 //
 
 TOOL_ACTION PCB_ACTIONS::localRatsnestTool( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.localRatsnestTool" )
+        .Name( "pcb.Control.localRatsnestTool" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Local Ratsnest" ) )
         .Tooltip( _( "Toggle ratsnest display of selected item(s)" ) )
@@ -2403,20 +2403,20 @@ TOOL_ACTION PCB_ACTIONS::localRatsnestTool( TOOL_ACTION_ARGS()
         .Flags( AF_ACTIVATE ) );
 
 TOOL_ACTION PCB_ACTIONS::hideLocalRatsnest( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.hideDynamicRatsnest" )
+        .Name( "pcb.Control.hideDynamicRatsnest" )
         .Scope( AS_GLOBAL ) );
 
 TOOL_ACTION PCB_ACTIONS::redrawLocalRatsnest( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.redrawLocalRatsnest" )
+        .Name( "pcb.Control.redrawLocalRatsnest" )
         .Scope( AS_GLOBAL ) );
 
 TOOL_ACTION PCB_ACTIONS::updateLocalRatsnest( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.updateLocalRatsnest" )
+        .Name( "pcb.Control.updateLocalRatsnest" )
         .Scope( AS_GLOBAL )
         .Parameter( VECTOR2I() ) );
 
 TOOL_ACTION PCB_ACTIONS::showLayersManager( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.showLayersManager" )
+        .Name( "pcb.Control.showLayersManager" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Appearance" ) )
         .Tooltip( _( "Show/hide the appearance manager" ) )
@@ -2424,33 +2424,33 @@ TOOL_ACTION PCB_ACTIONS::showLayersManager( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::layers_manager ) );
 
 TOOL_ACTION PCB_ACTIONS::showLayerTabBar( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.showLayerTabBar" )
+        .Name( "pcb.Control.showLayerTabBar" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Layer Tab Bar" ) )
         .Tooltip( _( "Show/hide the layer tabs under the canvas" ) )
         .ToolbarState( TOOLBAR_STATE::TOGGLE ) );
 
 TOOL_ACTION PCB_ACTIONS::toggleHeadsUp( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.toggleHeadsUp" )
+        .Name( "pcb.Control.toggleHeadsUp" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Heads-Up Display" ) )
         .Tooltip( _( "Show/hide the heads-up display of the cursor position, layer, grid and item under the cursor" ) )
         .ToolbarState( TOOLBAR_STATE::TOGGLE ) );
 
 TOOL_ACTION PCB_ACTIONS::toggleHeadsUpFollow( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.toggleHeadsUpFollow" )
+        .Name( "pcb.Control.toggleHeadsUpFollow" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Heads-Up Display Follows Cursor" ) )
         .Tooltip( _( "Keep the heads-up display near the cursor instead of at the top left of the canvas" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::resetHeadsUpDelta( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.resetHeadsUpDelta" )
+        .Name( "pcb.Control.resetHeadsUpDelta" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Reset Local Coordinates" ) )
         .Tooltip( _( "Zero the delta of the heads-up display and the status bar at the cursor" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::showNetInspector( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.showNetInspector" )
+        .Name( "pcb.Control.showNetInspector" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Net Inspector" ) )
         .Tooltip( _( "Show/hide the net inspector" ) )
@@ -2458,14 +2458,14 @@ TOOL_ACTION PCB_ACTIONS::showNetInspector( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::tools ) );
 
 TOOL_ACTION PCB_ACTIONS::zonesManager( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.zonesManager" )
+        .Name( "pcb.Control.zonesManager" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Zone Manager..." ) )
         .Tooltip( _( "Show the zone manager dialog" ) )
         .Icon( BITMAPS::show_zone ) );
 
 TOOL_ACTION PCB_ACTIONS::flipBoard( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.flipBoard" )
+        .Name( "pcb.Control.flipBoard" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Flip Board View" ) )
         .Tooltip( _( "View board from the opposite side" ) )
@@ -2473,13 +2473,13 @@ TOOL_ACTION PCB_ACTIONS::flipBoard( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::flip_board ) );
 
 TOOL_ACTION PCB_ACTIONS::rehatchShapes( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.rehatchShapes" )
+        .Name( "pcb.Control.rehatchShapes" )
         .Scope( AS_CONTEXT ) );
 
 
 // Display modes
 TOOL_ACTION PCB_ACTIONS::showRatsnest( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.showRatsnest" )
+        .Name( "pcb.Control.showRatsnest" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Show Ratsnest" ) )
         .Tooltip( _( "Show lines/arcs representing missing connections on the board" ) )
@@ -2487,7 +2487,7 @@ TOOL_ACTION PCB_ACTIONS::showRatsnest( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::general_ratsnest ) );
 
 TOOL_ACTION PCB_ACTIONS::ratsnestLineMode( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.ratsnestLineMode" )
+        .Name( "pcb.Control.ratsnestLineMode" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Curved Ratsnest Lines" ) )
         .Tooltip( _( "Show ratsnest with curved lines" ) )
@@ -2495,25 +2495,25 @@ TOOL_ACTION PCB_ACTIONS::ratsnestLineMode( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::curved_ratsnest ) );
 
 TOOL_ACTION PCB_ACTIONS::ratsnestModeCycle( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.ratsnestModeCycle" )
+        .Name( "pcb.Control.ratsnestModeCycle" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Ratsnest Mode (3-state)" ) )
         .Tooltip( _( "Cycle between showing ratsnests for all layers, just visible layers, and none" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::netColorModeCycle( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.netColorMode" )
+        .Name( "pcb.Control.netColorMode" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Net Color Mode (3-state)" ) )
         .Tooltip( _( "Cycle between using net and netclass colors for all nets, just ratsnests, and none" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::netColorOverrideToggle( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.netColorOverrideToggle" )
+        .Name( "pcb.Control.netColorOverrideToggle" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Toggle Net Color Override" ) )
         .Tooltip( _( "Draw the nets that have a color in it on the board, or turn that off" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::trackDisplayMode( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.trackDisplayMode" )
+        .Name( "pcb.Control.trackDisplayMode" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( 'K' )
         .LegacyHotkeyName( "Track Display Mode" )
@@ -2523,7 +2523,7 @@ TOOL_ACTION PCB_ACTIONS::trackDisplayMode( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::showtrack ) );
 
 TOOL_ACTION PCB_ACTIONS::padDisplayMode( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.padDisplayMode" )
+        .Name( "pcb.Control.padDisplayMode" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Sketch Pads" ) )
         .Tooltip( _( "Show pads in outline mode" ) )
@@ -2531,7 +2531,7 @@ TOOL_ACTION PCB_ACTIONS::padDisplayMode( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::pad_sketch ) );
 
 TOOL_ACTION PCB_ACTIONS::viaDisplayMode( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.viaDisplayMode" )
+        .Name( "pcb.Control.viaDisplayMode" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Sketch Vias" ) )
         .Tooltip( _( "Show vias in outline mode" ) )
@@ -2539,7 +2539,7 @@ TOOL_ACTION PCB_ACTIONS::viaDisplayMode( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::via_sketch ) );
 
 TOOL_ACTION PCB_ACTIONS::graphicsOutlines( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.graphicOutlines" )
+        .Name( "pcb.Control.graphicOutlines" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Sketch Graphic Items" ) )
         .Tooltip( _( "Show graphic items in outline mode" ) )
@@ -2547,7 +2547,7 @@ TOOL_ACTION PCB_ACTIONS::graphicsOutlines( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::show_mod_edge ) );
 
 TOOL_ACTION PCB_ACTIONS::textOutlines( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.textOutlines" )
+        .Name( "pcb.Control.textOutlines" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Sketch Text Items" ) )
         .Tooltip( _( "Show footprint texts in line mode" ) )
@@ -2555,14 +2555,14 @@ TOOL_ACTION PCB_ACTIONS::textOutlines( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::text_sketch ) );
 
 TOOL_ACTION PCB_ACTIONS::showPadNumbers( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.showPadNumbers" )
+        .Name( "pcb.Control.showPadNumbers" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Show Pad Numbers" ) )
         .ToolbarState( TOOLBAR_STATE::TOGGLE )
         .Icon( BITMAPS::pad_number ) );
 
 TOOL_ACTION PCB_ACTIONS::zoneDisplayFilled( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.zoneDisplayEnable" )
+        .Name( "pcb.Control.zoneDisplayEnable" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Draw Zone Fills" ) )
         .Tooltip( _( "Show filled areas of zones" ) )
@@ -2570,7 +2570,7 @@ TOOL_ACTION PCB_ACTIONS::zoneDisplayFilled( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::show_zone ) );
 
 TOOL_ACTION PCB_ACTIONS::zoneDisplayOutline( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.zoneDisplayDisable" )
+        .Name( "pcb.Control.zoneDisplayDisable" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Draw Zone Outlines" ) )
         .Tooltip( _( "Show only zone boundaries" ) )
@@ -2578,21 +2578,21 @@ TOOL_ACTION PCB_ACTIONS::zoneDisplayOutline( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::show_zone_disable ) );
 
 TOOL_ACTION PCB_ACTIONS::zoneDisplayFractured( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.zoneDisplayOutlines" )
+        .Name( "pcb.Control.zoneDisplayOutlines" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Draw Zone Fill Fracture Borders" ) )
         .ToolbarState( TOOLBAR_STATE::TOGGLE )
         .Icon( BITMAPS::show_zone_outline_only ) );
 
 TOOL_ACTION PCB_ACTIONS::zoneDisplayTriangulated( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.zoneDisplayTesselation" )
+        .Name( "pcb.Control.zoneDisplayTesselation" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Draw Zone Fill Triangulation" ) )
         .ToolbarState( TOOLBAR_STATE::TOGGLE )
         .Icon( BITMAPS::show_zone_triangulation ) );
 
 TOOL_ACTION PCB_ACTIONS::zoneDisplayToggle( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.zoneDisplayToggle" )
+        .Name( "pcb.Control.zoneDisplayToggle" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Toggle Zone Display" ) )
         .Tooltip( _( "Cycle between showing zone fills and just their outlines" ) )
@@ -2600,7 +2600,7 @@ TOOL_ACTION PCB_ACTIONS::zoneDisplayToggle( TOOL_ACTION_ARGS()
 
 
 TOOL_ACTION PCB_ACTIONS::fpAutoZoom( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.fpAutoZoom" )
+        .Name( "pcb.Control.fpAutoZoom" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Automatic zoom" ) )
         .Tooltip( _( "Automatic Zoom on footprint change" ) )
@@ -2654,12 +2654,12 @@ TOOL_ACTION* PCB_ACTIONS::LayerIDToAction( PCB_LAYER_ID aLayer )
 // in static action constructors
 TOOL_ACTION_GROUP PCB_ACTIONS::layerDirectSwitchActions()
 {
-    static TOOL_ACTION_GROUP s_toolActionGroup( "pcbnew.Control.DirectLayerActions" );
+    static TOOL_ACTION_GROUP s_toolActionGroup( "pcb.Control.DirectLayerActions" );
     return s_toolActionGroup;
 }
 
 TOOL_ACTION PCB_ACTIONS::layerTop( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.layerTop" )
+        .Name( "pcb.Control.layerTop" )
         .Scope( AS_GLOBAL )
         .Group( PCB_ACTIONS::layerDirectSwitchActions() )
         .DefaultHotkey( WXK_PAGEUP )
@@ -2669,7 +2669,7 @@ TOOL_ACTION PCB_ACTIONS::layerTop( TOOL_ACTION_ARGS()
         .Parameter( F_Cu ) );
 
 TOOL_ACTION PCB_ACTIONS::layerInner1( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.layerInner1" )
+        .Name( "pcb.Control.layerInner1" )
         .Scope( AS_GLOBAL )
         .Group( PCB_ACTIONS::layerDirectSwitchActions() )
         .LegacyHotkeyName( "Switch to Inner layer 1" )
@@ -2678,7 +2678,7 @@ TOOL_ACTION PCB_ACTIONS::layerInner1( TOOL_ACTION_ARGS()
         .Parameter( In1_Cu ) );
 
 TOOL_ACTION PCB_ACTIONS::layerInner2( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.layerInner2" )
+        .Name( "pcb.Control.layerInner2" )
         .Scope( AS_GLOBAL )
         .Group( PCB_ACTIONS::layerDirectSwitchActions() )
         .LegacyHotkeyName( "Switch to Inner layer 2" )
@@ -2687,7 +2687,7 @@ TOOL_ACTION PCB_ACTIONS::layerInner2( TOOL_ACTION_ARGS()
         .Parameter( In2_Cu ) );
 
 TOOL_ACTION PCB_ACTIONS::layerInner3( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.layerInner3" )
+        .Name( "pcb.Control.layerInner3" )
         .Scope( AS_GLOBAL )
         .Group( PCB_ACTIONS::layerDirectSwitchActions() )
         .LegacyHotkeyName( "Switch to Inner layer 3" )
@@ -2696,7 +2696,7 @@ TOOL_ACTION PCB_ACTIONS::layerInner3( TOOL_ACTION_ARGS()
         .Parameter( In3_Cu ) );
 
 TOOL_ACTION PCB_ACTIONS::layerInner4( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.layerInner4" )
+        .Name( "pcb.Control.layerInner4" )
         .Scope( AS_GLOBAL )
         .Group( PCB_ACTIONS::layerDirectSwitchActions() )
         .LegacyHotkeyName( "Switch to Inner layer 4" )
@@ -2705,7 +2705,7 @@ TOOL_ACTION PCB_ACTIONS::layerInner4( TOOL_ACTION_ARGS()
         .Parameter( In4_Cu ) );
 
 TOOL_ACTION PCB_ACTIONS::layerInner5( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.layerInner5" )
+        .Name( "pcb.Control.layerInner5" )
         .Scope( AS_GLOBAL )
         .Group( PCB_ACTIONS::layerDirectSwitchActions() )
         .LegacyHotkeyName( "Switch to Inner layer 5" )
@@ -2714,7 +2714,7 @@ TOOL_ACTION PCB_ACTIONS::layerInner5( TOOL_ACTION_ARGS()
         .Parameter( In5_Cu ) );
 
 TOOL_ACTION PCB_ACTIONS::layerInner6( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.layerInner6" )
+        .Name( "pcb.Control.layerInner6" )
         .Scope( AS_GLOBAL )
         .Group( PCB_ACTIONS::layerDirectSwitchActions() )
         .LegacyHotkeyName( "Switch to Inner layer 6" )
@@ -2723,7 +2723,7 @@ TOOL_ACTION PCB_ACTIONS::layerInner6( TOOL_ACTION_ARGS()
         .Parameter( In6_Cu ) );
 
 TOOL_ACTION PCB_ACTIONS::layerInner7( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.layerInner7" )
+        .Name( "pcb.Control.layerInner7" )
         .Scope( AS_GLOBAL )
         .Group( PCB_ACTIONS::layerDirectSwitchActions() )
         .FriendlyName( _( "Switch to Inner Layer 7" ) )
@@ -2731,7 +2731,7 @@ TOOL_ACTION PCB_ACTIONS::layerInner7( TOOL_ACTION_ARGS()
         .Parameter( In7_Cu ) );
 
 TOOL_ACTION PCB_ACTIONS::layerInner8( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.layerInner8" )
+        .Name( "pcb.Control.layerInner8" )
         .Scope( AS_GLOBAL )
         .Group( PCB_ACTIONS::layerDirectSwitchActions() )
         .FriendlyName( _( "Switch to Inner Layer 8" ) )
@@ -2739,7 +2739,7 @@ TOOL_ACTION PCB_ACTIONS::layerInner8( TOOL_ACTION_ARGS()
         .Parameter( In8_Cu ) );
 
 TOOL_ACTION PCB_ACTIONS::layerInner9( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.layerInner9" )
+        .Name( "pcb.Control.layerInner9" )
         .Scope( AS_GLOBAL )
         .Group( PCB_ACTIONS::layerDirectSwitchActions() )
         .FriendlyName( _( "Switch to Inner Layer 9" ) )
@@ -2747,7 +2747,7 @@ TOOL_ACTION PCB_ACTIONS::layerInner9( TOOL_ACTION_ARGS()
         .Parameter( In9_Cu ) );
 
 TOOL_ACTION PCB_ACTIONS::layerInner10( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.layerInner10" )
+        .Name( "pcb.Control.layerInner10" )
         .Scope( AS_GLOBAL )
         .Group( PCB_ACTIONS::layerDirectSwitchActions() )
         .FriendlyName( _( "Switch to Inner Layer 10" ) )
@@ -2755,7 +2755,7 @@ TOOL_ACTION PCB_ACTIONS::layerInner10( TOOL_ACTION_ARGS()
         .Parameter( In10_Cu ) );
 
 TOOL_ACTION PCB_ACTIONS::layerInner11( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.layerInner11" )
+        .Name( "pcb.Control.layerInner11" )
         .Scope( AS_GLOBAL )
         .Group( PCB_ACTIONS::layerDirectSwitchActions() )
         .FriendlyName( _( "Switch to Inner Layer 11" ) )
@@ -2763,7 +2763,7 @@ TOOL_ACTION PCB_ACTIONS::layerInner11( TOOL_ACTION_ARGS()
         .Parameter( In11_Cu ) );
 
 TOOL_ACTION PCB_ACTIONS::layerInner12( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.layerInner12" )
+        .Name( "pcb.Control.layerInner12" )
         .Scope( AS_GLOBAL )
         .Group( PCB_ACTIONS::layerDirectSwitchActions() )
         .FriendlyName( _( "Switch to Inner Layer 12" ) )
@@ -2771,7 +2771,7 @@ TOOL_ACTION PCB_ACTIONS::layerInner12( TOOL_ACTION_ARGS()
         .Parameter( In12_Cu ) );
 
 TOOL_ACTION PCB_ACTIONS::layerInner13( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.layerInner13" )
+        .Name( "pcb.Control.layerInner13" )
         .Scope( AS_GLOBAL )
         .Group( PCB_ACTIONS::layerDirectSwitchActions() )
         .FriendlyName( _( "Switch to Inner Layer 13" ) )
@@ -2779,7 +2779,7 @@ TOOL_ACTION PCB_ACTIONS::layerInner13( TOOL_ACTION_ARGS()
         .Parameter( In13_Cu ) );
 
 TOOL_ACTION PCB_ACTIONS::layerInner14( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.layerInner14" )
+        .Name( "pcb.Control.layerInner14" )
         .Scope( AS_GLOBAL )
         .Group( PCB_ACTIONS::layerDirectSwitchActions() )
         .FriendlyName( _( "Switch to Inner Layer 14" ) )
@@ -2787,7 +2787,7 @@ TOOL_ACTION PCB_ACTIONS::layerInner14( TOOL_ACTION_ARGS()
         .Parameter( In14_Cu ) );
 
 TOOL_ACTION PCB_ACTIONS::layerInner15( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.layerInner15" )
+        .Name( "pcb.Control.layerInner15" )
         .Scope( AS_GLOBAL )
         .Group( PCB_ACTIONS::layerDirectSwitchActions() )
         .FriendlyName( _( "Switch to Inner Layer 15" ) )
@@ -2795,7 +2795,7 @@ TOOL_ACTION PCB_ACTIONS::layerInner15( TOOL_ACTION_ARGS()
         .Parameter( In15_Cu ) );
 
 TOOL_ACTION PCB_ACTIONS::layerInner16( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.layerInner16" )
+        .Name( "pcb.Control.layerInner16" )
         .Scope( AS_GLOBAL )
         .Group( PCB_ACTIONS::layerDirectSwitchActions() )
         .FriendlyName( _( "Switch to Inner Layer 16" ) )
@@ -2803,7 +2803,7 @@ TOOL_ACTION PCB_ACTIONS::layerInner16( TOOL_ACTION_ARGS()
         .Parameter( In16_Cu ) );
 
 TOOL_ACTION PCB_ACTIONS::layerInner17( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.layerInner17" )
+        .Name( "pcb.Control.layerInner17" )
         .Scope( AS_GLOBAL )
         .Group( PCB_ACTIONS::layerDirectSwitchActions() )
         .FriendlyName( _( "Switch to Inner Layer 17" ) )
@@ -2811,7 +2811,7 @@ TOOL_ACTION PCB_ACTIONS::layerInner17( TOOL_ACTION_ARGS()
         .Parameter( In17_Cu ) );
 
 TOOL_ACTION PCB_ACTIONS::layerInner18( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.layerInner18" )
+        .Name( "pcb.Control.layerInner18" )
         .Scope( AS_GLOBAL )
         .Group( PCB_ACTIONS::layerDirectSwitchActions() )
         .FriendlyName( _( "Switch to Inner Layer 18" ) )
@@ -2819,7 +2819,7 @@ TOOL_ACTION PCB_ACTIONS::layerInner18( TOOL_ACTION_ARGS()
         .Parameter( In18_Cu ) );
 
 TOOL_ACTION PCB_ACTIONS::layerInner19( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.layerInner19" )
+        .Name( "pcb.Control.layerInner19" )
         .Scope( AS_GLOBAL )
         .Group( PCB_ACTIONS::layerDirectSwitchActions() )
         .FriendlyName( _( "Switch to Inner Layer 19" ) )
@@ -2827,7 +2827,7 @@ TOOL_ACTION PCB_ACTIONS::layerInner19( TOOL_ACTION_ARGS()
         .Parameter( In19_Cu ) );
 
 TOOL_ACTION PCB_ACTIONS::layerInner20( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.layerInner20" )
+        .Name( "pcb.Control.layerInner20" )
         .Scope( AS_GLOBAL )
         .Group( PCB_ACTIONS::layerDirectSwitchActions() )
         .FriendlyName( _( "Switch to Inner Layer 20" ) )
@@ -2835,7 +2835,7 @@ TOOL_ACTION PCB_ACTIONS::layerInner20( TOOL_ACTION_ARGS()
         .Parameter( In20_Cu ) );
 
 TOOL_ACTION PCB_ACTIONS::layerInner21( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.layerInner21" )
+        .Name( "pcb.Control.layerInner21" )
         .Scope( AS_GLOBAL )
         .Group( PCB_ACTIONS::layerDirectSwitchActions() )
         .FriendlyName( _( "Switch to Inner Layer 21" ) )
@@ -2843,7 +2843,7 @@ TOOL_ACTION PCB_ACTIONS::layerInner21( TOOL_ACTION_ARGS()
         .Parameter( In21_Cu ) );
 
 TOOL_ACTION PCB_ACTIONS::layerInner22( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.layerInner22" )
+        .Name( "pcb.Control.layerInner22" )
         .Scope( AS_GLOBAL )
         .Group( PCB_ACTIONS::layerDirectSwitchActions() )
         .FriendlyName( _( "Switch to Inner Layer 22" ) )
@@ -2851,7 +2851,7 @@ TOOL_ACTION PCB_ACTIONS::layerInner22( TOOL_ACTION_ARGS()
         .Parameter( In22_Cu ) );
 
 TOOL_ACTION PCB_ACTIONS::layerInner23( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.layerInner23" )
+        .Name( "pcb.Control.layerInner23" )
         .Scope( AS_GLOBAL )
         .Group( PCB_ACTIONS::layerDirectSwitchActions() )
         .FriendlyName( _( "Switch to Inner Layer 23" ) )
@@ -2859,7 +2859,7 @@ TOOL_ACTION PCB_ACTIONS::layerInner23( TOOL_ACTION_ARGS()
         .Parameter( In23_Cu ) );
 
 TOOL_ACTION PCB_ACTIONS::layerInner24( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.layerInner24" )
+        .Name( "pcb.Control.layerInner24" )
         .Scope( AS_GLOBAL )
         .Group( PCB_ACTIONS::layerDirectSwitchActions() )
         .FriendlyName( _( "Switch to Inner Layer 24" ) )
@@ -2867,7 +2867,7 @@ TOOL_ACTION PCB_ACTIONS::layerInner24( TOOL_ACTION_ARGS()
         .Parameter( In24_Cu ) );
 
 TOOL_ACTION PCB_ACTIONS::layerInner25( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.layerInner25" )
+        .Name( "pcb.Control.layerInner25" )
         .Scope( AS_GLOBAL )
         .Group( PCB_ACTIONS::layerDirectSwitchActions() )
         .FriendlyName( _( "Switch to Inner Layer 25" ) )
@@ -2875,7 +2875,7 @@ TOOL_ACTION PCB_ACTIONS::layerInner25( TOOL_ACTION_ARGS()
         .Parameter( In25_Cu ) );
 
 TOOL_ACTION PCB_ACTIONS::layerInner26( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.layerInner26" )
+        .Name( "pcb.Control.layerInner26" )
         .Scope( AS_GLOBAL )
         .Group( PCB_ACTIONS::layerDirectSwitchActions() )
         .FriendlyName( _( "Switch to Inner Layer 26" ) )
@@ -2883,7 +2883,7 @@ TOOL_ACTION PCB_ACTIONS::layerInner26( TOOL_ACTION_ARGS()
         .Parameter( In26_Cu ) );
 
 TOOL_ACTION PCB_ACTIONS::layerInner27( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.layerInner27" )
+        .Name( "pcb.Control.layerInner27" )
         .Scope( AS_GLOBAL )
         .Group( PCB_ACTIONS::layerDirectSwitchActions() )
         .FriendlyName( _( "Switch to Inner Layer 27" ) )
@@ -2891,7 +2891,7 @@ TOOL_ACTION PCB_ACTIONS::layerInner27( TOOL_ACTION_ARGS()
         .Parameter( In27_Cu ) );
 
 TOOL_ACTION PCB_ACTIONS::layerInner28( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.layerInner28" )
+        .Name( "pcb.Control.layerInner28" )
         .Scope( AS_GLOBAL )
         .Group( PCB_ACTIONS::layerDirectSwitchActions() )
         .FriendlyName( _( "Switch to Inner Layer 28" ) )
@@ -2899,7 +2899,7 @@ TOOL_ACTION PCB_ACTIONS::layerInner28( TOOL_ACTION_ARGS()
         .Parameter( In28_Cu ) );
 
 TOOL_ACTION PCB_ACTIONS::layerInner29( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.layerInner29" )
+        .Name( "pcb.Control.layerInner29" )
         .Scope( AS_GLOBAL )
         .Group( PCB_ACTIONS::layerDirectSwitchActions() )
         .FriendlyName( _( "Switch to Inner Layer 29" ) )
@@ -2907,7 +2907,7 @@ TOOL_ACTION PCB_ACTIONS::layerInner29( TOOL_ACTION_ARGS()
         .Parameter( In29_Cu ) );
 
 TOOL_ACTION PCB_ACTIONS::layerInner30( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.layerInner30" )
+        .Name( "pcb.Control.layerInner30" )
         .Scope( AS_GLOBAL )
         .Group( PCB_ACTIONS::layerDirectSwitchActions() )
         .FriendlyName( _( "Switch to Inner Layer 30" ) )
@@ -2915,7 +2915,7 @@ TOOL_ACTION PCB_ACTIONS::layerInner30( TOOL_ACTION_ARGS()
         .Parameter( In30_Cu ) );
 
 TOOL_ACTION PCB_ACTIONS::layerBottom( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.layerBottom" )
+        .Name( "pcb.Control.layerBottom" )
         .Scope( AS_GLOBAL )
         .Group( PCB_ACTIONS::layerDirectSwitchActions() )
         .DefaultHotkey( WXK_PAGEDOWN )
@@ -2925,7 +2925,7 @@ TOOL_ACTION PCB_ACTIONS::layerBottom( TOOL_ACTION_ARGS()
         .Parameter( B_Cu ) );
 
 TOOL_ACTION PCB_ACTIONS::layerNext( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.layerNext" )
+        .Name( "pcb.Control.layerNext" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( '+' )
         .LegacyHotkeyName( "Switch to Next Layer" )
@@ -2933,7 +2933,7 @@ TOOL_ACTION PCB_ACTIONS::layerNext( TOOL_ACTION_ARGS()
         .Flags( AF_NOTIFY ) );
 
 TOOL_ACTION PCB_ACTIONS::layerPrev( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.layerPrev" )
+        .Name( "pcb.Control.layerPrev" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( '-' )
         .LegacyHotkeyName( "Switch to Previous Layer" )
@@ -2941,14 +2941,14 @@ TOOL_ACTION PCB_ACTIONS::layerPrev( TOOL_ACTION_ARGS()
         .Flags( AF_NOTIFY ) );
 
 TOOL_ACTION PCB_ACTIONS::layerNextVisible( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.layerNextVisible" )
+        .Name( "pcb.Control.layerNextVisible" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Switch to Next Visible Layer" ) )
         .Tooltip( _( "Make the next visible layer, copper or not, the active layer" ) )
         .Flags( AF_NOTIFY ) );
 
 TOOL_ACTION PCB_ACTIONS::layerPrevVisible( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.layerPrevVisible" )
+        .Name( "pcb.Control.layerPrevVisible" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Switch to Previous Visible Layer" ) )
         .Tooltip( _( "Make the previous visible layer, copper or not, the active layer" ) )
@@ -2972,7 +2972,7 @@ const TOOL_ACTION* PCB_ACTIONS::LayerActionForWheel( const TOOL_EVENT& aEvent, b
 
 
 TOOL_ACTION PCB_ACTIONS::layerToggle( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.layerToggle" )
+        .Name( "pcb.Control.layerToggle" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( 'V' )
         .LegacyHotkeyName( "Add Through Via" )
@@ -2981,7 +2981,7 @@ TOOL_ACTION PCB_ACTIONS::layerToggle( TOOL_ACTION_ARGS()
         .Flags( AF_NOTIFY ) );
 
 TOOL_ACTION PCB_ACTIONS::layerAlphaInc( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.layerAlphaInc" )
+        .Name( "pcb.Control.layerAlphaInc" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( '}' )
         // Don't be tempted to remove "Modern Toolset only".  It's in the legacy property name.
@@ -2991,7 +2991,7 @@ TOOL_ACTION PCB_ACTIONS::layerAlphaInc( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::contrast_mode ) );
 
 TOOL_ACTION PCB_ACTIONS::layerAlphaDec( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.layerAlphaDec" )
+        .Name( "pcb.Control.layerAlphaDec" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( '{' )
         // Don't be tempted to remove "Modern Toolset only".  It's in the legacy property name.
@@ -3001,7 +3001,7 @@ TOOL_ACTION PCB_ACTIONS::layerAlphaDec( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::contrast_mode ) );
 
 TOOL_ACTION PCB_ACTIONS::showAppearanceLayers( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.showAppearanceLayers" )
+        .Name( "pcb.Control.showAppearanceLayers" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Show Layers Tab" ) )
         .Tooltip( _( "Show the Appearance panel with the focus on its Layers tab. Typed again with the focus in the "
@@ -3009,14 +3009,14 @@ TOOL_ACTION PCB_ACTIONS::showAppearanceLayers( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::layers_manager ) );
 
 TOOL_ACTION PCB_ACTIONS::showAppearanceObjects( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.showAppearanceObjects" )
+        .Name( "pcb.Control.showAppearanceObjects" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Show Objects Tab" ) )
         .Tooltip( _( "Show the Appearance panel with the focus on its Objects tab" ) )
         .Icon( BITMAPS::layers_manager ) );
 
 TOOL_ACTION PCB_ACTIONS::boardPlanningMode( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.boardPlanningMode" )
+        .Name( "pcb.Control.boardPlanningMode" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Board Planning Mode" ) )
         .Tooltip( _( "Draw the board as a solid region, everything else ghosted, with only the mechanical layers" ) )
@@ -3024,21 +3024,21 @@ TOOL_ACTION PCB_ACTIONS::boardPlanningMode( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::show_dcodenumber ) );
 
 TOOL_ACTION PCB_ACTIONS::layoutMode2D( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.layoutMode2D" )
+        .Name( "pcb.Control.layoutMode2D" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "2D Layout Mode" ) )
         .Tooltip( _( "Leave Board Planning Mode and show the layers as they were" ) )
         .Icon( BITMAPS::color_materials ) );
 
 TOOL_ACTION PCB_ACTIONS::show3DViewerWindow( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.show3DViewerWindow" )
+        .Name( "pcb.Control.show3DViewerWindow" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "3D Viewer Window" ) )
         .Tooltip( _( "Show the 3D viewer in a window of its own" ) )
         .Icon( BITMAPS::three_d ) );
 
 TOOL_ACTION PCB_ACTIONS::viewPresetStandard2D( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.viewPresetStandard2D" )
+        .Name( "pcb.Control.viewPresetStandard2D" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Kictium Standard 2D" ) )
         .Tooltip( _( "Opaque 2D view in Altium's default layer colors" ) )
@@ -3046,7 +3046,7 @@ TOOL_ACTION PCB_ACTIONS::viewPresetStandard2D( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::color_materials ) );
 
 TOOL_ACTION PCB_ACTIONS::viewPresetTransparent2D( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.viewPresetTransparent2D" )
+        .Name( "pcb.Control.viewPresetTransparent2D" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Kictium Transparent 2D" ) )
         .Tooltip( _( "Transparent 2D view in Altium's default layer colors and opacities" ) )
@@ -3054,137 +3054,137 @@ TOOL_ACTION PCB_ACTIONS::viewPresetTransparent2D( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::color_materials ) );
 
 TOOL_ACTION PCB_ACTIONS::maskLevelDown( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.maskLevelDown" )
+        .Name( "pcb.Control.maskLevelDown" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Decrease Mask Level" ) )
         .Tooltip( _( "Dim the inactive layers and the items a net highlight does not highlight less" ) )
         .Icon( BITMAPS::contrast_mode ) );
 
 TOOL_ACTION PCB_ACTIONS::maskLevelUp( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.maskLevelUp" )
+        .Name( "pcb.Control.maskLevelUp" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Increase Mask Level" ) )
         .Tooltip( _( "Dim the inactive layers and the items a net highlight does not highlight more" ) )
         .Icon( BITMAPS::contrast_mode ) );
 
 TOOL_ACTION PCB_ACTIONS::showGridMenu( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.showGridMenu" )
+        .Name( "pcb.Control.showGridMenu" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Grid List" ) )
         .Tooltip( _( "Open the list of grids at the cursor" ) )
         .Icon( BITMAPS::grid_select ) );
 
 TOOL_ACTION PCB_ACTIONS::snapGridStep( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.snapGridStep" )
+        .Name( "pcb.Control.snapGridStep" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Set Snap Grid Step" ) )
         .Tooltip( _( "Set the X or the Y step of the snap grid" ) )
         .Icon( BITMAPS::grid_select ) );
 
 TOOL_ACTION PCB_ACTIONS::cartesianGridEditor( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.cartesianGridEditor" )
+        .Name( "pcb.Control.cartesianGridEditor" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Cartesian Grid Editor..." ) )
         .Tooltip( _( "Set the snap grid's steps and how the grid is drawn" ) )
         .Icon( BITMAPS::grid_select ) );
 
 TOOL_ACTION PCB_ACTIONS::layerPairPresetsCycle( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.layerPairPresetCycle" )
+        .Name( "pcb.Control.layerPairPresetCycle" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( MD_SHIFT + 'V' )
         .FriendlyName( _( "Cycle Layer Pair Presets" ) )
         .Tooltip( _( "Cycle between preset layer pairs" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::layerChanged( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.layerChanged" )
+        .Name( "pcb.Control.layerChanged" )
         .Scope( AS_GLOBAL )
         .Flags( AF_NOTIFY ) );
 
 //Show board statistics tool
 TOOL_ACTION PCB_ACTIONS::boardStatistics( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InspectionTool.ShowBoardStatistics" )
+        .Name( "pcb.InspectionTool.ShowBoardStatistics" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Show Board Statistics" ) )
         .Tooltip( _( "Shows board statistics" ) )
         .Icon( BITMAPS::editor ) );
 
 TOOL_ACTION PCB_ACTIONS::showViolationDetail( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InspectionTool.showViolationDetail" )
+        .Name( "pcb.InspectionTool.showViolationDetail" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Violation Details..." ) )
         .Tooltip( _( "Show the details of a violation and open the rule that decided it" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::inspectClearance( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InspectionTool.InspectClearance" )
+        .Name( "pcb.InspectionTool.InspectClearance" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Clearance Resolution" ) )
         .Tooltip( _( "Show clearance resolution for the active layer between two selected objects" ) )
         .Icon( BITMAPS::mw_add_gap ) );
 
 TOOL_ACTION PCB_ACTIONS::measurePrimitives( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InspectionTool.MeasurePrimitives" )
+        .Name( "pcb.InspectionTool.MeasurePrimitives" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Measure Primitives" ) )
         .Tooltip( _( "Measure the clearance between the edges of two primitives" ) )
         .Icon( BITMAPS::mw_add_gap ) );
 
 TOOL_ACTION PCB_ACTIONS::measureSelectedObjects( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InspectionTool.MeasureSelectedObjects" )
+        .Name( "pcb.InspectionTool.MeasureSelectedObjects" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Measure Selected Objects" ) )
         .Tooltip( _( "Measure the clearance between the edges of the two selected objects" ) )
         .Icon( BITMAPS::mw_add_gap ) );
 
 TOOL_ACTION PCB_ACTIONS::clearMeasurements( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InspectionTool.ClearMeasurements" )
+        .Name( "pcb.InspectionTool.ClearMeasurements" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Clear Measurements" ) )
         .Tooltip( _( "Remove the tags the measuring commands left on the board" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::boardReport( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InspectionTool.ShowBoardReport" )
+        .Name( "pcb.InspectionTool.ShowBoardReport" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Board Information..." ) )
         .Tooltip( _( "Choose what to report about the board, and report it" ) )
         .Icon( BITMAPS::editor ) );
 
 TOOL_ACTION PCB_ACTIONS::netlistStatus( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InspectionTool.ShowNetlistStatus" )
+        .Name( "pcb.InspectionTool.ShowNetlistStatus" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Netlist Status" ) )
         .Tooltip( _( "Report each net's routed length and the connections still to be made" ) )
         .Icon( BITMAPS::netlist ) );
 
 TOOL_ACTION PCB_ACTIONS::inspectConstraints( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InspectionTool.InspectConstraints" )
+        .Name( "pcb.InspectionTool.InspectConstraints" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Constraints Resolution" ) )
         .Tooltip( _( "Show constraints resolution for the selected object" ) )
         .Icon( BITMAPS::mw_add_stub ) );
 
 TOOL_ACTION PCB_ACTIONS::diffFootprint( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InspectionTool.DiffFootprint" )
+        .Name( "pcb.InspectionTool.DiffFootprint" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Compare Footprint with Library" ) )
         .Tooltip( _( "Show differences between board footprint and its library equivalent" ) )
         .Icon( BITMAPS::library ) );
 
 TOOL_ACTION PCB_ACTIONS::compareBoardWithFile( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InspectionTool.CompareBoardWithFile" )
+        .Name( "pcb.InspectionTool.CompareBoardWithFile" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Compare Board with File..." ) )
         .Tooltip( _( "Diff the current PCB against another .kicad_pcb file" ) )
         .Icon( BITMAPS::library ) );
 
 TOOL_ACTION PCB_ACTIONS::compareBoardWithHistory( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InspectionTool.CompareBoardWithHistory" )
+        .Name( "pcb.InspectionTool.CompareBoardWithHistory" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Compare Board with Local History..." ) )
         .Tooltip( _( "Diff the current PCB against the most recent local-history snapshot" ) )
         .Icon( BITMAPS::library ) );
 
 TOOL_ACTION PCB_ACTIONS::showFootprintAssociations( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InspectionTool.ShowFootprintAssociations" )
+        .Name( "pcb.InspectionTool.ShowFootprintAssociations" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Show Footprint Associations" ) )
         .Tooltip( _( "Show footprint library and schematic symbol associations" ) )
@@ -3192,14 +3192,14 @@ TOOL_ACTION PCB_ACTIONS::showFootprintAssociations( TOOL_ACTION_ARGS()
 
 //Geographic re-annotation tool
 TOOL_ACTION PCB_ACTIONS::boardReannotate( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ReannotateTool.ShowReannotateDialog" )
+        .Name( "pcb.ReannotateTool.ShowReannotateDialog" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Positional Re-Annotate..." ) )
         .Tooltip( _( "Renumber the footprints by their positions" ) )
         .Icon( BITMAPS::annotate ) );
 
 TOOL_ACTION PCB_ACTIONS::repairBoard( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.repairBoard" )
+        .Name( "pcb.Control.repairBoard" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Repair Board" ) )
         .Tooltip( _( "Run various diagnostics and attempt to repair board" ) )
@@ -3207,7 +3207,7 @@ TOOL_ACTION PCB_ACTIONS::repairBoard( TOOL_ACTION_ARGS()
         .Parameter( false ) );  // Don't repair quietly
 
 TOOL_ACTION PCB_ACTIONS::repairFootprint( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ModuleEditor.repairFootprint" )
+        .Name( "pcb.ModuleEditor.repairFootprint" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Repair Footprint" ) )
         .Tooltip( _( "Run various diagnostics and attempt to repair footprint" ) )
@@ -3216,19 +3216,19 @@ TOOL_ACTION PCB_ACTIONS::repairFootprint( TOOL_ACTION_ARGS()
 // These carry no DefaultHotkey because GTK refuses WXK_TAB as a menu accelerator. Ctrl+Tab is
 // routed through a frame char-hook handler instead.
 TOOL_ACTION PCB_ACTIONS::nextFootprintTab( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ModuleEditor.nextFootprintTab" )
+        .Name( "pcb.ModuleEditor.nextFootprintTab" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Next Footprint Tab" ) )
         .Tooltip( _( "Switch to the next open footprint tab" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::prevFootprintTab( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ModuleEditor.prevFootprintTab" )
+        .Name( "pcb.ModuleEditor.prevFootprintTab" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Previous Footprint Tab" ) )
         .Tooltip( _( "Switch to the previous open footprint tab" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::closeFootprintTab( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ModuleEditor.closeFootprintTab" )
+        .Name( "pcb.ModuleEditor.closeFootprintTab" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Close Footprint Tab" ) )
         .Tooltip( _( "Close the active footprint tab" ) ) );
@@ -3237,49 +3237,49 @@ TOOL_ACTION PCB_ACTIONS::closeFootprintTab( TOOL_ACTION_ARGS()
 // PLACEMENT_TOOL
 //
 TOOL_ACTION PCB_ACTIONS::alignTop( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.AlignAndDistribute.alignTop" )
+        .Name( "pcb.AlignAndDistribute.alignTop" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Align to Top" ) )
         .Tooltip( _( "Aligns selected items to the top edge of the item under the cursor" ) )
         .Icon( BITMAPS::align_items_top ) );
 
 TOOL_ACTION PCB_ACTIONS::alignBottom( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.AlignAndDistribute.alignBottom" )
+        .Name( "pcb.AlignAndDistribute.alignBottom" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Align to Bottom" ) )
         .Tooltip( _( "Aligns selected items to the bottom edge of the item under the cursor" ) )
         .Icon( BITMAPS::align_items_bottom ) );
 
 TOOL_ACTION PCB_ACTIONS::alignLeft( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.AlignAndDistribute.alignLeft" )
+        .Name( "pcb.AlignAndDistribute.alignLeft" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Align to Left" ) )
         .Tooltip( _( "Aligns selected items to the left edge of the item under the cursor" ) )
         .Icon( BITMAPS::align_items_left ) );
 
 TOOL_ACTION PCB_ACTIONS::alignRight( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.AlignAndDistribute.alignRight" )
+        .Name( "pcb.AlignAndDistribute.alignRight" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Align to Right" ) )
         .Tooltip( _( "Aligns selected items to the right edge of the item under the cursor" ) )
         .Icon( BITMAPS::align_items_right ) );
 
 TOOL_ACTION PCB_ACTIONS::alignCenterY( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.AlignAndDistribute.alignCenterY" )
+        .Name( "pcb.AlignAndDistribute.alignCenterY" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Align to Vertical Center" ) )
         .Tooltip( _( "Aligns selected items to the vertical center of the item under the cursor" ) )
         .Icon( BITMAPS::align_items_center ) );
 
 TOOL_ACTION PCB_ACTIONS::alignCenterX( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.AlignAndDistribute.alignCenterX" )
+        .Name( "pcb.AlignAndDistribute.alignCenterX" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Align to Horizontal Center" ) )
         .Tooltip( _( "Aligns selected items to the horizontal center of the item under the cursor" ) )
         .Icon( BITMAPS::align_items_middle ) );
 
 TOOL_ACTION PCB_ACTIONS::distributeHorizontallyCenters( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.AlignAndDistribute.distributeHorizontallyCenters" )
+        .Name( "pcb.AlignAndDistribute.distributeHorizontallyCenters" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Distribute Horizontally by Centers" ) )
         .Tooltip( _( "Distributes selected items between the left-most item and the right-most item "
@@ -3287,7 +3287,7 @@ TOOL_ACTION PCB_ACTIONS::distributeHorizontallyCenters( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::distribute_horizontal_centers ) );
 
 TOOL_ACTION PCB_ACTIONS::distributeHorizontallyGaps( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.AlignAndDistribute.distributeHorizontallyGaps" )
+        .Name( "pcb.AlignAndDistribute.distributeHorizontallyGaps" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Distribute Horizontally with Even Gaps" ) )
         .Tooltip( _( "Distributes selected items between the left-most item and the right-most item "
@@ -3295,7 +3295,7 @@ TOOL_ACTION PCB_ACTIONS::distributeHorizontallyGaps( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::distribute_horizontal_gaps ) );
 
 TOOL_ACTION PCB_ACTIONS::distributeVerticallyGaps( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.AlignAndDistribute.distributeVerticallyGaps" )
+        .Name( "pcb.AlignAndDistribute.distributeVerticallyGaps" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Distribute Vertically with Even Gaps" ) )
         .Tooltip( _( "Distributes selected items between the top-most item and the bottom-most item "
@@ -3303,7 +3303,7 @@ TOOL_ACTION PCB_ACTIONS::distributeVerticallyGaps( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::distribute_vertical_gaps ) );
 
 TOOL_ACTION PCB_ACTIONS::distributeVerticallyCenters( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.AlignAndDistribute.distributeVerticallyCenters" )
+        .Name( "pcb.AlignAndDistribute.distributeVerticallyCenters" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Distribute Vertically by Centers" ) )
         .Tooltip( _( "Distributes selected items between the top-most item and the bottom-most item "
@@ -3313,7 +3313,7 @@ TOOL_ACTION PCB_ACTIONS::distributeVerticallyCenters( TOOL_ACTION_ARGS()
 // PCB_POINT_EDITOR
 //
 TOOL_ACTION PCB_ACTIONS::pointEditorAddCorner( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.PointEditor.addCorner" )
+        .Name( "pcb.PointEditor.addCorner" )
         .Scope( AS_GLOBAL )
 #ifdef __WXMAC__
         .DefaultHotkey( WXK_F1 )
@@ -3325,14 +3325,14 @@ TOOL_ACTION PCB_ACTIONS::pointEditorAddCorner( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::add_corner ) );
 
 TOOL_ACTION PCB_ACTIONS::pointEditorRemoveCorner( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.PointEditor.removeCorner" )
+        .Name( "pcb.PointEditor.removeCorner" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Remove Corner" ) )
         .Tooltip( _( "Remove corner" ) )
         .Icon( BITMAPS::delete_cursor ) );
 
 TOOL_ACTION PCB_ACTIONS::pointEditorChamferCorner( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.PointEditor.chamferCorner" )
+        .Name( "pcb.PointEditor.chamferCorner" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Chamfer Corner" ) )
         .Tooltip( _( "Chamfer corner" ) )
@@ -3341,7 +3341,7 @@ TOOL_ACTION PCB_ACTIONS::pointEditorChamferCorner( TOOL_ACTION_ARGS()
 // POSITION_RELATIVE_TOOL
 //
 TOOL_ACTION PCB_ACTIONS::positionRelative( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.PositionRelative.positionRelative" )
+        .Name( "pcb.PositionRelative.positionRelative" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( MD_SHIFT + 'P' )
         .LegacyHotkeyName( "Position Item Relative" )
@@ -3350,7 +3350,7 @@ TOOL_ACTION PCB_ACTIONS::positionRelative( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::move_relative ) );
 
 TOOL_ACTION PCB_ACTIONS::interactiveOffsetTool( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.PositionRelative.interactiveOffsetTool" )
+        .Name( "pcb.PositionRelative.interactiveOffsetTool" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Interactive Offset Tool" ) )
         .Tooltip( _( "Interactive tool for offsetting items by exact amounts" ) )
@@ -3359,18 +3359,18 @@ TOOL_ACTION PCB_ACTIONS::interactiveOffsetTool( TOOL_ACTION_ARGS()
 // PCIKER_TOOL
 //
 TOOL_ACTION PCB_ACTIONS::selectItemInteractively( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Picker.selectItemInteractively" )
+        .Name( "pcb.Picker.selectItemInteractively" )
         .Scope( AS_GLOBAL )
         .Parameter<PCB_PICKER_TOOL::INTERACTIVE_PARAMS>( {} ) );
 
 TOOL_ACTION PCB_ACTIONS::selectPointInteractively( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Picker.selectPointInteractively" )
+        .Name( "pcb.Picker.selectPointInteractively" )
         .Scope( AS_GLOBAL )
         .Parameter<PCB_PICKER_TOOL::INTERACTIVE_PARAMS>( {} ));
 
 
 TOOL_ACTION PCB_ACTIONS::selectConnection( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveSelection.SelectConnection" )
+        .Name( "pcb.InteractiveSelection.SelectConnection" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( 'U' )
         .LegacyHotkeyName( "Select Single Track" )
@@ -3379,14 +3379,14 @@ TOOL_ACTION PCB_ACTIONS::selectConnection( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::add_tracks ) );
 
 TOOL_ACTION PCB_ACTIONS::unrouteSelected( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveSelection.unrouteSelected" )
+        .Name( "pcb.InteractiveSelection.unrouteSelected" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Unroute Selected" ) )
         .Tooltip( _( "Unroutes selected items to the nearest pad." ) )
         .Icon( BITMAPS::general_deletions ) );
 
 TOOL_ACTION PCB_ACTIONS::unrouteSegment( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveSelection.unrouteSegment" )
+        .Name( "pcb.InteractiveSelection.unrouteSegment" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( WXK_BACK )
         .FriendlyName( _( "Unroute Segment" ) )
@@ -3394,173 +3394,173 @@ TOOL_ACTION PCB_ACTIONS::unrouteSegment( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::general_deletions ) );
 
 TOOL_ACTION PCB_ACTIONS::syncSelection( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveSelection.SyncSelection" )
+        .Name( "pcb.InteractiveSelection.SyncSelection" )
         .Scope( AS_GLOBAL ) );
 
 TOOL_ACTION PCB_ACTIONS::syncSelectionWithNets( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveSelection.SyncSelectionWithNets" )
+        .Name( "pcb.InteractiveSelection.SyncSelectionWithNets" )
         .Scope( AS_GLOBAL ) );
 
 TOOL_ACTION PCB_ACTIONS::selectOutsideArea( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveSelection.SelectOutsideArea" )
+        .Name( "pcb.InteractiveSelection.SelectOutsideArea" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Select Outside Area" ) )
         .Tooltip( _( "Selects the objects that lie wholly outside a rectangle picked with two clicks" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::selectTouchingRectangle( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveSelection.SelectTouchingRectangle" )
+        .Name( "pcb.InteractiveSelection.SelectTouchingRectangle" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Select Touching Rectangle" ) )
         .Tooltip( _( "Selects the objects a rectangle picked with two clicks touches" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::selectTouchingLine( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveSelection.SelectTouchingLine" )
+        .Name( "pcb.InteractiveSelection.SelectTouchingLine" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Select Touching Line" ) )
         .Tooltip( _( "Selects the objects a line picked with two clicks touches" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::selectConnectedCopper( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveSelection.SelectConnectedCopper" )
+        .Name( "pcb.InteractiveSelection.SelectConnectedCopper" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Select Connected Copper" ) )
         .Tooltip( _( "Selects the copper connected to each object clicked, until you right-click" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::selectAllOnLayer( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveSelection.SelectAllOnLayer" )
+        .Name( "pcb.InteractiveSelection.SelectAllOnLayer" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Select All on Layer" ) )
         .Tooltip( _( "Selects every object on the active layer" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::selectFreeObjects( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveSelection.SelectFreeObjects" )
+        .Name( "pcb.InteractiveSelection.SelectFreeObjects" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Select Free Objects" ) )
         .Tooltip( _( "Selects the objects that belong to no footprint" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::selectAllLocked( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveSelection.SelectAllLocked" )
+        .Name( "pcb.InteractiveSelection.SelectAllLocked" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Select All Locked" ) )
         .Tooltip( _( "Selects every locked object" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::selectOffGridPads( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveSelection.SelectOffGridPads" )
+        .Name( "pcb.InteractiveSelection.SelectOffGridPads" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Select Off Grid Pads" ) )
         .Tooltip( _( "Selects the pads whose centers are not on the grid" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::toggleSelection( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveSelection.ToggleSelection" )
+        .Name( "pcb.InteractiveSelection.ToggleSelection" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Toggle Selection" ) )
         .Tooltip( _( "Selects what is not selected and deselects what is" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::deselectLasso( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveSelection.DeselectLasso" )
+        .Name( "pcb.InteractiveSelection.DeselectLasso" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Lasso Deselect" ) )
         .Tooltip( _( "Deselects the objects inside a freehand outline drawn with the mouse" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::deselectInsideArea( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveSelection.DeselectInsideArea" )
+        .Name( "pcb.InteractiveSelection.DeselectInsideArea" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Deselect Inside Area" ) )
         .Tooltip( _( "Deselects the objects wholly inside a rectangle picked with two clicks" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::deselectOutsideArea( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveSelection.DeselectOutsideArea" )
+        .Name( "pcb.InteractiveSelection.DeselectOutsideArea" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Deselect Outside Area" ) )
         .Tooltip( _( "Deselects the objects wholly outside a rectangle picked with two clicks" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::deselectTouchingRectangle( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveSelection.DeselectTouchingRectangle" )
+        .Name( "pcb.InteractiveSelection.DeselectTouchingRectangle" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Deselect Touching Rectangle" ) )
         .Tooltip( _( "Deselects the objects a rectangle picked with two clicks touches" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::deselectTouchingLine( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveSelection.DeselectTouchingLine" )
+        .Name( "pcb.InteractiveSelection.DeselectTouchingLine" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Deselect Touching Line" ) )
         .Tooltip( _( "Deselects the objects a line picked with two clicks touches" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::deselectAllOnLayer( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveSelection.DeselectAllOnLayer" )
+        .Name( "pcb.InteractiveSelection.DeselectAllOnLayer" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Deselect All on Layer" ) )
         .Tooltip( _( "Deselects every object on the active layer" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::deselectFreeObjects( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveSelection.DeselectFreeObjects" )
+        .Name( "pcb.InteractiveSelection.DeselectFreeObjects" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Deselect Free Objects" ) )
         .Tooltip( _( "Deselects the objects that belong to no footprint" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::selectBoard( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveSelection.SelectBoard" )
+        .Name( "pcb.InteractiveSelection.SelectBoard" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Select Board Shape and Contents" ) )
         .Tooltip( _( "Selects the board outline and everything on the board" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::selectNet( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveSelection.SelectNet" )
+        .Name( "pcb.InteractiveSelection.SelectNet" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Select All Tracks in Net" ) )
         .Tooltip( _( "Selects all tracks & vias belonging to the same net." ) )
         .Parameter<int>( 0 ) );
 
 TOOL_ACTION PCB_ACTIONS::deselectNet( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveSelection.DeselectNet" )
+        .Name( "pcb.InteractiveSelection.DeselectNet" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Deselect All Tracks in Net" ) )
         .Tooltip( _( "Deselects all tracks & vias belonging to the same net." ) )
         .Parameter<int>( 0 ) );
 
 TOOL_ACTION PCB_ACTIONS::selectNetChain( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveSelection.SelectNetChain" )
+        .Name( "pcb.InteractiveSelection.SelectNetChain" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Select All Tracks in Net Chain" ) )
         .Tooltip( _( "Selects all tracks & vias belonging to every net in the same net "
                      "chain (nets joined through series passives)." ) ) );
 
 TOOL_ACTION PCB_ACTIONS::selectUnconnected( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveSelection.SelectUnconnected" )
+        .Name( "pcb.InteractiveSelection.SelectUnconnected" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( 'O' )
         .FriendlyName( _( "Select All Unconnected Footprints" ) )
         .Tooltip( _( "Selects all unconnected footprints belonging to each selected net." ) ) );
 
 TOOL_ACTION PCB_ACTIONS::grabUnconnected( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveSelection.GrabUnconnected" )
+        .Name( "pcb.InteractiveSelection.GrabUnconnected" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( MD_SHIFT + 'O' )
         .FriendlyName( _( "Grab Nearest Unconnected Footprints" ) )
         .Tooltip( _( "Selects and initiates moving the nearest unconnected footprint on each selected net." ) ) );
 
 TOOL_ACTION PCB_ACTIONS::selectOnSheetFromEeschema( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveSelection.SelectOnSheet" )
+        .Name( "pcb.InteractiveSelection.SelectOnSheet" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Sheet" ) )
         .Tooltip( _( "Selects all footprints and tracks in the schematic sheet" ) )
         .Icon( BITMAPS::select_same_sheet ) );
 
 TOOL_ACTION PCB_ACTIONS::selectSameSheet( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveSelection.SelectSameSheet" )
+        .Name( "pcb.InteractiveSelection.SelectSameSheet" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Items in Same Hierarchical Sheet" ) )
         .Tooltip( _( "Selects all footprints and tracks in the same schematic sheet" ) )
         .Icon( BITMAPS::select_same_sheet ) );
 
 TOOL_ACTION PCB_ACTIONS::selectOnSchematic( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveSelection.SelectOnSchematic" )
+        .Name( "pcb.InteractiveSelection.SelectOnSchematic" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Select on Schematic" ) )
         .Tooltip( _( "Selects corresponding items in Schematic editor" ) )
         .Icon( BITMAPS::select_same_sheet ) );
 
 TOOL_ACTION PCB_ACTIONS::filterSelection( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveSelection.FilterSelection" )
+        .Name( "pcb.InteractiveSelection.FilterSelection" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Filter Selected Items..." ) )
         .Tooltip( _( "Remove items from the selection by type" ) )
@@ -3570,7 +3570,7 @@ TOOL_ACTION PCB_ACTIONS::filterSelection( TOOL_ACTION_ARGS()
 // ZONE_FILLER_TOOL
 //
 TOOL_ACTION PCB_ACTIONS::zoneFill( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ZoneFiller.zoneFill" )
+        .Name( "pcb.ZoneFiller.zoneFill" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Draft Fill Selected Zone(s)" ) )
         .Tooltip( _( "Update copper fill of selected zone(s) without regard to other interacting zones" ) )
@@ -3578,7 +3578,7 @@ TOOL_ACTION PCB_ACTIONS::zoneFill( TOOL_ACTION_ARGS()
         .Parameter<ZONE*>( nullptr ) );
 
 TOOL_ACTION PCB_ACTIONS::zoneFillAll( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ZoneFiller.zoneFillAll" )
+        .Name( "pcb.ZoneFiller.zoneFillAll" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( 'B' )
         .LegacyHotkeyName( "Fill or Refill All Zones" )
@@ -3587,39 +3587,39 @@ TOOL_ACTION PCB_ACTIONS::zoneFillAll( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::fill_zone ) );
 
 TOOL_ACTION PCB_ACTIONS::zoneFillModified( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ZoneFiller.zoneFillModified" )
+        .Name( "pcb.ZoneFiller.zoneFillModified" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Repour Modified Polygons" ) )
         .Tooltip( _( "Update copper fill of the polygon pours changed since they were poured" ) )
         .Icon( BITMAPS::fill_zone ) );
 
 TOOL_ACTION PCB_ACTIONS::zoneShelve( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ZoneFiller.zoneShelve" )
+        .Name( "pcb.ZoneFiller.zoneShelve" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Shelve Polygons" ) )
         .Tooltip( _( "Hide every polygon pour, outline included, and remove its copper fill" ) )
         .Icon( BITMAPS::zone_unfill ) );
 
 TOOL_ACTION PCB_ACTIONS::zoneRestore( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ZoneFiller.zoneRestore" )
+        .Name( "pcb.ZoneFiller.zoneRestore" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Restore Shelved Polygons" ) )
         .Tooltip( _( "Show the shelved polygon pours again, unpoured, until they are repoured" ) )
         .Icon( BITMAPS::fill_zone ) );
 
 TOOL_ACTION PCB_ACTIONS::zoneFillDirty( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ZoneFiller.zoneFillDirty" )
+        .Name( "pcb.ZoneFiller.zoneFillDirty" )
         .Scope( AS_CONTEXT ) );
 
 TOOL_ACTION PCB_ACTIONS::zoneUnfill( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ZoneFiller.zoneUnfill" )
+        .Name( "pcb.ZoneFiller.zoneUnfill" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Unfill Selected Zone(s)" ) )
         .Tooltip( _( "Remove copper fill from selected zone(s)" ) )
         .Icon( BITMAPS::zone_unfill ) );
 
 TOOL_ACTION PCB_ACTIONS::zoneUnfillAll( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.ZoneFiller.zoneUnfillAll" )
+        .Name( "pcb.ZoneFiller.zoneUnfillAll" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( MD_CTRL + 'B' )
         .LegacyHotkeyName( "Remove Filled Areas in All Zones" )
@@ -3631,13 +3631,13 @@ TOOL_ACTION PCB_ACTIONS::zoneUnfillAll( TOOL_ACTION_ARGS()
 // AUTOPLACER_TOOL
 //
 TOOL_ACTION PCB_ACTIONS::autoplaceSelectedComponents( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Autoplacer.autoplaceSelected" )
+        .Name( "pcb.Autoplacer.autoplaceSelected" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Place Selected Footprints" ) )
         .Tooltip( _( "Performs automatic placement of selected components" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::moveComponent( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveEdit.moveComponent" )
+        .Name( "pcb.InteractiveEdit.moveComponent" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Move Component" ) )
         .Tooltip( _( "Click a footprint to pick it up at the point clicked and move it" ) )
@@ -3645,43 +3645,43 @@ TOOL_ACTION PCB_ACTIONS::moveComponent( TOOL_ACTION_ARGS()
         .Flags( AF_ACTIVATE ) );
 
 TOOL_ACTION PCB_ACTIONS::jumpToComponent( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Jump.component" )
+        .Name( "pcb.Jump.component" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Jump to Component..." ) )
         .Tooltip( _( "Move the cursor to the footprint with the designator typed, without zooming" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::jumpToNet( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Jump.net" )
+        .Name( "pcb.Jump.net" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Jump to Net..." ) )
         .Tooltip( _( "Move the cursor to a pad of the net with the name typed, without zooming" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::jumpToPad( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Jump.pad" )
+        .Name( "pcb.Jump.pad" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Jump to Pad..." ) )
         .Tooltip( _( "Move the cursor to the pad typed as designator-pad, for example C31-1" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::jumpToAbsoluteOrigin( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Jump.absoluteOrigin" )
+        .Name( "pcb.Jump.absoluteOrigin" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Jump to Absolute Origin" ) )
         .Tooltip( _( "Move the cursor to the absolute origin of the board, (0, 0)" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::jumpToCurrentOrigin( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Jump.currentOrigin" )
+        .Name( "pcb.Jump.currentOrigin" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Jump to Current Origin" ) )
         .Tooltip( _( "Move the cursor to the current origin, the one set with Set Origin" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::autoplaceOffboardComponents( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Autoplacer.autoplaceOffboard" )
+        .Name( "pcb.Autoplacer.autoplaceOffboard" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Place Off-Board Footprints" ) )
         .Tooltip( _( "Performs automatic placement of components outside board area" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::generatePlacementRuleAreas( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Multichannel.generatePlacementRuleAreas" )
+        .Name( "pcb.Multichannel.generatePlacementRuleAreas" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Generate Placement Rule Areas..." ) )
         .Tooltip( _( "Creates best-fit placement rule areas" ) )
@@ -3689,7 +3689,7 @@ TOOL_ACTION PCB_ACTIONS::generatePlacementRuleAreas( TOOL_ACTION_ARGS()
         .Flags( AF_ACTIVATE ) );
 
 TOOL_ACTION PCB_ACTIONS::repeatLayout( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Multichannel.repeatLayout" )
+        .Name( "pcb.Multichannel.repeatLayout" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Repeat Layout..." ) )
         .Tooltip( _( "Clones placement & routing across multiple identical channels" ) )
@@ -3697,28 +3697,28 @@ TOOL_ACTION PCB_ACTIONS::repeatLayout( TOOL_ACTION_ARGS()
         );
 
 TOOL_ACTION PCB_ACTIONS::updateLinkedLayouts( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Multichannel.updateLinkedLayouts" )
+        .Name( "pcb.Multichannel.updateLinkedLayouts" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Update Linked Layouts" ) )
         .Tooltip( _( "Copies the selected Rule Area onto the Rule Areas linked to it" ) )
         .Icon( BITMAPS::refresh ) );
 
 TOOL_ACTION PCB_ACTIONS::expandToMatchingTopology( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Multichannel.expandToMatchingTopology" )
+        .Name( "pcb.Multichannel.expandToMatchingTopology" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Expand Selection by One Step" ) )
         .Tooltip( _( "Adds the neighbouring parts, as long as the selection still repeats elsewhere on the board" ) )
         .Icon( BITMAPS::select_same_sheet ) );
 
 TOOL_ACTION PCB_ACTIONS::expandToLargestTopology( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Multichannel.expandToLargestTopology" )
+        .Name( "pcb.Multichannel.expandToLargestTopology" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Expand Selection to Largest Matching Topology" ) )
         .Tooltip( _( "Adds parts until the selection no longer repeats elsewhere on the board" ) )
         .Icon( BITMAPS::select_same_sheet ) );
 
 TOOL_ACTION PCB_ACTIONS::unlinkLayout( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Multichannel.unlinkLayout" )
+        .Name( "pcb.Multichannel.unlinkLayout" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Unlink Layout" ) )
         .Tooltip( _( "Removes the selected Rule Areas from the set of linked layouts" ) )
@@ -3727,7 +3727,7 @@ TOOL_ACTION PCB_ACTIONS::unlinkLayout( TOOL_ACTION_ARGS()
 // ROUTER_TOOL
 //
 TOOL_ACTION PCB_ACTIONS::routeSingleTrack( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.SingleTrack" )
+        .Name( "pcb.InteractiveRouter.SingleTrack" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( 'X' )
         .LegacyHotkeyName( "Add New Track" )
@@ -3739,7 +3739,7 @@ TOOL_ACTION PCB_ACTIONS::routeSingleTrack( TOOL_ACTION_ARGS()
         .Parameter( PNS::PNS_MODE_ROUTE_SINGLE ) );
 
 TOOL_ACTION PCB_ACTIONS::routeDiffPair( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.DiffPair" )
+        .Name( "pcb.InteractiveRouter.DiffPair" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( '6' )
         // Don't be tempted to remove "Modern Toolset only".  It's in the legacy property name.
@@ -3752,7 +3752,7 @@ TOOL_ACTION PCB_ACTIONS::routeDiffPair( TOOL_ACTION_ARGS()
         .Parameter( PNS::PNS_MODE_ROUTE_DIFF_PAIR ) );
 
 TOOL_ACTION PCB_ACTIONS::routerSettingsDialog( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.SettingsDialog" )
+        .Name( "pcb.InteractiveRouter.SettingsDialog" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( MD_CTRL + '<' )
         .LegacyHotkeyName( "Routing Options" )
@@ -3761,14 +3761,14 @@ TOOL_ACTION PCB_ACTIONS::routerSettingsDialog( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::tools ) );
 
 TOOL_ACTION PCB_ACTIONS::routerDiffPairDialog( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.DiffPairDialog" )
+        .Name( "pcb.InteractiveRouter.DiffPairDialog" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Differential Pair Dimensions..." ) )
         .Tooltip( _( "Open Differential Pair Dimension settings" ) )
         .Icon( BITMAPS::ps_diff_pair_gap ) );
 
 TOOL_ACTION PCB_ACTIONS::routerHighlightMode( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.HighlightMode" )
+        .Name( "pcb.InteractiveRouter.HighlightMode" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Router Highlight Mode" ) )
         .Tooltip( _( "Switch router to highlight mode" ) )
@@ -3776,7 +3776,7 @@ TOOL_ACTION PCB_ACTIONS::routerHighlightMode( TOOL_ACTION_ARGS()
         .Parameter( PNS::RM_MarkObstacles ) );
 
 TOOL_ACTION PCB_ACTIONS::routerShoveMode( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.ShoveMode" )
+        .Name( "pcb.InteractiveRouter.ShoveMode" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Router Shove Mode" ) )
         .Tooltip( _( "Switch router to shove mode" ) )
@@ -3784,7 +3784,7 @@ TOOL_ACTION PCB_ACTIONS::routerShoveMode( TOOL_ACTION_ARGS()
         .Parameter( PNS::RM_Shove ) );
 
 TOOL_ACTION PCB_ACTIONS::routerWalkaroundMode( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.WalkaroundMode" )
+        .Name( "pcb.InteractiveRouter.WalkaroundMode" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Router Walkaround Mode" ) )
         .Tooltip( _( "Switch router to walkaround mode" ) )
@@ -3792,13 +3792,13 @@ TOOL_ACTION PCB_ACTIONS::routerWalkaroundMode( TOOL_ACTION_ARGS()
         .Parameter( PNS::RM_Walkaround ) );
 
 TOOL_ACTION PCB_ACTIONS::cycleRouterMode( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.CycleRouterMode" )
+        .Name( "pcb.InteractiveRouter.CycleRouterMode" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Cycle Router Mode" ) )
         .Tooltip( _( "Cycle router to the next mode" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::selectLayerPair( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.SelectLayerPair" )
+        .Name( "pcb.InteractiveRouter.SelectLayerPair" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Set Layer Pair..." ) )
         .Tooltip( _( "Change active layer pair for routing" ) )
@@ -3806,7 +3806,7 @@ TOOL_ACTION PCB_ACTIONS::selectLayerPair( TOOL_ACTION_ARGS()
         .Flags( AF_ACTIVATE ) );
 
 TOOL_ACTION PCB_ACTIONS::tuneSingleTrack( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.LengthTuner.TuneSingleTrack" )
+        .Name( "pcb.LengthTuner.TuneSingleTrack" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( '7' )
         // Don't be tempted to remove "Modern Toolset only".  It's in the legacy property name.
@@ -3818,7 +3818,7 @@ TOOL_ACTION PCB_ACTIONS::tuneSingleTrack( TOOL_ACTION_ARGS()
         .Parameter( PNS::PNS_MODE_TUNE_SINGLE ) );
 
 TOOL_ACTION PCB_ACTIONS::tuneDiffPair( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.LengthTuner.TuneDiffPair" )
+        .Name( "pcb.LengthTuner.TuneDiffPair" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( '8' )
         // Don't be tempted to remove "Modern Toolset only".  It's in the legacy property name.
@@ -3830,7 +3830,7 @@ TOOL_ACTION PCB_ACTIONS::tuneDiffPair( TOOL_ACTION_ARGS()
         .Parameter( PNS::PNS_MODE_TUNE_DIFF_PAIR ) );
 
 TOOL_ACTION PCB_ACTIONS::tuneSkew( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.LengthTuner.TuneDiffPairSkew" )
+        .Name( "pcb.LengthTuner.TuneDiffPairSkew" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( '9' )
         // Don't be tempted to remove "Modern Toolset only".  It's in the legacy property name.
@@ -3843,7 +3843,7 @@ TOOL_ACTION PCB_ACTIONS::tuneSkew( TOOL_ACTION_ARGS()
 
 
 TOOL_ACTION PCB_ACTIONS::routerSpreadTracks( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.SpreadTracks" )
+        .Name( "pcb.InteractiveRouter.SpreadTracks" )
         .Scope( AS_GLOBAL )
         // Don't be tempted to remove "Modern Toolset only".  It's in the legacy property name.
         .FriendlyName( _( "Spread Tracks" ) )
@@ -3853,26 +3853,26 @@ TOOL_ACTION PCB_ACTIONS::routerSpreadTracks( TOOL_ACTION_ARGS()
         .Parameter( PNS::PNS_MODE_SPREAD_TRACKS ) );
 
 TOOL_ACTION PCB_ACTIONS::routerInlineDrag( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.InlineDrag" )
+        .Name( "pcb.InteractiveRouter.InlineDrag" )
         .Scope( AS_CONTEXT )
         .Parameter<int>( PNS::DM_ANY ) );
 
 TOOL_ACTION PCB_ACTIONS::routerUndoLastSegment( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.UndoLastSegment" )
+        .Name( "pcb.InteractiveRouter.UndoLastSegment" )
         .Scope( AS_CONTEXT )
         .DefaultHotkey( WXK_BACK )
         .FriendlyName( _( "Undo Last Segment" ) )
         .Tooltip( _( "Walks the current track back one segment." ) ) );
 
 TOOL_ACTION PCB_ACTIONS::routerContinueFromEnd( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.ContinueFromEnd" )
+        .Name( "pcb.InteractiveRouter.ContinueFromEnd" )
         .Scope( AS_CONTEXT )
         .DefaultHotkey( MD_CTRL + 'E' )
         .FriendlyName( _( "Route From Other End" ) )
         .Tooltip( _( "Commits current segments and starts next segment from nearest ratsnest end." ) ) );
 
 TOOL_ACTION PCB_ACTIONS::routerAttemptFinish( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.AttemptFinish" )
+        .Name( "pcb.InteractiveRouter.AttemptFinish" )
         .Scope( AS_CONTEXT )
         .DefaultHotkey( 'F' )
         .FriendlyName( _( "Attempt Finish" ) )
@@ -3880,116 +3880,116 @@ TOOL_ACTION PCB_ACTIONS::routerAttemptFinish( TOOL_ACTION_ARGS()
         .Parameter<bool*>( nullptr ) );
 
 TOOL_ACTION PCB_ACTIONS::cycleRouterModeWhileRouting( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.cycleRouterModeWhileRouting" )
+        .Name( "pcb.InteractiveRouter.cycleRouterModeWhileRouting" )
         .Scope( AS_CONTEXT )
         .FriendlyName( _( "Cycle Router Mode While Routing" ) )
         .ForwardTo( PCB_ACTIONS::cycleRouterMode ) );
 
 TOOL_ACTION PCB_ACTIONS::snapOptionsWhileDragging( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.snapOptionsWhileDragging" )
+        .Name( "pcb.InteractiveRouter.snapOptionsWhileDragging" )
         .Scope( AS_CONTEXT )
         .FriendlyName( _( "Snap Options While Dragging" ) )
         .Tooltip( _( "Choose what the part Component Re-route is carrying snaps to" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::trackWidthIncWhileRouting( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.trackWidthIncWhileRouting" )
+        .Name( "pcb.InteractiveRouter.trackWidthIncWhileRouting" )
         .Scope( AS_CONTEXT )
         .FriendlyName( _( "Switch Track Width to Next While Routing" ) )
         .ForwardTo( PCB_ACTIONS::trackWidthInc ) );
 
 TOOL_ACTION PCB_ACTIONS::viaSizeIncWhileRouting( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.viaSizeIncWhileRouting" )
+        .Name( "pcb.InteractiveRouter.viaSizeIncWhileRouting" )
         .Scope( AS_CONTEXT )
         .FriendlyName( _( "Increase Via Size While Routing" ) )
         .ForwardTo( PCB_ACTIONS::viaSizeInc ) );
 
 TOOL_ACTION PCB_ACTIONS::layerNextWhileRouting( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.layerNextWhileRouting" )
+        .Name( "pcb.InteractiveRouter.layerNextWhileRouting" )
         .Scope( AS_CONTEXT )
         .FriendlyName( _( "Switch to Next Layer While Routing" ) )
         .ForwardTo( PCB_ACTIONS::layerNext ) );
 
 TOOL_ACTION PCB_ACTIONS::layerPrevWhileRouting( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.layerPrevWhileRouting" )
+        .Name( "pcb.InteractiveRouter.layerPrevWhileRouting" )
         .Scope( AS_CONTEXT )
         .FriendlyName( _( "Switch to Previous Layer While Routing" ) )
         .ForwardTo( PCB_ACTIONS::layerPrev ) );
 
 TOOL_ACTION PCB_ACTIONS::routerToggleLookAhead( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.ToggleLookAhead" )
+        .Name( "pcb.InteractiveRouter.ToggleLookAhead" )
         .Scope( AS_CONTEXT )
         .FriendlyName( _( "Toggle Look-Ahead" ) )
         .Tooltip( _( "Switch between fixing every segment up to the cursor and only those before the last one, "
                      "until the program is closed. The stored setting does not change." ) ) );
 
 TOOL_ACTION PCB_ACTIONS::routerToggleLoopRemoval( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.ToggleLoopRemoval" )
+        .Name( "pcb.InteractiveRouter.ToggleLoopRemoval" )
         .Scope( AS_CONTEXT )
         .FriendlyName( _( "Toggle Loop Removal" ) )
         .Tooltip( _( "Switch the removal of loops made by the route you lay on or off" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::routerToggleLengthGauge( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.ToggleLengthGauge" )
+        .Name( "pcb.InteractiveRouter.ToggleLengthGauge" )
         .Scope( AS_CONTEXT )
         .FriendlyName( _( "Toggle Length Gauge" ) )
         .Tooltip( _( "Show or hide the net length in the heads-up display while routing. With no route running, "
                      "the key does what it does with no command: it makes the display follow the cursor." ) ) );
 
 TOOL_ACTION PCB_ACTIONS::routerCycleGloss( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.CycleGlossEffort" )
+        .Name( "pcb.InteractiveRouter.CycleGlossEffort" )
         .Scope( AS_CONTEXT )
         .FriendlyName( _( "Cycle Gloss Effort" ) )
         .Tooltip( _( "Step the router's optimizer effort through off, weak and strong. With no route running, the "
                      "key does what it does with no command: it toggles the grid overrides." ) ) );
 
 TOOL_ACTION PCB_ACTIONS::routerStartAccordion( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.StartAccordion" )
+        .Name( "pcb.InteractiveRouter.StartAccordion" )
         .Scope( AS_CONTEXT )
         .FriendlyName( _( "Tune Length of the Route" ) )
         .Tooltip( _( "Finish the route as laid so far and hand over to the length tuner, with the track just laid "
                      "under the cursor ready to be tuned" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::routerToggleSubnetSwapping( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.ToggleSubnetSwapping" )
+        .Name( "pcb.InteractiveRouter.ToggleSubnetSwapping" )
         .Scope( AS_CONTEXT )
         .FriendlyName( _( "Toggle Subnet Swapping" ) )
         .Tooltip( _( "Allow or forbid changing the subnet the route heads for. With no route running, the key does "
                      "what it does with no command: it clears the highlight." ) ) );
 
 TOOL_ACTION PCB_ACTIONS::routerSwapTargetSubnet( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.SwapTargetSubnet" )
+        .Name( "pcb.InteractiveRouter.SwapTargetSubnet" )
         .Scope( AS_CONTEXT )
         .FriendlyName( _( "Swap Target Subnet" ) )
         .Tooltip( _( "Make the route head for the next nearest unconnected item of its net" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::routerCycleDiffPairGap( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.CycleDiffPairGap" )
+        .Name( "pcb.InteractiveRouter.CycleDiffPairGap" )
         .Scope( AS_CONTEXT )
         .FriendlyName( _( "Cycle Differential Pair Gap" ) )
         .Tooltip( _( "Step the gap of the differential pair being routed through the gaps the net class and the "
                      "differential pair sizes offer, keeping the width" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::routerCycleDiffPairSizes( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.CycleDiffPairSizes" )
+        .Name( "pcb.InteractiveRouter.CycleDiffPairSizes" )
         .Scope( AS_CONTEXT )
         .FriendlyName( _( "Cycle Differential Pair Width and Gap" ) )
         .Tooltip( _( "Step the width and gap of the differential pair being routed together, through the "
                      "differential pair sizes" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::routerShowTrackWidthMenu( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.ShowTrackWidthMenu" )
+        .Name( "pcb.InteractiveRouter.ShowTrackWidthMenu" )
         .Scope( AS_CONTEXT )
         .FriendlyName( _( "Choose Track Width..." ) )
         .Tooltip( _( "Show the list of track widths at the cursor" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::routerShowViaSizeMenu( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.ShowViaSizeMenu" )
+        .Name( "pcb.InteractiveRouter.ShowViaSizeMenu" )
         .Scope( AS_CONTEXT )
         .FriendlyName( _( "Choose Via Size..." ) )
         .Tooltip( _( "Show the list of via sizes at the cursor" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::routerRouteSelected( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.RouteSelected" )
+        .Name( "pcb.InteractiveRouter.RouteSelected" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( MD_SHIFT + 'X' )
         .FriendlyName( _( "Route Selected" ) )
@@ -3998,7 +3998,7 @@ TOOL_ACTION PCB_ACTIONS::routerRouteSelected( TOOL_ACTION_ARGS()
         .Parameter( PNS::PNS_MODE_ROUTE_SINGLE ) );
 
 TOOL_ACTION PCB_ACTIONS::routerRouteSelectedFromEnd( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.RouteSelectedFromEnd" )
+        .Name( "pcb.InteractiveRouter.RouteSelectedFromEnd" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( MD_SHIFT + 'E' )
         .FriendlyName( _( "Route Selected From Other End" ) )
@@ -4007,7 +4007,7 @@ TOOL_ACTION PCB_ACTIONS::routerRouteSelectedFromEnd( TOOL_ACTION_ARGS()
         .Parameter( PNS::PNS_MODE_ROUTE_SINGLE ) );
 
 TOOL_ACTION PCB_ACTIONS::routerAutorouteSelected( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.Autoroute" )
+        .Name( "pcb.InteractiveRouter.Autoroute" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( MD_SHIFT + 'F' )
         .FriendlyName( _( "Attempt Finish Selected (Autoroute)" ) )
@@ -4016,7 +4016,7 @@ TOOL_ACTION PCB_ACTIONS::routerAutorouteSelected( TOOL_ACTION_ARGS()
         .Parameter( PNS::PNS_MODE_ROUTE_SINGLE ) );
 
 TOOL_ACTION PCB_ACTIONS::routerOptimizeSelected( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.OptimizeSelected" )
+        .Name( "pcb.InteractiveRouter.OptimizeSelected" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( MD_SHIFT + 'T' )
         .FriendlyName( _( "Optimize Selected Track(s)" ) )
@@ -4025,20 +4025,20 @@ TOOL_ACTION PCB_ACTIONS::routerOptimizeSelected( TOOL_ACTION_ARGS()
         .Parameter( PNS::PNS_MODE_ROUTE_SINGLE ) );
 
 TOOL_ACTION PCB_ACTIONS::cancelCurrentItem( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.CancelCurrentItem" )
+        .Name( "pcb.InteractiveRouter.CancelCurrentItem" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Cancel Current Item" ) )
         .Tooltip( _( "Skip current item and route next selected item." ) ) );
 
 TOOL_ACTION PCB_ACTIONS::breakTrack( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.BreakTrack" )
+        .Name( "pcb.InteractiveRouter.BreakTrack" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Break Track" ) )
         .Tooltip( _( "Splits the track segment into two segments connected at the cursor position." ) )
         .Icon( BITMAPS::break_line ) );
 
 TOOL_ACTION PCB_ACTIONS::drag45Degree( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.Drag45Degree" )
+        .Name( "pcb.InteractiveRouter.Drag45Degree" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( 'D' )
         .LegacyHotkeyName( "Drag Track Keep Slope" )
@@ -4048,7 +4048,7 @@ TOOL_ACTION PCB_ACTIONS::drag45Degree( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::drag_segment_withslope ) );
 
 TOOL_ACTION PCB_ACTIONS::dragFreeAngle( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.DragFreeAngle" )
+        .Name( "pcb.InteractiveRouter.DragFreeAngle" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( 'G' )
         .LegacyHotkeyName( "Drag Item" )
@@ -4061,7 +4061,7 @@ TOOL_ACTION PCB_ACTIONS::dragFreeAngle( TOOL_ACTION_ARGS()
 //
 
 TOOL_ACTION PCB_ACTIONS::regenerateAllTuning( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Generator.regenerateAllTuning" )
+        .Name( "pcb.Generator.regenerateAllTuning" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Update All Tuning Patterns" ) )
         .Tooltip( _( "Attempt to re-tune existing tuning patterns within their bounds" ) )
@@ -4069,7 +4069,7 @@ TOOL_ACTION PCB_ACTIONS::regenerateAllTuning( TOOL_ACTION_ARGS()
         .Parameter( wxString( wxS( "tuning_pattern" ) ) ) );
 
 TOOL_ACTION PCB_ACTIONS::regenerateAll( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Generator.regenerateAll" )
+        .Name( "pcb.Generator.regenerateAll" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Rebuild All Generators" ) )
         .Tooltip( _( "Rebuilds geometry of all generators" ) )
@@ -4077,7 +4077,7 @@ TOOL_ACTION PCB_ACTIONS::regenerateAll( TOOL_ACTION_ARGS()
         .Parameter( wxString( wxS( "*" ) ) ) );
 
 TOOL_ACTION PCB_ACTIONS::regenerateSelected( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Generator.regenerateSelected" )
+        .Name( "pcb.Generator.regenerateSelected" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Rebuild Selected Generators" ) )
         .Tooltip( _( "Rebuilds geometry of selected generator(s)" ) )
@@ -4085,42 +4085,42 @@ TOOL_ACTION PCB_ACTIONS::regenerateSelected( TOOL_ACTION_ARGS()
 
 
 TOOL_ACTION PCB_ACTIONS::genStartEdit( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Generator.genStartEdit" )
+        .Name( "pcb.Generator.genStartEdit" )
         .Scope( AS_CONTEXT ) );
 
 TOOL_ACTION PCB_ACTIONS::genUpdateEdit( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Generator.genUpdateEdit" )
+        .Name( "pcb.Generator.genUpdateEdit" )
         .Scope( AS_CONTEXT ) );
 
 TOOL_ACTION PCB_ACTIONS::genFinishEdit( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Generator.genFinishEdit" )
+        .Name( "pcb.Generator.genFinishEdit" )
         .Scope( AS_CONTEXT ) );
 
 TOOL_ACTION PCB_ACTIONS::genCancelEdit( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Generator.genCacnelEdit" )
+        .Name( "pcb.Generator.genCacnelEdit" )
         .Scope( AS_CONTEXT ) );
 
 TOOL_ACTION PCB_ACTIONS::genRemove( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Generator.genRemove" )
+        .Name( "pcb.Generator.genRemove" )
         .Scope( AS_CONTEXT ) );
 
 
 TOOL_ACTION PCB_ACTIONS::generatorsShowManager( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Generator.showManager" )
+        .Name( "pcb.Generator.showManager" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Generators Manager" ) )
         .Tooltip( _( "Show a manager dialog for Generator objects" ) )
         .Icon( BITMAPS::pin_table ) );
 
 TOOL_ACTION PCB_ACTIONS::excludeStitchVia( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Generator.excludeStitchVia" )
+        .Name( "pcb.Generator.excludeStitchVia" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Exclude From Stitching" ) )
         .Tooltip( _( "Remove the selected via from its via-stitch generator and prevent "
                      "it from being regenerated" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::clearStitchViaExclusions( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Generator.clearStitchViaExclusions" )
+        .Name( "pcb.Generator.clearStitchViaExclusions" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Clear Via Stitching Exclusions" ) )
         .Tooltip( _( "Restore all vias previously excluded from the selected via-stitch "
@@ -4130,19 +4130,19 @@ TOOL_ACTION PCB_ACTIONS::clearStitchViaExclusions( TOOL_ACTION_ARGS()
 // LENGTH_TUNER_TOOL
 //
 TOOL_ACTION PCB_ACTIONS::miterIncrease( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.lengthTuner.MiterIncrease" )
+        .Name( "pcb.lengthTuner.MiterIncrease" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Increase Miter" ) )
         .Tooltip( _( "Round the corners of the tuning pattern more, by one step of the corner radius." ) ) );
 
 TOOL_ACTION PCB_ACTIONS::miterDecrease( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.lengthTuner.MiterDecrease" )
+        .Name( "pcb.lengthTuner.MiterDecrease" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Decrease Miter" ) )
         .Tooltip( _( "Round the corners of the tuning pattern less, by one step of the corner radius." ) ) );
 
 TOOL_ACTION PCB_ACTIONS::lengthTunerSettings( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.LengthTuner.Settings" )
+        .Name( "pcb.LengthTuner.Settings" )
         .ToolbarState( TOOLBAR_STATE::HIDDEN )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( MD_CTRL + 'L' )
@@ -4155,45 +4155,45 @@ TOOL_ACTION PCB_ACTIONS::lengthTunerSettings( TOOL_ACTION_ARGS()
 
 // Drag and drop
 TOOL_ACTION PCB_ACTIONS::ddAppendBoard( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.DdAppendBoard" )
+        .Name( "pcb.Control.DdAppendBoard" )
         .Scope( AS_GLOBAL ) );
 
 TOOL_ACTION PCB_ACTIONS::ddImportFootprint( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.Control.ddImportFootprint" )
+        .Name( "pcb.Control.ddImportFootprint" )
         .Scope( AS_GLOBAL ) );
 
 TOOL_ACTION PCB_ACTIONS::ddImportGraphics( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.ddImportGraphics" )
+        .Name( "pcb.InteractiveDrawing.ddImportGraphics" )
         .Scope( AS_GLOBAL ) );
 
 TOOL_ACTION PCB_ACTIONS::ddPlaceReferenceImage( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDrawing.ddPlaceReferenceImage" )
+        .Name( "pcb.InteractiveDrawing.ddPlaceReferenceImage" )
         .Scope( AS_GLOBAL ) );
 
 // actions for footprint wizard frame
 TOOL_ACTION PCB_ACTIONS::showWizards( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.FpWizard.showWizards" )
+        .Name( "pcb.FpWizard.showWizards" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Show wizards selector" ) )
         .Tooltip( _( "Select wizard script to run" ) )
         .Icon( BITMAPS::module_wizard ) );
 
 TOOL_ACTION PCB_ACTIONS::resetWizardPrms( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.FpWizard.resetWizardPrms" )
+        .Name( "pcb.FpWizard.resetWizardPrms" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Reset wizard parameters" ) )
         .Tooltip( _( "Reset wizard parameters to default" ) )
         .Icon( BITMAPS::reload ) );
 
 TOOL_ACTION PCB_ACTIONS::exportFpToEditor( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.FpWizard.exportFpToEditor" )
+        .Name( "pcb.FpWizard.exportFpToEditor" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Export footprint to editor" ) )
         .Tooltip( _( "Export footprint to editor" ) )
         .Icon( BITMAPS::export_footprint_names ) );
 
 TOOL_ACTION PCB_ACTIONS::showDiffPhaseSkew( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveDiffPhaseSkew" )
+        .Name( "pcb.InteractiveDiffPhaseSkew" )
         .Scope( AS_GLOBAL )
         .Flags( AF_ACTIVATE )
         .ToolbarState( TOOLBAR_STATE::TOGGLE )
@@ -4204,7 +4204,7 @@ TOOL_ACTION PCB_ACTIONS::showDiffPhaseSkew( TOOL_ACTION_ARGS()
 
 /// Grid Item
 TOOL_ACTION PCB_ACTIONS::placeSubGrid( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.GridItem.place" )
+        .Name( "pcb.GridItem.place" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Place Sub-grid" ) )
         .Tooltip( _( "Adds a subgrid to the board" ) )
@@ -4223,7 +4223,7 @@ const TOOL_EVENT& PCB_EVENTS::SnappingModeChangedByKeyEvent()
 const TOOL_EVENT& PCB_EVENTS::LayerPairPresetChangedByKeyEvent()
 {
     static TOOL_EVENT event = TOOL_EVENT( TC_MESSAGE, TA_ACTION,
-                                          "pcbnew.Control.layerPairPresetChangedByKey" );
+                                          "pcb.Control.layerPairPresetChangedByKey" );
 
     return event;
 }

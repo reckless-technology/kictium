@@ -42,7 +42,9 @@
 #include "gerbview_selection_tool.h"
 
 
-GERBVIEW_CONTROL::GERBVIEW_CONTROL() : TOOL_INTERACTIVE( "gerbview.Control" ), m_frame( nullptr )
+GERBVIEW_CONTROL::GERBVIEW_CONTROL() :
+        TOOL_INTERACTIVE( "gbr.Control" ),
+        m_frame( nullptr )
 {
 }
 

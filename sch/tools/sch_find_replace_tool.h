@@ -32,8 +32,8 @@
 class SCH_FIND_REPLACE_TOOL : public wxEvtHandler, public SCH_TOOL_BASE<SCH_BASE_FRAME>
 {
 public:
-    SCH_FIND_REPLACE_TOOL()  :
-            SCH_TOOL_BASE<SCH_BASE_FRAME>( "eeschema.FindReplace" ),
+    SCH_FIND_REPLACE_TOOL() :
+            SCH_TOOL_BASE<SCH_BASE_FRAME>( "sch.FindReplace" ),
             m_foundItemHighlighted( false )
     { }
 

@@ -383,7 +383,7 @@ private:
 
 
 PAD_TOOL::PAD_TOOL() :
-        PCB_TOOL_BASE( "pcbnew.PadTool" ),
+        PCB_TOOL_BASE( "pcb.PadTool" ),
         m_previousHighContrastMode( HIGH_CONTRAST_MODE::NORMAL ),
         m_editPad( niluuid ),
         m_masterPadProvider( std::make_unique<PAD_MASTER_PROVIDER>() ),

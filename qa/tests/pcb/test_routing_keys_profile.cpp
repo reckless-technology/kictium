@@ -42,9 +42,9 @@
 
 namespace
 {
-const char* const ROUTER = "pcbnew.InteractiveRouter";
-const char* const DRAWING = "pcbnew.InteractiveDrawing";
-const char* const SCOPE = "pcbnew.";
+const char* const ROUTER = "pcb.InteractiveRouter";
+const char* const DRAWING = "pcb.InteractiveDrawing";
+const char* const SCOPE = "pcb.";
 
 const TOOL_ACTION* findRegistered( const std::string& aName )
 {
@@ -218,12 +218,12 @@ BOOST_AUTO_TEST_CASE( TheRoutersOwnActionsHaveTheirKeysUnderTheProfile )
     // Space, Shift+Space, 2, 9 and Ctrl+L are the keys of actions the router already has, which are context actions;
     // Tab and Backspace and Enter are as they were
     for( const EXPECTED& entry : std::vector<EXPECTED>( {
-                 { "pcbnew.InteractiveRouter.SwitchPosture", WXK_SPACE },
-                 { "pcbnew.InteractiveRouter.SwitchRoundingToNext", SHIFT_SPACE },
-                 { "pcbnew.InteractiveRouter.PlaceViaStayOnLayer", '2' },
-                 { "pcbnew.InteractiveRouter.ContinueFromEnd", '9' },
-                 { "pcbnew.InteractiveRouter.SelLayerAndPlaceVia", MD_CTRL + 'L' },
-                 { "pcbnew.InteractiveRouter.CustomTrackViaSize", WXK_TAB },
+                 { "pcb.InteractiveRouter.SwitchPosture", WXK_SPACE },
+                 { "pcb.InteractiveRouter.SwitchRoundingToNext", SHIFT_SPACE },
+                 { "pcb.InteractiveRouter.PlaceViaStayOnLayer", '2' },
+                 { "pcb.InteractiveRouter.ContinueFromEnd", '9' },
+                 { "pcb.InteractiveRouter.SelLayerAndPlaceVia", MD_CTRL + 'L' },
+                 { "pcb.InteractiveRouter.CustomTrackViaSize", WXK_TAB },
          } ) )
     {
         const TOOL_ACTION* action = findRegistered( entry.name );
@@ -265,30 +265,30 @@ BOOST_AUTO_TEST_CASE( EachRoutingKeyReachesItsActionWhileTheRouterIsOnTheStack )
 
     // The aliases run the global action they forward to; the router's own actions run themselves
     for( const EXPECTED& entry : std::vector<EXPECTED>( {
-                 { WXK_SPACE, "pcbnew.InteractiveRouter.SwitchPosture" },
-                 { SHIFT_SPACE, "pcbnew.InteractiveRouter.SwitchRoundingToNext" },
-                 { MD_SHIFT + 'R', "pcbnew.InteractiveRouter.CycleRouterMode" },
-                 { '3', "pcbnew.EditorControl.trackWidthInc" },
-                 { '4', "pcbnew.EditorControl.viaSizeInc" },
-                 { '1', "pcbnew.InteractiveRouter.ToggleLookAhead" },
-                 { MD_SHIFT + 'D', "pcbnew.InteractiveRouter.ToggleLoopRemoval" },
-                 { '9', "pcbnew.InteractiveRouter.ContinueFromEnd" },
-                 { '2', "pcbnew.InteractiveRouter.PlaceViaStayOnLayer" },
-                 { MD_SHIFT + 'W', "pcbnew.InteractiveRouter.ShowTrackWidthMenu" },
-                 { MD_SHIFT + 'V', "pcbnew.InteractiveRouter.ShowViaSizeMenu" },
-                 { MD_SHIFT + 'G', "pcbnew.InteractiveRouter.ToggleLengthGauge" },
-                 { MD_CTRL + MD_SHIFT + 'G', "pcbnew.InteractiveRouter.CycleGlossEffort" },
-                 { MD_SHIFT + 'A', "pcbnew.InteractiveRouter.StartAccordion" },
-                 { MD_SHIFT + 'C', "pcbnew.InteractiveRouter.ToggleSubnetSwapping" },
-                 { MD_SHIFT + 'T', "pcbnew.InteractiveRouter.SwapTargetSubnet" },
-                 { MD_SHIFT + '6', "pcbnew.InteractiveRouter.CycleDiffPairGap" },
-                 { MD_SHIFT + 'B', "pcbnew.InteractiveRouter.CycleDiffPairSizes" },
-                 { MD_CTRL + 'L', "pcbnew.InteractiveRouter.SelLayerAndPlaceVia" },
-                 { NUMPAD_PLUS, "pcbnew.Control.layerNext" },
-                 { '+', "pcbnew.Control.layerNext" },
-                 { NUMPAD_MINUS, "pcbnew.Control.layerPrev" },
-                 { '-', "pcbnew.Control.layerPrev" },
-                 { WXK_TAB, "pcbnew.InteractiveRouter.CustomTrackViaSize" },
+                 { WXK_SPACE, "pcb.InteractiveRouter.SwitchPosture" },
+                 { SHIFT_SPACE, "pcb.InteractiveRouter.SwitchRoundingToNext" },
+                 { MD_SHIFT + 'R', "pcb.InteractiveRouter.CycleRouterMode" },
+                 { '3', "pcb.EditorControl.trackWidthInc" },
+                 { '4', "pcb.EditorControl.viaSizeInc" },
+                 { '1', "pcb.InteractiveRouter.ToggleLookAhead" },
+                 { MD_SHIFT + 'D', "pcb.InteractiveRouter.ToggleLoopRemoval" },
+                 { '9', "pcb.InteractiveRouter.ContinueFromEnd" },
+                 { '2', "pcb.InteractiveRouter.PlaceViaStayOnLayer" },
+                 { MD_SHIFT + 'W', "pcb.InteractiveRouter.ShowTrackWidthMenu" },
+                 { MD_SHIFT + 'V', "pcb.InteractiveRouter.ShowViaSizeMenu" },
+                 { MD_SHIFT + 'G', "pcb.InteractiveRouter.ToggleLengthGauge" },
+                 { MD_CTRL + MD_SHIFT + 'G', "pcb.InteractiveRouter.CycleGlossEffort" },
+                 { MD_SHIFT + 'A', "pcb.InteractiveRouter.StartAccordion" },
+                 { MD_SHIFT + 'C', "pcb.InteractiveRouter.ToggleSubnetSwapping" },
+                 { MD_SHIFT + 'T', "pcb.InteractiveRouter.SwapTargetSubnet" },
+                 { MD_SHIFT + '6', "pcb.InteractiveRouter.CycleDiffPairGap" },
+                 { MD_SHIFT + 'B', "pcb.InteractiveRouter.CycleDiffPairSizes" },
+                 { MD_CTRL + 'L', "pcb.InteractiveRouter.SelLayerAndPlaceVia" },
+                 { NUMPAD_PLUS, "pcb.Control.layerNext" },
+                 { '+', "pcb.Control.layerNext" },
+                 { NUMPAD_MINUS, "pcb.Control.layerPrev" },
+                 { '-', "pcb.Control.layerPrev" },
+                 { WXK_TAB, "pcb.InteractiveRouter.CustomTrackViaSize" },
          } ) )
     {
         BOOST_TEST_CONTEXT( KeyNameFromKeyCode( entry.key ) )
@@ -315,7 +315,7 @@ BOOST_AUTO_TEST_CASE( ShiftVBrowsesViolationsIdleAndShowsTheViaSizesWhileRouting
     // With a route running the via-size popup is the router's: the router's own action is the one that runs
     const KEY_RESULT routing = pressKey( byKey, MD_SHIFT + 'V', { ROUTER } );
 
-    BOOST_CHECK_EQUAL( routing.contextAction, "pcbnew.InteractiveRouter.ShowViaSizeMenu" );
+    BOOST_CHECK_EQUAL( routing.contextAction, "pcb.InteractiveRouter.ShowViaSizeMenu" );
 
     // Idle, the key is Browse Violations and nothing else
     const KEY_RESULT idle = pressKey( byKey, MD_SHIFT + 'V', {} );
@@ -368,9 +368,8 @@ BOOST_AUTO_TEST_CASE( EachRoutingKeyIsWhatItWasIdleWithNoCommandRunning )
     BOOST_CHECK_EQUAL( two.globalActions.size(), 1u );
     BOOST_CHECK( isAmong( two, PCB_ACTIONS::layoutMode2D.GetName() ) );
 
-    BOOST_CHECK_EQUAL( pressKey( byKey, '1', { ROUTER } ).contextAction, "pcbnew.InteractiveRouter.ToggleLookAhead" );
-    BOOST_CHECK_EQUAL( pressKey( byKey, '2', { ROUTER } ).contextAction,
-                       "pcbnew.InteractiveRouter.PlaceViaStayOnLayer" );
+    BOOST_CHECK_EQUAL( pressKey( byKey, '1', { ROUTER } ).contextAction, "pcb.InteractiveRouter.ToggleLookAhead" );
+    BOOST_CHECK_EQUAL( pressKey( byKey, '2', { ROUTER } ).contextAction, "pcb.InteractiveRouter.PlaceViaStayOnLayer" );
 
     // Shift+G and Ctrl+Shift+G are what they were: the heads-up display following the cursor, and the grid overrides
     BOOST_CHECK( isAmong( idleGlobals( MD_SHIFT + 'G' ), PCB_ACTIONS::toggleHeadsUpFollow.GetName() ) );
@@ -422,12 +421,12 @@ BOOST_AUTO_TEST_CASE( TheLengthTunerKeysReachTheTunerWhileTheDrawingToolIsOnTheS
 
     // Comma and period step the amplitude down and up, 3 and 4 the spacing down and up, 1 and 2 the miter down and up
     for( const EXPECTED& entry : std::vector<EXPECTED>( {
-                 { ',', "pcbnew.lengthTuner.AmplDecrease" },
-                 { '.', "pcbnew.lengthTuner.AmplIncrease" },
-                 { '3', "pcbnew.lengthTuner.SpacingDecrease" },
-                 { '4', "pcbnew.lengthTuner.SpacingIncrease" },
-                 { '1', "pcbnew.lengthTuner.MiterDecrease" },
-                 { '2', "pcbnew.lengthTuner.MiterIncrease" },
+                 { ',', "pcb.lengthTuner.AmplDecrease" },
+                 { '.', "pcb.lengthTuner.AmplIncrease" },
+                 { '3', "pcb.lengthTuner.SpacingDecrease" },
+                 { '4', "pcb.lengthTuner.SpacingIncrease" },
+                 { '1', "pcb.lengthTuner.MiterDecrease" },
+                 { '2', "pcb.lengthTuner.MiterIncrease" },
          } ) )
     {
         BOOST_TEST_CONTEXT( KeyNameFromKeyCode( entry.key ) )

@@ -96,16 +96,15 @@ BOOST_AUTO_TEST_CASE( F5TogglesTheOverrideOnAndOff )
 
 BOOST_AUTO_TEST_CASE( F5IsTheTogglesKeyAndNothingElseHoldsIt )
 {
-    BOOST_CHECK_EQUAL( PCB_ACTIONS::netColorOverrideToggle.GetName(), "pcbnew.Control.netColorOverrideToggle" );
+    BOOST_CHECK_EQUAL( PCB_ACTIONS::netColorOverrideToggle.GetName(), "pcb.Control.netColorOverrideToggle" );
 
     DEFAULT_HOTKEY_LAYER layer = BuildDefaultHotKeyLayer();
 
-    BOOST_CHECK_EQUAL( layer.m_bindings.at( "pcbnew.Control.netColorOverrideToggle" ).first,
-                       static_cast<int>( WXK_F5 ) );
+    BOOST_CHECK_EQUAL( layer.m_bindings.at( "pcb.Control.netColorOverrideToggle" ).first, static_cast<int>( WXK_F5 ) );
 
     for( const auto& [name, keys] : layer.m_bindings )
     {
-        if( name != "pcbnew.Control.netColorOverrideToggle" && name.starts_with( "pcbnew." ) )
+        if( name != "pcb.Control.netColorOverrideToggle" && name.starts_with( "pcb." ) )
             BOOST_CHECK_MESSAGE( keys.first != WXK_F5 && keys.second != WXK_F5, name << " also holds F5" );
     }
 }

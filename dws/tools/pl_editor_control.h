@@ -33,8 +33,8 @@ class PL_EDITOR_FRAME;
 class PL_EDITOR_CONTROL : public wxEvtHandler, public TOOL_INTERACTIVE
 {
 public:
-    PL_EDITOR_CONTROL()  :
-            TOOL_INTERACTIVE( "plEditor.EditorControl" ),
+    PL_EDITOR_CONTROL() :
+            TOOL_INTERACTIVE( "dws.EditorControl" ),
             m_frame( nullptr )
     { }
 

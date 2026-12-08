@@ -185,7 +185,7 @@ static bool selectionMirrorable( const SELECTION& aSelection )
 
 
 EDIT_TOOL::EDIT_TOOL() :
-        PCB_TOOL_BASE( "pcbnew.InteractiveEdit" ),
+        PCB_TOOL_BASE( "pcb.InteractiveEdit" ),
         m_selectionTool( nullptr ),
         m_dragging( false ),
         m_inMoveWithReference( false ),
@@ -4399,7 +4399,7 @@ int EDIT_TOOL::copyToClipboard( const TOOL_EVENT& aEvent )
 {
     CLIPBOARD_IO    io;
     PCB_GRID_HELPER grid( m_toolMgr, getEditFrame<PCB_BASE_EDIT_FRAME>()->GetMagneticItemsSettings() );
-    TOOL_EVENT selectReferencePoint( aEvent.Category(), aEvent.Action(), "pcbnew.InteractiveEdit.selectReferencePoint",
+    TOOL_EVENT selectReferencePoint( aEvent.Category(), aEvent.Action(), "pcb.InteractiveEdit.selectReferencePoint",
                                      TOOL_ACTION_SCOPE::AS_GLOBAL );
 
     SCOPED_TOOL_PUSHER raii( frame(), selectReferencePoint );

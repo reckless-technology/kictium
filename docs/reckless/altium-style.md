@@ -425,7 +425,7 @@ Three additions make the rest possible.
 **Context aliases.** Some keys must mean one thing idle and another inside a command (`L` opens the Appearance
 panel idle and flips a footprint to the other side during a move; `Space`, `Tab`, digits likewise), but the
 existing action is global. Add thin `AS_CONTEXT` alias actions owned by the tool whose loop is running
-(`pcbnew.InteractiveMove.flipWhileMoving`, `eeschema.InteractiveMove.rotateWhileMoving`, and so on) that forward to
+(`pcb.InteractiveMove.flipWhileMoving`, `sch.InteractiveMove.rotateWhileMoving`, and so on) that forward to
 the real handler. They have no default key in the `kicad` profile, so stock behavior is untouched.
 
 **Right-click ends the command.** New setting `input.right_click_cancels` (on in the profile). When a tool other
@@ -461,9 +461,9 @@ Preferences > Mouse and Touchpad:
 The wheel mapping is the owner's own Altium setting (wheel scrolls, `Ctrl` is required to zoom), read from that
 installation, not just Altium's default.
 
-**As built (step 4).** The aliases are `eeschema.InteractiveMove.*WhileMoving` and `eeschema.InteractiveDrawing.*WhilePlacing`
-(rotate counterclockwise and clockwise, mirror horizontally and vertically, properties) and `pcbnew.InteractiveEdit.*WhileMoving` and
-`pcbnew.InteractiveDrawing.*WhilePlacing` (rotate both ways, flip, properties). An alias is a `TOOL_ACTION_ARGS::ForwardTo()`
+**As built (step 4).** The aliases are `sch.InteractiveMove.*WhileMoving` and `sch.InteractiveDrawing.*WhilePlacing`
+(rotate counterclockwise and clockwise, mirror horizontally and vertically, properties) and `pcb.InteractiveEdit.*WhileMoving` and
+`pcb.InteractiveDrawing.*WhilePlacing` (rotate both ways, flip, properties). An alias is a `TOOL_ACTION_ARGS::ForwardTo()`
 action: `ACTION_MANAGER::RunHotKey` picks the context action of the tool highest on the stack, as it always did for
 a key two actions share, and runs the action it forwards to. The sequence roots are global, so a running command's alias wins
 their letter and the root runs when no such command does. `input.right_click_cancels` is switched with the profile
@@ -478,7 +478,7 @@ settings file (`input.altium_mouse_preset_applied`, and `editing.altium_mouse_pr
 when a frame starts or the profile is chosen in Preferences, and announced in the info bar.
 `Shift+Ctrl`+click adds the net under the cursor to the highlighted ones when Ctrl+click highlights (`highlightNetAdd`).
 
-**Net color override (#223).** `F5` (`pcbnew.Control.netColorOverrideToggle`) switches the override on and off for the whole
+**Net color override (#223).** `F5` (`pcb.Control.netColorOverrideToggle`) switches the override on and off for the whole
 board. On is KiCad's own `NET_COLOR_MODE::ALL` (the colors of Appearance > Nets, and of the netclass), off is its ratsnest-only
 default, so there is no second color store: `ToggledNetColorOverride()` is the switch and the old three-state cycle
 (`netColorMode`) keeps no key. Appearance > Nets, right-click: **Change Net Color...** and **Display Override > Selected On /
@@ -536,7 +536,7 @@ converted libraries and is the reference. Any theme stays selectable in Preferen
 **As built (step 6).** The views are PCB-editor actions in `pcb/tools/pcb_control.cpp`, and the profile table
 binds them.
 
-- **`L`, `Ctrl+D`.** `pcbnew.Control.showAppearanceLayers` and `showAppearanceObjects` show the pane when it is hidden
+- **`L`, `Ctrl+D`.** `pcb.Control.showAppearanceLayers` and `showAppearanceObjects` show the pane when it is hidden
   (by running `showLayersManager`, so the width and the selection filter beside it come back as they were), select the
   notebook tab and put the keyboard focus on the notebook. With the focus in the panel, the panel's own key handler
   (`APPEARANCE_CONTROLS::onCharHook`) takes the Layers key and gives the focus back to the canvas, because the canvas is
@@ -553,7 +553,7 @@ binds them.
   `m_highlightDimFactor` follows the high-contrast factor (`PCB_RENDER_SETTINGS::SetHighContrastDimming`) and the stock
   profile keeps its half.
 - **Grid.** `G` was already `common.Control.gridNext` from step 3, and `Shift+G`, `Ctrl+G` and `Q` were bound there.
-  In the PCB editors `pcbnew.Control.showGridMenu` takes `G` (a `pcbnew.` action takes its key in that editor only, so
+  In the PCB editors `pcb.Control.showGridMenu` takes `G` (a `pcbnew.` action takes its key in that editor only, so
   `gridNext` loses it there) and pops up `GRID_MENU` at the mouse position; the schematic editor keeps `G` and `Shift+G`
   as the next and previous grid. **Settled in step 8:** in the PCB editors `Shift+G` stayed `gridPrev` until the heads-up display
   took it for "follows the cursor".
@@ -598,7 +598,7 @@ and its stock view configurations (2026-11-28).
   shapes in one step (`APPEARANCE_CONTROLS::ApplyViewPreset`). Standard 2D is all 1.00. Transparent 2D is tracks and arcs
   0.85, vias 0.80, pads 0.80, zones 0.25 and shapes 0.60. The Appearance panel has a "View" selector beneath its layer
   presets, which shows the preset whose theme the editor is in and none when it is in another theme. The Altium-style
-  View menu has a "2D View Presets" submenu with the same two (`pcbnew.Control.viewPresetStandard2D` and
+  View menu has a "2D View Presets" submenu with the same two (`pcb.Control.viewPresetStandard2D` and
   `viewPresetTransparent2D`, unbound).
 - **New projects and the first run.** `COMMON_SETTINGS::TransparentTwoDOpacities()` is Transparent 2D's, so a new project
   under the profile opens with zones at 0.25 (was 0.30) and vias at 0.80 (was 1.00); stock keeps KiCad's. The apply-once path
@@ -802,7 +802,7 @@ have it.
   (`HeadsUpHighlight`, the length calculation of the matched-length rule, vias and pad-to-die included, so never per move), plus the
   trace being laid (`HeadsUpRouteLengths`, the placer's trace, the first line of a pair), and the track being laid is its width and
   the length of the segment on the cursor. `Shift+G` hides the net length for the session (5.8); the track stays.
-- **Keys.** `Shift+H` (`pcbnew.Control.toggleHeadsUp`), `Shift+G` (`toggleHeadsUpFollow`) and `Insert`
+- **Keys.** `Shift+H` (`pcb.Control.toggleHeadsUp`), `Shift+G` (`toggleHeadsUpFollow`) and `Insert`
   (`resetHeadsUpDelta`) are PCB-editor actions. Checked against the table and the sequence roots: `Shift+H` has no other
   owner; a sequence root is a plain letter, so none is a prefix of these. `Shift+G` is also `gridPrev`, which the
   schematic keeps, and in the PCB editors the frame's own action is promoted over a `common.` one on the same key, as
@@ -837,7 +837,7 @@ have it.
 
 **As built (part 1 of #205, component placing and moving).** Altium's behavior is in the issue; this is what is in.
 
-- **`M` `C`** is `pcbnew.InteractiveEdit.moveComponent` (`EDIT_TOOL::MoveComponent`), no longer the reference prompt of
+- **`M` `C`** is `pcb.InteractiveEdit.moveComponent` (`EDIT_TOOL::MoveComponent`), no longer the reference prompt of
   Get and Move (`T`, which keeps it). The tool says "Moving Component" in the status bar and the heads-up display and
   waits: a click on a footprint (the smallest body under the point, on a visible side) selects it and posts the move,
   a click on nothing keeps the prompt, `Esc` or a right-click ends it. The move then picks the part up where it was
@@ -845,7 +845,7 @@ have it.
   part's anchor), dims everything else, and ends like any move: a click places, `Esc` puts it back, one undo reverts.
   The dimming borrows the net highlight (selected items are exempt from it) with a net no item has, and gives the user's
   own highlight back when the move ends.
-- **`J` `C`, `J` `N`, `J` `P`** are `pcbnew.Jump.component`, `.net` and `.pad` (`PCB_JUMP_TOOL`): a small entry box
+- **`J` `C`, `J` `N`, `J` `P`** are `pcb.Jump.component`, `.net` and `.pad` (`PCB_JUMP_TOOL`): a small entry box
   ("Component Designator", "Net Name", "Pad"), then the cursor moves to the item through
   `WarpMouseCursor( position, true, true )`, which pans (centering the item) only when it is off screen, never zooms,
   and selects nothing. An empty designator opens "Components Placed": every part as `R40 (220k)` in natural order, a
@@ -867,7 +867,7 @@ have it.
 
 **As built (part 2 of #205, net line modes and the anchor).**
 
-- **`N` while moving** is the context action `pcbnew.InteractiveEdit.cycleNetLineModeWhileMoving`; being a context
+- **`N` while moving** is the context action `pcb.InteractiveEdit.cycleNetLineModeWhileMoving`; being a context
   action it beats the `N` sequence root while a move runs. It cycles `NET_LINE_CONNECT_MODE` (`tools/pcb_move_modes.h`):
   Pad To Pad (the default, a line from each moving pad to the nearest pad of its net that stays), Breaks (one line
   per net, the shortest connection between the part and the rest of it: KiCad's own dynamic ratsnest) and Hidden. The
@@ -876,7 +876,7 @@ have it.
   `PCB_ACTIONS::redrawLocalRatsnest`, which keeps the move's connectivity data. The display's move lines say
   "Net Line Connect Mode: Pad To Pad (Press N to change mode)", Altium's wording. Moving only tracks or vias
   has no pad to draw from, so Pad To Pad shows what Breaks does.
-- **`Shift+Tab` while moving several footprints** is `pcbnew.InteractiveEdit.toggleConnectingCopperWhileMoving`
+- **`Shift+Tab` while moving several footprints** is `pcb.InteractiveEdit.toggleConnectingCopperWhileMoving`
   (Altium's capture, 21.7.2: it does not swap which part is on the cursor). It takes the copper that joins the moving
   parts to each other along with them, and a second press leaves it where it began: the display's object count goes
   from "2 Object(s)" to the parts plus the tracks, and the carried copper is highlighted. The copper is each run of
@@ -910,7 +910,7 @@ have it.
   Checking. A click or a key during a run cancels it (the markers found so far stay, and the status bar says the run
   was incomplete); a commit during a run supersedes it and the whole is done again. Accepting the rules editor with
   a changed rule checks the whole board. Every kind that can run on-line is on until it is turned off.
-- **`Shift+R` while moving footprints is Component Re-route** (#295), `pcbnew.InteractiveEdit.toggleComponentRerouteWhileMoving`
+- **`Shift+R` while moving footprints is Component Re-route** (#295), `pcb.InteractiveEdit.toggleComponentRerouteWhileMoving`
   (a context action; the display says "Moving [Component Re-route : Off]" or "On"). Re-route On means the router's
   footprint drag (`ROUTER_TOOL::InlineDrag`, the "Drag" actions' footprint case) carries the move, so the tracks on the
   parts' pads follow them. **The move and the drag are two loops, not one, so Shift+R hands over between them** rather than
@@ -975,7 +975,7 @@ All by rebinding unless marked new. Target keys are in section 6.4.
 
 **As built (step 5).** Nothing here changes the stock profile: every key below is in `altium.hotkeys`, and every new action has no
 key of its own, so it is reached by no key in stock KiCad. A key means one thing idle and another in the router because it is
-bound to an action of the router tool (`pcbnew.InteractiveRouter.`), which `RunHotKey` prefers while that tool is on the stack,
+bound to an action of the router tool (`pcb.InteractiveRouter.`), which `RunHotKey` prefers while that tool is on the stack,
 and the global action that held the key idle stays where it was.
 
 - *Router actions that already existed, rebound:* `Space` is `SwitchPosture`, `Shift+Space` `SwitchRoundingToNext`, `2` `PlaceVia`,
@@ -1014,13 +1014,13 @@ and the global action that held the key idle stays where it was.
   neither key starts with it on in both profiles, as it always did.
 - *`Ctrl`+click* while routing attempts to finish, by the same code as `AttemptFinish` (the former `DoesClickAttemptFinish` helper:
   Ctrl alone, Altium-style profile only). Right-click and `Esc` are step 4's.
-- *Length tuning* has its own keys (6.7). The drawing tool runs the tuner, so the aliases are its (`pcbnew.InteractiveDrawing.`):
+- *Length tuning* has its own keys (6.7). The drawing tool runs the tuner, so the aliases are its (`pcb.InteractiveDrawing.`):
   `,` and `.` step the amplitude down and up (`amplDecreaseWhileTuning`, `amplIncreaseWhileTuning`), `3` and `4` the spacing down and
   up (`spacingDecreaseWhileTuning`, `spacingIncreaseWhileTuning`). **`1` and `2` are the miter** (#218, piece 2): Altium's
   Decrease and Increase Miter by Increment. KiCad's tuner has no miter of that name but it has the corner radius, the "Corner
   radius" percentage of the meander settings (`PNS::MEANDER_SETTINGS::m_cornerRadiusPercentage`, 0 to 100, 80 by default,
   the dialog's own setting and the pattern's own property), so the miter is that: `1` and `2` (`miterDecreaseWhileTuning`,
-  `miterIncreaseWhileTuning`, aliases of the new global actions `pcbnew.lengthTuner.MiterDecrease` and `MiterIncrease`, which
+  `miterIncreaseWhileTuning`, aliases of the new global actions `pcb.lengthTuner.MiterDecrease` and `MiterIncrease`, which
   have no key in stock KiCad) step it by ten points, clamped (`PNS::SteppedCornerRadiusPercentage`), set it on the pattern being
   sized and store it as the tuner's default as the spacing does, so the preview redraws at once and the next pattern starts with
   it. It is the rounded corner's radius (or the chamfer's cut), as the tuner draws it; a pattern too tight to round further
@@ -1125,7 +1125,7 @@ stock profile gives the same answers as before for all of them.
   symbol editor only ever moves and is unchanged. A move that Ctrl started ignores the held Ctrl for grid snapping until
   the key is let go (as for a paste), since Ctrl otherwise switches snapping off.
 - *Space and Ctrl+Space during a drag.* `Space` rotates: the drag runs in the move tool, whose step 4 aliases
-  (`eeschema.InteractiveMove.rotateCCWWhileMoving`) already apply. **`Ctrl+Space` is not built, and Altium does nothing there either (#184).** The wires of a drag
+  (`sch.InteractiveMove.rotateCCWWhileMoving`) already apply. **`Ctrl+Space` is not built, and Altium does nothing there either (#184).** The wires of a drag
   have no posture to flip: the move tool builds their corners as the pointer moves (`performItemMove` splits each
   step into an X move and a Y move and `orthoLineDrag` adds the bends), and the wiring tool's `switchPosture` works on
   a stored segment pair in that tool's loop. Flipping the corner of a dragged wire means changing that order of
@@ -1174,7 +1174,7 @@ slow second click on it, opens a borderless single-line box over the text. Nothi
   native OpenGL surface that a child control is not drawn over (seen on Linux/GTK). Font height is the text's on-screen
   height held between 16 and 40 pixels; width covers the text with room for a few more characters; colors are the
   system text-entry colors, replaced by black on white or white on black when their luminance differs by less than 0.45.
-- *Starting.* New action `eeschema.InteractiveEdit.editTextInPlace`, no stock key, `F2` in `altium.hotkeys` (stock KiCad has
+- *Starting.* New action `sch.InteractiveEdit.editTextInPlace`, no stock key, `F2` in `altium.hotkeys` (stock KiCad has
   `F2` on Zoom Out, which the profile moves to `PgDn`; on macOS it was free). With nothing or several items selected,
   or while another tool runs, it does nothing. The slow second click is `IsSlowSecondClick`: the
   click lands on the only selected item, later than the system double-click time and within 3 s of the click before, the
@@ -1210,7 +1210,7 @@ the three axes equally. `2` is not bound in the PCB editor, which is already 2D 
 editors (the former `MayRunIdleKey` helper), so under the profile it runs only with the tool stack empty. While the router
 runs, `3` is its own (the next track width, 5.8, step 5), and while the length tuner runs, which is the drawing tool, it steps the
 spacing down (also 5.8): both are context aliases, which `RunHotKey` prefers over the global key while their tool is on the stack.
-(Until step 5 `3` held the tuner's amplitude up through `pcbnew.InteractiveDrawing.amplIncreaseWhileTuning`, now on `.`.) Idle, `3` is the 3D viewer. **Camera:** closing the viewer hides it when the close can be
+(Until step 5 `3` held the tuner's amplitude up through `pcb.InteractiveDrawing.amplIncreaseWhileTuning`, now on `.`.) Idle, `3` is the 3D viewer. **Camera:** closing the viewer hides it when the close can be
 vetoed (the former `ShouldHide3DViewerOnClose` helper: the user's close, the menu's Close); the editor's close, and a board's or
 project's, force it and destroy it as before, and a viewer that is hidden when the editor loads another board is handed
 the new one at once (`PCB_BASE_FRAME::SetBoard`) and is not redrawn while hidden (`Update3DView`), only marked for a reload.
@@ -1596,7 +1596,7 @@ ghosts on it. It redraws when the board changes (`PCB_PLANNING_VIEW` listens to 
 active layer back. **Colors are chosen by luminance**, because Jonny is colour blind: the region is a bright mid green
 (relative luminance 0.44, contrast 9.7 against the black canvas) and the ghosts a dark gray (0.05, 4.5 against the region),
 and a unit test holds both ratios. **`2` and routing:** the router's `2` places a via and is a context action of the
-router, active only while it runs; the planning keys are `pcbnew.Control` actions, which act idle. `3` already shares a
+router, active only while it runs; the planning keys are `pcb.Control` actions, which act idle. `3` already shares a
 key between the 3D viewer and the router the same way. Pressing `2` idle outside planning mode does nothing, since the
 2D layout is what the editor shows.
 

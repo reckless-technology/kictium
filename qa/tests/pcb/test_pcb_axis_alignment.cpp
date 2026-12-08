@@ -223,7 +223,7 @@ BOOST_AUTO_TEST_CASE( ShiftRTogglesComponentRerouteWhileMoving )
 {
     DEFAULT_HOTKEY_LAYER layer = BuildDefaultHotKeyLayer();
 
-    BOOST_CHECK( layer.m_bindings.at( "pcbnew.InteractiveEdit.toggleComponentRerouteWhileMoving" ).first
+    BOOST_CHECK( layer.m_bindings.at( "pcb.InteractiveEdit.toggleComponentRerouteWhileMoving" ).first
                  == MD_SHIFT + 'R' );
     BOOST_CHECK( PCB_ACTIONS::toggleComponentRerouteWhileMoving.GetScope() == AS_CONTEXT );
 }

@@ -301,7 +301,7 @@ protected:
 
 
 DRAWING_TOOL::DRAWING_TOOL() :
-        PCB_TOOL_BASE( "pcbnew.InteractiveDrawing" ),
+        PCB_TOOL_BASE( "pcb.InteractiveDrawing" ),
         m_view( nullptr ),
         m_controls( nullptr ),
         m_board( nullptr ),

@@ -66,15 +66,13 @@ wxString HOTKEY_STORE::GetAppName( TOOL_ACTION* aAction )
 
 wxString HOTKEY_STORE::GetSectionName( TOOL_ACTION* aAction )
 {
-    std::map<wxString, wxString> s_AppNames = {
-            { wxT( "common" ),   _( "Common" ) },
-            { wxT( "kicad" ),    _( "Project Manager" ) },
-            { wxT( "eeschema" ), _( "Schematic Editor" ) },
-            { wxT( "pcbnew" ),   _( "PCB Editor" ) },
-            { wxT( "plEditor" ), _( "Drawing Sheet Editor" ), },
-            { wxT( "3DViewer" ), _( "3D Viewer" ) },
-            { wxT( "gerbview" ), _( "Gerber Viewer" ) }
-    };
+    std::map<wxString, wxString> s_AppNames = { { wxT( "common" ), _( "Common" ) },
+                                                { wxT( "kicad" ), _( "Project Manager" ) },
+                                                { wxT( "sch" ), _( "Schematic Editor" ) },
+                                                { wxT( "pcb" ), _( "PCB Editor" ) },
+                                                { wxT( "dws" ), _( "Drawing Sheet Editor" ) },
+                                                { wxT( "3DViewer" ), _( "3D Viewer" ) },
+                                                { wxT( "gbr" ), _( "Gerber Viewer" ) } };
 
     wxString appName = GetAppName( aAction );
 
@@ -102,8 +100,8 @@ void HOTKEY_STORE::Init( std::vector<TOOL_ACTION*> aActionsList, bool aIncludeRe
 
         if( !ADVANCED_CFG::GetCfg().m_ExtraZoneDisplayModes )
         {
-            if( action->GetName() == "pcbnew.Control.zoneDisplayOutlines"
-                    || action->GetName() == "pcbnew.Control.zoneDisplayTesselation" )
+            if( action->GetName() == "pcb.Control.zoneDisplayOutlines"
+                || action->GetName() == "pcb.Control.zoneDisplayTesselation" )
             {
                 continue;
             }

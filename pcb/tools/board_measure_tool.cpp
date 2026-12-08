@@ -49,7 +49,7 @@
 
 
 BOARD_MEASURE_TOOL::BOARD_MEASURE_TOOL() :
-        PCB_TOOL_BASE( "pcbnew.BoardMeasureTool" )
+        PCB_TOOL_BASE( "pcb.BoardMeasureTool" )
 {
 }
 

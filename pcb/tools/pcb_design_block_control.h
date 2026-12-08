@@ -32,7 +32,10 @@ class PCB_EDIT_FRAME;
 class PCB_DESIGN_BLOCK_CONTROL : public DESIGN_BLOCK_CONTROL
 {
 public:
-    PCB_DESIGN_BLOCK_CONTROL() : DESIGN_BLOCK_CONTROL( "pcbnew.PcbDesignBlockControl" ) {}
+    PCB_DESIGN_BLOCK_CONTROL() :
+            DESIGN_BLOCK_CONTROL( "pcb.PcbDesignBlockControl" )
+    {
+    }
     virtual ~PCB_DESIGN_BLOCK_CONTROL();
 
     /// @copydoc TOOL_INTERACTIVE::Init()

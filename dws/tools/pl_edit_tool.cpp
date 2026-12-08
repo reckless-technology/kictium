@@ -47,7 +47,7 @@
 #include "pl_editor_id.h"
 
 PL_EDIT_TOOL::PL_EDIT_TOOL() :
-        TOOL_INTERACTIVE( "plEditor.InteractiveEdit" ),
+        TOOL_INTERACTIVE( "dws.InteractiveEdit" ),
         m_frame( nullptr ),
         m_selectionTool( nullptr ),
         m_moveInProgress( false ),
@@ -63,7 +63,7 @@ bool PL_EDIT_TOOL::Init()
     m_frame = getEditFrame<PL_EDITOR_FRAME>();
     m_selectionTool = m_toolMgr->GetTool<PL_SELECTION_TOOL>();
 
-    wxCHECK_MSG( m_selectionTool, false, "plEditor.InteractiveSelection tool is not available" );
+    wxCHECK_MSG( m_selectionTool, false, "dws.InteractiveSelection tool is not available" );
 
     CONDITIONAL_MENU& ctxMenu = m_menu->GetMenu();
 

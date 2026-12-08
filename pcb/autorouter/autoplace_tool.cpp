@@ -31,7 +31,7 @@
 
 
 AUTOPLACE_TOOL::AUTOPLACE_TOOL() :
-        PCB_TOOL_BASE( "pcbnew.Autoplacer" )
+        PCB_TOOL_BASE( "pcb.Autoplacer" )
 {
 }
 

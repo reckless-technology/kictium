@@ -811,38 +811,40 @@ TOOL_ACTION ACTIONS::collapseAll( TOOL_ACTION_ARGS()
 // This is the generic increment action, and will need the parameter
 // to be filled in by the event producer.
 TOOL_ACTION ACTIONS::increment( TOOL_ACTION_ARGS()
-        .Name( "eeschema.Interactive.increment" )
-        .Scope( AS_GLOBAL )
-        .FriendlyName( _( "Increment" ) )
-        .Tooltip( _( "Increment the selected item(s)" ) ) );
+                                        .Name( "sch.Interactive.increment" )
+                                        .Scope( AS_GLOBAL )
+                                        .FriendlyName( _( "Increment" ) )
+                                        .Tooltip( _( "Increment the selected item(s)" ) ) );
 
 TOOL_ACTION ACTIONS::incrementPrimary( TOOL_ACTION_ARGS()
-        .Name( "eeschema.Interactive.incrementPrimary" )
-        .Scope( AS_GLOBAL )
-        .FriendlyName( _( "Increment Primary" ) )
-        .Tooltip( _( "Increment the primary field of the selected item(s)" ) )
-        .Parameter( ACTIONS::INCREMENT{ 1, 0 } ) );
+                                               .Name( "sch.Interactive.incrementPrimary" )
+                                               .Scope( AS_GLOBAL )
+                                               .FriendlyName( _( "Increment Primary" ) )
+                                               .Tooltip( _( "Increment the primary field of the selected item(s)" ) )
+                                               .Parameter( ACTIONS::INCREMENT{ 1, 0 } ) );
 
 TOOL_ACTION ACTIONS::decrementPrimary( TOOL_ACTION_ARGS()
-        .Name( "eeschema.Interactive.decrementPrimary" )
-        .Scope( AS_GLOBAL )
-        .FriendlyName( _( "Decrement Primary" ) )
-        .Tooltip( _( "Decrement the primary field of the selected item(s)" ) )
-        .Parameter( ACTIONS::INCREMENT{ -1, 0 } ) );
+                                               .Name( "sch.Interactive.decrementPrimary" )
+                                               .Scope( AS_GLOBAL )
+                                               .FriendlyName( _( "Decrement Primary" ) )
+                                               .Tooltip( _( "Decrement the primary field of the selected item(s)" ) )
+                                               .Parameter( ACTIONS::INCREMENT{ -1, 0 } ) );
 
-TOOL_ACTION ACTIONS::incrementSecondary( TOOL_ACTION_ARGS()
-        .Name( "eeschema.Interactive.incrementSecondary" )
-        .Scope( AS_GLOBAL )
-        .FriendlyName( _( "Increment Secondary" ) )
-        .Tooltip( _( "Increment the secondary field of the selected item(s)" ) )
-        .Parameter( ACTIONS::INCREMENT{ 1, 1 } ) );
+TOOL_ACTION
+        ACTIONS::incrementSecondary( TOOL_ACTION_ARGS()
+                                             .Name( "sch.Interactive.incrementSecondary" )
+                                             .Scope( AS_GLOBAL )
+                                             .FriendlyName( _( "Increment Secondary" ) )
+                                             .Tooltip( _( "Increment the secondary field of the selected item(s)" ) )
+                                             .Parameter( ACTIONS::INCREMENT{ 1, 1 } ) );
 
-TOOL_ACTION ACTIONS::decrementSecondary( TOOL_ACTION_ARGS()
-        .Name( "eeschema.Interactive.decrementSecondary" )
-        .Scope( AS_GLOBAL )
-        .FriendlyName( _( "Decrement Secondary" ) )
-        .Tooltip( _( "Decrement the secondary field of the selected item(s)" ) )
-        .Parameter( ACTIONS::INCREMENT{ -1, 1 } ) );
+TOOL_ACTION
+        ACTIONS::decrementSecondary( TOOL_ACTION_ARGS()
+                                             .Name( "sch.Interactive.decrementSecondary" )
+                                             .Scope( AS_GLOBAL )
+                                             .FriendlyName( _( "Decrement Secondary" ) )
+                                             .Tooltip( _( "Decrement the secondary field of the selected item(s)" ) )
+                                             .Parameter( ACTIONS::INCREMENT{ -1, 1 } ) );
 
 TOOL_ACTION ACTIONS::selectColumns( TOOL_ACTION_ARGS()
         .Name( "common.InteractiveSelection.SelectColumns" )
@@ -922,11 +924,11 @@ TOOL_ACTION ACTIONS::unmergeCells( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::table ) );   // JEY TODO: need icon
 
 TOOL_ACTION ACTIONS::editTable( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.TableEditor.editTable" )
-        .Scope( AS_GLOBAL )
-        .DefaultHotkey( MD_CTRL + 'E' )
-        .FriendlyName( _( "Edit Table..." ) )
-        .Icon( BITMAPS::table_edit ) );
+                                        .Name( "pcb.TableEditor.editTable" )
+                                        .Scope( AS_GLOBAL )
+                                        .DefaultHotkey( MD_CTRL + 'E' )
+                                        .FriendlyName( _( "Edit Table..." ) )
+                                        .Icon( BITMAPS::table_edit ) );
 
 TOOL_ACTION ACTIONS::exportTableCSV( TOOL_ACTION_ARGS()
         .Name( "common.TableEditor.exportTableCSV" )
@@ -942,26 +944,29 @@ TOOL_ACTION ACTIONS::activatePointEditor( TOOL_ACTION_ARGS()
         .ToolbarState( TOOLBAR_STATE::HIDDEN )
         .Scope( AS_GLOBAL ) );
 
-TOOL_ACTION ACTIONS::pointEditorArcKeepCenter( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.PointEditor.arcKeepCenter" )
-        .Scope( AS_GLOBAL )
-        .FriendlyName( _( "Keep Arc Center, Adjust Radius" ) )
-        .Tooltip( _( "Switch arc editing mode to keep center, adjust radius and endpoints" ) )
-        .Parameter( ARC_EDIT_MODE::KEEP_CENTER_ADJUST_ANGLE_RADIUS ) );
+TOOL_ACTION ACTIONS::pointEditorArcKeepCenter(
+        TOOL_ACTION_ARGS()
+                .Name( "pcb.PointEditor.arcKeepCenter" )
+                .Scope( AS_GLOBAL )
+                .FriendlyName( _( "Keep Arc Center, Adjust Radius" ) )
+                .Tooltip( _( "Switch arc editing mode to keep center, adjust radius and endpoints" ) )
+                .Parameter( ARC_EDIT_MODE::KEEP_CENTER_ADJUST_ANGLE_RADIUS ) );
 
-TOOL_ACTION ACTIONS::pointEditorArcKeepEndpoint( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.PointEditor.arcKeepEndpoint" )
-        .Scope( AS_GLOBAL )
-        .FriendlyName( _( "Keep Arc Endpoints or Direction of Starting Point" ) )
-        .Tooltip( _( "Switch arc editing mode to keep endpoints, or to keep direction of the other point" ) )
-        .Parameter( ARC_EDIT_MODE::KEEP_ENDPOINTS_OR_START_DIRECTION ) );
+TOOL_ACTION ACTIONS::pointEditorArcKeepEndpoint(
+        TOOL_ACTION_ARGS()
+                .Name( "pcb.PointEditor.arcKeepEndpoint" )
+                .Scope( AS_GLOBAL )
+                .FriendlyName( _( "Keep Arc Endpoints or Direction of Starting Point" ) )
+                .Tooltip( _( "Switch arc editing mode to keep endpoints, or to keep direction of the other point" ) )
+                .Parameter( ARC_EDIT_MODE::KEEP_ENDPOINTS_OR_START_DIRECTION ) );
 
-TOOL_ACTION ACTIONS::pointEditorArcKeepRadius( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.PointEditor.arcKeepRadius" )
-        .Scope( AS_GLOBAL )
-        .FriendlyName( _( "Keep Arc Radius and Center, adjust angle" ) )
-        .Tooltip( _( "Switch arc editing mode to maintaining radius when endpoint are moved" ) )
-        .Parameter( ARC_EDIT_MODE::KEEP_CENTER_ENDS_ADJUST_ANGLE ) );
+TOOL_ACTION ACTIONS::pointEditorArcKeepRadius(
+        TOOL_ACTION_ARGS()
+                .Name( "pcb.PointEditor.arcKeepRadius" )
+                .Scope( AS_GLOBAL )
+                .FriendlyName( _( "Keep Arc Radius and Center, adjust angle" ) )
+                .Tooltip( _( "Switch arc editing mode to maintaining radius when endpoint are moved" ) )
+                .Parameter( ARC_EDIT_MODE::KEEP_CENTER_ENDS_ADJUST_ANGLE ) );
 
 TOOL_ACTION ACTIONS::arcPosture( TOOL_ACTION_ARGS()
         .Name( "common.InteractiveDrawing.arcPosture" )

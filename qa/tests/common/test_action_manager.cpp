@@ -73,7 +73,7 @@ BOOST_AUTO_TEST_CASE( UserBoundDetection_AltSlotIndependent )
 BOOST_AUTO_TEST_CASE( UserBoundDetection_SharedDefaultCollisionPreserved )
 {
     // common.* vs frame.* both shipped with the same default key (e.g. 'D'
-    // for common.showDatasheet and pcbnew.Drag45Degree). Neither is
+    // for common.showDatasheet and pcb.Drag45Degree). Neither is
     // user-bound, so promotion must not fire and original ordering stays.
     TOOL_ACTION commonAction( TOOL_ACTION_ARGS()
                                       .Name( "common.showDatasheet" )
@@ -81,7 +81,7 @@ BOOST_AUTO_TEST_CASE( UserBoundDetection_SharedDefaultCollisionPreserved )
                                       .Scope( AS_GLOBAL )
                                       .DefaultHotkey( 'D' ) );
     TOOL_ACTION frameAction( TOOL_ACTION_ARGS()
-                                     .Name( "pcbnew.dragMove45" )
+                                     .Name( "pcb.dragMove45" )
                                      .FriendlyName( "Drag 45" )
                                      .Scope( AS_GLOBAL )
                                      .DefaultHotkey( 'D' ) );
@@ -98,7 +98,7 @@ BOOST_AUTO_TEST_CASE( Promotion_UserBoundFrameActionWins )
                                     .Scope( AS_GLOBAL )
                                     .DefaultHotkey( 'C' ) );
     TOOL_ACTION frameCopy( TOOL_ACTION_ARGS()
-                                   .Name( "pcbnew.InteractiveMove.copyWithReference" )
+                                   .Name( "pcb.InteractiveMove.copyWithReference" )
                                    .FriendlyName( "Copy With Reference" )
                                    .Scope( AS_GLOBAL )
                                    .DefaultHotkey( 'X' ) );
@@ -110,7 +110,7 @@ BOOST_AUTO_TEST_CASE( Promotion_UserBoundFrameActionWins )
 
     ACTION_MANAGER::PromoteUserBoundFrameAction( global, FRAME_PCB_EDITOR, 'C' );
 
-    BOOST_CHECK_EQUAL( global.front()->GetName(), "pcbnew.InteractiveMove.copyWithReference" );
+    BOOST_CHECK_EQUAL( global.front()->GetName(), "pcb.InteractiveMove.copyWithReference" );
 }
 
 BOOST_AUTO_TEST_CASE( Promotion_OtherFrameLeavesOrderUnchanged )
@@ -121,7 +121,7 @@ BOOST_AUTO_TEST_CASE( Promotion_OtherFrameLeavesOrderUnchanged )
                                     .Scope( AS_GLOBAL )
                                     .DefaultHotkey( 'C' ) );
     TOOL_ACTION frameCopy( TOOL_ACTION_ARGS()
-                                   .Name( "pcbnew.InteractiveMove.copyWithReference" )
+                                   .Name( "pcb.InteractiveMove.copyWithReference" )
                                    .FriendlyName( "Copy With Reference" )
                                    .Scope( AS_GLOBAL )
                                    .DefaultHotkey( 'X' ) );
@@ -143,7 +143,7 @@ BOOST_AUTO_TEST_CASE( Promotion_DefaultBindingLeavesOrderUnchanged )
                                     .Scope( AS_GLOBAL )
                                     .DefaultHotkey( 'C' ) );
     TOOL_ACTION frameCopy( TOOL_ACTION_ARGS()
-                                   .Name( "pcbnew.InteractiveMove.copyWithReference" )
+                                   .Name( "pcb.InteractiveMove.copyWithReference" )
                                    .FriendlyName( "Copy With Reference" )
                                    .Scope( AS_GLOBAL )
                                    .DefaultHotkey( 'C' ) );

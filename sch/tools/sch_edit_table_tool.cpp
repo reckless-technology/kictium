@@ -30,7 +30,7 @@
 #include <wx/msgdlg.h>
 
 SCH_EDIT_TABLE_TOOL::SCH_EDIT_TABLE_TOOL() :
-        SCH_TOOL_BASE<SCH_EDIT_FRAME>( "eeschema.TableEditor" )
+        SCH_TOOL_BASE<SCH_EDIT_FRAME>( "sch.TableEditor" )
 {
 }
 

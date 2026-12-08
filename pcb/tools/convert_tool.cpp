@@ -231,7 +231,7 @@ private:
 
 
 CONVERT_TOOL::CONVERT_TOOL() :
-        PCB_TOOL_BASE( "pcbnew.Convert" ),
+        PCB_TOOL_BASE( "pcb.Convert" ),
         m_selectionTool( nullptr ),
         m_menu( nullptr ),
         m_frame( nullptr )

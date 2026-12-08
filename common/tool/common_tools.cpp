@@ -607,7 +607,7 @@ int COMMON_TOOLS::GridProperties( const TOOL_EVENT& aEvent [[maybe_unused]] )
         m_frame->CallAfter(
                 [this]()
                 {
-                    m_toolMgr->RunAction( "pcbnew.Control.cartesianGridEditor" );
+                    m_toolMgr->RunAction( "pcb.Control.cartesianGridEditor" );
                 } );
     };
 

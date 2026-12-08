@@ -165,7 +165,7 @@ static bool hasMatchableSource( const SELECTION& aSelection )
 
 
 MATCH_PROPERTIES_TOOL::MATCH_PROPERTIES_TOOL() :
-        PCB_TOOL_BASE( "pcbnew.MatchProperties" )
+        PCB_TOOL_BASE( "pcb.MatchProperties" )
 {
 }
 

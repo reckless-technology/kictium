@@ -44,7 +44,7 @@ KIID SYMBOL_EDITOR_DRAWING_TOOLS::g_lastPin;
 
 
 SYMBOL_EDITOR_DRAWING_TOOLS::SYMBOL_EDITOR_DRAWING_TOOLS() :
-        SCH_TOOL_BASE<SYMBOL_EDIT_FRAME>( "eeschema.SymbolDrawing" ),
+        SCH_TOOL_BASE<SYMBOL_EDIT_FRAME>( "sch.SymbolDrawing" ),
         m_lastTextAngle( ANGLE_HORIZONTAL ),
         m_inPlaceAnchor( false ),
         m_inTwoClickPlace( false )

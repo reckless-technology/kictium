@@ -33,7 +33,7 @@
 
 
 PCB_PICKER_TOOL::PCB_PICKER_TOOL() :
-        PCB_TOOL_BASE( "pcbnew.InteractivePicker" ),
+        PCB_TOOL_BASE( "pcb.InteractivePicker" ),
         PICKER_TOOL_BASE() // calls reset()
 {
 }

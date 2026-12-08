@@ -34,7 +34,7 @@
 
 
 SYMBOL_EDITOR_MOVE_TOOL::SYMBOL_EDITOR_MOVE_TOOL() :
-        SCH_TOOL_BASE( "eeschema.SymbolMoveTool" ),
+        SCH_TOOL_BASE( "sch.SymbolMoveTool" ),
         m_moveInProgress( false )
 {
 }

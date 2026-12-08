@@ -38,7 +38,7 @@
 // PL_DRAWING_TOOLS
 //
 TOOL_ACTION PL_ACTIONS::drawLine( TOOL_ACTION_ARGS()
-        .Name( "plEditor.InteractiveDrawing.drawLine" )
+        .Name( "dws.InteractiveDrawing.drawLine" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Draw Lines" ) )
         .ToolbarState( TOOLBAR_STATE::TOGGLE )
@@ -47,7 +47,7 @@ TOOL_ACTION PL_ACTIONS::drawLine( TOOL_ACTION_ARGS()
         .Parameter( DS_DATA_ITEM::DS_SEGMENT ) );
 
 TOOL_ACTION PL_ACTIONS::drawRectangle( TOOL_ACTION_ARGS()
-        .Name( "plEditor.InteractiveDrawing.drawRectangle" )
+        .Name( "dws.InteractiveDrawing.drawRectangle" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Draw Rectangles" ) )
         .ToolbarState( TOOLBAR_STATE::TOGGLE )
@@ -56,7 +56,7 @@ TOOL_ACTION PL_ACTIONS::drawRectangle( TOOL_ACTION_ARGS()
         .Parameter( DS_DATA_ITEM::DS_RECT ) );
 
 TOOL_ACTION PL_ACTIONS::placeText( TOOL_ACTION_ARGS()
-        .Name( "plEditor.InteractiveDrawing.placeText" )
+        .Name( "dws.InteractiveDrawing.placeText" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Draw Text" ) )
         .ToolbarState( TOOLBAR_STATE::TOGGLE )
@@ -65,7 +65,7 @@ TOOL_ACTION PL_ACTIONS::placeText( TOOL_ACTION_ARGS()
         .Parameter( DS_DATA_ITEM::DS_TEXT ) );
 
 TOOL_ACTION PL_ACTIONS::placeImage( TOOL_ACTION_ARGS()
-        .Name( "plEditor.InteractiveDrawing.placeImage" )
+        .Name( "dws.InteractiveDrawing.placeImage" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Place Bitmaps" ) )
         .ToolbarState( TOOLBAR_STATE::TOGGLE )
@@ -75,7 +75,7 @@ TOOL_ACTION PL_ACTIONS::placeImage( TOOL_ACTION_ARGS()
 
 
 TOOL_ACTION PL_ACTIONS::placeImportedGraphics( TOOL_ACTION_ARGS()
-        .Name( "plEditor.InteractiveDrawing.placeImportedGraphics" )
+        .Name( "dws.InteractiveDrawing.placeImportedGraphics" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( MD_CTRL + MD_SHIFT + 'F' )
         .FriendlyName( _( "Import Graphics..." ) )
@@ -87,7 +87,7 @@ TOOL_ACTION PL_ACTIONS::placeImportedGraphics( TOOL_ACTION_ARGS()
 // PL_EDIT_TOOL
 //
 TOOL_ACTION PL_ACTIONS::move( TOOL_ACTION_ARGS()
-        .Name( "plEditor.InteractiveMove.move" )
+        .Name( "dws.InteractiveMove.move" )
         .Scope( AS_GLOBAL )
         .DefaultHotkey( 'M' )
         .LegacyHotkeyName( "Move Item" )
@@ -96,7 +96,7 @@ TOOL_ACTION PL_ACTIONS::move( TOOL_ACTION_ARGS()
         .Flags( AF_ACTIVATE ) );
 
 TOOL_ACTION PL_ACTIONS::appendImportedDrawingSheet( TOOL_ACTION_ARGS()
-        .Name( "plEditor.InteractiveEdit.appendWorksheet" )
+        .Name( "dws.InteractiveEdit.appendWorksheet" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Append Existing Drawing Sheet..." ) )
         .Tooltip( _( "Append an existing drawing sheet file to the current file" ) )
@@ -108,20 +108,20 @@ TOOL_ACTION PL_ACTIONS::appendImportedDrawingSheet( TOOL_ACTION_ARGS()
 // PL_EDITOR_CONTROL
 //
 TOOL_ACTION PL_ACTIONS::showInspector( TOOL_ACTION_ARGS()
-        .Name( "plEditor.EditorControl.ShowInspector" )
+        .Name( "dws.EditorControl.ShowInspector" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Show Design Inspector" ) )
         .Icon( BITMAPS::spreadsheet ) );
 
 TOOL_ACTION PL_ACTIONS::previewSettings( TOOL_ACTION_ARGS()
-        .Name( "plEditor.EditorControl.PreviewSettings" )
+        .Name( "dws.EditorControl.PreviewSettings" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Page Preview Settings..." ) )
         .Tooltip( _( "Edit preview data for page size and title block" ) )
         .Icon( BITMAPS::sheetset ) );
 
 TOOL_ACTION PL_ACTIONS::layoutNormalMode( TOOL_ACTION_ARGS()
-        .Name( "plEditor.EditorControl.LayoutNormalMode" )
+        .Name( "dws.EditorControl.LayoutNormalMode" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Show Title Block in Preview Mode" ) )
         .Tooltip( _( "Text placeholders will be replaced with preview data" ) )
@@ -129,7 +129,7 @@ TOOL_ACTION PL_ACTIONS::layoutNormalMode( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::pagelayout_normal_view_mode ) );
 
 TOOL_ACTION PL_ACTIONS::layoutEditMode( TOOL_ACTION_ARGS()
-        .Name( "plEditor.EditorControl.LayoutEditMode" )
+        .Name( "dws.EditorControl.LayoutEditMode" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Show Title Block in Edit Mode" ) )
         .Tooltip( _( "Text placeholders are shown as ${keyword} tokens" ) )

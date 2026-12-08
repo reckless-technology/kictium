@@ -80,7 +80,7 @@ static int GetLastPinNumSize()
 
 
 SYMBOL_EDITOR_PIN_TOOL::SYMBOL_EDITOR_PIN_TOOL() :
-        SCH_TOOL_BASE<SYMBOL_EDIT_FRAME>( "eeschema.PinEditing" )
+        SCH_TOOL_BASE<SYMBOL_EDIT_FRAME>( "sch.PinEditing" )
 {
 }
 

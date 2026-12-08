@@ -34,7 +34,10 @@ class SCH_EDIT_FRAME;
 class SCH_NAVIGATE_TOOL : public wxEvtHandler, public SCH_TOOL_BASE<SCH_EDIT_FRAME>
 {
 public:
-    SCH_NAVIGATE_TOOL() : SCH_TOOL_BASE<SCH_EDIT_FRAME>( "eeschema.NavigateTool" ) {}
+    SCH_NAVIGATE_TOOL() :
+            SCH_TOOL_BASE<SCH_EDIT_FRAME>( "sch.NavigateTool" )
+    {
+    }
 
     ~SCH_NAVIGATE_TOOL() { }
 

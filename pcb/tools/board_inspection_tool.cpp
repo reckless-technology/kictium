@@ -79,7 +79,7 @@
 
 
 BOARD_INSPECTION_TOOL::BOARD_INSPECTION_TOOL() :
-        PCB_TOOL_BASE( "pcbnew.InspectionTool" ),
+        PCB_TOOL_BASE( "pcb.InspectionTool" ),
         m_frame( nullptr )
 {
     m_dynamicData     = nullptr;

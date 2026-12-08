@@ -457,8 +457,8 @@ public:
 
     /**
      * Return name of the tool associated with the action. It is basically the action name
-     * stripped of the last part (e.g. for "pcbnew.InteractiveDrawing.drawCircle" it is
-     * "pcbnew.InteractiveDrawing").
+     * stripped of the last part (e.g. for "pcb.InteractiveDrawing.drawCircle" it is
+     * "pcb.InteractiveDrawing").
      */
     std::string GetToolName() const;
 

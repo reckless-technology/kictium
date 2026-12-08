@@ -123,7 +123,7 @@ private:
 
 
 PCB_JUMP_TOOL::PCB_JUMP_TOOL() :
-        PCB_TOOL_BASE( "pcbnew.Jump" )
+        PCB_TOOL_BASE( "pcb.Jump" )
 {
 }
 

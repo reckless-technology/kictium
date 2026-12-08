@@ -172,7 +172,7 @@ static void cloneWireConnection( SCH_LINE* aNewLine, SCH_ITEM* aSource, SCH_EDIT
 
 
 SCH_MOVE_TOOL::SCH_MOVE_TOOL() :
-        SCH_TOOL_BASE<SCH_EDIT_FRAME>( "eeschema.InteractiveMove" ),
+        SCH_TOOL_BASE<SCH_EDIT_FRAME>( "sch.InteractiveMove" ),
         m_inMoveTool( false ),
         m_moveInProgress( false ),
         m_mode( MOVE ),

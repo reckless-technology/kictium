@@ -37,7 +37,7 @@
 #include <lset.h>
 
 
-#define DRC_TOOL_NAME "pcbnew.DRCTool"
+#define DRC_TOOL_NAME "pcb.DRCTool"
 
 
 class PCB_EDIT_FRAME;

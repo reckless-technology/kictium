@@ -125,7 +125,7 @@ public:
      * Return the name of the tool.
      *
      * Tool names are expected to obey the format: application.ToolName (eg.
-     * pcbnew.InteractiveSelection).
+     * pcb.InteractiveSelection).
      *
      * @return The name of the tool.
      */
@@ -217,7 +217,7 @@ protected:
     TOOL_ID       m_toolId;       ///< Unique id, assigned by a TOOL_MANAGER instance.
 
     /// Names are expected to obey the format application.ToolName (eg.
-    /// pcbnew.InteractiveSelection).
+    /// pcb.InteractiveSelection).
     std::string   m_toolName;
     TOOL_MANAGER* m_toolMgr;
 };

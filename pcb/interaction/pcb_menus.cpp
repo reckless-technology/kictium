@@ -613,7 +613,7 @@ MENU_DEF PcbMenuBar()
 const std::vector<MENU_OMISSION>& PcbMenuOmissions()
 {
     static const std::vector<MENU_OMISSION> omissions = {
-        { "P P", "pcbnew.PadTool.placePad", "Pad: placed in the footprint editor only" },
+        { "P P", "pcb.PadTool.placePad", "Pad: placed in the footprint editor only" },
         { "P B, P O, T B", nullptr, "3D bodies: new (note, 5.10)" },
         { "U U N, U U C, U U O", nullptr, "Un-Route net, connection, component: new composite actions" },
         { "G", nullptr, "Snap grid popup: new, small (5.7)" },

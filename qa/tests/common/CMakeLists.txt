@@ -81,6 +81,7 @@ set( QA_COMMON_SRCS
     test_menu_bar_chord.cpp
     test_altium_views_settings.cpp
     test_hotkey_defaults_actions.cpp
+    test_renamed_actions.cpp
     test_schematic_behaviors.cpp
     test_in_place_editing.cpp
     test_navigation.cpp

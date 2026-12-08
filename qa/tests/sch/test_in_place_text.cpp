@@ -385,7 +385,7 @@ BOOST_AUTO_TEST_CASE( TheActionIsRegisteredAndBoundToF2OnlyUnderTheAltiumProfile
 {
     const std::list<TOOL_ACTION*>& registered = ACTION_MANAGER::GetActionList();
 
-    BOOST_CHECK_EQUAL( SCH_ACTIONS::editTextInPlace.GetName(), "eeschema.InteractiveEdit.editTextInPlace" );
+    BOOST_CHECK_EQUAL( SCH_ACTIONS::editTextInPlace.GetName(), "sch.InteractiveEdit.editTextInPlace" );
     BOOST_CHECK( std::find( registered.begin(), registered.end(), &SCH_ACTIONS::editTextInPlace ) != registered.end() );
 
     // No compiled key of its own; the profile table gives it F2

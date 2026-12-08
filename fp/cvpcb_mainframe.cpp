@@ -220,7 +220,7 @@ CVPCB_MAINFRAME::CVPCB_MAINFRAME( KIWAY* aKiway, wxWindow* aParent ) :
     Bind( wxEVT_TIMER, &CVPCB_MAINFRAME::onTextFilterChangedTimer, this, m_filterTimer->GetId() );
 
     // Start the main processing loop
-    m_toolManager->InvokeTool( "cvpcb.Control" );
+    m_toolManager->InvokeTool( "fp.Control" );
 
     m_filterTimer->StartOnce( 100 );
 

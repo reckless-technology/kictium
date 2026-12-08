@@ -37,10 +37,10 @@
 
 
 ALIGN_DISTRIBUTE_TOOL::ALIGN_DISTRIBUTE_TOOL() :
-    TOOL_INTERACTIVE( "pcbnew.Placement" ),
-    m_selectionTool( nullptr ),
-    m_placementMenu( nullptr ),
-    m_frame( nullptr )
+        TOOL_INTERACTIVE( "pcb.Placement" ),
+        m_selectionTool( nullptr ),
+        m_placementMenu( nullptr ),
+        m_frame( nullptr )
 {
 }
 

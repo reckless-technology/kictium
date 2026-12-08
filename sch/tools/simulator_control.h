@@ -37,7 +37,7 @@ class SIMULATOR_CONTROL : public wxEvtHandler, public TOOL_INTERACTIVE
 {
 public:
     SIMULATOR_CONTROL() :
-            TOOL_INTERACTIVE( "eeschema.SimulatorControl" ),
+            TOOL_INTERACTIVE( "sch.SimulatorControl" ),
             m_simulatorFrame( nullptr ),
             m_schematicFrame( nullptr )
     { }

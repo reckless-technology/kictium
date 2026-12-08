@@ -56,7 +56,7 @@ using SCOPED_DRAW_MODE = SCOPED_SET_RESET<EE_GRAPHIC_TOOL::MODE>;
 
 
 EE_GRAPHIC_TOOL::EE_GRAPHIC_TOOL() :
-        SCH_TOOL_BASE<SCH_BASE_FRAME>( "eeschema.InteractiveGraphicDrawing" ),
+        SCH_TOOL_BASE<SCH_BASE_FRAME>( "sch.InteractiveGraphicDrawing" ),
         m_lastFillStyle( FILL_T::NO_FILL ),
         m_lastFillColor( COLOR4D::UNSPECIFIED ),
         m_lastStroke( 0, LINE_STYLE::DEFAULT, COLOR4D::UNSPECIFIED ),

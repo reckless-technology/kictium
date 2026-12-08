@@ -202,7 +202,8 @@ static EDA_GROUP* linkedChannelGroup( const BOARD* aBoard, const RULE_AREA* aAre
 }
 
 
-MULTICHANNEL_TOOL::MULTICHANNEL_TOOL() : PCB_TOOL_BASE( "pcbnew.Multichannel" )
+MULTICHANNEL_TOOL::MULTICHANNEL_TOOL() :
+        PCB_TOOL_BASE( "pcb.Multichannel" )
 {
 }
 

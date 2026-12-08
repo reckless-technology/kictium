@@ -58,7 +58,7 @@ BOOST_AUTO_TEST_CASE( EveryActionInTheHotkeyTableIsRegistered )
         bool              hasPcbActions = false;
 
         for( const std::string& prefix : std::vector<std::string>( { HOTKEY_DEFAULTS_QA_PREFIXES } ) )
-            hasPcbActions = hasPcbActions || prefix == "pcbnew.";
+            hasPcbActions = hasPcbActions || prefix == "pcb.";
 
         if( !hasPcbActions )
             unregistered.erase( std::remove( unregistered.begin(), unregistered.end(), pcbOwnedName ),
@@ -212,7 +212,7 @@ BOOST_AUTO_TEST_CASE( TheContextAliasesAreBoundOnlyByTheTable )
         // The schematic editor's move and placement loops have five aliases each, the PCB editor's six for moving (rotate both ways, flip, mirror both ways, properties) and four for placing, the length
         // tuner six (amplitude, spacing and miter, down and up) and the router five (the router mode, the next track width and
         // via size, and the next and previous layer)
-        expected += prefix == "eeschema." ? 10 : prefix == "pcbnew." ? 21 : 0;
+        expected += prefix == "sch." ? 10 : prefix == "pcb." ? 21 : 0;
     }
 
     for( const TOOL_ACTION* alias : ACTION_MANAGER::GetActionList() )
@@ -261,7 +261,7 @@ BOOST_AUTO_TEST_CASE( TabIsPropertiesInTheLoopsAndNoLongerNextItemOrSkip )
     {
         const std::string& name = action->GetName();
 
-        if( name != "eeschema.EditorControl.nextNetItem" && name != "pcbnew.InteractiveEdit.skip" )
+        if( name != "sch.EditorControl.nextNetItem" && name != "pcb.InteractiveEdit.skip" )
             continue;
 
         std::pair<int, int> compiled =
@@ -289,16 +289,16 @@ BOOST_AUTO_TEST_CASE( TheAlignKeysAndCtrlBAndCtrlHAreBoundAsAltiumHasThem )
     // Shift+Ctrl+L, R, T, B, H and V align and distribute in the PCB editor, B (and D, to grid) in the schematic editor;
     // Ctrl+H and Ctrl+B select connected copper and the board in the PCB editor (#225)
     const std::vector<EXPECTED_KEY> expected = {
-        { "pcbnew.AlignAndDistribute.alignLeft", MD_CTRL + MD_SHIFT + 'L' },
-        { "pcbnew.AlignAndDistribute.alignRight", MD_CTRL + MD_SHIFT + 'R' },
-        { "pcbnew.AlignAndDistribute.alignTop", MD_CTRL + MD_SHIFT + 'T' },
-        { "pcbnew.AlignAndDistribute.alignBottom", MD_CTRL + MD_SHIFT + 'B' },
-        { "pcbnew.AlignAndDistribute.distributeHorizontallyGaps", MD_CTRL + MD_SHIFT + 'H' },
-        { "pcbnew.AlignAndDistribute.distributeVerticallyGaps", MD_CTRL + MD_SHIFT + 'V' },
-        { "pcbnew.InteractiveSelection.SelectConnectedCopper", MD_CTRL + 'H' },
-        { "pcbnew.InteractiveSelection.SelectBoard", MD_CTRL + 'B' },
-        { "eeschema.Align.alignBottom", MD_CTRL + MD_SHIFT + 'B' },
-        { "eeschema.AlignToGrid", MD_CTRL + MD_SHIFT + 'D' },
+        { "pcb.AlignAndDistribute.alignLeft", MD_CTRL + MD_SHIFT + 'L' },
+        { "pcb.AlignAndDistribute.alignRight", MD_CTRL + MD_SHIFT + 'R' },
+        { "pcb.AlignAndDistribute.alignTop", MD_CTRL + MD_SHIFT + 'T' },
+        { "pcb.AlignAndDistribute.alignBottom", MD_CTRL + MD_SHIFT + 'B' },
+        { "pcb.AlignAndDistribute.distributeHorizontallyGaps", MD_CTRL + MD_SHIFT + 'H' },
+        { "pcb.AlignAndDistribute.distributeVerticallyGaps", MD_CTRL + MD_SHIFT + 'V' },
+        { "pcb.InteractiveSelection.SelectConnectedCopper", MD_CTRL + 'H' },
+        { "pcb.InteractiveSelection.SelectBoard", MD_CTRL + 'B' },
+        { "sch.Align.alignBottom", MD_CTRL + MD_SHIFT + 'B' },
+        { "sch.AlignToGrid", MD_CTRL + MD_SHIFT + 'D' },
     };
 
     const std::vector<std::string> prefixes( { HOTKEY_DEFAULTS_QA_PREFIXES } );

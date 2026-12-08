@@ -38,7 +38,7 @@
 #include <schematic.h>
 
 SCH_ALIGN_TOOL::SCH_ALIGN_TOOL() :
-        SCH_TOOL_BASE<SCH_EDIT_FRAME>( "eeschema.Align" ),
+        SCH_TOOL_BASE<SCH_EDIT_FRAME>( "sch.Align" ),
         m_alignMenu( nullptr )
 {
 }

@@ -175,7 +175,7 @@ public:
     bool RunActionAsHotKey( const TOOL_ACTION& aAction ) const;
 
     /**
-     * Return the action-name namespace prefix (e.g. "pcbnew.", "eeschema.") shared by the
+     * Return the action-name namespace prefix (e.g. "pcb.", "sch.") shared by the
      * actions native to a given frame, or an empty string when the frame has no namespace.
      */
     static std::string FrameNamespacePrefix( FRAME_T aFrameType );
@@ -259,7 +259,7 @@ public:
 
     /**
      * The editor scope that the default hotkeys are resolved for in a frame of \a aFrameType: its action-name prefix
-     * ("eeschema."), or empty for a frame that is not one editor's (the project manager).
+     * ("sch."), or empty for a frame that is not one editor's (the project manager).
      */
     static std::string EditorScopeOf( FRAME_T aFrameType );
 

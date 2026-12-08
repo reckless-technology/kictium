@@ -44,7 +44,7 @@ struct DEFAULT_HOTKEY_LAYER
     std::set<int>      m_takenKeys; ///< every key the table binds, in any editor
 
     /// The keys the table binds, by the scope of the action that binds them: the action name up to and including its
-    /// first dot ("common.", "eeschema.", "pcbnew."). A `common.` action is in every editor, so its key is taken there;
+    /// first dot ("common.", "sch.", "pcb."). A `common.` action is in every editor, so its key is taken there;
     /// an editor's own action takes its key in that editor only.
     std::map<std::string, std::set<int>> m_takenKeysByScope;
 };
@@ -83,7 +83,7 @@ DEFAULT_HOTKEY_LAYER BuildHotKeyLayerFromText( const std::string& aTableText );
  * default. The scopes of a key are the action's: a key bound by a `common.` action is taken in every editor, and a
  * key bound by an `eeschema.` or `pcbnew.` action in that editor only. An action of an editor loses the keys of
  * `common.` and of its own editor; a `common.` action, which is in every editor, loses the keys of `common.` and of
- * the editor it is resolved for (\a aEditorScope, as "eeschema."), or those of every editor when that is empty
+ * the editor it is resolved for (\a aEditorScope, as "sch."), or those of every editor when that is empty
  * (a hotkey editor that lists the actions of several).
  *
  * An action of the active tool (\a aIsContextAction) keeps its key where a root takes it, because inside its command
@@ -100,7 +100,7 @@ std::string HotKeyScopeOf( const std::string& aActionName );
 /**
  * The action names of a layer's table that are in none of \a aActions.
  *
- * Only names that begin with one of \a aNamePrefixes are checked ("common.", "eeschema."), because each QA
+ * Only names that begin with one of \a aNamePrefixes are checked ("common.", "sch."), because each QA
  * executable links only its own editor's actions.
  */
 std::vector<std::string> UnregisteredActionNames( const DEFAULT_HOTKEY_LAYER&      aLayer,

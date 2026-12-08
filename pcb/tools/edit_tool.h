@@ -49,7 +49,7 @@ namespace KIGFX::PREVIEW
  * The interactive edit tool.
  *
  * Allows one to move, rotate, flip and change properties of items selected using the
- * pcbnew.InteractiveSelection tool.
+ * pcb.InteractiveSelection tool.
  */
 class EDIT_TOOL : public PCB_TOOL_BASE
 {

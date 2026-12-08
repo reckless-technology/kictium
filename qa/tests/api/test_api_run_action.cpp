@@ -36,12 +36,11 @@ BOOST_AUTO_TEST_CASE( UnknownActionNameIsRejectedNotAsserted )
     TOOL_MANAGER toolMgr;
 
     // The name a client actually sent; the registered spelling below shows it never existed
-    BOOST_CHECK( !toolMgr.RunAction( "pcbnew.Control.syncSelection" ) );
+    BOOST_CHECK( !toolMgr.RunAction( "pcb.Control.syncSelection" ) );
     BOOST_CHECK( !toolMgr.RunAction( "" ) );
 
     // Guards the checks above against passing because nothing is registered at all
-    BOOST_REQUIRE( toolMgr.GetActionManager()->FindAction(
-            "pcbnew.InteractiveSelection.SyncSelection" ) );
+    BOOST_REQUIRE( toolMgr.GetActionManager()->FindAction( "pcb.InteractiveSelection.SyncSelection" ) );
 }
 
 

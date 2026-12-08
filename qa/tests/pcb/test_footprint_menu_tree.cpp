@@ -38,38 +38,38 @@ namespace
 const std::vector<MENU_TREE_ROW>& tableRows()
 {
     static const std::vector<MENU_TREE_ROW> rows = {
-        { "P P", "pcbnew.PadTool.placePad", true },
-        { "P K", "pcbnew.InteractiveDrawing.ruleArea", true },
-        { "P L", "pcbnew.InteractiveDrawing.line", true },
-        { "P S", "pcbnew.InteractiveDrawing.text", true },
-        { "P F", "pcbnew.InteractiveDrawing.rectangle", true },
-        { "P E", "pcbnew.InteractiveDrawing.rectangle", true },
-        { "P R", "pcbnew.InteractiveDrawing.graphicPolygon", true },
-        { "P A A", "pcbnew.InteractiveDrawing.arcCenter", true },
-        { "P A E", "pcbnew.InteractiveDrawing.arc", true },
-        { "P A U", "pcbnew.InteractiveDrawing.circle", true },
-        { "P D L", "pcbnew.InteractiveDrawing.alignedDimension", true },
-        { "P D R", "pcbnew.InteractiveDrawing.radialDimension", true },
-        { "P D E", "pcbnew.InteractiveDrawing.leader", true },
-        { "P D C", "pcbnew.InteractiveDrawing.centerDimension", true },
-        { "P B", "pcbnew.ModuleEditor.manage3DBodies", true },
+        { "P P", "pcb.PadTool.placePad", true },
+        { "P K", "pcb.InteractiveDrawing.ruleArea", true },
+        { "P L", "pcb.InteractiveDrawing.line", true },
+        { "P S", "pcb.InteractiveDrawing.text", true },
+        { "P F", "pcb.InteractiveDrawing.rectangle", true },
+        { "P E", "pcb.InteractiveDrawing.rectangle", true },
+        { "P R", "pcb.InteractiveDrawing.graphicPolygon", true },
+        { "P A A", "pcb.InteractiveDrawing.arcCenter", true },
+        { "P A E", "pcb.InteractiveDrawing.arc", true },
+        { "P A U", "pcb.InteractiveDrawing.circle", true },
+        { "P D L", "pcb.InteractiveDrawing.alignedDimension", true },
+        { "P D R", "pcb.InteractiveDrawing.radialDimension", true },
+        { "P D E", "pcb.InteractiveDrawing.leader", true },
+        { "P D C", "pcb.InteractiveDrawing.centerDimension", true },
+        { "P B", "pcb.ModuleEditor.manage3DBodies", true },
         { "E D", "common.Interactive.deleteTool", true },
         { "E O S", "common.Control.gridSetOrigin", true },
         { "E O R", "common.Control.gridResetOrigin", true },
-        { "M M", "pcbnew.InteractiveMove.move", true },
-        { "M S", "pcbnew.InteractiveMove.move", true },
-        { "M X", "pcbnew.InteractiveEdit.moveExact", true },
-        { "M I", "pcbnew.InteractiveEdit.flip", true },
-        { "M O", "pcbnew.InteractiveEdit.rotateCcw", true },
+        { "M M", "pcb.InteractiveMove.move", true },
+        { "M S", "pcb.InteractiveMove.move", true },
+        { "M X", "pcb.InteractiveEdit.moveExact", true },
+        { "M I", "pcb.InteractiveEdit.flip", true },
+        { "M O", "pcb.InteractiveEdit.rotateCcw", true },
         { "S A", "common.Interactive.selectAll", true },
         { "S I", "common.Interactive.selectSetRect", true },
         { "S E", "common.Interactive.selectSetLasso", true },
-        { "S T", "pcbnew.InteractiveSelection.ToggleSelection", true },
+        { "S T", "pcb.InteractiveSelection.ToggleSelection", true },
         { "X A", "common.Interactive.unselectAll", true },
-        { "A L", "pcbnew.AlignAndDistribute.alignLeft", true },
-        { "A R", "pcbnew.AlignAndDistribute.alignRight", true },
-        { "A T", "pcbnew.AlignAndDistribute.alignTop", true },
-        { "A B", "pcbnew.AlignAndDistribute.alignBottom", true },
+        { "A L", "pcb.AlignAndDistribute.alignLeft", true },
+        { "A R", "pcb.AlignAndDistribute.alignRight", true },
+        { "A T", "pcb.AlignAndDistribute.alignTop", true },
+        { "A B", "pcb.AlignAndDistribute.alignBottom", true },
         { "V F", "common.Control.zoomFitObjects", true },
         { "V D", "common.Control.zoomFitScreen", true },
         { "V A", "common.Control.zoomTool", true },
@@ -77,15 +77,15 @@ const std::vector<MENU_TREE_ROW>& tableRows()
         { "V Z", "common.Control.undoZoom", true },
         { "V S", "common.Control.fullScreen", true },
         { "V U", "common.Control.toggleUnits", true },
-        { "V B", "pcbnew.Control.flipBoard", true },
-        { "C C", "pcbnew.ModuleEditor.checkFootprint", true },
-        { "T N", "pcbnew.ModuleEditor.newFootprint", true },
-        { "T W", "pcbnew.ModuleEditor.createFootprint", true },
-        { "T M", "pcbnew.ModuleEditor.deleteFootprint", true },
-        { "T R", "pcbnew.ModuleEditor.footprintProperties", true },
-        { "T B", "pcbnew.ModuleEditor.manage3DBodies", true },
-        { "T U", "pcbnew.ModuleEditor.updatePcbFromCurrentFootprint", true },
-        { "T A", "pcbnew.ModuleEditor.updatePcbFromAllFootprints", true },
+        { "V B", "pcb.Control.flipBoard", true },
+        { "C C", "pcb.ModuleEditor.checkFootprint", true },
+        { "T N", "pcb.ModuleEditor.newFootprint", true },
+        { "T W", "pcb.ModuleEditor.createFootprint", true },
+        { "T M", "pcb.ModuleEditor.deleteFootprint", true },
+        { "T R", "pcb.ModuleEditor.footprintProperties", true },
+        { "T B", "pcb.ModuleEditor.manage3DBodies", true },
+        { "T U", "pcb.ModuleEditor.updatePcbFromCurrentFootprint", true },
+        { "T A", "pcb.ModuleEditor.updatePcbFromAllFootprints", true },
         { "T P", "common.SuiteControl.openPreferences", true },
         { "R M", "common.Interactive.measureTool", true },
         { "F S", "common.Control.save", true },
@@ -188,14 +188,14 @@ BOOST_AUTO_TEST_CASE( TheToolsMenuHasAltiumsEntriesThatKiCadCanDoInTheirOrder )
     }
 
     const std::vector<std::string> expected = {
-        "pcbnew.ModuleEditor.newFootprint",        // New Blank Footprint
-        "pcbnew.ModuleEditor.createFootprint",     // Footprint Wizard
-        "pcbnew.ModuleEditor.ipcFootprintWizard",  // IPC Compliant Footprint Wizard
-        "pcbnew.ModuleEditor.deleteFootprint",     // Remove Footprint
-        "pcbnew.ModuleEditor.footprintProperties", // Footprint Properties
-        "pcbnew.ModuleEditor.manage3DBodies",      // the 3D body manager of the current footprint
-        "pcbnew.ModuleEditor.updatePcbFromCurrentFootprint",
-        "pcbnew.ModuleEditor.updatePcbFromAllFootprints",
+        "pcb.ModuleEditor.newFootprint",        // New Blank Footprint
+        "pcb.ModuleEditor.createFootprint",     // Footprint Wizard
+        "pcb.ModuleEditor.ipcFootprintWizard",  // IPC Compliant Footprint Wizard
+        "pcb.ModuleEditor.deleteFootprint",     // Remove Footprint
+        "pcb.ModuleEditor.footprintProperties", // Footprint Properties
+        "pcb.ModuleEditor.manage3DBodies",      // the 3D body manager of the current footprint
+        "pcb.ModuleEditor.updatePcbFromCurrentFootprint",
+        "pcb.ModuleEditor.updatePcbFromAllFootprints",
     };
 
     BOOST_REQUIRE_GE( actions.size(), expected.size() );

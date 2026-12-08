@@ -47,8 +47,9 @@ static void TransformItem( const ARRAY_OPTIONS& aArrOpts, int aIndex, BOARD_ITEM
 }
 
 
-ARRAY_TOOL::ARRAY_TOOL() : PCB_TOOL_BASE( "pcbnew.Array" ),
-    m_dialog( nullptr )
+ARRAY_TOOL::ARRAY_TOOL() :
+        PCB_TOOL_BASE( "pcb.Array" ),
+        m_dialog( nullptr )
 {
 }
 

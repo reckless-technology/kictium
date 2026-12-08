@@ -2086,7 +2086,7 @@ private:
 
 
 PCB_POINT_EDITOR::PCB_POINT_EDITOR() :
-        PCB_TOOL_BASE( "pcbnew.PointEditor" ),
+        PCB_TOOL_BASE( "pcb.PointEditor" ),
         m_frame( nullptr ),
         m_selectionTool( nullptr ),
         m_editedPoint( nullptr ),
@@ -2230,7 +2230,7 @@ bool PCB_POINT_EDITOR::Init()
     // Find the selection tool, so they can cooperate
     m_selectionTool = m_toolMgr->GetTool<PCB_SELECTION_TOOL>();
 
-    wxCHECK_MSG( m_selectionTool, false, wxT( "pcbnew.InteractiveSelection tool is not available" ) );
+    wxCHECK_MSG( m_selectionTool, false, wxT( "pcb.InteractiveSelection tool is not available" ) );
 
     const auto arcIsEdited =
             []( const SELECTION& aSelection ) -> bool

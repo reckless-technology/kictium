@@ -193,7 +193,7 @@ void NL_3D_VIEWER_PLUGIN_IMPL::exportCommandsAndImages()
         std::string name = action->GetName();
 
         // Do no export commands for the Pcbnew app.
-        if( name.rfind( "pcbnew.", 0 ) == 0 )
+        if( name.rfind( "pcb.", 0 ) == 0 )
         {
             continue;
         }

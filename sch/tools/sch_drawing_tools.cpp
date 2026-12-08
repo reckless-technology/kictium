@@ -83,7 +83,7 @@ using SCOPED_DRAW_MODE = SCOPED_SET_RESET<SCH_DRAWING_TOOLS::MODE>;
 
 
 SCH_DRAWING_TOOLS::SCH_DRAWING_TOOLS() :
-        SCH_TOOL_BASE<SCH_EDIT_FRAME>( "eeschema.InteractiveDrawing" ),
+        SCH_TOOL_BASE<SCH_EDIT_FRAME>( "sch.InteractiveDrawing" ),
         m_lastSheetPinType( LABEL_FLAG_SHAPE::L_INPUT ),
         m_lastGlobalLabelShape( LABEL_FLAG_SHAPE::L_INPUT ),
         m_lastNetClassFlagShape( LABEL_FLAG_SHAPE::F_ROUND ),

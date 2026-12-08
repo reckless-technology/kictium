@@ -83,10 +83,10 @@ static void moveSelectionBy( const PCB_SELECTION& aSelection, const VECTOR2I& aM
 
 
 POSITION_RELATIVE_TOOL::POSITION_RELATIVE_TOOL() :
-    PCB_TOOL_BASE( "pcbnew.PositionRelative" ),
-    m_dialog( nullptr ),
-    m_selectionTool( nullptr ),
-    m_inInteractivePosition( false )
+        PCB_TOOL_BASE( "pcb.PositionRelative" ),
+        m_dialog( nullptr ),
+        m_selectionTool( nullptr ),
+        m_inInteractivePosition( false )
 {
 }
 

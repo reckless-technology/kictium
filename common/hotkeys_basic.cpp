@@ -31,6 +31,7 @@
 #include <paths.h>
 
 #include <tool/action_manager.h>
+#include <tool/renamed_action_names.h>
 #include <tool/tool_manager.h>
 #include "dialogs/dialog_hotkey_list.h"
 #include <wx/apptrait.h>
@@ -375,6 +376,10 @@ void ParseHotKeyConfig( const wxString& aText, std::map<std::string, std::pair<i
     input.Replace( "\r\n", "\n" );  // Convert Windows files to Unix line-ends
     wxStringTokenizer fileTokenizer( input, "\n", wxTOKEN_STRTOK );
 
+    // Keys saved under an editor's earlier name (pcbnew.InteractiveRouter...) are the keys of the action it has now
+    // (pcb.InteractiveRouter...). A key saved under the current name stays, wherever it is in the file.
+    std::map<std::string, std::pair<int, int>> renamedHotKeys;
+
     while( fileTokenizer.HasMoreTokens() )
     {
         wxStringTokenizer lineTokenizer( fileTokenizer.GetNextToken(), "\t" );
@@ -385,10 +390,19 @@ void ParseHotKeyConfig( const wxString& aText, std::map<std::string, std::pair<i
 
         if( !cmdName.IsEmpty() )
         {
-            aHotKeys[cmdName.ToStdString()] = std::pair<int, int>( KeyCodeFromKeyName( primary ),
-                                                                   KeyCodeFromKeyName( secondary ) );
+            const std::string         savedName = cmdName.ToStdString();
+            const std::string         currentName = MigrateActionName( savedName );
+            const std::pair<int, int> keys( KeyCodeFromKeyName( primary ), KeyCodeFromKeyName( secondary ) );
+
+            if( currentName == savedName )
+                aHotKeys[savedName] = keys;
+            else
+                renamedHotKeys[currentName] = keys;
         }
     }
+
+    for( const auto& [name, keys] : renamedHotKeys )
+        aHotKeys.emplace( name, keys );
 }
 
 
@@ -461,9 +475,9 @@ std::pair<int, int> ResolveDefaultHotKeys( const TOOL_ACTION& aAction, const DEF
     const std::map<std::string, int>* legacyKeys = &noLegacyKeys;
 
     // Only the schematic and PCB editors' legacy files are read here; the other actions' legacy keys are not
-    if( name.compare( 0, 9, "eeschema." ) == 0 )
+    if( name.compare( 0, 4, "sch." ) == 0 )
         legacyKeys = &aLegacyMaps.m_eeschema;
-    else if( name.compare( 0, 8, "pcbnew." ) == 0 )
+    else if( name.compare( 0, 4, "pcb." ) == 0 )
         legacyKeys = &aLegacyMaps.m_pcbnew;
 
     return ACTION_MANAGER::ResolveHotKey( aAction, *legacyKeys, aLayer, std::map<std::string, std::pair<int, int>>(),
@@ -614,7 +628,7 @@ int ReadLegacyHotkeyConfigFile( const wxString& aFilename, std::map<std::string,
         wxString fctname = remainder.AfterFirst( '\"' ).BeforeFirst( '\"' );
 
         // Add the pair to the map
-        aMap[ fctname.ToStdString() ] = KeyCodeFromKeyName( keyname );
+        aMap[MigrateActionName( fctname.ToStdString() )] = KeyCodeFromKeyName( keyname );
     }
 
     // cleanup

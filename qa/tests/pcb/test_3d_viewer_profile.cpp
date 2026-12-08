@@ -189,17 +189,17 @@ BOOST_AUTO_TEST_CASE( TheTunerHasItsOwnKeysAndIdleThreeIsTheViewer )
         {
             BOOST_CHECK( entry.alias.GetScope() == AS_CONTEXT );
             BOOST_CHECK( entry.alias.GetForwardTarget() == &entry.target );
-            BOOST_CHECK_EQUAL( entry.alias.GetToolName(), "pcbnew.InteractiveDrawing" );
+            BOOST_CHECK_EQUAL( entry.alias.GetToolName(), "pcb.InteractiveDrawing" );
             BOOST_CHECK_EQUAL( altium.m_bindings.at( entry.alias.GetName() ).first, entry.key );
 
             // A context alias is never stripped of its key
-            BOOST_CHECK_EQUAL( ApplyHotKeyLayer( altium, entry.alias.GetName(), { 0, 0 }, "pcbnew.", true ).first,
+            BOOST_CHECK_EQUAL( ApplyHotKeyLayer( altium, entry.alias.GetName(), { 0, 0 }, "pcb.", true ).first,
                                entry.key );
         }
     }
 
     // The tuner's own tool is the one that handles the forwarded action
-    BOOST_CHECK_EQUAL( PCB_ACTIONS::amplIncrease.GetName(), "pcbnew.lengthTuner.AmplIncrease" );
+    BOOST_CHECK_EQUAL( PCB_ACTIONS::amplIncrease.GetName(), "pcb.lengthTuner.AmplIncrease" );
 
     // The stock tuner actions keep no key of their own under the profile: 3 is the viewer's, and the others are the
     // router's, the comma's and the period's
@@ -207,7 +207,7 @@ BOOST_AUTO_TEST_CASE( TheTunerHasItsOwnKeysAndIdleThreeIsTheViewer )
                                             &PCB_ACTIONS::amplIncrease, &PCB_ACTIONS::amplDecrease } )
     {
         BOOST_CHECK_EQUAL( ApplyHotKeyLayer( altium, stockAction->GetName(), { stockAction->GetDefaultHotKey(), 0 },
-                                             "pcbnew.", false )
+                                             "pcb.", false )
                                    .first,
                            0 );
     }

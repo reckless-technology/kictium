@@ -40,7 +40,7 @@ using namespace std::placeholders;
 
 
 CVPCB_CONTROL::CVPCB_CONTROL() :
-        TOOL_INTERACTIVE( "cvpcb.Control" ),
+        TOOL_INTERACTIVE( "fp.Control" ),
         m_frame( nullptr )
 {
 }

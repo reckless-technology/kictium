@@ -65,7 +65,7 @@
 
 
 CONSTRAINT_EDIT_TOOL::CONSTRAINT_EDIT_TOOL() :
-        PCB_TOOL_BASE( "pcbnew.ConstraintEditor" ),
+        PCB_TOOL_BASE( "pcb.ConstraintEditor" ),
         m_selectionTool( nullptr ),
         m_menu( nullptr )
 {

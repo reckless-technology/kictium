@@ -138,8 +138,8 @@ the keys cannot drift: `P` `V` `N` is Place, Directives, No Connect Flag. `KEY_S
 widgets, no timer; it is tested without a GUI) and `KEY_SEQUENCE_CONTROLLER`, which the tool manager makes when the first
 root runs, owns the hint timer, the status bar and the popup. The roots are real `AS_GLOBAL` actions that the default
 table binds to their letters: `common.Sequence.place`, `.edit`, `.move`, `.select`, `.deselect`, `.align`, `.jump`,
-`.view`, `.project`, `.design`, `.tools`, `.reports`, `.options` and `.file` in both editors, `eeschema.Sequence.zoom`
-(`Z`) and `pcbnew.Sequence.route` (`U`) and `.nets` (`N`). A root runs `TOOL_MANAGER::BeginKeySequence()`; a pending
+`.view`, `.project`, `.design`, `.tools`, `.reports`, `.options` and `.file` in both editors, `sch.Sequence.zoom`
+(`Z`) and `pcb.Sequence.route` (`U`) and `.nets` (`N`). A root runs `TOOL_MANAGER::BeginKeySequence()`; a pending
 sequence reads the next key at the top of `TOOL_MANAGER::DispatchHotKey()` before any hotkey does (`Esc` arrives there
 as a cancel event, and a mouse button abandons the sequence), so a root with no key never creates the
 controller. An action of the active tool keeps its letter inside a command
@@ -380,5 +380,11 @@ The programs are `kictium` (the project manager), `kictium-cli` and one short na
 icons, launchers, CMake targets (`sch`, `pcb`, `gbr`, `dws`, `calc`, `fp`, `qa_sch`, `qa_pcb`, `qa_gbr`) and settings
 files (`sch.json`, `pcb.json` ...) follow, and so do the source directories (`sch/`, `pcb/`, `gbr/`, `dws/`, `calc/`,
 `fp/`, #457) and their test directories (`qa/tests/sch/`, `qa/data/pcb/` ...). The C++ class and file names keep the
-old names, and so do the identifiers inside the code (the kiface names, the hotkey sections).
+old names, and so do the identifiers inside the code (the kiface names).
+The action and tool names begin with the short names too (`pcb.InteractiveRouter.SingleTrack`, `sch.EditorControl...`,
+`gbr.`, `fp.`, `dws.`; #457). A hotkey file, a legacy hotkey file or a toolbar setting saved under the earlier names
+(`pcbnew.`, `eeschema.`, `gerbview.`, `cvpcb.`, `plEditor.`) loads under the current ones
+(`MigrateActionName`, tested in `test_renamed_actions.cpp`): the file is written under the current names
+the next time it is saved, and a key saved under a current name wins over one saved under the earlier name.
+`ACTION_MANAGER::FindAction` also finds an action by its earlier name, for scripts and the IPC API.
 A settings file under its earlier name is copied to the new name on first run (`JSON_SETTINGS::MigrateRenamedFile`).

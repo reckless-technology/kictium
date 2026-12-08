@@ -116,7 +116,7 @@ message RevertDocument
  */
 message RunAction
 {
-  string action = 1;  // Action name, like "eeschema.InteractiveSelection.ClearSelection"
+  string action = 1;  // Action name, like "sch.InteractiveSelection.ClearSelection"
 }
 
 enum RunActionStatus

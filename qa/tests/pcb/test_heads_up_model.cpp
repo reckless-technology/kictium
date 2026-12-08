@@ -638,9 +638,9 @@ struct HEADS_UP_ACTION
 
 std::vector<HEADS_UP_ACTION> headsUpActions()
 {
-    return { { &PCB_ACTIONS::toggleHeadsUp, "pcbnew.Control.toggleHeadsUp", MD_SHIFT + 'H' },
-             { &PCB_ACTIONS::toggleHeadsUpFollow, "pcbnew.Control.toggleHeadsUpFollow", MD_SHIFT + 'G' },
-             { &PCB_ACTIONS::resetHeadsUpDelta, "pcbnew.Control.resetHeadsUpDelta", WXK_INSERT } };
+    return { { &PCB_ACTIONS::toggleHeadsUp, "pcb.Control.toggleHeadsUp", MD_SHIFT + 'H' },
+             { &PCB_ACTIONS::toggleHeadsUpFollow, "pcb.Control.toggleHeadsUpFollow", MD_SHIFT + 'G' },
+             { &PCB_ACTIONS::resetHeadsUpDelta, "pcb.Control.resetHeadsUpDelta", WXK_INSERT } };
 }
 
 
@@ -676,7 +676,7 @@ BOOST_AUTO_TEST_CASE( TheHeadsUpActionsAreBoundToTheirKeys )
     {
         const std::pair<int, int> compiled = { entry.m_action->GetHotKey(), entry.m_action->GetHotKeyAlt() };
 
-        BOOST_CHECK_MESSAGE( boundKey( entry.m_name, compiled, "pcbnew." ) == entry.m_altiumKey,
+        BOOST_CHECK_MESSAGE( boundKey( entry.m_name, compiled, "pcb." ) == entry.m_altiumKey,
                              entry.m_name << " is not on its key" );
         BOOST_CHECK_EQUAL( entry.m_action->GetHotKey(), 0 );
     }
@@ -690,18 +690,18 @@ BOOST_AUTO_TEST_CASE( ShiftGFollowsTheCursorInThePcbEditorsAndStillStepsTheGridI
     // The table holds Shift+G for the previous grid, which the schematic editor keeps, and for the display following
     // the cursor, a pcbnew. action ...
     BOOST_CHECK( layer.m_bindings.at( "common.Control.gridPrev" ).first == MD_SHIFT + 'G' );
-    BOOST_CHECK( layer.m_bindings.at( "pcbnew.Control.toggleHeadsUpFollow" ).first == MD_SHIFT + 'G' );
+    BOOST_CHECK( layer.m_bindings.at( "pcb.Control.toggleHeadsUpFollow" ).first == MD_SHIFT + 'G' );
 
     // ... and in the PCB editors the second wins, as the grid list's G does over the next grid: an action of the frame
     // whose key is not its compiled one is promoted ahead of a common. action on the same key
-    BOOST_CHECK( PCB_ACTIONS::toggleHeadsUpFollow.GetName().starts_with( "pcbnew." ) );
+    BOOST_CHECK( PCB_ACTIONS::toggleHeadsUpFollow.GetName().starts_with( "pcb." ) );
     BOOST_CHECK_EQUAL( PCB_ACTIONS::toggleHeadsUpFollow.GetHotKey(), 0 );
     BOOST_CHECK( PCB_ACTIONS::toggleHeadsUpFollow.GetScope() == AS_GLOBAL );
 
     // Shift+H has no other owner anywhere in the table
     for( const auto& [name, keys] : layer.m_bindings )
     {
-        if( name != "pcbnew.Control.toggleHeadsUp" )
+        if( name != "pcb.Control.toggleHeadsUp" )
             BOOST_CHECK_MESSAGE( keys.first != MD_SHIFT + 'H' && keys.second != MD_SHIFT + 'H',
                                  name << " also holds Shift+H" );
     }
@@ -714,16 +714,15 @@ BOOST_AUTO_TEST_CASE( InsertZeroesTheDeltaAndSpaceKeepsOnlyItsRoleInACommand )
 
     // resetLocalCoords is compiled on Space, and the key table has taken Space in both editors
     BOOST_CHECK_EQUAL( ACTIONS::resetLocalCoords.GetHotKey(), ' ' );
-    BOOST_CHECK_EQUAL( boundKey( "common.Control.resetLocalCoords", { ' ', 0 }, "pcbnew." ), 0 );
-    BOOST_CHECK_EQUAL( boundKey( "common.Control.resetLocalCoords", { ' ', 0 }, "eeschema." ), 0 );
+    BOOST_CHECK_EQUAL( boundKey( "common.Control.resetLocalCoords", { ' ', 0 }, "pcb." ), 0 );
+    BOOST_CHECK_EQUAL( boundKey( "common.Control.resetLocalCoords", { ' ', 0 }, "sch." ), 0 );
 
     // Space is still what the move and placement loops take, as context aliases
-    BOOST_CHECK( layer.m_bindings.at( "pcbnew.InteractiveEdit.rotateCcwWhileMoving" ).first == ' ' );
+    BOOST_CHECK( layer.m_bindings.at( "pcb.InteractiveEdit.rotateCcwWhileMoving" ).first == ' ' );
     BOOST_CHECK( PCB_ACTIONS::rotateCcwWhileMoving.GetScope() == AS_CONTEXT );
 
     // The new action is bound to Insert, in the PCB editors alone: the schematic's Repeat Last Item keeps its key
-    BOOST_CHECK_EQUAL( boundKey( "eeschema.InteractiveEdit.repeatDrawItem", { WXK_INSERT, 0 }, "eeschema." ),
-                       WXK_INSERT );
+    BOOST_CHECK_EQUAL( boundKey( "sch.InteractiveEdit.repeatDrawItem", { WXK_INSERT, 0 }, "sch." ), WXK_INSERT );
 
     // ... and Insert leaves the point editor's Create Corner in the PCB editors, which the table has no row for. Its
     // stock key is Insert except on macOS, where it is F1, which the profile leaves alone. Both cases are checked on
@@ -734,8 +733,8 @@ BOOST_AUTO_TEST_CASE( InsertZeroesTheDeltaAndSpaceKeepsOnlyItsRoleInACommand )
     const int stockAddCornerKey = WXK_INSERT;
 #endif
     BOOST_CHECK_EQUAL( PCB_ACTIONS::pointEditorAddCorner.GetHotKey(), stockAddCornerKey );
-    BOOST_CHECK_EQUAL( boundKey( "pcbnew.PointEditor.addCorner", { WXK_INSERT, 0 }, "pcbnew." ), 0 );
-    BOOST_CHECK_EQUAL( boundKey( "pcbnew.PointEditor.addCorner", { WXK_F1, 0 }, "pcbnew." ), WXK_F1 );
+    BOOST_CHECK_EQUAL( boundKey( "pcb.PointEditor.addCorner", { WXK_INSERT, 0 }, "pcb." ), 0 );
+    BOOST_CHECK_EQUAL( boundKey( "pcb.PointEditor.addCorner", { WXK_F1, 0 }, "pcb." ), WXK_F1 );
 }
 
 

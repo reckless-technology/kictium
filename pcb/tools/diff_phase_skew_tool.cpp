@@ -52,7 +52,7 @@
 
 
 DIFF_PHASE_SKEW_TOOL::DIFF_PHASE_SKEW_TOOL() :
-        PCB_TOOL_BASE( "pcbnew.InteractiveDiffPhaseSkew" )
+        PCB_TOOL_BASE( "pcb.InteractiveDiffPhaseSkew" )
 {
     const ADVANCED_CFG& cfg = ADVANCED_CFG::GetCfg();
     m_overlayTrackInflation = cfg.m_DiffSkewOverlayTrackInflation;

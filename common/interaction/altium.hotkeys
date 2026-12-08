@@ -36,9 +36,9 @@ common.Sequence.tools	T
 common.Sequence.reports	R
 common.Sequence.options	O
 common.Sequence.file	F
-eeschema.Sequence.zoom	Z
-pcbnew.Sequence.route	U
-pcbnew.Sequence.nets	N
+sch.Sequence.zoom	Z
+pcb.Sequence.route	U
+pcb.Sequence.nets	N
 #
 # Direct keys of both editors (6.2 and 6.4)
 common.Control.toggleUnits	Q
@@ -83,110 +83,110 @@ common.Control.showToolContextMenu	Shift+F1	`
 # them in the PCB editor. Ctrl+H is Select
 # Connected Copper and Ctrl+B Select Board Shape and Contents in the PCB editor; neither does anything alone in
 # the schematic editor, so its Ctrl+H (the hierarchy navigator, stock) is left alone.
-pcbnew.AlignAndDistribute.alignLeft	Ctrl+Shift+L
-pcbnew.AlignAndDistribute.alignRight	Ctrl+Shift+R
-pcbnew.AlignAndDistribute.alignTop	Ctrl+Shift+T
-pcbnew.AlignAndDistribute.alignBottom	Ctrl+Shift+B
-pcbnew.AlignAndDistribute.distributeHorizontallyGaps	Ctrl+Shift+H
-pcbnew.AlignAndDistribute.distributeVerticallyGaps	Ctrl+Shift+V
+pcb.AlignAndDistribute.alignLeft	Ctrl+Shift+L
+pcb.AlignAndDistribute.alignRight	Ctrl+Shift+R
+pcb.AlignAndDistribute.alignTop	Ctrl+Shift+T
+pcb.AlignAndDistribute.alignBottom	Ctrl+Shift+B
+pcb.AlignAndDistribute.distributeHorizontallyGaps	Ctrl+Shift+H
+pcb.AlignAndDistribute.distributeVerticallyGaps	Ctrl+Shift+V
 # The router's Place Via Stack had Ctrl+Shift+V while routing; distributing vertically takes it
-pcbnew.InteractiveRouter.PlaceViaStack	
-pcbnew.InteractiveSelection.SelectConnectedCopper	Ctrl+H
-pcbnew.InteractiveSelection.SelectBoard	Ctrl+B
-eeschema.Align.alignBottom	Ctrl+Shift+B
-eeschema.AlignToGrid	Ctrl+Shift+D
+pcb.InteractiveRouter.PlaceViaStack	
+pcb.InteractiveSelection.SelectConnectedCopper	Ctrl+H
+pcb.InteractiveSelection.SelectBoard	Ctrl+B
+sch.Align.alignBottom	Ctrl+Shift+B
+sch.AlignToGrid	Ctrl+Shift+D
 #
 # Schematic editor (6.2)
-eeschema.InteractiveDrawingLineWireBus.drawWires	Ctrl+W
-eeschema.InteractiveDrawingLineWireBus.switchPosture	Space
-eeschema.EditorControl.clearHighlight	Shift+C
+sch.InteractiveDrawingLineWireBus.drawWires	Ctrl+W
+sch.InteractiveDrawingLineWireBus.switchPosture	Space
+sch.EditorControl.clearHighlight	Shift+C
 # Cross Select Mode (#301), Altium's Shift+Ctrl+X in both editors, and its Reposition option (Ctrl+Shift+Y). Shift+Ctrl+X
 # was Place Vias in stock KiCad's PCB editor (Altium has Place > Via on P V, which is on that sequence here).
 common.Control.crossSelectMode	Ctrl+Shift+X
 common.Control.crossSelectReposition	Ctrl+Shift+Y
 # In-command keys of the placement and move loops: context aliases that forward to the real action (5.5). Where a
 # key is also the root of a sequence (X), the command that is running wins.
-eeschema.InteractiveMove.rotateCCWWhileMoving	Space
-eeschema.InteractiveMove.rotateCWWhileMoving	Shift+Space
-eeschema.InteractiveMove.mirrorHWhileMoving	X
-eeschema.InteractiveMove.mirrorVWhileMoving	Y
-eeschema.InteractiveMove.propertiesWhileMoving	Tab
-eeschema.InteractiveDrawing.rotateCCWWhilePlacing	Space
-eeschema.InteractiveDrawing.rotateCWWhilePlacing	Shift+Space
-eeschema.InteractiveDrawing.mirrorHWhilePlacing	X
-eeschema.InteractiveDrawing.mirrorVWhilePlacing	Y
-eeschema.InteractiveDrawing.propertiesWhilePlacing	Tab
+sch.InteractiveMove.rotateCCWWhileMoving	Space
+sch.InteractiveMove.rotateCWWhileMoving	Shift+Space
+sch.InteractiveMove.mirrorHWhileMoving	X
+sch.InteractiveMove.mirrorVWhileMoving	Y
+sch.InteractiveMove.propertiesWhileMoving	Tab
+sch.InteractiveDrawing.rotateCCWWhilePlacing	Space
+sch.InteractiveDrawing.rotateCWWhilePlacing	Shift+Space
+sch.InteractiveDrawing.mirrorHWhilePlacing	X
+sch.InteractiveDrawing.mirrorVWhilePlacing	Y
+sch.InteractiveDrawing.propertiesWhilePlacing	Tab
 # Tab held "next net item" in KiCad; here it is properties, and the command is in Edit > Select (E S N)
-eeschema.EditorControl.nextNetItem	
+sch.EditorControl.nextNetItem	
 #
 # In-place text editing (5.9, step 11): F2 opens the box over the text of the one selected field, label or text. It was
 # Zoom Out in stock KiCad, which this table has on PgDn, so it is free; it does nothing with nothing selected, with
 # several items, or with an item whose text has a dialog of its own, and the setting input.in_place_editing gates it.
-eeschema.InteractiveEdit.editTextInPlace	F2
+sch.InteractiveEdit.editTextInPlace	F2
 # Find Similar Objects (Altium's Shift+F)
-eeschema.EditorControl.findSimilar	Shift+F
+sch.EditorControl.findSimilar	Shift+F
 #
 # PCB editor (6.4)
-pcbnew.EditorControl.clearHighlight	Shift+C
+pcb.EditorControl.clearHighlight	Shift+C
 # Find Similar Objects. It was Attempt Finish Selected (autoroute) in stock KiCad, which Altium has on Shift+F only
 # while routing, as follow mode (below)
-pcbnew.EditorControl.findSimilar	Shift+F
-pcbnew.Control.flipBoard	Ctrl+F
-pcbnew.Control.netColorOverrideToggle	F5
-pcbnew.Control.layerNext	Num Pad *
-pcbnew.Control.layerPrev	Shift+Num Pad *
+pcb.EditorControl.findSimilar	Shift+F
+pcb.Control.flipBoard	Ctrl+F
+pcb.Control.netColorOverrideToggle	F5
+pcb.Control.layerNext	Num Pad *
+pcb.Control.layerPrev	Shift+Num Pad *
 # Views (5.7). L and Ctrl+D show the Appearance panel with the focus on its Layers or Objects tab; L typed in the panel
 # gives the focus back to the canvas. L is also the in-command flip key below, which wins while a move or a placement
 # runs. [ and ] step the mask level (the high-contrast dimming factor), also the net highlight's. G opens the grid list
 # at the cursor; the common.Control.gridNext above, which also holds G, loses it in the PCB editors (a pcbnew. action
 # takes its key there). Ctrl+D was Duplicate, which is Ctrl+R here.
-pcbnew.Control.showAppearanceLayers	L
-pcbnew.Control.showAppearanceObjects	Ctrl+D
-pcbnew.Control.maskLevelDown	[
-pcbnew.Control.maskLevelUp	]
-pcbnew.Control.showGridMenu	G
+pcb.Control.showAppearanceLayers	L
+pcb.Control.showAppearanceObjects	Ctrl+D
+pcb.Control.maskLevelDown	[
+pcb.Control.maskLevelUp	]
+pcb.Control.showGridMenu	G
 # Browse Violations (design 5.5, piece C6): Shift+V shows the Messages panel on the design rule violations. The key was the
-# layer pair presets' cycle (pcbnew.Control.layerPairPresetCycle), which loses it; while a route is on the stack the
+# layer pair presets' cycle (pcb.Control.layerPairPresetCycle), which loses it; while a route is on the stack the
 # router's own ShowViaSizeMenu below still has Shift+V.
-pcbnew.DRCTool.browseViolations	Shift+V
+pcb.DRCTool.browseViolations	Shift+V
 # Heads-up display (5.7, step 8). Shift+H shows or hides it and Shift+G makes it follow the cursor, which takes the
 # key from gridPrev in the PCB editors; the schematic keeps it. Insert zeroes the delta through
-# pcbnew.Control.resetHeadsUpDelta, which runs common.Control.resetLocalCoords. That action is common.*, so binding
+# pcb.Control.resetHeadsUpDelta, which runs common.Control.resetLocalCoords. That action is common.*, so binding
 # it here would take Insert in the schematic as well (its Repeat Last Item). Its Space was already lost in the PCB
 # editors to the in-command rotate keys below. The PCB editors lose Insert on Create Corner (the point editor),
 # which stays in its context menu; the in-command Insert of the drawing tools is not a profile key yet (6.7).
-pcbnew.Control.toggleHeadsUp	Shift+H
-pcbnew.Control.toggleHeadsUpFollow	Shift+G
-pcbnew.Control.resetHeadsUpDelta	Ins
+pcb.Control.toggleHeadsUp	Shift+H
+pcb.Control.toggleHeadsUpFollow	Shift+G
+pcb.Control.resetHeadsUpDelta	Ins
 # Jump > Absolute Origin and Current Origin, as in Altium; the PCB editor loses Ctrl+Home on Zoom to All Objects (V F)
-pcbnew.Jump.absoluteOrigin	Ctrl+Home
-pcbnew.Jump.currentOrigin	Ctrl+End
+pcb.Jump.absoluteOrigin	Ctrl+Home
+pcb.Jump.currentOrigin	Ctrl+End
 # In-command keys of the move and placement loops (5.5), and the router's width and via editor
-pcbnew.InteractiveEdit.rotateCcwWhileMoving	Space
-pcbnew.InteractiveEdit.rotateCwWhileMoving	Shift+Space
-pcbnew.InteractiveEdit.flipWhileMoving	L
-pcbnew.InteractiveEdit.mirrorHWhileMoving	X
-pcbnew.InteractiveEdit.mirrorVWhileMoving	Y
-pcbnew.InteractiveEdit.propertiesWhileMoving	Tab
-pcbnew.InteractiveEdit.cycleNetLineModeWhileMoving	N
-pcbnew.InteractiveEdit.toggleConnectingCopperWhileMoving	Shift+Tab
-pcbnew.InteractiveEdit.cycleComponentPushWhileMoving	R
-pcbnew.InteractiveEdit.toggleComponentRerouteWhileMoving	Shift+R
-pcbnew.InteractiveEdit.snapOptionsWhileMoving	Ctrl+E
-pcbnew.InteractiveDrawing.rotateCcwWhilePlacing	Space
-pcbnew.InteractiveDrawing.rotateCwWhilePlacing	Shift+Space
-pcbnew.InteractiveDrawing.flipWhilePlacing	L
-pcbnew.InteractiveDrawing.propertiesWhilePlacing	Tab
+pcb.InteractiveEdit.rotateCcwWhileMoving	Space
+pcb.InteractiveEdit.rotateCwWhileMoving	Shift+Space
+pcb.InteractiveEdit.flipWhileMoving	L
+pcb.InteractiveEdit.mirrorHWhileMoving	X
+pcb.InteractiveEdit.mirrorVWhileMoving	Y
+pcb.InteractiveEdit.propertiesWhileMoving	Tab
+pcb.InteractiveEdit.cycleNetLineModeWhileMoving	N
+pcb.InteractiveEdit.toggleConnectingCopperWhileMoving	Shift+Tab
+pcb.InteractiveEdit.cycleComponentPushWhileMoving	R
+pcb.InteractiveEdit.toggleComponentRerouteWhileMoving	Shift+R
+pcb.InteractiveEdit.snapOptionsWhileMoving	Ctrl+E
+pcb.InteractiveDrawing.rotateCcwWhilePlacing	Space
+pcb.InteractiveDrawing.rotateCwWhilePlacing	Shift+Space
+pcb.InteractiveDrawing.flipWhilePlacing	L
+pcb.InteractiveDrawing.propertiesWhilePlacing	Tab
 # The length tuner's keys (5.8, step 5): `,` and `.` step the amplitude down and up, `3` and `4` the spacing down and up, and
 # `1` and `2` the miter, which is the corner radius percentage of the meander settings, down and up. The aliases are context
 # actions of the drawing tool, which runs the tuner, and act while it is on the stack; the keys of the stock tuner actions
 # (`1` to `4`, global) are taken by this table and by the router's keys below. Idle, 3 is the 3D viewer.
-pcbnew.InteractiveDrawing.amplDecreaseWhileTuning	,
-pcbnew.InteractiveDrawing.amplIncreaseWhileTuning	.
-pcbnew.InteractiveDrawing.spacingDecreaseWhileTuning	3
-pcbnew.InteractiveDrawing.spacingIncreaseWhileTuning	4
-pcbnew.InteractiveDrawing.miterDecreaseWhileTuning	1
-pcbnew.InteractiveDrawing.miterIncreaseWhileTuning	2
+pcb.InteractiveDrawing.amplDecreaseWhileTuning	,
+pcb.InteractiveDrawing.amplIncreaseWhileTuning	.
+pcb.InteractiveDrawing.spacingDecreaseWhileTuning	3
+pcb.InteractiveDrawing.spacingIncreaseWhileTuning	4
+pcb.InteractiveDrawing.miterDecreaseWhileTuning	1
+pcb.InteractiveDrawing.miterIncreaseWhileTuning	2
 # The router's keys while routing (5.8, step 5). The first group is bound to the router's own context actions, which act
 # only while the router is on the stack and so leave the key what it means idle: Space and Shift+Space turn the corner
 # (the posture and the corner mode), 2 places a via and stays on the layer, as Altium's does (the via's other side is not followed; V and Ctrl+L
@@ -195,57 +195,57 @@ pcbnew.InteractiveDrawing.miterIncreaseWhileTuning	2
 # the router mode, 3 and 4 step to the next track width and via size, and numpad + and - (and + and -) change layer,
 # inserting a via, where idle they step through every visible layer (below). Backspace (undo the segment), Enter (click)
 # and Tab (the size dialog, above) are the keys KiCad has already, and are not bound here.
-pcbnew.InteractiveRouter.SwitchPosture	Space
-pcbnew.InteractiveRouter.SwitchRoundingToNext	Shift+Space
-pcbnew.InteractiveRouter.PlaceViaStayOnLayer	2
-pcbnew.InteractiveRouter.ContinueFromEnd	9
-pcbnew.InteractiveRouter.SelLayerAndPlaceVia	Ctrl+L
-pcbnew.InteractiveRouter.ToggleLookAhead	1
-pcbnew.InteractiveRouter.ToggleLoopRemoval	Shift+D
-pcbnew.InteractiveRouter.ShowTrackWidthMenu	Shift+W
-pcbnew.InteractiveRouter.ShowViaSizeMenu	Shift+V
+pcb.InteractiveRouter.SwitchPosture	Space
+pcb.InteractiveRouter.SwitchRoundingToNext	Shift+Space
+pcb.InteractiveRouter.PlaceViaStayOnLayer	2
+pcb.InteractiveRouter.ContinueFromEnd	9
+pcb.InteractiveRouter.SelLayerAndPlaceVia	Ctrl+L
+pcb.InteractiveRouter.ToggleLookAhead	1
+pcb.InteractiveRouter.ToggleLoopRemoval	Shift+D
+pcb.InteractiveRouter.ShowTrackWidthMenu	Shift+W
+pcb.InteractiveRouter.ShowViaSizeMenu	Shift+V
 # Shift+G shows or hides the net length in the heads-up display's routing line, Ctrl+Shift+G steps the optimizer effort (off,
 # weak, strong) and Shift+A finishes the route and hands over to the length tuner (5.8). Idle, Shift+G is the heads-up display
 # following the cursor and Ctrl+Shift+G the grid overrides, both bound again below and above: these act only while a route
 # runs, and with the router on the stack and no route they run the idle action themselves
-pcbnew.InteractiveRouter.ToggleLengthGauge	Shift+G
-pcbnew.InteractiveRouter.CycleGlossEffort	Ctrl+Shift+G
-pcbnew.InteractiveRouter.StartAccordion	Shift+A
+pcb.InteractiveRouter.ToggleLengthGauge	Shift+G
+pcb.InteractiveRouter.CycleGlossEffort	Ctrl+Shift+G
+pcb.InteractiveRouter.StartAccordion	Shift+A
 # Subnet swapping (5.8, #218 piece 2): Shift+C turns it on and off and Shift+T makes the route head for the next nearest
 # unconnected item of its net. Idle, Shift+C is clear highlight (bound again above) and Shift+T has no meaning, so with the
 # router on the stack and no route running Shift+C does the idle thing. Shift+6 steps the differential pair's gap and
 # Shift+B its width and gap together, while a pair is routed; neither means anything idle
-pcbnew.InteractiveRouter.ToggleSubnetSwapping	Shift+C
-pcbnew.InteractiveRouter.SwapTargetSubnet	Shift+T
-pcbnew.InteractiveRouter.CycleDiffPairGap	Shift+6
-pcbnew.InteractiveRouter.CycleDiffPairSizes	Shift+B
-pcbnew.InteractiveRouter.cycleRouterModeWhileRouting	Shift+R
-pcbnew.InteractiveRouter.snapOptionsWhileDragging	Ctrl+E
-pcbnew.InteractiveRouter.trackWidthIncWhileRouting	3
-pcbnew.InteractiveRouter.viaSizeIncWhileRouting	4
-pcbnew.InteractiveRouter.layerNextWhileRouting	Num Pad +	+
-pcbnew.InteractiveRouter.layerPrevWhileRouting	Num Pad -	-
+pcb.InteractiveRouter.ToggleSubnetSwapping	Shift+C
+pcb.InteractiveRouter.SwapTargetSubnet	Shift+T
+pcb.InteractiveRouter.CycleDiffPairGap	Shift+6
+pcb.InteractiveRouter.CycleDiffPairSizes	Shift+B
+pcb.InteractiveRouter.cycleRouterModeWhileRouting	Shift+R
+pcb.InteractiveRouter.snapOptionsWhileDragging	Ctrl+E
+pcb.InteractiveRouter.trackWidthIncWhileRouting	3
+pcb.InteractiveRouter.viaSizeIncWhileRouting	4
+pcb.InteractiveRouter.layerNextWhileRouting	Num Pad +	+
+pcb.InteractiveRouter.layerPrevWhileRouting	Num Pad -	-
 # Idle, + and - (numpad or not) walk every visible layer, copper or not, as the layer tab bar lists them; the numpad * and
 # Shift+* keys above walk the copper layers
-pcbnew.Control.layerNextVisible	Num Pad +	+
-pcbnew.Control.layerPrevVisible	Num Pad -	-
+pcb.Control.layerNextVisible	Num Pad +	+
+pcb.Control.layerPrevVisible	Num Pad -	-
 # What the keys above would take from an idle editor stays where it was: a key bound here is taken from every action of the
 # editor that has it, and these are the actions that had Shift+R, Shift+W, Ctrl+L and 9. (Shift+V, the layer pair
 # presets' cycle, goes to Browse Violations above and is not given back. The footprint editor's Ctrl+L, which focuses the
 # library tree search, is taken and not given back.)
-pcbnew.InteractiveEdit.rotateCw	Shift+R
-pcbnew.EditorControl.trackWidthDec	Shift+W
-pcbnew.LengthTuner.Settings	Ctrl+L
-pcbnew.LengthTuner.TuneDiffPairSkew	9
+pcb.InteractiveEdit.rotateCw	Shift+R
+pcb.EditorControl.trackWidthDec	Shift+W
+pcb.LengthTuner.Settings	Ctrl+L
+pcb.LengthTuner.TuneDiffPairSkew	9
 # Shift+B was Place Design Block, which keeps it idle while the router's Shift+B (the pair's width and gap) acts only in a route
-pcbnew.InteractiveDrawing.placeDesignBlock	Shift+B
-pcbnew.InteractiveRouter.CustomTrackViaSize	Tab
+pcb.InteractiveDrawing.placeDesignBlock	Shift+B
+pcb.InteractiveRouter.CustomTrackViaSize	Tab
 # Tab held "skip" while moving footprints one by one; it is in that command's right-click menu
-pcbnew.InteractiveEdit.skip	
-pcbnew.InteractiveRouter.OptimizeSelected	Ctrl+Alt+G
-pcbnew.InteractiveRouter.SingleTrack	Ctrl+W
+pcb.InteractiveEdit.skip	
+pcb.InteractiveRouter.OptimizeSelected	Ctrl+Alt+G
+pcb.InteractiveRouter.SingleTrack	Ctrl+W
 # Ctrl+W was the router's corner-style switch, which step 5 rebinds; no key until then, so it cannot fight the above
-pcbnew.InteractiveRouter.SwitchRounding45	
+pcb.InteractiveRouter.SwitchRounding45	
 #
 # 3D viewer (5.10, step 10; 6.5). 3 shows the viewer from the PCB and the footprint editors, and 2 raises the editor
 # from the viewer. 3 is common.* because the show-3D-viewer action is, so it is taken in every editor, and the router
@@ -255,12 +255,12 @@ pcbnew.InteractiveRouter.SwitchRounding45
 # viewer too, through common.Control.zoomIn and zoomOut above. Alt+3, the stock key of the 3D viewer, is gone in this
 # profile.
 common.Control.show3DViewer	3
-# Board Planning Mode (#292): 1 enters it and 2 goes back to the 2D layout, as in Altium. Both are pcbnew.Control actions,
+# Board Planning Mode (#292): 1 enters it and 2 goes back to the 2D layout, as in Altium. Both are pcb.Control actions,
 # so they are taken in the PCB editor only, and idle: while routing the router's own 1 (look-ahead) and 2 (via) are
 # context actions of the router, which act only while it runs. 2 outside routing is the 2D layout, a no-op when the
 # editor is not in planning mode.
-pcbnew.Control.boardPlanningMode	1
-pcbnew.Control.layoutMode2D	2
+pcb.Control.boardPlanningMode	1
+pcb.Control.layoutMode2D	2
 3DViewer.Control.showPcbEditor	2
 3DViewer.Control.viewTop	0
 3DViewer.Control.rotateZ90	9

@@ -28,7 +28,10 @@
 class VIA_STITCH_TOOL : public PCB_TOOL_BASE
 {
 public:
-    VIA_STITCH_TOOL() : PCB_TOOL_BASE( "pcbnew.ViaStitch" ) {}
+    VIA_STITCH_TOOL() :
+            PCB_TOOL_BASE( "pcb.ViaStitch" )
+    {
+    }
     ~VIA_STITCH_TOOL() override = default;
 
     bool Init() override;

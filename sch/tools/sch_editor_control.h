@@ -38,8 +38,8 @@ struct SCH_RULE_AREA_INSTANCE;
 class SCH_EDITOR_CONTROL : public wxEvtHandler, public SCH_TOOL_BASE<SCH_EDIT_FRAME>
 {
 public:
-    SCH_EDITOR_CONTROL()  :
-            SCH_TOOL_BASE<SCH_EDIT_FRAME>( "eeschema.EditorControl" ),
+    SCH_EDITOR_CONTROL() :
+            SCH_TOOL_BASE<SCH_EDIT_FRAME>( "sch.EditorControl" ),
             m_probingPcbToSch( false ),
             m_pickerItem( nullptr ),
             m_duplicateIsHoverSelection( false ),

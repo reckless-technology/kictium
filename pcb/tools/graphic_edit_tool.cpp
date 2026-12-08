@@ -137,7 +137,7 @@ static wxString refusalMessage( GRAPHIC_EDIT_REFUSAL aRefusal, const wxString& a
 
 
 GRAPHIC_EDIT_TOOL::GRAPHIC_EDIT_TOOL() :
-        PCB_TOOL_BASE( "pcbnew.GraphicEdit" )
+        PCB_TOOL_BASE( "pcb.GraphicEdit" )
 {
 }
 

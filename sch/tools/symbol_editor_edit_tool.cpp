@@ -275,7 +275,7 @@ tl::expected<wxImage, std::string> renderSymbolToImageWithAlpha( SYMBOL_EDIT_FRA
 
 
 SYMBOL_EDITOR_EDIT_TOOL::SYMBOL_EDITOR_EDIT_TOOL() :
-        SCH_TOOL_BASE( "eeschema.SymbolEditTool" )
+        SCH_TOOL_BASE( "sch.SymbolEditTool" )
 {
 }
 
@@ -297,7 +297,7 @@ bool SYMBOL_EDITOR_EDIT_TOOL::Init()
     SYMBOL_EDITOR_DRAWING_TOOLS* drawingTools = m_toolMgr->GetTool<SYMBOL_EDITOR_DRAWING_TOOLS>();
     SYMBOL_EDITOR_MOVE_TOOL*     moveTool = m_toolMgr->GetTool<SYMBOL_EDITOR_MOVE_TOOL>();
 
-    wxCHECK_MSG( drawingTools, false, "eeschema.SymbolDrawing tool is not available" );
+    wxCHECK_MSG( drawingTools, false, "sch.SymbolDrawing tool is not available" );
 
     auto haveSymbolCondition =
             [&]( const SELECTION& sel [[maybe_unused]] )

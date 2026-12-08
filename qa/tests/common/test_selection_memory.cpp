@@ -234,7 +234,7 @@ BOOST_AUTO_TEST_CASE( TheAltiumProfileBindsTheKeysOfTheEightMemories )
 BOOST_AUTO_TEST_CASE( CtrlQShowsThePanelInEveryEditorIncludingTheLibraryEditors )
 {
     // The footprint editor keys are the PCB editor's scope and the symbol editor's the schematic editor's
-    for( const std::string& scope : { std::string( "pcbnew." ), std::string( "eeschema." ) } )
+    for( const std::string& scope : { std::string( "pcb." ), std::string( "sch." ) } )
     {
         const int key = ACTION_MANAGER::ResolveHotKey( ACTIONS::selectionMemoryPanel, std::map<std::string, int>(),
                                                        BuildDefaultHotKeyLayer(), HOTKEY_BINDING_MAP(), scope )

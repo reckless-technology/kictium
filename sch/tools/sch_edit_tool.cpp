@@ -306,7 +306,7 @@ public:
 
 
 SCH_EDIT_TOOL::SCH_EDIT_TOOL() :
-        SCH_TOOL_BASE<SCH_EDIT_FRAME>( "eeschema.InteractiveEdit" )
+        SCH_TOOL_BASE<SCH_EDIT_FRAME>( "sch.InteractiveEdit" )
 {
     m_pickerItem = nullptr;
 }

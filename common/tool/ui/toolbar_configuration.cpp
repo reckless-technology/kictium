@@ -18,6 +18,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <tool/renamed_action_names.h>
 #include <magic_enum.hpp>
 #include <json_common.h>
 
@@ -99,7 +100,7 @@ void from_json( const nlohmann::json& aJson, TOOLBAR_ITEM& aItem )
 
     case TOOLBAR_ITEM_TYPE::TOOL:
         if( aJson.contains( "name" ) )
-            aItem.m_ActionName = aJson["name"].get<std::string>();
+            aItem.m_ActionName = MigrateActionName( aJson["name"].get<std::string>() );
 
         break;
 

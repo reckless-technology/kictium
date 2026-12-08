@@ -29,7 +29,7 @@
 
 
 PCB_EDIT_TABLE_TOOL::PCB_EDIT_TABLE_TOOL() :
-        PCB_TOOL_BASE( "pcbnew.TableEditor" )
+        PCB_TOOL_BASE( "pcb.TableEditor" )
 {
 }
 

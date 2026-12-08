@@ -210,20 +210,21 @@ enum VIA_ACTION_FLAGS
 #define _(s) s
 
 // Pass all the parameters as int to allow combining flags
-static const TOOL_ACTION ACT_PlaceThroughVia( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.PlaceVia" )
-        .Scope( AS_CONTEXT )
-        .DefaultHotkey( 'V' )
-        .LegacyHotkeyName( "Add Through Via" )
-        .FriendlyName( _( "Place Through Via" ) )
-        .Tooltip( _( "Adds a through-hole via at the end of currently routed track." ) )
-        .Icon( BITMAPS::via )
-        .Flags( AF_NONE )
-        .Parameter<int>( VIA_ACTION_FLAGS::VIA ) );
+static const TOOL_ACTION
+        ACT_PlaceThroughVia( TOOL_ACTION_ARGS()
+                                     .Name( "pcb.InteractiveRouter.PlaceVia" )
+                                     .Scope( AS_CONTEXT )
+                                     .DefaultHotkey( 'V' )
+                                     .LegacyHotkeyName( "Add Through Via" )
+                                     .FriendlyName( _( "Place Through Via" ) )
+                                     .Tooltip( _( "Adds a through-hole via at the end of currently routed track." ) )
+                                     .Icon( BITMAPS::via )
+                                     .Flags( AF_NONE )
+                                     .Parameter<int>( VIA_ACTION_FLAGS::VIA ) );
 
 static const TOOL_ACTION ACT_PlaceThroughViaStayOnLayer(
         TOOL_ACTION_ARGS()
-                .Name( "pcbnew.InteractiveRouter.PlaceViaStayOnLayer" )
+                .Name( "pcb.InteractiveRouter.PlaceViaStayOnLayer" )
                 .Scope( AS_CONTEXT )
                 .FriendlyName( _( "Place Through Via and Stay on Layer" ) )
                 .Tooltip( _( "Adds a through-hole via at the end of currently routed track and keeps routing on the "
@@ -232,31 +233,33 @@ static const TOOL_ACTION ACT_PlaceThroughViaStayOnLayer(
                 .Flags( AF_NONE )
                 .Parameter<int>( VIA_ACTION_FLAGS::VIA | VIA_ACTION_FLAGS::STAY_ON_LAYER ) );
 
-static const TOOL_ACTION ACT_PlaceBlindVia( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.PlaceBlindVia" )
-        .Scope( AS_CONTEXT )
-        .DefaultHotkey( MD_ALT + MD_SHIFT + 'V' )
-        .LegacyHotkeyName( "Add Blind/Buried Via" )
-        .FriendlyName( _( "Place Blind/Buried Via" ) )
-        .Tooltip( _( "Adds a blind or buried via at the end of currently routed track.") )
-        .Icon( BITMAPS::via_buried )
-        .Flags( AF_NONE )
-        .Parameter<int>( VIA_ACTION_FLAGS::BLIND_VIA ) );
+static const TOOL_ACTION
+        ACT_PlaceBlindVia( TOOL_ACTION_ARGS()
+                                   .Name( "pcb.InteractiveRouter.PlaceBlindVia" )
+                                   .Scope( AS_CONTEXT )
+                                   .DefaultHotkey( MD_ALT + MD_SHIFT + 'V' )
+                                   .LegacyHotkeyName( "Add Blind/Buried Via" )
+                                   .FriendlyName( _( "Place Blind/Buried Via" ) )
+                                   .Tooltip( _( "Adds a blind or buried via at the end of currently routed track." ) )
+                                   .Icon( BITMAPS::via_buried )
+                                   .Flags( AF_NONE )
+                                   .Parameter<int>( VIA_ACTION_FLAGS::BLIND_VIA ) );
 
-static const TOOL_ACTION ACT_PlaceMicroVia( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.PlaceMicroVia" )
-        .Scope( AS_CONTEXT )
-        .DefaultHotkey( MD_CTRL + 'V' )
-        .LegacyHotkeyName( "Add MicroVia" )
-        .FriendlyName( _( "Place Microvia" ) )
-        .Tooltip( _( "Adds a microvia at the end of currently routed track." ) )
-        .Icon( BITMAPS::via_microvia )
-        .Flags( AF_NONE )
-        .Parameter<int>( VIA_ACTION_FLAGS::MICROVIA ) );
+static const TOOL_ACTION
+        ACT_PlaceMicroVia( TOOL_ACTION_ARGS()
+                                   .Name( "pcb.InteractiveRouter.PlaceMicroVia" )
+                                   .Scope( AS_CONTEXT )
+                                   .DefaultHotkey( MD_CTRL + 'V' )
+                                   .LegacyHotkeyName( "Add MicroVia" )
+                                   .FriendlyName( _( "Place Microvia" ) )
+                                   .Tooltip( _( "Adds a microvia at the end of currently routed track." ) )
+                                   .Icon( BITMAPS::via_microvia )
+                                   .Flags( AF_NONE )
+                                   .Parameter<int>( VIA_ACTION_FLAGS::MICROVIA ) );
 
 static const TOOL_ACTION ACT_PlaceViaStack(
         TOOL_ACTION_ARGS()
-                .Name( "pcbnew.InteractiveRouter.PlaceViaStack" )
+                .Name( "pcb.InteractiveRouter.PlaceViaStack" )
                 .Scope( AS_CONTEXT )
                 .DefaultHotkey( MD_CTRL + MD_SHIFT + 'V' )
                 .FriendlyName( _( "Place Microvia Stack at Track End" ) )
@@ -265,128 +268,137 @@ static const TOOL_ACTION ACT_PlaceViaStack(
                 .Icon( BITMAPS::add_via_stack )
                 .Flags( AF_NONE ) );
 
-static const TOOL_ACTION ACT_SelLayerAndPlaceThroughVia( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.SelLayerAndPlaceVia" )
-        .Scope( AS_CONTEXT )
-        .DefaultHotkey( '<' )
-        .LegacyHotkeyName( "Select Layer and Add Through Via" )
-        .FriendlyName( _( "Select Layer and Place Through Via..." ) )
-        .Tooltip( _( "Select a layer, then add a through-hole via at the end of currently routed track." ) )
-        .Icon( BITMAPS::select_w_layer )
-        .Flags( AF_NONE )
-        .Parameter<int>( VIA_ACTION_FLAGS::VIA | VIA_ACTION_FLAGS::SELECT_LAYER ) );
+static const TOOL_ACTION ACT_SelLayerAndPlaceThroughVia(
+        TOOL_ACTION_ARGS()
+                .Name( "pcb.InteractiveRouter.SelLayerAndPlaceVia" )
+                .Scope( AS_CONTEXT )
+                .DefaultHotkey( '<' )
+                .LegacyHotkeyName( "Select Layer and Add Through Via" )
+                .FriendlyName( _( "Select Layer and Place Through Via..." ) )
+                .Tooltip( _( "Select a layer, then add a through-hole via at the end of currently routed track." ) )
+                .Icon( BITMAPS::select_w_layer )
+                .Flags( AF_NONE )
+                .Parameter<int>( VIA_ACTION_FLAGS::VIA | VIA_ACTION_FLAGS::SELECT_LAYER ) );
 
-static const TOOL_ACTION ACT_SelLayerAndPlaceBlindVia( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.SelLayerAndPlaceBlindVia" )
-        .Scope( AS_CONTEXT )
-        .DefaultHotkey( MD_ALT + '<' )
-        .LegacyHotkeyName( "Select Layer and Add Blind/Buried Via" )
-        .FriendlyName( _( "Select Layer and Place Blind/Buried Via..." ) )
-        .Tooltip( _( "Select a layer, then add a blind or buried via at the end of currently routed track." ) )
-        .Icon( BITMAPS::select_w_layer )
-        .Flags( AF_NONE )
-        .Parameter<int>( VIA_ACTION_FLAGS::BLIND_VIA | VIA_ACTION_FLAGS::SELECT_LAYER ) );
+static const TOOL_ACTION ACT_SelLayerAndPlaceBlindVia(
+        TOOL_ACTION_ARGS()
+                .Name( "pcb.InteractiveRouter.SelLayerAndPlaceBlindVia" )
+                .Scope( AS_CONTEXT )
+                .DefaultHotkey( MD_ALT + '<' )
+                .LegacyHotkeyName( "Select Layer and Add Blind/Buried Via" )
+                .FriendlyName( _( "Select Layer and Place Blind/Buried Via..." ) )
+                .Tooltip( _( "Select a layer, then add a blind or buried via at the end of currently routed track." ) )
+                .Icon( BITMAPS::select_w_layer )
+                .Flags( AF_NONE )
+                .Parameter<int>( VIA_ACTION_FLAGS::BLIND_VIA | VIA_ACTION_FLAGS::SELECT_LAYER ) );
 
-static const TOOL_ACTION ACT_SelLayerAndPlaceMicroVia( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.SelLayerAndPlaceMicroVia" )
-        .Scope( AS_CONTEXT )
-        .FriendlyName( _( "Select Layer and Place Micro Via..." ) )
-        .Tooltip( _( "Select a layer, then add a micro via at the end of currently routed track." ) )
-        .Icon( BITMAPS::select_w_layer )
-        .Flags( AF_NONE )
-        .Parameter<int>( VIA_ACTION_FLAGS::MICROVIA | VIA_ACTION_FLAGS::SELECT_LAYER ) );
+static const TOOL_ACTION ACT_SelLayerAndPlaceMicroVia(
+        TOOL_ACTION_ARGS()
+                .Name( "pcb.InteractiveRouter.SelLayerAndPlaceMicroVia" )
+                .Scope( AS_CONTEXT )
+                .FriendlyName( _( "Select Layer and Place Micro Via..." ) )
+                .Tooltip( _( "Select a layer, then add a micro via at the end of currently routed track." ) )
+                .Icon( BITMAPS::select_w_layer )
+                .Flags( AF_NONE )
+                .Parameter<int>( VIA_ACTION_FLAGS::MICROVIA | VIA_ACTION_FLAGS::SELECT_LAYER ) );
 
-static const TOOL_ACTION ACT_CustomTrackWidth( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.CustomTrackViaSize" )
-        .Scope( AS_CONTEXT )
-        .DefaultHotkey( 'Q' )
-        .LegacyHotkeyName( "Custom Track/Via Size" )
-        .FriendlyName( _( "Custom Track/Via Size..." ) )
-        .Tooltip( _( "Shows a dialog for changing the track width and via size." ) )
-        .Icon( BITMAPS::width_track ) );
+static const TOOL_ACTION
+        ACT_CustomTrackWidth( TOOL_ACTION_ARGS()
+                                      .Name( "pcb.InteractiveRouter.CustomTrackViaSize" )
+                                      .Scope( AS_CONTEXT )
+                                      .DefaultHotkey( 'Q' )
+                                      .LegacyHotkeyName( "Custom Track/Via Size" )
+                                      .FriendlyName( _( "Custom Track/Via Size..." ) )
+                                      .Tooltip( _( "Shows a dialog for changing the track width and via size." ) )
+                                      .Icon( BITMAPS::width_track ) );
 
 // E belongs to the global Properties action outside spread mode. Init() gates it.
-static const TOOL_ACTION ACT_SpreadTracksSetDistance( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.SpreadTracksSetDistance" )
-        .Scope( AS_CONTEXT )
-        .DefaultHotkey( 'E' )
-        .LegacyHotkeyName( "Set Spreading Distance" )
-        .FriendlyName( _( "Set Spreading Distance..." ) )
-        .Tooltip( _( "Sets the distance between the tracks for the Spread Tracks tool." ) )
-     );
+static const TOOL_ACTION ACT_SpreadTracksSetDistance(
+        TOOL_ACTION_ARGS()
+                .Name( "pcb.InteractiveRouter.SpreadTracksSetDistance" )
+                .Scope( AS_CONTEXT )
+                .DefaultHotkey( 'E' )
+                .LegacyHotkeyName( "Set Spreading Distance" )
+                .FriendlyName( _( "Set Spreading Distance..." ) )
+                .Tooltip( _( "Sets the distance between the tracks for the Spread Tracks tool." ) ) );
 
-static const TOOL_ACTION ACT_IncreaseSpreadingDistance( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.IncreaseSpreadingDistance" )
-        .Scope( AS_CONTEXT )
-        .DefaultHotkey( ']' )
-        .LegacyHotkeyName( "Increase Spreading Distance" )
-        .FriendlyName( _( "Increase Spreading Distance..." ) )
-        .Tooltip( _( "Increases the distance between the tracks for the Spread Tracks tool by one grid unit." ) )
-     );
+static const TOOL_ACTION ACT_IncreaseSpreadingDistance(
+        TOOL_ACTION_ARGS()
+                .Name( "pcb.InteractiveRouter.IncreaseSpreadingDistance" )
+                .Scope( AS_CONTEXT )
+                .DefaultHotkey( ']' )
+                .LegacyHotkeyName( "Increase Spreading Distance" )
+                .FriendlyName( _( "Increase Spreading Distance..." ) )
+                .Tooltip( _(
+                        "Increases the distance between the tracks for the Spread Tracks tool by one grid unit." ) ) );
 
-static const TOOL_ACTION ACT_DecreaseSpreadingDistance( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.DecreaseSpreadingDistance" )
-        .Scope( AS_CONTEXT )
-        .DefaultHotkey( '[' )
-        .LegacyHotkeyName( "Decrease Spreading Distance" )
-        .FriendlyName( _( "Decrease Spreading Distance..." ) )
-        .Tooltip( _( "Decreases the distance between the tracks for the Spread Tracks tool by one grid unit." ) )
-     );
+static const TOOL_ACTION ACT_DecreaseSpreadingDistance(
+        TOOL_ACTION_ARGS()
+                .Name( "pcb.InteractiveRouter.DecreaseSpreadingDistance" )
+                .Scope( AS_CONTEXT )
+                .DefaultHotkey( '[' )
+                .LegacyHotkeyName( "Decrease Spreading Distance" )
+                .FriendlyName( _( "Decrease Spreading Distance..." ) )
+                .Tooltip( _(
+                        "Decreases the distance between the tracks for the Spread Tracks tool by one grid unit." ) ) );
 
 
 static const TOOL_ACTION ACT_SwitchPosture( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.SwitchPosture" )
-        .Scope( AS_CONTEXT )
-        .DefaultHotkey( '/' )
-        .LegacyHotkeyName( "Switch Track Posture" )
-        .FriendlyName( _( "Switch Track Posture" ) )
-        .Tooltip( _( "Switches posture of the currently routed track." ) )
-        .Icon( BITMAPS::change_entry_orient ) );
+                                                    .Name( "pcb.InteractiveRouter.SwitchPosture" )
+                                                    .Scope( AS_CONTEXT )
+                                                    .DefaultHotkey( '/' )
+                                                    .LegacyHotkeyName( "Switch Track Posture" )
+                                                    .FriendlyName( _( "Switch Track Posture" ) )
+                                                    .Tooltip( _( "Switches posture of the currently routed track." ) )
+                                                    .Icon( BITMAPS::change_entry_orient ) );
 
-        // This old command ( track corner switch mode) is now moved to a submenu with other corner mode options
-static const TOOL_ACTION ACT_SwitchCornerModeToNext( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.SwitchRoundingToNext" )
-        .Scope( AS_CONTEXT )
-        .DefaultHotkey( MD_CTRL + '/' )
-        .FriendlyName( _( "Track Corner Mode Switch" ) )
-        .Tooltip( _( "Switches between sharp/rounded and 45°/90° corners when routing tracks." ) )
-        .Icon( BITMAPS::switch_corner_rounding_shape ) );
+// This old command ( track corner switch mode) is now moved to a submenu with other corner mode options
+static const TOOL_ACTION ACT_SwitchCornerModeToNext(
+        TOOL_ACTION_ARGS()
+                .Name( "pcb.InteractiveRouter.SwitchRoundingToNext" )
+                .Scope( AS_CONTEXT )
+                .DefaultHotkey( MD_CTRL + '/' )
+                .FriendlyName( _( "Track Corner Mode Switch" ) )
+                .Tooltip( _( "Switches between sharp/rounded and 45°/90° corners when routing tracks." ) )
+                .Icon( BITMAPS::switch_corner_rounding_shape ) );
 
 // hotkeys W and Shift+W  are used to switch to track width changes
 static const TOOL_ACTION ACT_SwitchCornerMode45( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.SwitchRounding45" )
-        .Scope( AS_CONTEXT )
-        .DefaultHotkey( MD_CTRL + 'W' )
-        .FriendlyName( _( "Track Corner Mode 45" ) )
-        .Tooltip( _( "Switch to 45° corner when routing tracks." ) ) );
+                                                         .Name( "pcb.InteractiveRouter.SwitchRounding45" )
+                                                         .Scope( AS_CONTEXT )
+                                                         .DefaultHotkey( MD_CTRL + 'W' )
+                                                         .FriendlyName( _( "Track Corner Mode 45" ) )
+                                                         .Tooltip( _( "Switch to 45° corner when routing tracks." ) ) );
 
 static const TOOL_ACTION ACT_SwitchCornerMode90( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.SwitchRounding90" )
-        .Scope( AS_CONTEXT )
-        .DefaultHotkey(  MD_CTRL + MD_ALT + 'W' )
-        .FriendlyName( _( "Track Corner Mode 90" ) )
-        .Tooltip( _( "Switch to 90° corner when routing tracks." ) ) );
+                                                         .Name( "pcb.InteractiveRouter.SwitchRounding90" )
+                                                         .Scope( AS_CONTEXT )
+                                                         .DefaultHotkey( MD_CTRL + MD_ALT + 'W' )
+                                                         .FriendlyName( _( "Track Corner Mode 90" ) )
+                                                         .Tooltip( _( "Switch to 90° corner when routing tracks." ) ) );
 
-static const TOOL_ACTION ACT_SwitchCornerModeArc45( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.SwitchRoundingArc45" )
-        .Scope( AS_CONTEXT )
-        .DefaultHotkey( MD_CTRL + MD_SHIFT + 'W' )
-        .FriendlyName( _( "Track Corner Mode Arc 45" ) )
-        .Tooltip( _( "Switch to arc 45° corner when routing tracks." ) ) );
+static const TOOL_ACTION
+        ACT_SwitchCornerModeArc45( TOOL_ACTION_ARGS()
+                                           .Name( "pcb.InteractiveRouter.SwitchRoundingArc45" )
+                                           .Scope( AS_CONTEXT )
+                                           .DefaultHotkey( MD_CTRL + MD_SHIFT + 'W' )
+                                           .FriendlyName( _( "Track Corner Mode Arc 45" ) )
+                                           .Tooltip( _( "Switch to arc 45° corner when routing tracks." ) ) );
 
-static const TOOL_ACTION ACT_SwitchCornerModeArc90( TOOL_ACTION_ARGS()
-        .Name( "pcbnew.InteractiveRouter.SwitchRoundingArc90" )
-        .Scope( AS_CONTEXT )
-        .DefaultHotkey( MD_ALT + 'W' )
-        .FriendlyName( _( "Track Corner Mode Arc 90" ) )
-        .Tooltip( _( "Switch to arc 90° corner when routing tracks." ) ) );
+static const TOOL_ACTION
+        ACT_SwitchCornerModeArc90( TOOL_ACTION_ARGS()
+                                           .Name( "pcb.InteractiveRouter.SwitchRoundingArc90" )
+                                           .Scope( AS_CONTEXT )
+                                           .DefaultHotkey( MD_ALT + 'W' )
+                                           .FriendlyName( _( "Track Corner Mode Arc 90" ) )
+                                           .Tooltip( _( "Switch to arc 90° corner when routing tracks." ) ) );
 
 #undef _
 #define _(s) wxGetTranslation((s))
 
 
 ROUTER_TOOL::ROUTER_TOOL() :
-        TOOL_BASE( "pcbnew.InteractiveRouter" ),
+        TOOL_BASE( "pcb.InteractiveRouter" ),
         m_lastTargetLayer( UNDEFINED_LAYER ),
         m_originalActiveLayer( UNDEFINED_LAYER ),
         m_viaStackResumeLayer( UNDEFINED_LAYER ),

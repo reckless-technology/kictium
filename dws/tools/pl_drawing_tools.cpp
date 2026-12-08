@@ -37,7 +37,7 @@
 #include "pgm_base.h"
 
 PL_DRAWING_TOOLS::PL_DRAWING_TOOLS() :
-        TOOL_INTERACTIVE( "plEditor.InteractiveDrawing" ),
+        TOOL_INTERACTIVE( "dws.InteractiveDrawing" ),
         m_frame( nullptr ),
         m_selectionTool( nullptr )
 {

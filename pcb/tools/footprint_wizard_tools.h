@@ -35,8 +35,8 @@ class FOOTPRINT_WIZARD_TOOLS : public TOOL_INTERACTIVE
 {
 public:
     FOOTPRINT_WIZARD_TOOLS() :
-        TOOL_INTERACTIVE( "pcbnew.FpWizard" ),
-        m_wizardFrame( nullptr )
+            TOOL_INTERACTIVE( "pcb.FpWizard" ),
+            m_wizardFrame( nullptr )
     {}
 
     ~FOOTPRINT_WIZARD_TOOLS() override {}

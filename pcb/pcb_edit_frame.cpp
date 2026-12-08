@@ -319,8 +319,7 @@ PCB_EDIT_FRAME::PCB_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     // Must be created before the menus are created.
     if( ADVANCED_CFG::GetCfg().m_ShowPcbnewExportNetlist )
     {
-        m_exportNetlistAction = new TOOL_ACTION( "pcbnew.EditorControl.exportNetlist",
-                                                 AS_GLOBAL, 0, "", _( "Netlist..." ),
+        m_exportNetlistAction = new TOOL_ACTION( "pcb.EditorControl.exportNetlist", AS_GLOBAL, 0, "", _( "Netlist..." ),
                                                  _( "Export netlist used to update schematics" ) );
     }
 

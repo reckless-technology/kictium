@@ -79,7 +79,7 @@
 
 
 FOOTPRINT_EDITOR_CONTROL::FOOTPRINT_EDITOR_CONTROL() :
-        PCB_TOOL_BASE( "pcbnew.ModuleEditor" ),
+        PCB_TOOL_BASE( "pcb.ModuleEditor" ),
         m_frame( nullptr ),
         m_checkerDialog( nullptr )
 {

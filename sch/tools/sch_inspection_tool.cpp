@@ -65,7 +65,8 @@
 
 
 SCH_INSPECTION_TOOL::SCH_INSPECTION_TOOL() :
-        SCH_TOOL_BASE<SCH_BASE_FRAME>( "eeschema.InspectionTool" ), m_busSyntaxHelp( nullptr )
+        SCH_TOOL_BASE<SCH_BASE_FRAME>( "sch.InspectionTool" ),
+        m_busSyntaxHelp( nullptr )
 {
 }
 

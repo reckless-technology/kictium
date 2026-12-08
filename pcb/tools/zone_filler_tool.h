@@ -34,7 +34,7 @@ class ZONE_FILLER;
 class PCB_GENERATOR;
 class BOARD_COMMIT;
 
-#define ZONE_FILLER_TOOL_NAME "pcbnew.ZoneFiller"
+#define ZONE_FILLER_TOOL_NAME "pcb.ZoneFiller"
 
 /**
  * Handle actions specific to filling copper zones.

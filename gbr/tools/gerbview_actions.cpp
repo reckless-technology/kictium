@@ -36,247 +36,244 @@
 // GERBVIEW_CONTROL
 //
 TOOL_ACTION GERBVIEW_ACTIONS::openAutodetected( TOOL_ACTION_ARGS()
-        .Name( "gerbview.Control.openAutodetected" )
-        .Scope( AS_GLOBAL )
-        .FriendlyName( _( "Open Autodetected File(s)..." ) )
-        .Tooltip( _( "Open Autodetected file(s) on a new layer." ) )
-        .Icon( BITMAPS::load_gerber ) );
+                                                        .Name( "gbr.Control.openAutodetected" )
+                                                        .Scope( AS_GLOBAL )
+                                                        .FriendlyName( _( "Open Autodetected File(s)..." ) )
+                                                        .Tooltip( _( "Open Autodetected file(s) on a new layer." ) )
+                                                        .Icon( BITMAPS::load_gerber ) );
 
 TOOL_ACTION GERBVIEW_ACTIONS::openGerber( TOOL_ACTION_ARGS()
-        .Name( "gerbview.Control.openGerber" )
-        .Scope( AS_GLOBAL )
-        .FriendlyName( _( "Open Gerber Plot File(s)..." ) )
-        .Tooltip( _( "Open Gerber plot file(s) on a new layer." ) )
-        .Icon( BITMAPS::load_gerber ) );
+                                                  .Name( "gbr.Control.openGerber" )
+                                                  .Scope( AS_GLOBAL )
+                                                  .FriendlyName( _( "Open Gerber Plot File(s)..." ) )
+                                                  .Tooltip( _( "Open Gerber plot file(s) on a new layer." ) )
+                                                  .Icon( BITMAPS::load_gerber ) );
 
 TOOL_ACTION GERBVIEW_ACTIONS::openDrillFile( TOOL_ACTION_ARGS()
-        .Name( "gerbview.Control.openDrillFile" )
-        .Scope( AS_GLOBAL )
-        .FriendlyName( _( "Open Excellon Drill File(s)..." ) )
-        .Tooltip( _( "Open Excellon drill file(s) on a new layer." ) )
-        .Icon( BITMAPS::load_drill ) );
+                                                     .Name( "gbr.Control.openDrillFile" )
+                                                     .Scope( AS_GLOBAL )
+                                                     .FriendlyName( _( "Open Excellon Drill File(s)..." ) )
+                                                     .Tooltip( _( "Open Excellon drill file(s) on a new layer." ) )
+                                                     .Icon( BITMAPS::load_drill ) );
 
-TOOL_ACTION GERBVIEW_ACTIONS::openJobFile( TOOL_ACTION_ARGS()
-        .Name( "gerbview.Control.openJobFile" )
-        .Scope( AS_GLOBAL )
-        .FriendlyName( _( "Open Gerber Job File..." ) )
-        .Tooltip( _( "Open a Gerber job file and its associated gerber plot files" ) )
-        .Icon( BITMAPS::file_gerber_job ) );
+TOOL_ACTION GERBVIEW_ACTIONS::openJobFile(
+        TOOL_ACTION_ARGS()
+                .Name( "gbr.Control.openJobFile" )
+                .Scope( AS_GLOBAL )
+                .FriendlyName( _( "Open Gerber Job File..." ) )
+                .Tooltip( _( "Open a Gerber job file and its associated gerber plot files" ) )
+                .Icon( BITMAPS::file_gerber_job ) );
 
 TOOL_ACTION GERBVIEW_ACTIONS::openZipFile( TOOL_ACTION_ARGS()
-        .Name( "gerbview.Control.openZipFile" )
-        .Scope( AS_GLOBAL )
-        .FriendlyName( _( "Open Zip Archive File..." ) )
-        .Tooltip( _( "Open a zipped archive (Gerber and Drill) file" ) )
-        .Icon( BITMAPS::zip ) );
+                                                   .Name( "gbr.Control.openZipFile" )
+                                                   .Scope( AS_GLOBAL )
+                                                   .FriendlyName( _( "Open Zip Archive File..." ) )
+                                                   .Tooltip( _( "Open a zipped archive (Gerber and Drill) file" ) )
+                                                   .Icon( BITMAPS::zip ) );
 
 TOOL_ACTION GERBVIEW_ACTIONS::toggleLayerManager( TOOL_ACTION_ARGS()
-        .Name( "gerbview.Control.toggleLayerManager" )
-        .Scope( AS_GLOBAL )
-        .FriendlyName( _( "Show Layers Manager" ) )
-        .ToolbarState( TOOLBAR_STATE::TOGGLE )
-        .Icon( BITMAPS::layers_manager ) );
+                                                          .Name( "gbr.Control.toggleLayerManager" )
+                                                          .Scope( AS_GLOBAL )
+                                                          .FriendlyName( _( "Show Layers Manager" ) )
+                                                          .ToolbarState( TOOLBAR_STATE::TOGGLE )
+                                                          .Icon( BITMAPS::layers_manager ) );
 
 TOOL_ACTION GERBVIEW_ACTIONS::showDCodes( TOOL_ACTION_ARGS()
-        .Name( "gerbview.Inspection.showDCodes" )
-        .Scope( AS_GLOBAL )
-        .FriendlyName( _( "List DCodes..." ) )
-        .Tooltip( _( "List D-codes defined in Gerber files" ) )
-        .Icon( BITMAPS::show_dcodenumber ) );
+                                                  .Name( "gbr.Inspection.showDCodes" )
+                                                  .Scope( AS_GLOBAL )
+                                                  .FriendlyName( _( "List DCodes..." ) )
+                                                  .Tooltip( _( "List D-codes defined in Gerber files" ) )
+                                                  .Icon( BITMAPS::show_dcodenumber ) );
 
 TOOL_ACTION GERBVIEW_ACTIONS::showSource( TOOL_ACTION_ARGS()
-        .Name( "gerbview.Inspection.showSource" )
-        .Scope( AS_GLOBAL )
-        .FriendlyName( _( "Show Source..." ) )
-        .Tooltip( _( "Show source file for the current layer" ) )
-        .Icon( BITMAPS::tools ) );
+                                                  .Name( "gbr.Inspection.showSource" )
+                                                  .Scope( AS_GLOBAL )
+                                                  .FriendlyName( _( "Show Source..." ) )
+                                                  .Tooltip( _( "Show source file for the current layer" ) )
+                                                  .Icon( BITMAPS::tools ) );
 
 TOOL_ACTION GERBVIEW_ACTIONS::exportToPcbnew( TOOL_ACTION_ARGS()
-        .Name( "gerbview.Control.exportToPcbnew" )
-        .Scope( AS_GLOBAL )
-        .FriendlyName( _( "Export to PCB Editor..." ) )
-        .Tooltip( _( "Export data as a KiCad PCB file" ) )
-        .Icon( BITMAPS::export_to_pcbnew ) );
+                                                      .Name( "gbr.Control.exportToPcbnew" )
+                                                      .Scope( AS_GLOBAL )
+                                                      .FriendlyName( _( "Export to PCB Editor..." ) )
+                                                      .Tooltip( _( "Export data as a KiCad PCB file" ) )
+                                                      .Icon( BITMAPS::export_to_pcbnew ) );
 
 TOOL_ACTION GERBVIEW_ACTIONS::clearLayer( TOOL_ACTION_ARGS()
-        .Name( "gerbview.Control.clearLayer" )
-        .Scope( AS_GLOBAL )
-        .FriendlyName( _( "Clear Current Layer..." ) )
-        .Icon( BITMAPS::delete_sheet ) );
+                                                  .Name( "gbr.Control.clearLayer" )
+                                                  .Scope( AS_GLOBAL )
+                                                  .FriendlyName( _( "Clear Current Layer..." ) )
+                                                  .Icon( BITMAPS::delete_sheet ) );
 
 TOOL_ACTION GERBVIEW_ACTIONS::clearAllLayers( TOOL_ACTION_ARGS()
-        .Name( "gerbview.Control.clearAllLayers" )
-        .Scope( AS_GLOBAL )
-        .FriendlyName( _( "Clear All Layers" ) )
-        .Icon( BITMAPS::delete_gerber ) );
+                                                      .Name( "gbr.Control.clearAllLayers" )
+                                                      .Scope( AS_GLOBAL )
+                                                      .FriendlyName( _( "Clear All Layers" ) )
+                                                      .Icon( BITMAPS::delete_gerber ) );
 
 TOOL_ACTION GERBVIEW_ACTIONS::reloadAllLayers( TOOL_ACTION_ARGS()
-        .Name( "gerbview.Control.reloadAllLayers" )
-        .Scope( AS_GLOBAL )
-        .FriendlyName( _( "Reload All Layers" ) )
-        .Icon( BITMAPS::reload ) );
+                                                       .Name( "gbr.Control.reloadAllLayers" )
+                                                       .Scope( AS_GLOBAL )
+                                                       .FriendlyName( _( "Reload All Layers" ) )
+                                                       .Icon( BITMAPS::reload ) );
 
-TOOL_ACTION GERBVIEW_ACTIONS::layerChanged( TOOL_ACTION_ARGS()
-        .Name( "gerbview.Control.layerChanged" )
-        .Scope( AS_GLOBAL )
-        .Flags( AF_NOTIFY ) );
+TOOL_ACTION GERBVIEW_ACTIONS::layerChanged(
+        TOOL_ACTION_ARGS().Name( "gbr.Control.layerChanged" ).Scope( AS_GLOBAL ).Flags( AF_NOTIFY ) );
 
 TOOL_ACTION GERBVIEW_ACTIONS::highlightClear( TOOL_ACTION_ARGS()
-        .Name( "gerbview.Control.highlightClear" )
-        .Scope( AS_GLOBAL )
-        .FriendlyName( _( "Clear Highlight" ) )
-        .Icon( BITMAPS::cancel ) );
+                                                      .Name( "gbr.Control.highlightClear" )
+                                                      .Scope( AS_GLOBAL )
+                                                      .FriendlyName( _( "Clear Highlight" ) )
+                                                      .Icon( BITMAPS::cancel ) );
 
 TOOL_ACTION GERBVIEW_ACTIONS::highlightNet( TOOL_ACTION_ARGS()
-        .Name( "gerbview.Control.highlightNet" )
-        .Scope( AS_GLOBAL )
-        .FriendlyName( _( "Highlight Net" ) )
-        .Icon( BITMAPS::general_ratsnest ) );
+                                                    .Name( "gbr.Control.highlightNet" )
+                                                    .Scope( AS_GLOBAL )
+                                                    .FriendlyName( _( "Highlight Net" ) )
+                                                    .Icon( BITMAPS::general_ratsnest ) );
 
 TOOL_ACTION GERBVIEW_ACTIONS::highlightComponent( TOOL_ACTION_ARGS()
-        .Name( "gerbview.Control.highlightComponent" )
-        .Scope( AS_GLOBAL )
-        .FriendlyName( _( "Highlight Component" ) )
-        .Icon( BITMAPS::module ) );
+                                                          .Name( "gbr.Control.highlightComponent" )
+                                                          .Scope( AS_GLOBAL )
+                                                          .FriendlyName( _( "Highlight Component" ) )
+                                                          .Icon( BITMAPS::module ) );
 
 TOOL_ACTION GERBVIEW_ACTIONS::highlightAttribute( TOOL_ACTION_ARGS()
-        .Name( "gerbview.Control.highlightAttribute" )
-        .Scope( AS_GLOBAL )
-        .FriendlyName( _( "Highlight Attribute" ) )
-        .Icon( BITMAPS::flag ) );
+                                                          .Name( "gbr.Control.highlightAttribute" )
+                                                          .Scope( AS_GLOBAL )
+                                                          .FriendlyName( _( "Highlight Attribute" ) )
+                                                          .Icon( BITMAPS::flag ) );
 
 TOOL_ACTION GERBVIEW_ACTIONS::highlightDCode( TOOL_ACTION_ARGS()
-        .Name( "gerbview.Control.highlightDCode" )
-        .Scope( AS_GLOBAL )
-        .FriendlyName( _( "Highlight DCode" ) )
-        .Icon( BITMAPS::show_dcodenumber ) );
+                                                      .Name( "gbr.Control.highlightDCode" )
+                                                      .Scope( AS_GLOBAL )
+                                                      .FriendlyName( _( "Highlight DCode" ) )
+                                                      .Icon( BITMAPS::show_dcodenumber ) );
 
 TOOL_ACTION GERBVIEW_ACTIONS::layerNext( TOOL_ACTION_ARGS()
-        .Name( "gerbview.Control.layerNext" )
-        .Scope( AS_GLOBAL )
-        .DefaultHotkey( WXK_PAGEDOWN )
-        .LegacyHotkeyName( "Switch to Next Layer" )
-        .FriendlyName( _( "Next Layer" ) ) );
+                                                 .Name( "gbr.Control.layerNext" )
+                                                 .Scope( AS_GLOBAL )
+                                                 .DefaultHotkey( WXK_PAGEDOWN )
+                                                 .LegacyHotkeyName( "Switch to Next Layer" )
+                                                 .FriendlyName( _( "Next Layer" ) ) );
 
 TOOL_ACTION GERBVIEW_ACTIONS::layerPrev( TOOL_ACTION_ARGS()
-        .Name( "gerbview.Control.layerPrev" )
-        .Scope( AS_GLOBAL )
-        .DefaultHotkey( WXK_PAGEUP )
-        .LegacyHotkeyName( "Switch to Previous Layer" )
-        .FriendlyName( _( "Previous Layer" ) ) );
+                                                 .Name( "gbr.Control.layerPrev" )
+                                                 .Scope( AS_GLOBAL )
+                                                 .DefaultHotkey( WXK_PAGEUP )
+                                                 .LegacyHotkeyName( "Switch to Previous Layer" )
+                                                 .FriendlyName( _( "Previous Layer" ) ) );
 
 TOOL_ACTION GERBVIEW_ACTIONS::moveLayerUp( TOOL_ACTION_ARGS()
-        .Name( "gerbview.Control.moveLayerUp" )
-        .Scope( AS_GLOBAL )
-        .DefaultHotkey( '+' )
-        .FriendlyName( _( "Move Layer Up" ) )
-        .Icon( BITMAPS::up ) );
+                                                   .Name( "gbr.Control.moveLayerUp" )
+                                                   .Scope( AS_GLOBAL )
+                                                   .DefaultHotkey( '+' )
+                                                   .FriendlyName( _( "Move Layer Up" ) )
+                                                   .Icon( BITMAPS::up ) );
 
 TOOL_ACTION GERBVIEW_ACTIONS::moveLayerDown( TOOL_ACTION_ARGS()
-        .Name( "gerbview.Control.moveLayerDown" )
-        .Scope( AS_GLOBAL )
-        .DefaultHotkey( '-' )
-        .FriendlyName( _( "Move Layer Down" ) )
-        .Icon( BITMAPS::down ) );
+                                                     .Name( "gbr.Control.moveLayerDown" )
+                                                     .Scope( AS_GLOBAL )
+                                                     .DefaultHotkey( '-' )
+                                                     .FriendlyName( _( "Move Layer Down" ) )
+                                                     .Icon( BITMAPS::down ) );
 
 TOOL_ACTION GERBVIEW_ACTIONS::linesDisplayOutlines( TOOL_ACTION_ARGS()
-        .Name( "gerbview.Control.linesDisplayOutlines" )
-        .Scope( AS_GLOBAL )
-        .DefaultHotkey( 'L' )
-        .LegacyHotkeyName( "Gbr Lines Display Mode" )
-        .FriendlyName( _( "Sketch Lines" ) )
-        .Tooltip( _( "Show lines in outline mode" ) )
-        .ToolbarState( TOOLBAR_STATE::TOGGLE )
-        .Icon( BITMAPS::showtrack ) );
+                                                            .Name( "gbr.Control.linesDisplayOutlines" )
+                                                            .Scope( AS_GLOBAL )
+                                                            .DefaultHotkey( 'L' )
+                                                            .LegacyHotkeyName( "Gbr Lines Display Mode" )
+                                                            .FriendlyName( _( "Sketch Lines" ) )
+                                                            .Tooltip( _( "Show lines in outline mode" ) )
+                                                            .ToolbarState( TOOLBAR_STATE::TOGGLE )
+                                                            .Icon( BITMAPS::showtrack ) );
 
 TOOL_ACTION GERBVIEW_ACTIONS::flashedDisplayOutlines( TOOL_ACTION_ARGS()
-        .Name( "gerbview.Control.flashedDisplayOutlines" )
-        .Scope( AS_GLOBAL )
-        .DefaultHotkey( 'F' )
-        .LegacyHotkeyName( "Gbr Flashed Display Mode" )
-        .FriendlyName( _( "Sketch Flashed Items" ) )
-        .Tooltip( _( "Show flashed items in outline mode" ) )
-        .ToolbarState( TOOLBAR_STATE::TOGGLE )
-        .Icon( BITMAPS::pad_sketch ) );
+                                                              .Name( "gbr.Control.flashedDisplayOutlines" )
+                                                              .Scope( AS_GLOBAL )
+                                                              .DefaultHotkey( 'F' )
+                                                              .LegacyHotkeyName( "Gbr Flashed Display Mode" )
+                                                              .FriendlyName( _( "Sketch Flashed Items" ) )
+                                                              .Tooltip( _( "Show flashed items in outline mode" ) )
+                                                              .ToolbarState( TOOLBAR_STATE::TOGGLE )
+                                                              .Icon( BITMAPS::pad_sketch ) );
 
 TOOL_ACTION GERBVIEW_ACTIONS::polygonsDisplayOutlines( TOOL_ACTION_ARGS()
-        .Name( "gerbview.Control.polygonsDisplayOutlines" )
-        .Scope( AS_GLOBAL )
-        .DefaultHotkey( 'P' )
-        .LegacyHotkeyName( "Gbr Polygons Display Mode" )
-        .FriendlyName( _( "Sketch Polygons" ) )
-        .Tooltip( _( "Show polygons in outline mode" ) )
-        .ToolbarState( TOOLBAR_STATE::TOGGLE )
-        .Icon( BITMAPS::opt_show_polygon ) );
+                                                               .Name( "gbr.Control.polygonsDisplayOutlines" )
+                                                               .Scope( AS_GLOBAL )
+                                                               .DefaultHotkey( 'P' )
+                                                               .LegacyHotkeyName( "Gbr Polygons Display Mode" )
+                                                               .FriendlyName( _( "Sketch Polygons" ) )
+                                                               .Tooltip( _( "Show polygons in outline mode" ) )
+                                                               .ToolbarState( TOOLBAR_STATE::TOGGLE )
+                                                               .Icon( BITMAPS::opt_show_polygon ) );
 
 TOOL_ACTION GERBVIEW_ACTIONS::negativeObjectDisplay( TOOL_ACTION_ARGS()
-        .Name( "gerbview.Control.negativeObjectDisplay" )
-        .Scope( AS_GLOBAL )
-        .LegacyHotkeyName( "Gbr Negative Obj Display Mode" )
-        .FriendlyName( _( "Ghost Negative Objects" ) )
-        .Tooltip( _( "Show negative objects in ghost color" ) )
-        .ToolbarState( TOOLBAR_STATE::TOGGLE )
-        .Icon( BITMAPS::gerbview_show_negative_objects ) );
+                                                             .Name( "gbr.Control.negativeObjectDisplay" )
+                                                             .Scope( AS_GLOBAL )
+                                                             .LegacyHotkeyName( "Gbr Negative Obj Display Mode" )
+                                                             .FriendlyName( _( "Ghost Negative Objects" ) )
+                                                             .Tooltip( _( "Show negative objects in ghost color" ) )
+                                                             .ToolbarState( TOOLBAR_STATE::TOGGLE )
+                                                             .Icon( BITMAPS::gerbview_show_negative_objects ) );
 
 TOOL_ACTION GERBVIEW_ACTIONS::dcodeDisplay( TOOL_ACTION_ARGS()
-        .Name( "gerbview.Control.dcodeDisplay" )
-        .Scope( AS_GLOBAL )
-        .DefaultHotkey( 'D' )
-        .LegacyHotkeyName( "DCodes Display Mode" )
-        .FriendlyName( _( "Show DCodes" ) )
-        .Tooltip( _( "Show dcode numbers" ) )
-        .ToolbarState( TOOLBAR_STATE::TOGGLE )
-        .Icon( BITMAPS::show_dcodenumber ) );
+                                                    .Name( "gbr.Control.dcodeDisplay" )
+                                                    .Scope( AS_GLOBAL )
+                                                    .DefaultHotkey( 'D' )
+                                                    .LegacyHotkeyName( "DCodes Display Mode" )
+                                                    .FriendlyName( _( "Show DCodes" ) )
+                                                    .Tooltip( _( "Show dcode numbers" ) )
+                                                    .ToolbarState( TOOLBAR_STATE::TOGGLE )
+                                                    .Icon( BITMAPS::show_dcodenumber ) );
 
-TOOL_ACTION GERBVIEW_ACTIONS::toggleForceOpacityMode( TOOL_ACTION_ARGS()
-        .Name( "gerbview.Control.toggleForceOpacityMode" )
-        .Scope( AS_GLOBAL )
-        .FriendlyName( _( "Show with Forced Opacity Mode" ) )
-        .Tooltip( _( "Show layers using opacity color forced mode" ) )
-        .ToolbarState( TOOLBAR_STATE::TOGGLE )
-        .Icon( BITMAPS::gbr_select_mode1 ) );
+TOOL_ACTION
+        GERBVIEW_ACTIONS::toggleForceOpacityMode( TOOL_ACTION_ARGS()
+                                                          .Name( "gbr.Control.toggleForceOpacityMode" )
+                                                          .Scope( AS_GLOBAL )
+                                                          .FriendlyName( _( "Show with Forced Opacity Mode" ) )
+                                                          .Tooltip( _( "Show layers using opacity color forced mode" ) )
+                                                          .ToolbarState( TOOLBAR_STATE::TOGGLE )
+                                                          .Icon( BITMAPS::gbr_select_mode1 ) );
 
 TOOL_ACTION GERBVIEW_ACTIONS::toggleXORMode( TOOL_ACTION_ARGS()
-        .Name( "gerbview.Control.toggleXORMode" )
-        .Scope( AS_GLOBAL )
-        .FriendlyName( _( "Show in XOR Mode" ) )
-        .Tooltip( _( "Show layers in exclusive-or compare mode" ) )
-        .ToolbarState( TOOLBAR_STATE::TOGGLE )
-        .Icon( BITMAPS::gbr_select_mode2 ) );
+                                                     .Name( "gbr.Control.toggleXORMode" )
+                                                     .Scope( AS_GLOBAL )
+                                                     .FriendlyName( _( "Show in XOR Mode" ) )
+                                                     .Tooltip( _( "Show layers in exclusive-or compare mode" ) )
+                                                     .ToolbarState( TOOLBAR_STATE::TOGGLE )
+                                                     .Icon( BITMAPS::gbr_select_mode2 ) );
 
 TOOL_ACTION GERBVIEW_ACTIONS::flipGerberView( TOOL_ACTION_ARGS()
-        .Name( "gerbview.Control.flipGerberView" )
-        .Scope( AS_GLOBAL )
-        .FriendlyName( _( "Flip Gerber View" ) )
-        .Tooltip( _( "Show as mirror image" ) )
-        .ToolbarState( TOOLBAR_STATE::TOGGLE )
-        .Icon( BITMAPS::flip_board ) );
+                                                      .Name( "gbr.Control.flipGerberView" )
+                                                      .Scope( AS_GLOBAL )
+                                                      .FriendlyName( _( "Flip Gerber View" ) )
+                                                      .Tooltip( _( "Show as mirror image" ) )
+                                                      .ToolbarState( TOOLBAR_STATE::TOGGLE )
+                                                      .Icon( BITMAPS::flip_board ) );
 
 TOOL_ACTION GERBVIEW_ACTIONS::showInactiveLayers( TOOL_ACTION_ARGS()
-        .Name( "gerbview.Control.showInactiveLayers" )
-        .Scope( AS_GLOBAL )
-        .FriendlyName( _( "Show Inactive Layers Normally" ) )
-        .Icon( BITMAPS::show_all_layers ) );
+                                                          .Name( "gbr.Control.showInactiveLayers" )
+                                                          .Scope( AS_GLOBAL )
+                                                          .FriendlyName( _( "Show Inactive Layers Normally" ) )
+                                                          .Icon( BITMAPS::show_all_layers ) );
 
 TOOL_ACTION GERBVIEW_ACTIONS::dimInactiveLayers( TOOL_ACTION_ARGS()
-        .Name( "gerbview.Control.dimInactiveLayers" )
-        .Scope( AS_GLOBAL )
-        .FriendlyName( _( "Dim Inactive Layers" ) )
-        .Icon( BITMAPS::contrast_mode ) );
+                                                         .Name( "gbr.Control.dimInactiveLayers" )
+                                                         .Scope( AS_GLOBAL )
+                                                         .FriendlyName( _( "Dim Inactive Layers" ) )
+                                                         .Icon( BITMAPS::contrast_mode ) );
 
 TOOL_ACTION GERBVIEW_ACTIONS::hideInactiveLayers( TOOL_ACTION_ARGS()
-        .Name( "gerbview.Control.hideInactiveLayers" )
-        .Scope( AS_GLOBAL )
-        .FriendlyName( _( "Hide Inactive Layers" ) )
-        .Icon( BITMAPS::select_w_layer ) );
+                                                          .Name( "gbr.Control.hideInactiveLayers" )
+                                                          .Scope( AS_GLOBAL )
+                                                          .FriendlyName( _( "Hide Inactive Layers" ) )
+                                                          .Icon( BITMAPS::select_w_layer ) );
 
 
 // Drag and drop
 //
-TOOL_ACTION GERBVIEW_ACTIONS::loadZipFile( TOOL_ACTION_ARGS()
-        .Name( "gerbview.Control.loadZipFile" )
-        .Scope( AS_GLOBAL ) );
+TOOL_ACTION GERBVIEW_ACTIONS::loadZipFile( TOOL_ACTION_ARGS().Name( "gbr.Control.loadZipFile" ).Scope( AS_GLOBAL ) );
 
-TOOL_ACTION GERBVIEW_ACTIONS::loadGerbFiles( TOOL_ACTION_ARGS()
-        .Name( "gerbview.Control.loadGerbFiles" )
-        .Scope( AS_GLOBAL ) );
+TOOL_ACTION
+        GERBVIEW_ACTIONS::loadGerbFiles( TOOL_ACTION_ARGS().Name( "gbr.Control.loadGerbFiles" ).Scope( AS_GLOBAL ) );

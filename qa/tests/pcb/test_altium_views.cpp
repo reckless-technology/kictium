@@ -54,11 +54,11 @@ struct VIEW_ACTION
 
 std::vector<VIEW_ACTION> viewActions()
 {
-    return { { &PCB_ACTIONS::showAppearanceLayers, "pcbnew.Control.showAppearanceLayers", 'L' },
-             { &PCB_ACTIONS::showAppearanceObjects, "pcbnew.Control.showAppearanceObjects", MD_CTRL + 'D' },
-             { &PCB_ACTIONS::maskLevelDown, "pcbnew.Control.maskLevelDown", '[' },
-             { &PCB_ACTIONS::maskLevelUp, "pcbnew.Control.maskLevelUp", ']' },
-             { &PCB_ACTIONS::showGridMenu, "pcbnew.Control.showGridMenu", 'G' } };
+    return { { &PCB_ACTIONS::showAppearanceLayers, "pcb.Control.showAppearanceLayers", 'L' },
+             { &PCB_ACTIONS::showAppearanceObjects, "pcb.Control.showAppearanceObjects", MD_CTRL + 'D' },
+             { &PCB_ACTIONS::maskLevelDown, "pcb.Control.maskLevelDown", '[' },
+             { &PCB_ACTIONS::maskLevelUp, "pcb.Control.maskLevelUp", ']' },
+             { &PCB_ACTIONS::showGridMenu, "pcb.Control.showGridMenu", 'G' } };
 }
 
 
@@ -67,7 +67,7 @@ int keyUnder( const VIEW_ACTION& aEntry )
 {
     DEFAULT_HOTKEY_LAYER layer = BuildDefaultHotKeyLayer();
     std::pair<int, int>  keys = ApplyHotKeyLayer(
-            layer, aEntry.m_name, { aEntry.m_action->GetHotKey(), aEntry.m_action->GetHotKeyAlt() }, "pcbnew." );
+            layer, aEntry.m_name, { aEntry.m_action->GetHotKey(), aEntry.m_action->GetHotKeyAlt() }, "pcb." );
 
     return keys.first;
 }
@@ -108,10 +108,10 @@ BOOST_AUTO_TEST_CASE( TheGridKeyOpensTheListInThePcbEditorsAndCyclesInTheSchemat
     DEFAULT_HOTKEY_LAYER layer = BuildDefaultHotKeyLayer();
 
     // G is a pcbnew. action's key in the PCB editors, so the common. grid action that also holds it loses it there
-    std::pair<int, int> gridNext = ApplyHotKeyLayer( layer, "common.Control.gridNext", { 0, 0 }, "pcbnew." );
+    std::pair<int, int> gridNext = ApplyHotKeyLayer( layer, "common.Control.gridNext", { 0, 0 }, "pcb." );
     BOOST_CHECK( layer.m_bindings.at( "common.Control.gridNext" ).first == 'G' );
-    BOOST_CHECK( layer.m_bindings.at( "pcbnew.Control.showGridMenu" ).first == 'G' );
-    BOOST_CHECK( layer.m_takenKeysByScope.at( "pcbnew." ).count( 'G' ) );
+    BOOST_CHECK( layer.m_bindings.at( "pcb.Control.showGridMenu" ).first == 'G' );
+    BOOST_CHECK( layer.m_takenKeysByScope.at( "pcb." ).count( 'G' ) );
 
     // ... and keeps G in the schematic editor, where Shift+G is the previous grid
     BOOST_CHECK( layer.m_bindings.at( "common.Control.gridPrev" ).first == ( MD_SHIFT + 'G' ) );
@@ -128,17 +128,16 @@ BOOST_AUTO_TEST_CASE( LIsTheIdleKeyAndStillTheFlipKeyWhileAFootprintMoves )
 {
     DEFAULT_HOTKEY_LAYER layer = BuildDefaultHotKeyLayer();
 
-    BOOST_CHECK( layer.m_bindings.at( "pcbnew.InteractiveEdit.flipWhileMoving" ).first == 'L' );
-    BOOST_CHECK( layer.m_bindings.at( "pcbnew.InteractiveDrawing.flipWhilePlacing" ).first == 'L' );
-    BOOST_CHECK( layer.m_bindings.at( "pcbnew.Control.showAppearanceLayers" ).first == 'L' );
+    BOOST_CHECK( layer.m_bindings.at( "pcb.InteractiveEdit.flipWhileMoving" ).first == 'L' );
+    BOOST_CHECK( layer.m_bindings.at( "pcb.InteractiveDrawing.flipWhilePlacing" ).first == 'L' );
+    BOOST_CHECK( layer.m_bindings.at( "pcb.Control.showAppearanceLayers" ).first == 'L' );
 
     // The running command's alias wins: it is a context action, the Appearance action a global one
     BOOST_CHECK( PCB_ACTIONS::flipWhileMoving.GetScope() == AS_CONTEXT );
     BOOST_CHECK( PCB_ACTIONS::showAppearanceLayers.GetScope() == AS_GLOBAL );
 
     // ... and the alias keeps L where the new action takes it
-    std::pair<int, int> kept =
-            ApplyHotKeyLayer( layer, "pcbnew.InteractiveEdit.flipWhileMoving", { 0, 0 }, "pcbnew.", true );
+    std::pair<int, int> kept = ApplyHotKeyLayer( layer, "pcb.InteractiveEdit.flipWhileMoving", { 0, 0 }, "pcb.", true );
     BOOST_CHECK( kept.first == 'L' );
 }
 

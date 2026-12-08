@@ -82,8 +82,7 @@ BOOST_AUTO_TEST_CASE( TheAltiumTableBindsTheThreeDKeys )
     // (9 is not checked for the PCB editor: the router takes it for Continue From Other End, 5.8, and the skew tuner has
     // it bound again)
     BOOST_CHECK( altium.m_takenKeysByScope.at( "3DViewer." ).count( '9' ) );
-    BOOST_CHECK( !altium.m_takenKeysByScope.count( "pcbnew." )
-                 || !altium.m_takenKeysByScope.at( "pcbnew." ).count( '8' ) );
+    BOOST_CHECK( !altium.m_takenKeysByScope.count( "pcb." ) || !altium.m_takenKeysByScope.at( "pcb." ).count( '8' ) );
 }
 
 BOOST_AUTO_TEST_SUITE_END()

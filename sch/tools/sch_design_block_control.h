@@ -32,7 +32,10 @@ class SCH_EDIT_FRAME;
 class SCH_DESIGN_BLOCK_CONTROL : public DESIGN_BLOCK_CONTROL
 {
 public:
-    SCH_DESIGN_BLOCK_CONTROL() : DESIGN_BLOCK_CONTROL( "eeschema.SchDesignBlockControl" ) {}
+    SCH_DESIGN_BLOCK_CONTROL() :
+            DESIGN_BLOCK_CONTROL( "sch.SchDesignBlockControl" )
+    {
+    }
     virtual ~SCH_DESIGN_BLOCK_CONTROL();
 
     /// @copydoc TOOL_INTERACTIVE::Init()

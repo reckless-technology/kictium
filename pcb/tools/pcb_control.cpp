@@ -132,7 +132,7 @@ extern PCB_TABLE* Build_Board_Characteristics_Table( BOARD* aBoard, EDA_UNITS aD
 
 
 PCB_CONTROL::PCB_CONTROL() :
-        PCB_TOOL_BASE( "pcbnew.Control" ),
+        PCB_TOOL_BASE( "pcb.Control" ),
         m_frame( nullptr ),
         m_pickerItem( nullptr )
 {

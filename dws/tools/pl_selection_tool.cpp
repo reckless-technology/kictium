@@ -150,7 +150,7 @@ int PL_SELECTION_TOOL::Main( const TOOL_EVENT& aEvent [[maybe_unused]] )
                 if( selectionContains( evt->Position() ) )
                 {
                     // Yes -> run the move tool and wait till it finishes
-                    m_toolMgr->RunAction( "plEditor.InteractiveMove.move" );
+                    m_toolMgr->RunAction( "dws.InteractiveMove.move" );
                 }
                 else
                 {
