@@ -164,15 +164,21 @@ namespace KIPLATFORM
 
         void ReparentWindow( wxNonOwnedWindow* aWindow, wxTopLevelWindow* aParent );
 
-        /*
-         * An ugly hack to fix an issue on OSX: cmd+c closes the dialog instead of copying the
-         * text if a button with wxID_CANCEL is used in a wxStdDialogButtonSizer created by
-         * wxFormBuilder: the label is &Cancel, and this accelerator key has priority over the
-         * standard copy accelerator.
-         * Note: problem also exists in other languages; for instance cmd+a closes dialogs in
-         * German because the button is &Abbrechen.
+        /**
+         * Keep a window's buttons from taking Command-letter keys on macOS (#552).
+         *
+         * wxWidgets on macOS makes a button's mnemonic a key equivalent: a button labelled "&Apply" is pressed by
+         * Command-A, so Command-A in a text field of a dialog with Apply applies the dialog instead of selecting the
+         * text, and in the same way "&Save" takes Command-S, "&Help" Command-H (Hide on macOS), "&OK" Command-O, "&Yes"
+         * and "&No" Command-Y and Command-N, and a label of a dialog's own such as "&Add" its letter. wxWidgets spares
+         * only Cancel's Command-C (in English: "&Abbrechen" took Command-A in German). A Mac has no mnemonics to show
+         * (the underline is never drawn), so this takes the mnemonic out of the label of every button in the window and
+         * its children, and with it the key equivalent; the default button keeps Return, which wxWidgets never replaces
+         * with a mnemonic. Other platforms keep their mnemonics, Alt-letter keys there, which a text field does not use.
+         *
+         * @param aWindow is the window whose buttons, and its children's, lose their mnemonics
          */
-        void FixupCancelButtonCmdKeyCollision( wxWindow* aWindow );
+        void FixupButtonCmdKeyCollisions( wxWindow* aWindow );
 
         /**
          * Checks if we designated a stock cursor for this OS as "OK" or else we may need to load a custom one

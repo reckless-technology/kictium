@@ -629,9 +629,9 @@ void KIPLATFORM::UI::ReparentWindow( wxNonOwnedWindow* aWindow [[maybe_unused]],
 }
 
 
-void KIPLATFORM::UI::FixupCancelButtonCmdKeyCollision( wxWindow* aWindow [[maybe_unused]] )
+void KIPLATFORM::UI::FixupButtonCmdKeyCollisions( wxWindow* aWindow [[maybe_unused]] )
 {
-    // Not needed on this platform
+    // Mnemonics are Alt-letter keys here, which a text field does not use: they are kept
 }
 
 

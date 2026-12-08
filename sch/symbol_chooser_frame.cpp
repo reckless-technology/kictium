@@ -158,7 +158,7 @@ void SYMBOL_CHOOSER_FRAME::OnPaint( wxPaintEvent& aEvent )
 {
     if( m_firstPaintEvent )
     {
-        KIPLATFORM::UI::FixupCancelButtonCmdKeyCollision( this );
+        KIPLATFORM::UI::FixupButtonCmdKeyCollisions( this );
         KIPLATFORM::UI::ForceFocus( m_chooserPanel->GetFocusTarget() );
 
         m_firstPaintEvent = false;

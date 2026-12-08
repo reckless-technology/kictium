@@ -221,20 +221,37 @@ void KIPLATFORM::UI::ReparentModal( wxNonOwnedWindow* aWindow )
 }
 
 
-void KIPLATFORM::UI::FixupCancelButtonCmdKeyCollision( wxWindow *aWindow )
+void KIPLATFORM::UI::FixupButtonCmdKeyCollisions( wxWindow* aWindow )
 {
-    wxButton* button = dynamic_cast<wxButton*>( wxWindow::FindWindowById( wxID_CANCEL, aWindow ) );
+    if( !aWindow )
+        return;
 
-    if( button )
+    if( wxAnyButton* button = dynamic_cast<wxAnyButton*>( aWindow ) )
     {
-        static const wxString placeholder = wxT( "{amp}" );
+        // A lone "&" marks the mnemonic and goes. "&&", a literal ampersand, stays escaped: the label is set again,
+        // and a single "&" there would make the next character a mnemonic (wxControl::RemoveMnemonics unescapes it).
+        const wxString label = button->GetLabel();
+        wxString       stripped;
 
-        wxString buttonLabel = button->GetLabel();
-        buttonLabel.Replace( wxT( "&&" ), placeholder );
-        buttonLabel.Replace( wxT( "&" ), wxEmptyString );
-        buttonLabel.Replace( placeholder, wxT( "&" ) );
-        button->SetLabel( buttonLabel );
+        for( size_t i = 0; i < label.length(); ++i )
+        {
+            if( label[i] != '&' )
+            {
+                stripped += label[i];
+            }
+            else if( i + 1 < label.length() && label[i + 1] == '&' )
+            {
+                stripped += wxT( "&&" );
+                ++i;
+            }
+        }
+
+        if( stripped != label )
+            button->SetLabel( stripped );
     }
+
+    for( wxWindow* child : aWindow->GetChildren() )
+        FixupButtonCmdKeyCollisions( child );
 }
 
 
