@@ -1,0 +1,555 @@
+# Interactive routing: gap study and ordered plan
+
+Issue #511. Status: study, nothing built. Reference commit: `reckless/main` at e6355f2999.
+
+## 1. Goal
+
+The owner, 2026-12-07: "it's the interactive routing tools that matter most to me. Making them easy to use,
+frictionless, powerful and flexible. Interactive routing is one of Altium Designer's strengths and something I would
+like Kictium to excel at."
+
+Kictium is its own program with Altium-style interaction on KiCad's functions (`altium-style.md`). This study asks
+where hand routing in Kictium has more friction than hand routing in Altium Designer, and orders the work that removes
+it. The measure is friction while routing (keystrokes, stops, surprises, waiting), not the number of features.
+
+It does not repeat what is already written down:
+
+- the routing keys and what each was bound to: `altium-style.md` 5.8 and 6.7, and #218 for the keys still open;
+- undo granularity: #300;
+- component placing and moving, including Component Re-route: #205;
+- the interaction profile as a whole: #133.
+
+## 2. What was studied, and how far to trust it
+
+**Altium's side** is from Altium's public documentation only, read on 2026-12-07 and summarized in our own words:
+
+| Short name | Page |
+|---|---|
+| [routing] | `altium.com/documentation/altium-designer/pcb/routing` |
+| [interactive] | `altium.com/documentation/altium-designer/pcb/routing/interactive` |
+| [activeroute] | `altium.com/documentation/altium-designer/pcb/routing/activeroute` |
+| [pairs] | `altium.com/documentation/altium-designer/pcb/high-speed-design/interactively-routing-differential-pairs` |
+| [tuning] | `altium.com/documentation/altium-designer/pcb/high-speed-design/length-tuning` |
+| [drc] | `altium.com/documentation/altium-designer/pcb/drc` |
+| [preferences] | `altium.com/documentation/altium-designer/pcb-editor-interactive-routing-preferences` |
+
+Every Altium claim below carries one of two marks:
+
+- **(D) documented**: the page says it in text that was read directly.
+- **(C) needs an on-screen check**: the page was read only in part (the [interactive] page is very long, and its later
+  sections on modifying routes, selection, fanout and retracing were reached only through a machine summary), or the
+  documentation does not say, or two readings disagree. Nothing marked (C) should be built to until it has been seen
+  in the program.
+
+**Kictium's side** is from reading the code at the reference commit, cited as `file:function`. No build was made and
+no test was run for this study, so a statement about what the code does on screen is a reading, not an observation;
+where a behavior matters and is not obvious from the code it is marked "to confirm by test".
+
+**Ratings.** Frequency is how often a person routing by hand meets the gap: *every route*, *every board*, or
+*occasionally*. Size is the work on the existing router: *small* (the tool layer or the heads-up model only, a few
+hundred lines with tests), *medium* (a new command or a contained change in one router algorithm), *large* (a new
+placement algorithm or a change that runs through the shove and walkaround code).
+
+## 3. What exists
+
+The router is KiCad's push-and-shove router in `pcbnew/router/`. The pieces this study leans on:
+
+| Piece | Code |
+|---|---|
+| The route loop: clicks, keys, vias, finish | `router_tool.cpp:ROUTER_TOOL::performRouting` |
+| The drag loop | `router_tool.cpp:ROUTER_TOOL::performDragging`, `ROUTER_TOOL::InlineDrag` |
+| Single-track placement, three modes | `pns_line_placer.cpp:LINE_PLACER::rhMarkObstacles`, `rhWalkOnly`, `rhShoveOnly` |
+| Pair placement | `pns_diff_pair_placer.cpp:DIFF_PAIR_PLACER::rhMarkObstacles`, `rhWalkOnly`, `rhShoveOnly` |
+| Dragging a segment, corner, arc or via | `pns_dragger.cpp:DRAGGER::Start`, `DRAGGER::Drag` |
+| Dragging several segments | `pns_multi_dragger.cpp:MULTI_DRAGGER::Start` |
+| Dragging footprints and blocks with their tracks | `pns_component_dragger.cpp`, `pns_block_dragger.cpp` |
+| Optimizer (glossing) | `pns_optimizer.cpp:OPTIMIZER::Optimize` |
+| Width, gap and clearance from the rules | `router_tool.cpp:ROUTER_TOOL::updateSizesAfterRouterEvent` |
+| Via type, size and target layer | `router_tool.cpp:ROUTER_TOOL::handleLayerSwitch` |
+| Attempt to finish | `pns_router.cpp:ROUTER::Finish` |
+| Tuning patterns as editable objects | `generators/pcb_tuning_pattern.cpp`, `pns_meander_placer.cpp` and its kin |
+| Heads-up routing lines | `router_tool.cpp:ROUTER_TOOL::updateHeadsUpRoute`, `pcb_heads_up_model.h:HEADS_UP_ROUTE` |
+| The Altium-style keys | `common/interaction/altium.hotkeys`, the router's context actions in `tools/pcb_actions.cpp` |
+
+A good deal of Altium-style routing is already in place and is not a gap: the starting mode is Shove; `Space`,
+`Shift+Space`, `Shift+R`, `Backspace`, `Tab`, `1`, `2`, `3`, `4`, `9`, `Shift+W`, `Shift+V`, `Shift+D`, `Shift+G`,
+`Ctrl+Shift+G`, `Shift+A`, `Shift+T`, `Shift+C`, `Shift+B`, `Shift+6`, `Ctrl+L`, the numpad layer keys,
+`Ctrl+Shift`+wheel and `Ctrl`+click all do something sensible (`altium-style.md` 5.8); the heads-up display has two
+routing lines; pick-up of the starting track's width is on; `Shift+F1` lists the keys of the running command.
+
+## 4. The areas
+
+Each area has four parts: Altium, Kictium now, the gap with its ratings, and the proposed issue or issues. Proposed
+issues are numbered R1 to R23 for the plan in section 5; they are proposals, not filed issues.
+
+### 4.1 Routing modes and conflict resolution
+
+**Altium.** `Shift+R` cycles the conflict resolution mode while routing, while sliding a track and while dragging a
+via (D, [interactive]). The modes named are Ignore Obstacles, Walkaround Obstacles, Push Obstacles, Hug and Push
+Obstacles and Stop at First Obstacle (D); two autoroute modes (current layer, multi-layer) are in the list as well
+(C). A mode switched off in the preferences leaves the cycle (D, [preferences]). The current mode is shown on the
+status bar and in the heads-up display (D).
+
+**Kictium now.** Three modes: Highlight collisions, Shove and Walk around
+(`pns_routing_settings.h:ROUTING_SETTINGS::Mode`),
+with "allow DRC violations" as a separate stored flag that matters only in Highlight collisions
+(`ROUTING_SETTINGS::AllowDRCViolations`). `Shift+R` runs `router_tool.cpp:ROUTER_TOOL::CycleRouterMode`, which steps
+Highlight, Shove, Walk around, stores the mode and updates the message panel. It does not place the head of the
+route again, so the picture changes at the next mouse move (to confirm by test). The drag algorithm reads the mode
+once, in `pns_dragger.cpp:DRAGGER::Start` (`m_currentMode = Settings().Mode()`), so `Shift+R` during a drag changes
+the stored setting and not the drag in hand.
+
+**Gap.**
+
+- The cycle cannot reach "ignore": it needs a trip to the router settings dialog to set "allow DRC violations". A
+  hand router wants this the moment the router refuses a track that he knows is right (a net tie, a tight escape).
+  *Every board; small.*
+- `Shift+R` does nothing visible in a drag. *Every route for a person who slides tracks to make room; small to
+  medium*: the dragger has to be started again from the pick point with the new mode, keeping the cursor.
+- Hug and Push as a mode of its own: Shove with the optimizer on already hugs after a push. *Occasionally; no issue
+  proposed* until the owner misses it on a real board.
+- Stop at First Obstacle: Highlight collisions without the flag draws through the obstacle and refuses the click.
+  Close enough in effect. *No issue proposed.*
+
+**R1. `Shift+R` cycles four states and takes effect at once.** The cycle becomes Ignore (Highlight collisions with
+violations allowed), Walk around, Shove, Stop (Highlight collisions, violations refused); each press places the head
+of the route again so the picture follows without a mouse move, and the heads-up line names the state. *Done when:* a
+unit test steps the cycle through the four states and back, the stored settings match each state, and a route in
+hand is placed again on each press (a test on the router with a fixed cursor).
+
+**R2. The mode cycle works while sliding.** `Shift+R` during a drag of a track or via restarts the drag from its
+origin in the new mode with the cursor where it is. *Done when:* a drag started in Shove and switched to Walk around
+gives the same result as a drag started in Walk around to the same point (a router-level test), and the heads-up
+display says the mode while dragging (R3).
+
+### 4.2 The heads-up display and the in-route keys
+
+**Altium.** The heads-up display and the status bar show the conflict mode, corner style, gloss effort, width mode,
+via size mode and via type while routing (D, [interactive]); `Shift+F1` lists the keys of the running command (C,
+seen earlier in the program per `altium-style.md` section 2, not found in the pages read).
+
+**Kictium now.** `ROUTER_TOOL::updateHeadsUpRoute` fills `HEADS_UP_ROUTE` (mode, corner mode, look-ahead, width and
+its source, via size and its source, the two layers, net name, net length, segment length, the pair's gap) only while
+the router's state is `ROUTE_TRACK`; in any other state it clears the lines. So a drag shows no routing line at all.
+
+**Gap.** Sliding is half of hand routing, and during a slide the display is silent: no mode, no net, no length, no
+word that the shove failed other than the status item at the cursor (`performDragging`, "Track violates DRC").
+*Every route; small.*
+
+**R3. A heads-up line while sliding.** While a track, corner or via is dragged the display shows the mode, the drag
+kind (45 degree or free angle), the net and its routed length as the drag changes it, and whether the result is
+legal. *Done when:* the heads-up model has a drag line with a unit test for its text, and `performDragging` fills it
+on every move and clears it at the end.
+
+Keys with no action yet stay with #218. Two more are named by the pages read and are not in #218's list: `7` (drop
+this connection and pick the next from the same pad; `Shift+T` covers the need) and `6` / `8` (via type, R10).
+
+### 4.3 Finishing and auto-completing a route
+
+**Altium.** `Ctrl`+click completes the connection from the cursor to its target automatically, when the target is on
+the same layer and a legal path exists; otherwise nothing is placed (D, [interactive]). An option ends the command
+at the target pad by itself (D, [routing]). Rerouting over an existing route and closing the loop removes the old
+path (D, [routing]); `Shift+D` toggles loop removal in the route (D). Sub-options for loops with vias, antennas and
+keeping the wider route are (C).
+
+**Kictium now.** `Ctrl`+click runs `pns_router.cpp:ROUTER::Finish`: it finds the nearest ratsnest anchor
+(`GetNearestRatnestAnchor`), calls `Move` to that point up to five times, and fixes the route only if the head
+arrived exactly there and the target is on the current layer. It is the router's ordinary placement aimed at the
+target: in Shove it pushes toward it, in Walk around it goes round one obstacle at a time. It is not a path search,
+so a target behind two obstacles, or one that needs an approach from the far side, fails, and the cursor is warped to
+where it got to (`performRouting`). Loop removal is `ROUTING_SETTINGS::RemoveLoops`, toggled by `Shift+D`. A route
+ends by itself when a click lands on an item of its own net (`LINE_PLACER::FixRoute`).
+
+**Gap.**
+
+- Auto-complete succeeds only on easy targets. A hand router presses `Ctrl`+click on almost every connection once
+  the hard part is done by hand; each failure is a stop. *Every route; medium*: a bounded search for the finish (try
+  Walk around on both sides of each obstacle in turn, both postures, and take the shortest legal result, with a time
+  limit) inside `ROUTER::Finish`, with no change to the placers.
+- Which loops are removed (through vias, across a width change) is not known from the code read. *Every board; small
+  to find out.*
+
+**R4. `Ctrl`+click finds a way round.** The attempt to finish tries, within a time limit, walkaround on either side
+and both postures, whatever the current mode, and commits the shortest legal path; when none exists it says why in
+the heads-up display and leaves the route as it was. *Done when:* router-level tests on fixture boards (a target
+behind one obstacle, behind two, on the far side of a pad row, on another layer) pass, the last with a clear
+refusal, and the time for an attempt is measured and stated in the pull request.
+
+**R5. Loop removal: say what it covers, then cover the rest.** Tests for a reroute that closes a loop on one layer,
+through a via pair, and across a width change; whatever fails becomes its own fix. *Done when:* the three tests exist
+and pass or each failure has an issue.
+
+### 4.4 Width and via size from the rules
+
+**Altium.** The width starts from a chosen source (rule minimum, preferred or maximum, or the user's choice) (D,
+[interactive]); `3` cycles the source and `Shift+W` picks a user width from a favorites list (D); `4` and `Shift+V`
+do the same for the via, within the via rule's range (D). Picking up the width of the track the route starts on is
+(C). Rules scoped to a room apply at its boundary (D). An option shrinks the track automatically to pass a gap that
+the preferred width cannot (C, an advanced setting).
+
+**Kictium now.** `updateSizesAfterRouterEvent` evaluates the clearance, track width and pair gap constraints for a
+dummy track at a point and on a layer, and takes the constraint's optimum unless the user's width is explicit and in
+range. It is called at the start of a route and after each click and layer change (`performRouting`), not on mouse
+moves. `3` and `4` step through the board's width and via lists (the owner's decision, 2026-11-28). The heads-up
+line names the source of the width.
+
+**Gap.**
+
+- A width rule scoped to a rule area takes effect at the click after the boundary, not at the boundary, so the track
+  enters the area at the old width. *Every board that has such rules, otherwise never; medium*: the placer lays one
+  width per head, so a change at a boundary means splitting the head there.
+- No automatic neck-down between pads. *Occasionally; large*, and Altium keeps it behind an advanced switch. No issue
+  proposed.
+
+**R6. Width follows the rules as the route crosses a rule area.** The head is fixed at the boundary and continues at
+the new area's width, as a click there would have done. *Done when:* a fixture board with a narrow-width rule area
+routes in and out with the width changing at the boundary, in a router-level test, and the heads-up line's width and
+source follow.
+
+### 4.5 Layer changes and vias while routing
+
+**Altium.** Numpad `+` and `-`, `*`, `Ctrl+Shift`+wheel and `Ctrl+L` change layer and add a via sized by the via rule
+(D, [interactive]); `2` adds a via and stays (C; seen earlier, `altium-style.md` 5.8); `6` cycles the via types
+possible for the layer change and `8` lists them (D); clicking a connection line switches to its layer (D).
+
+**Kictium now.** All the layer keys and the wheel are built (`handleLayerSwitch`, `onViaCommand`,
+`PCB_ACTIONS::LayerActionForWheel`); `2` stays on the layer (`ACT_PlaceThroughViaStayOnLayer`). Via size comes from
+the via diameter and hole constraints when the net class is in use (`handleLayerSwitch`). Blind, buried and micro
+vias have their own actions (`ACT_PlaceBlindVia`, `ACT_PlaceMicroVia`) and there is a via stack command
+(`onViaStackCommand`), none on Altium's `6` or `8`.
+
+**Gap.** Only the via type keys. *Occasionally (boards with blind or micro vias); small.*
+
+**R10. `6` cycles the via type and `8` lists the types.** `6` steps through, blind or buried, micro where the
+stackup allows each for the pending layer change; `8` shows them as a menu at the cursor; the heads-up line names the
+type. *Done when:* the keys are bound in the profile with a key test, and a unit test covers which types are offered
+for a layer pair.
+
+### 4.6 Posture, corners, arcs and angles
+
+**Altium.** `Space` flips the corner direction and `Shift+Space` cycles five corner styles, among them 45 degree, 45
+and 90 degree with an arc, and any angle (D, [interactive]); the exact five names differ between two readings of the
+page (C). `,` and `.` shrink and grow the arc radius (D). Any angle follows the cursor by the shortest path and is
+meant to be used with strong glossing (D). `Shift+F` follows the contour of an existing object (D).
+
+**Kictium now.** Four corner modes, 45, 90, arc 45 and arc 90 (`ACT_SwitchCornerMode45` and kin,
+`handlePnSCornerModeChange`), with `Space` on `ACT_SwitchPosture`. The arc's size comes from the geometry of the
+corner; there is no radius setting. Free angle is one flag and is honored only in Highlight collisions
+(`pns_line_placer.cpp:LINE_PLACER::buildInitialLine`: `GetFreeAngleMode() && Mode() == RM_MarkObstacles`). The pair
+placer does not read the corner mode at all: pairs are 45 degree only. There is no follow command; Walk around hugs
+an obstacle only for as long as the cursor keeps it there.
+
+**Gap.**
+
+- Arc radius keys. *Every route for someone who routes with arcs, never otherwise; medium* (a radius limit in the
+  corner builder and in the optimizer's treatment of arcs).
+- Any angle with Shove or Walk around. *Occasionally; large*: the hulls the walkaround and shove use are octagonal.
+- Follow a contour (a board edge, a curved slot, a neighbor track). *Occasionally; medium to large.*
+- Arcs in pairs. *Occasionally; large* (with R21).
+
+**R15. `,` and `.` set the arc radius of arc corners.** *Done when:* the radius is a session value shown in the
+heads-up line, the corner builder honors it where the geometry allows, and a unit test covers the built corner.
+
+**R19. Follow mode.** `Shift+F`, then a click on an object: the route follows its outline at clearance until the
+next click. *Done when:* a router-level test follows a board-edge arc and a track.
+
+**R22. Any-angle routing that walks around and shoves.** Recorded for completeness; not to be started without the
+owner's word (question 2).
+
+### 4.7 Dragging, sliding and retracing existing tracks
+
+**Altium.** Click, hold and drag slides a segment with its neighbors keeping their angles (D, [routing]); the
+conflict mode applies and `Shift+R` cycles it (D, [interactive]); glossing applies during the slide and
+`Ctrl+Shift+G` steps it (D). A via can be dragged with its tracks (D). Dragging the middle of a segment to break it,
+`Space` cycling what a dragged vertex does, pushing vias on or off, and keeping a pair coupled during a slide are all
+(C). Starting the route command on an existing track and routing a new path replaces the old one (D).
+
+**Kictium now.** A mouse drag on a track runs `ROUTER_TOOL::InlineDrag` in the 45 degree mode
+(`PCB_ACTIONS::routerInlineDrag`, `Drag45Degree`, `DragFreeAngle`); `DRAGGER` handles a segment, a corner, an arc
+and a via in each of the three modes (`dragMarkObstacles`, `dragWalkaround`, `dragShove`, `dragViaWalkaround`).
+Several selected segments drag together (`MULTI_DRAGGER`), a pair can stay coupled
+(`ROUTING_SETTINGS::GetKeepDPCouplingWhenDragging`), and the dragged track is smoothed
+(`GetSmoothDraggedSegments`, `GetOptimizeEntireDraggedTrack`). A click commits; `Ctrl`+click commits a drag that
+violates the rules (`performDragging`). Breaking a track is its own command (`ROUTER_TOOL::InlineBreakTrack`). The
+drag loop handles motion, click, cancel and undo and passes everything else on: no key changes the drag in hand.
+
+**Gap.**
+
+- No keys in the drag (mode, gloss effort) and no display: R2 and R3.
+- Adding a corner means leaving the drag, running Break Track, and dragging again. *Every board; medium.*
+- Otherwise the slide is as capable as Altium's, and for several segments at once more so.
+
+**R9. Break and bend in one gesture.** While dragging a segment, a key (proposed `Space`, to be checked against
+Altium on screen) splits it at the cursor and carries on dragging the new corner; idle, a drag that starts on the
+middle handle of a selected segment does the same. *Done when:* a router-level test splits and drags in one drag
+session with one undo step.
+
+### 4.8 Glossing, optimization and retracing
+
+**Altium.** Glossing runs as the route is laid and during slides, at Off, Weak or Strong, stepped by `Ctrl+Shift+G`
+(D, [interactive]); holding `Ctrl+Shift` suspends it (D). It can gloss the neighbors a route disturbed (D).
+`Ctrl+Alt+G` glosses the selected routes; Retrace Selected lays them again at the rules' current width and gap (C).
+
+**Kictium now.** The effort is `ROUTING_SETTINGS::OptimizerEffort`, stepped by `ROUTER_TOOL::CycleGlossEffort`.
+`Ctrl+Alt+G` is `ROUTER_TOOL::OptimizeSelected`, which optimizes selected tracks and skips pairs ("Differential pairs
+can't be optimized as individual lines", in its body). There is no retrace: after a width rule changes, tracks are
+resized through the global track and via edit dialog, which does not move them to keep clearance.
+
+**Gap.**
+
+- Retrace. *Every board (the rules always change after routing has begun); medium*: for each selected line, take the
+  rule width, set it, and let the shove resolve what no longer fits.
+- Gloss for pairs. *Occasionally; large* (R21).
+- Neighbor gloss and suspend-while-held. *Occasionally; small each, no issue proposed* until asked for.
+
+**R8. Retrace Selected.** The selected routes take the width the rules give them now (and a pair its gap), pushing
+neighbors as Shove would, as one undo step; what cannot be made legal is left and listed. *Done when:* a router-level
+test widens a track beside a neighbor and the neighbor moves, a blocked case is reported, and the command sits where
+`altium-style.md` 6.3 puts it in the Route menu.
+
+### 4.9 Live DRC feedback while routing
+
+**Altium.** The router does not let a route cross a clearance boundary in the obstacle-avoiding modes; `Ctrl+W`
+shows those boundaries while routing (D, [routing], [interactive]). Online DRC checks enabled rules as the design
+changes and marks violations on the board (D, [drc]). It obeys the clearance, width, via style and pad entry rules
+(D); the full list of rules it enforces while routing is (C).
+
+**Kictium now.** In Shove and Walk around the router is legal by construction for clearance, width and holes; in
+Highlight collisions it marks what it hits. The clearance outline of the route in hand is a display option
+(`pns_kicad_iface.cpp`, the `m_Display.m_TrackClearance` switch), not on a key; in the profile `Ctrl+W` starts
+routing and has no meaning inside a route. An online check runs after each committed edit when switched on
+(`PCBNEW_SETTINGS::m_OnlineDrc`, off by default) and the heads-up display can show violation lines
+(`HEADS_UP_STATE::violationLines`).
+
+**Gap.**
+
+- `Ctrl+W` in the route. *Every route on a dense board; small* for the route's own outline, *medium* to draw the
+  boundaries of the obstacles as well, which is what tells a person whether a gap is passable before trying it.
+- Rules the router does not enforce (length limits, via count, anything a custom rule expresses beyond clearance and
+  width) are seen only after the commit, and only with the online check on. *Every board with such rules; medium.*
+
+**R7. `Ctrl+W` shows clearance boundaries while routing.** Stage 1: toggles the outline of the route in hand for
+the session. Stage 2: draws the clearance boundary of the obstacles near the cursor for the net being routed.
+*Done when:* stage 1 has a key test and a view test; stage 2 has a test of the boundary set for a fixture and its
+redraw time on a large board is measured and stated.
+
+**R14. A live count for the rules the router does not enforce.** While routing, the heads-up display shows the
+violations the route in hand would add for the rules enabled for the online check, at the pace of the check, not of
+the mouse. *Done when:* a length-limit rule and a via-count rule each raise the count in a test, and routing frame
+time with the check on is measured against off, in alternating pairs.
+
+### 4.10 Length while routing, and length tuning
+
+**Altium.** `Shift+G` shows a gauge while routing and while tuning: the routed length as a number, a slider for the
+estimated length (routed plus the straight line to the target), and marks for the minimum, maximum and target; it
+needs a length or matched-length rule (D, [interactive], [tuning]). Tuning patterns are accordion, trombone and
+sawtooth (D). The target is typed, taken from another net or pair, or taken from the rules, the tightest
+combination winning (D). In the command, `,` and `.` change the amplitude, `3` and `4` the spacing, `1` and `2` the
+miter, `Space` the corner style (D). A pattern stays an object that can be selected, resized, moved and restyled
+(D). Signal length counts the height of vias (D); whether pin package length is counted in tuning is (C).
+
+**Kictium now.** The routing line has the net's length and the segment's (`HEADS_UP_ROUTE::netLength`,
+`segmentLength`), toggled by `Shift+G`; it does not know the rule's limits. Tuning is KiCad's: single track, pair
+and pair skew, as generator objects that stay editable (`generators/pcb_tuning_pattern.cpp`), with rounded or
+chamfered corners (`pns_meander.h:MEANDER_STYLE`). The target comes from the length, net chain length and skew
+constraints, in length or in delay, or from the pattern's own settings when the rules are overridden (the block that
+evaluates `LENGTH_CONSTRAINT` and `SKEW_CONSTRAINT` in `pcb_tuning_pattern.cpp`). The amplitude, spacing and miter
+keys are bound (`altium-style.md` 5.8). `Shift+A` in a route finishes it and hands over to the tuner.
+
+**Gap.**
+
+- The routing line says a length and not whether it is in range. *Every route on a net with a length rule; small*:
+  the tuner already shows how to ask the rules.
+- The heads-up length and the tuner's disagreed in a check recorded in #218 (49.94 mm against 46.13 mm). *A bug;
+  small.* It belongs to #218 and is listed in the plan so that it is not lost.
+- Target from another net. *Occasionally; small.*
+- Trombone and sawtooth. *Occasionally; large each.* No issue proposed until a board needs one.
+
+**R11. The routing line shows length against its target.** When a length or skew rule applies to the net, the line
+shows minimum, target and maximum beside the routed and estimated lengths, and says short, in range or long; for a
+pair it shows both members and their difference against the allowed skew. *Done when:* the heads-up model has unit
+tests for the three states and the pair, and the same figures as the tuner are shown for the same net (a test that
+compares the two on a fixture, which also closes the disagreement above).
+
+**R16. Tuning target from a picked net or pair.** *Done when:* the tuner's settings take a target from a clicked
+net and a test covers it.
+
+### 4.11 Routing several tracks at once
+
+**Altium.** Interactive Multi-Routing routes a set of selected nets together, started from their selected pads;
+`B` and `Shift+B` change the spacing and `C` sets it to the minimum (C, summary only). ActiveRoute lays out many
+selected connections at once on the enabled layers, optionally along a drawn guide; it places no vias (D,
+[activeroute]).
+
+**Kictium now.** Nothing lays several tracks together. What exists nearby: Route Selected routes the selection one
+connection after another by hand (`ROUTER_TOOL::RouteSelected`), its "Attempt Finish Selected" variant tries each
+with `ROUTER::Finish`, Spread Tracks spaces selected tracks evenly (`ROUTER_TOOL::SpreadTracks`,
+`pns_tracks_spreader.cpp`), and several segments drag together (`MULTI_DRAGGER`).
+
+**Gap.** A bus has to be routed one track at a time. *Every board with a bus or a connector; large* as a true
+multi-head placer. A cheaper first stage exists.
+
+**R17. Route a bus by following a lead track.** Stage 1: with several pads or connection lines selected, the person
+routes the first by hand; each further net is then laid beside it at clearance (or the chosen spacing) on the same
+side, using Walk around against the track just laid, and stops where it cannot continue for the person to finish.
+Stage 2, separate and large: all heads move together under the cursor. *Done when (stage 1):* a fixture with eight
+pads in a row routes to eight pads elsewhere from one hand-routed lead, in a router-level test, as one undo step
+per track or one for the set as #300 decides.
+
+ActiveRoute, pin swapping during routing and the autoroute conflict modes are out of scope (decision 3).
+
+### 4.12 Differential pairs
+
+**Altium.** A pair is defined by name suffix, by a directive or by hand (D, [pairs]). Clicking either net starts
+both (D). Width and gap come from the pair routing rule; `3` cycles width and `Shift+6` the gap (D). The same
+conflict modes and corner styles apply, arcs included (D). A key toggles the via arrangement at a layer change (C).
+Lengths of both members are shown in the pair's properties (D); a dedicated mismatch readout is (C).
+
+**Kictium now.** `DIFF_PAIR_PLACER` routes pairs found by net-name suffix, in the three modes, at 45 degrees only,
+with one via arrangement (#218 records why `5` is not built). Width and gap come from the rules
+(`updateSizesAfterRouterEvent`), stepped by `Shift+B` and `Shift+6`. The heads-up line shows the gap and its source.
+Pairs cannot be optimized after the fact (`OptimizeSelected`). Skew is tuned with the skew pattern.
+
+**Gap.**
+
+- The pair's two lengths and their difference while routing: part of R11. *Every pair; small.*
+- A pair whose nets are not named by the suffix convention cannot be routed as one. *Occasionally; medium* (a pair
+  table beside the suffix match).
+- Arcs, gloss and retrace for pairs. *Occasionally; large.*
+
+**R18. Define a pair by hand.** Two nets chosen in a dialog route as a pair whatever their names. *Done when:* the
+pair lookup honors a stored pair list with a unit test, and the pair router starts from either net.
+
+**R21. Pairs as lines the optimizer understands** (gloss, retrace and arc corners for pairs). Recorded; large; after
+question 1.
+
+### 4.13 Fanout
+
+**Altium.** Fanout commands exist for a component, a net class of pads and the whole board, with options, and a
+fanout rule (C throughout: the page was reached only through a summary).
+
+**Kictium now.** None. The only fanout in the router is the optimizer's tidy-up of tracks leaving a pad
+(`pns_optimizer.cpp:OPTIMIZER::fanoutCleanup`). Via stacks and via stitching exist as generators
+(`generators/pcb_via_stack.cpp`, `pcb_via_stitch.cpp`).
+
+**Gap.** Every surface-mount pad that needs another layer gets a stub and a via by hand. *Every board with a fine
+pitch part; medium* for a per-component dog-bone fanout laid through the router so that the rules hold; *large* for
+ball grid escape routing.
+
+**R12. Fan out a component.** For the selected footprint, each surface-mount pad with a net and no track gets a short
+stub and a via, sized and placed by the rules, outward from the part's center, skipping pads where no legal via
+fits and saying which; power pads and signal pads can be chosen separately. One undo step. *Done when:* fixture
+tests on a two-row package and a four-sided package pass a full rule check afterwards, and the skipped pads are
+reported.
+
+**R23. Ball grid escape.** Recorded; large; not before R12 has been used.
+
+### 4.14 Undo
+
+`Backspace` takes back the last committed stretch in the route (Altium (D); Kictium `ROUTER::UndoLastSegment`, also
+reached by `Ctrl+Z` and `Delete` in `performRouting`). What one `Ctrl+Z` undoes after a route is #300 and is not
+restudied. Every command proposed here states its undo step in its "Done when".
+
+### 4.15 Anything else a hand router meets
+
+- **Responsiveness.** "Frictionless" includes the route keeping up with the hand on a large board. The route loop
+  already throttles interface updates for this reason (`performRouting`, `UI_UPDATE_INTERVAL_GUARD`). Nothing was
+  measured for this study, so nothing is claimed. *Every route if it is slow; small to measure.*
+- **Selecting a route to act on it.** Altium: `Tab` widens a selected segment to its connected run, `Ctrl+H`
+  selects connected copper (C). Kictium: `Ctrl+H` is bound to `SelectConnectedCopper`, and Unroute Selected and
+  Unroute Segment exist (`PCB_ACTIONS::unrouteSelected`, `unrouteSegment`). `Tab` widening the selection is not
+  bound. *Every board; small.*
+- **Centering a track between two pads.** Altium has it as an advanced option (C). Kictium: none. *Occasionally;
+  medium.* No issue proposed.
+- **Pad entry.** Altium has rules for the angle and distance of the first corner from a surface-mount pad (D).
+  Kictium has the router's "smart pads" (`ROUTING_SETTINGS::SmartPads`) with no rule behind it. *Occasionally.* No
+  issue proposed until a board shows a bad entry.
+
+**R13. Measure the route's frame time.** A benchmark that replays a recorded cursor path through the router on a
+large board in each mode and reports the time per move (median and worst), naming the machine and date. *Done when:*
+the benchmark is in `qa/`, its first figures are in this document, and any figure worse than one display frame has an
+issue.
+
+**R20. `Tab` widens a selected track to its run, then its net.** *Done when:* the key is in the profile with a key
+test and a selection test.
+
+## 5. The ordered plan
+
+Frictions met on every route first, then every board, then the occasional; within each, smallest first. R13 is
+first because every later claim about speed needs its baseline.
+
+| Order | Issue | Gap | Frequency | Size |
+|---|---|---|---|---|
+| 1 | R13 | No measurement of the route's frame time | every route | small |
+| 2 | R3 | No heads-up line while sliding a track or via | every route | small |
+| 3 | R1 | `Shift+R` cannot reach "ignore", and the picture lags the key | every route | small |
+| 4 | R7 (stage 1) | `Ctrl+W` clearance boundaries in the route | every route | small |
+| 5 | R2 | `Shift+R` has no effect on a drag in hand | every route | small to medium |
+| 6 | R4 | `Ctrl`+click finishes only easy targets | every route | medium |
+| 7 | R11 | Length shown without its target; heads-up and tuner disagree | every board | small |
+| 8 | R5 | What loop removal covers is unknown | every board | small |
+| 9 | R20 | `Tab` does not widen a selected track to its run | every board | small |
+| 10 | R8 | No Retrace Selected | every board | medium |
+| 11 | R9 | Adding a corner needs three commands | every board | medium |
+| 12 | R12 | No component fanout | every board | medium |
+| 13 | R6 | Width changes at the click, not at the rule area's boundary | every board | medium |
+| 14 | R14 | Rules beyond clearance and width are checked only after the commit | every board | medium |
+| 15 | R7 (stage 2) | Obstacles' clearance boundaries | every board | medium |
+| 16 | R17 (stage 1) | A bus is routed one track at a time | every board | large |
+| 17 | R10 | Via type keys `6` and `8` | occasionally | small |
+| 18 | R16 | Tuning target from a picked net | occasionally | small |
+| 19 | R15 | Arc radius keys | occasionally | medium |
+| 20 | R18 | A pair defined by hand | occasionally | medium |
+| 21 | R19 | Follow a contour | occasionally | medium to large |
+| 22 | R21 | Gloss, retrace and arcs for pairs | occasionally | large |
+| 23 | R22 | Any angle with Shove and Walk around | occasionally | large |
+| 24 | R23, R17 (stage 2) | Ball grid escape; true multi-head routing | occasionally | large |
+
+Items 2 to 5 touch the same two loops (`performRouting`, `performDragging`) and the heads-up model, so they are
+built one after another, not side by side. Items 6, 10, 12 and 13 are independent of each other and of those.
+
+## 6. Decisions
+
+Taken for the owner, each reversible.
+
+1. **Order by friction per route, not by parity.** *Why:* his words judge the result by ease while routing; a
+   feature that Altium has and a hand router meets once a year waits behind a key that fails daily.
+2. **Everything is built on the existing router; no second router.** New behavior goes in the tool layer and in new
+   files where it can, with small hooks in the router's algorithms, as #133 requires of the profile. *Why:* the
+   push-and-shove core is the part that already works well, and every change inside it is a merge cost.
+3. **Out of scope:** ActiveRoute-style batch routing, autoroute conflict modes, and pin swapping during routing.
+   *Why:* they are not hand routing.
+4. **Nothing marked (C) is built to until it has been seen on screen.** *Why:* the documentation was read in part
+   and a summary is not a source.
+5. **Every proposed issue is proven at the router or model level** (`qa/tests/pcbnew`), with one row added to
+   `manual-ui-checklist.md` for what only a person can judge. *Why:* a routing behavior that is tested only by hand
+   regresses at the next merge from upstream.
+6. **Performance claims wait for R13.** *Why:* no figure was measured for this study.
+7. **Undo, the open keys and component moving stay in #300, #218 and #205.**
+
+## 7. Questions for the owner
+
+1. **What do your boards need first: single tracks, or pairs and matched lengths?** Recommendation: single tracks
+   first, as the plan has it, with pairs and tuning limited to the small items (R11, R16) until the every-route list
+   is done. If that is wrong, R18 and R21 are late and a board with many pairs stays slower to route than it should.
+2. **Do you route with arcs or at any angle?** Recommendation: assume not; keep 45 degree corners as the working
+   style and leave R15, R19 and R22 in the last group. If that is wrong, R15 moves into the every-route group and
+   R22, the largest item here, needs a design of its own.
+3. **Is bus routing by a lead track (R17, stage 1) worth having before true multi-track routing?** Recommendation:
+   yes, build stage 1 and judge stage 2 after using it. If that is wrong, stage 1 is thrown away when stage 2 lands,
+   at the cost of one medium-to-large piece of work.
+
+## 8. Altium claims that most need an on-screen check
+
+In the order the plan needs them:
+
+1. What `Shift+R` does during a slide and a via drag, and the exact list and order of modes in the cycle (R1, R2).
+2. What the heads-up display says while sliding (R3).
+3. When `Ctrl`+click succeeds and what it does when it cannot (R4).
+4. Which loops are removed: through vias, across a width change, and the sub-options (R5).
+5. What `Ctrl+W` draws while routing: the route's own boundary, the obstacles', or both (R7).
+6. What `Space` and the middle handle do while dragging a segment (R9).
+7. Retrace Selected: what it changes and what it leaves (R8).
+8. `Tab` on a selected track (R20).
+9. The fanout commands, their options and what they leave on the board (R12).
+10. The names of the five corner styles, and the multi-routing spacing keys (R15, R17).
