@@ -166,8 +166,10 @@ ends by itself when a click lands on an item of its own net (`LINE_PLACER::FixRo
   the hard part is done by hand; each failure is a stop. *Every route; medium*: a bounded search for the finish (try
   Walk around on both sides of each obstacle in turn, both postures, and take the shortest legal result, with a time
   limit) inside `ROUTER::Finish`, with no change to the placers.
-- Which loops are removed (through vias, across a width change) is not known from the code read. *Every board; small
-  to find out.*
+- Loop removal runs only when a route's head reaches an item of its own net (`LINE_PLACER::Move` calls
+  `PLACEMENT_ALGO::removeLoops` then) and it deletes only an old path that is one same-layer chain of segments and arcs
+  between the same two joints as the new line. Two gaps came out of the tests of R5 below: a loop through a via pair
+  and a loop across a width change in the old path are left in place. *Every board; small each*.
 
 **R4. `Ctrl`+click finds a way round.** The attempt to finish tries, within a time limit, walkaround on either side
 and both postures, whatever the current mode, and commits the shortest legal path; when none exists it says why in
@@ -178,6 +180,27 @@ refusal, and the time for an attempt is measured and stated in the pull request.
 **R5. Loop removal: say what it covers, then cover the rest.** Tests for a reroute that closes a loop on one layer,
 through a via pair, and across a width change; whatever fails becomes its own fix. *Done when:* the three tests exist
 and pass or each failure has an issue.
+
+*Tests (`qa/tests/pcb/test_pns_loop_removal.cpp`, suite `PnsLoopRemoval`; each starts a route on a pad, fixes, moves
+onto the end item and commits, with loop removal on unless stated; state of 2026-12-08):*
+
+| Case | Result now | Test |
+|---|---|---|
+| New route closes a loop with an old track on one layer | old path removed | `LoopOnOneLayerRemovesTheOldPath` |
+| Old path includes an arc | old path removed | `LoopThroughAnArcRemovesTheOldPath` |
+| New route has a width change | old path removed | `LoopAcrossAWidthChangeInTheNewRouteRemovesTheOldPath` |
+| New route ends on the middle of the old path | old stretch between removed, rest kept | `EndingOnTheMiddleOfAnOldTrackRemovesTheStretchBetween` |
+| Old path runs through another pad of the net | old path kept, so the pad stays connected | `LoopPassingAnotherPadKeepsTheOldPathThatConnectsIt` |
+| Old path has a locked track | old path kept | `LockedOldTrackKeepsTheOldPath` |
+| Loop removal off (`Shift+D`) | old path kept | `LoopRemovalOffKeepsTheOldPath` |
+| Old path goes through a via pair | **gap: old path and its vias kept** | `LoopThroughAViaPairRemovesTheOldPath` (expected failure) |
+| Old path changes width | **gap: old path kept** | `LoopAcrossAWidthChangeInTheOldPathRemovesTheOldPath` (expected failure) |
+
+The two gaps are marked as expected failures, so the suite stays green and the marker has to be removed by whoever
+fixes them. Causes: a line is a same-layer chain, and `JOINT::NextSegment` ends it at a via, so a path through vias is
+several lines and none runs between the two joints; and `NODE::FixupVirtualVias` puts a virtual via at each width
+change, which `NextSegment` takes for a real one. `NODE::FindLinesBetweenJoints` is shared with the tracks spreader,
+so a fix has to be made with that user in view.
 
 ### 4.4 Width and via size from the rules
 
@@ -547,7 +570,7 @@ In the order the plan needs them:
 1. What `Shift+R` does during a slide and a via drag, and the exact list and order of modes in the cycle (R1, R2).
 2. What the heads-up display says while sliding (R3).
 3. When `Ctrl`+click succeeds and what it does when it cannot (R4).
-4. Which loops are removed: through vias, across a width change, and the sub-options (R5).
+4. The sub-options for loops with vias, antennas and keeping the wider route (R5; the code part is answered, see R5).
 5. What `Ctrl+W` draws while routing: the route's own boundary, the obstacles', or both (R7).
 6. What `Space` and the middle handle do while dragging a segment (R9).
 7. Retrace Selected: what it changes and what it leaves (R8).
