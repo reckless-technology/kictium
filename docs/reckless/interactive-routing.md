@@ -561,7 +561,8 @@ Every move's result is unchanged in the four scenarios whose results do not depe
 fingerprinted; the same fingerprints with every change). In one run of every scenario, every cache hit (61.6
 million on the video board, 288.8 million on the Jetson) returned what a fresh evaluation of the rules returned.
 Route-shove and drag-walkaround give different results from run to run on the same binary even with the wall-clock
-limits lifted, so for them the check is the regression suite and the cache check, not the fingerprint.
+limits lifted, so for them the check is the regression suite and the cache check, not the fingerprint. (#548 found
+why and fixed it: below.)
 
 **Method.** Each binary ran one repetition of every scenario (900 timed moves a scenario), in three rounds with the
 baseline and the changed binary alternating, the order reversed in the middle round. Linux, 13th Gen Intel Core
@@ -595,15 +596,116 @@ four changes, measured in the same rounds; it agrees with the table above.
 - *Route, shove, video board worst (305 ms before, 1,030 ms after).* The same move (route 4, move 134) ends with the
   same result in both, but after change 3 its shove runs to the 1 s limit instead of stopping early. The cache check
   above shows no clearance changed, so the shove took a different course for another reason: the router's results
-  depend on more than its inputs (below), and change 3 changes what memory the rules allocate.
+  depend on more than its inputs (below), and change 3 changes what memory the rules allocate. Since #548 the move
+  takes about 100 ms before and after change 3 (below).
 - *The 95th percentiles of route and drag in shove and walkaround mode*, and drag-shove's median on the large board,
   are the shove and walkaround algorithms doing their work: the shove's main loop, its walkarounds of solids and the
   world queries they make. Faster now, not under a frame.
 
-**The router is not deterministic.** On the same binary and the same path, route-shove and drag-walkaround give
+**The router was not deterministic.** On the same binary and the same path, route-shove and drag-walkaround gave
 different results from run to run, with the wall-clock limits lifted and with address randomization off. The first
-difference comes at a move of 4 to 13 ms, far from any limit. `OBSTACLE` orders by address, so a set of obstacles is
-visited in an order that depends on where they were allocated; that is the likely cause, not yet proved.
+difference came at a move of 4 to 13 ms, far from any limit. #548 found the cause and fixed it (next section).
+
+#### R13 after #548: the same result on every run
+
+**The cause, proved.** The router kept three orders that came from memory addresses, and acted on each of them. A
+trace of every collision query (the head, every obstacle found in the order the set held them, the choice made) on
+the Jetson board, route shove, route 0, limits lifted, found them one after another, each the first difference left
+once the one before was fixed:
+
+1. **A set of obstacles was ordered by the addresses of the head and the item.** The nearest of equally near
+   obstacles is the first in the set, the collision check returns the first one found, and a cluster is grown breadth
+   first in set order, so the order the walkaround goes round its hulls in followed the allocator. In eight runs of
+   one binary, three gave other results from move 114 on; up to move 114 every query in every run had the same inputs,
+   and at move 114 a query from the hole of a via found the same two track segments, listed in either order.
+2. **The spatial index was loaded, and a branch's changes listed, from sets hashed by address.** The R-tree's shape
+   follows the order of loading, and a query with a count limit stops at the first collisions it meets; the shove
+   removes the head's segments from a branch in the order its changes are listed (from move 13: the same four
+   segments removed in a different order).
+3. **The virtual vias were made while walking a map hashed by each joint's net handle**, a pointer: before the first
+   move, the same virtual vias added to the index in a different order.
+
+**The fix.** Every item takes a serial number when it is made, a copy included; the router makes its items in the
+same order on every run, so the numbers are the same on every run. A set of obstacles orders by the item's number,
+then the head's; the index loads, and a branch lists its changes, in the order items were made; the virtual vias are
+made in order of position, layer and diameter, then the number of the first item at the joint. The order of making
+is the one key every item has; a geometric key would need it to break ties anyway. Nothing the router decides
+changes, only which of equal candidates comes first.
+
+**The check.** Five runs of every scenario on both boards, address randomization on, limits lifted: every move's
+fingerprint the same in all five, in all six scenarios. With the normal limits, five runs each: the same, in all six
+scenarios on both boards (on this machine no limit cut a move short differently between runs; a limit that does
+still makes a move's result depend on time). The trace of every query for route 0 above was identical byte for byte
+in eight runs. The router regression suite passes, and three new unit tests cover the serial numbers and the order.
+
+**What changed, and was it worse.** Compared with three runs of the router before the fix (limits lifted), the moves
+whose result differs:
+
+| Board | Scenario | Moves changed (of 900), against each run before | Failed moves before → after | Routed length |
+|---|---|---|---|---|
+| Jetson | route, shove | 8, 37, 1 | 0 → 0 | head 6,244-6,295 mm → 6,295 mm; shoved 89,205-89,724 mm → 89,205 mm |
+| | drag, walk around | 82, 88, 81 | 314-316 → 283 | equal on the moves that succeed in both |
+| Video | route, shove | 14, 4, 10 | 0 → 0 | head 5,695-5,755 mm → 5,755 mm; shoved 66,446 mm → 66,446 mm |
+| | drag, shove | 0, 0, 1 | 377 → 377 | unchanged |
+
+Every other scenario: no move changed. Each total after the fix is within the range of the runs before, and in
+route-shove equals one of them. Drag-walkaround on the Jetson board fails 31 to 33 fewer moves, which is why its total
+length is higher (44,140 mm against 37,372-37,774 mm).
+
+**The video board's slow move (route 4, move 134).** At the shove's 1 s limit after change 3 of #544 and #545, about
+100 ms before it, with the same result in every run. Full runs of the video board with the normal limits, the
+binaries alternating, every run with no build running at its start or end and a load average of 1.6 to 2.3 (the speed
+rounds below included):
+
+| Router | Move 134, each run (ms) |
+|---|---|
+| after change 2 | 97, 100, 102, 108 |
+| after change 3 | 149, 152, 163, 1,062 |
+| after all four changes (#544 and #545) | 138, 141, 1,032 |
+| after change 2, with #548 | 99, 102, 110, 113 |
+| after #544, #545 and #548 | 84, 85, 85, 86, 87, 94, 100 |
+
+Change 3 is not what made the move slow: the same binary took 149 to 163 ms in three runs and 1,062 ms in a fourth,
+and the router after all four changes did the same. The move's time followed the order of equal obstacles, so the
+allocator's addresses, and change 3 changed what memory the rules allocate; all three runs of the table above took
+the slow course. With the limits lifted the router before #548 took 351 ms in one run and 22.3 s and 22.5 s in two
+others, with the same result. With the order fixed the move takes about 100 ms after change 2 and after all the
+changes.
+
+**Speed.** Measured the way the tables above were: each binary ran one repetition of every scenario (900 timed moves
+a scenario), in three rounds with the router before #548 (after #544 and #545) and the router after it alternating,
+the order reversed in the middle round, with the normal limits. A Linux machine with an i9-13900HX, RelWithDebInfo,
+2026-12-08; no build or test running at the start or end of any run, load average 1.9 to 2.3 (two runs that broke
+that rule were run again alone). Each cell is the lowest and highest of the three runs, before and after.
+
+| Board | Scenario | Median | 95th percentile | Worst | Over a frame |
+|---|---|---|---|---|---|
+| Jetson | route, shove | 3.81-4.18 → 3.63-3.79 | 196-221 → 187-200 | 1,434-1,510 → 1,483-1,509 | 29-30% → 26-27% |
+| | route, walk around | 1.28-1.30 → 1.29-1.32 | 49.0-55.4 → 43.2-48.9 | 440-450 → 400-436 | 17-18% |
+| | route, highlight collisions | 0.077-0.100 → 0.087-0.094 | 0.19-0.21 → 0.20-0.21 | 0.29-0.50 → 0.28-0.38 | 0% |
+| | drag, shove | 18.2-21.9 → 17.0-19.3 | 115-165 → 112-135 | 380-410 → 293-357 | 53-55% → 51-53% |
+| | drag, walk around | 6.04-6.31 → 6.05-6.47 | 345-352 → 384-404 | 357-370 → 401-425 | 47% |
+| | drag, highlight collisions | 0.12 | 10.5 → 10.4 | 23.6-24.0 → 23.3-24.0 | 0% |
+| Video | route, shove | 1.41-1.45 → 1.42-1.44 | 52.0-55.3 → 50.0-52.6 | 182-1,032 → 183-189 | 13% |
+| | route, walk around | 2.14-2.18 → 2.06-2.17 | 36.4-37.1 → 35.3-35.8 | 83.3-84.0 → 81.5-85.8 | 18-20% → 18-19% |
+| | route, highlight collisions | 0.029-0.030 → 0.029 | 0.16 → 0.16-0.17 | 0.28-0.33 → 0.26-0.27 | 0% |
+| | drag, shove | 2.88-2.89 → 2.84-2.85 | 45.4-46.8 → 48.0-56.6 | 505-579 → 470-472 | 24% → 24-25% |
+| | drag, walk around | 0.40-0.43 → 0.39-0.41 | 5.09-5.11 → 5.05-5.12 | 126-131 → 121-129 | 2% |
+| | drag, highlight collisions | 0.067-0.069 → 0.067-0.070 | 0.13 → 0.13-0.14 | 0.38-0.39 → 0.37-0.43 | 0% |
+
+Most of it is the same within the spread of the runs. The video board's worst route-shove move is move 134 (above),
+now 183 to 189 ms in every run. Two figures are worse, both in the tail and both only after other scenarios have run:
+
+- *Drag, walk around, Jetson: 95th percentile and worst up 10 to 17%.* The moves behind both are the failing drags of
+  route 5 (moves 70 to 125), which fail in every run before and after with the same result: about 340 ms each before,
+  about 395 ms after. Moves under 300 ms are 2 to 6% faster after. Run alone (that scenario only), those moves take
+  the same time before and after (medians of 310 and 306 ms), and a profile of each run shows the same functions in
+  the same shares (the walkaround's line geometry, about 70%), none of the fix's code among them.
+- *Drag, shove, video: 95th percentile up 5 to 20%,* with the same result for every move. Run alone, three
+  alternating pairs: 47.4-51.4 ms before, 48.3-51.2 ms after.
+
+What makes the same moves slower after the earlier scenarios have run, with the same results, is not yet found; the
+state those scenarios leave (memory, caches) is the place to look.
 
 **R20. `Tab` widens a selected track to its run, then its net.** *Done when:* the key is in the profile with a key
 test and a selection test.
