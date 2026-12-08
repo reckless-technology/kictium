@@ -58,7 +58,7 @@ The router is KiCad's push-and-shove router in `pcbnew/router/`. The pieces this
 |---|---|
 | The route loop: clicks, keys, vias, finish | `router_tool.cpp:ROUTER_TOOL::performRouting` |
 | The drag loop | `router_tool.cpp:ROUTER_TOOL::performDragging`, `ROUTER_TOOL::InlineDrag` |
-| Single-track placement, three modes | `pns_line_placer.cpp:LINE_PLACER::rhMarkObstacles`, `rhWalkOnly`, `rhShoveOnly` |
+| Single-track placement, its modes | `pns_line_placer.cpp:LINE_PLACER::rhMarkObstacles`, `rhWalkOnly`, `rhShoveOnly` |
 | Pair placement | `pns_diff_pair_placer.cpp:DIFF_PAIR_PLACER::rhMarkObstacles`, `rhWalkOnly`, `rhShoveOnly` |
 | Dragging a segment, corner, arc or via | `pns_dragger.cpp:DRAGGER::Start`, `DRAGGER::Drag` |
 | Dragging several segments | `pns_multi_dragger.cpp:MULTI_DRAGGER::Start` |
