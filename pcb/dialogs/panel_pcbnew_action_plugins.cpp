@@ -343,7 +343,7 @@ bool PANEL_PCBNEW_ACTION_PLUGINS::TransferDataToWindow()
 
 void PANEL_PCBNEW_ACTION_PLUGINS::OnOpenDirectoryButtonClick( wxCommandEvent& event [[maybe_unused]] )
 {
-    wxString dir( PATHS::GetUserPluginsPath() );
+    wxString dir( PATHS::MadeIfMissing( PATHS::GetUserPluginsPath() ) );
     LaunchExternal( dir );
 }
 

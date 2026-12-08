@@ -190,9 +190,23 @@ public:
     static bool EnsurePathExists( const wxString& aPath, bool aPathToFile = false );
 
     /**
-     * Ensures/creates user default paths
+     * Makes the folders startup needs: the user cache folder, and nothing under the user's documents (#550).
+     *
+     * The user folders under the documents folder (projects, symbols, footprints, 3D models, templates, plugins,
+     * scripting, 3rd party) are made when they are first used, with MadeIfMissing(): on macOS any access to Documents
+     * asks the user for permission, once for each program, so a start that touched them asked before the user had done
+     * anything there.
      */
-    static void EnsureUserPathsExist();
+    static void EnsureStartupPathsExist();
+
+    /**
+     * A user folder at its first use: makes it if it is missing, as a save, an open or a reveal is about to use it.
+     * Code that only reads a default (library tables, templates, the PCM) takes the path as it is and must handle a
+     * folder that is not there yet, without making it.
+     * @param aPath is the folder.
+     * @return aPath, unchanged.
+     */
+    static wxString MadeIfMissing( const wxString& aPath );
 
 #ifdef __WXMAC__
     /**

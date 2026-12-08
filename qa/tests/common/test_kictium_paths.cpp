@@ -211,6 +211,49 @@ BOOST_AUTO_TEST_CASE( OverridesRedirectConfigCacheAndDocuments )
 }
 
 
+/**
+ * A start makes nothing under the user's documents (#550): on macOS any access there asks the user for permission,
+ * once for each program, before they have done anything there. Only the cache, which is not under the documents, is
+ * made.
+ */
+BOOST_AUTO_TEST_CASE( AStartMakesNoFolderUnderTheDocuments )
+{
+    SCRATCH_DIRECTORY scratch( "kictium_paths_start" );
+
+    SCOPED_ENV noKictiumCache( wxS( "KICTIUM_CACHE_HOME" ), std::nullopt );
+    SCOPED_ENV noKictiumDocuments( wxS( "KICTIUM_DOCUMENTS_HOME" ), std::nullopt );
+    SCOPED_ENV cache( wxS( "KICAD_CACHE_HOME" ), scratch.Dir( "cache" ) );
+    SCOPED_ENV documents( wxS( "KICAD_DOCUMENTS_HOME" ), scratch.Dir( "documents" ) );
+    fs::create_directories( scratch.m_path / "documents" );
+
+    PATHS::EnsureStartupPathsExist();
+
+    BOOST_CHECK( fs::is_empty( scratch.m_path / "documents" ) );
+    BOOST_CHECK( wxFileName::DirExists( PATHS::GetUserCachePath() ) );
+}
+
+
+/** A user folder is made at its first use, and only that one: a save dialog's projects folder is there to open in. */
+BOOST_AUTO_TEST_CASE( AUserFolderIsMadeAtItsFirstUse )
+{
+    SCRATCH_DIRECTORY scratch( "kictium_paths_first_use" );
+
+    SCOPED_ENV noKictiumDocuments( wxS( "KICTIUM_DOCUMENTS_HOME" ), std::nullopt );
+    SCOPED_ENV documents( wxS( "KICAD_DOCUMENTS_HOME" ), scratch.Dir( "documents" ) );
+
+    const wxString projects = PATHS::GetDefaultUserProjectsPath();
+    BOOST_REQUIRE( !wxFileName::DirExists( projects ) );
+
+    BOOST_CHECK_EQUAL( PATHS::MadeIfMissing( projects ), projects );
+    BOOST_CHECK( wxFileName::DirExists( projects ) );
+    BOOST_CHECK( !wxFileName::DirExists( PATHS::GetUserPluginsPath() ) );
+    BOOST_CHECK( !wxFileName::DirExists( PATHS::GetUserTemplatesPath() ) );
+
+    // Again, with the folder there: nothing changes
+    BOOST_CHECK_EQUAL( PATHS::MadeIfMissing( projects ), projects );
+}
+
+
 BOOST_AUTO_TEST_CASE( LocationOverrideOrder )
 {
     SCOPED_ENV kictium( wxS( "KICTIUM_CONFIG_HOME" ), wxString( wxS( "/kictium-config" ) ) );

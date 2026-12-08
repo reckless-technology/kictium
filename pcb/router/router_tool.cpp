@@ -949,7 +949,7 @@ void ROUTER_TOOL::saveRouterDebugLog()
     {
         if ( mruPath.IsEmpty() )
         {
-            mruPath = PATHS::GetDefaultUserProjectsPath();
+            mruPath = PATHS::MadeIfMissing( PATHS::GetDefaultUserProjectsPath() );
         }
 
     wxFileDialog dlg( frame(), _( "Save router log" ), mruPath, "pns.log",

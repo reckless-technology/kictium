@@ -416,7 +416,7 @@ void PROJECT_TREE_PANE::onOpenDirectory( wxCommandEvent& event [[maybe_unused]] 
 
             // As a last resort use the user's documents folder.
             if( curr_dir.IsEmpty() || !wxFileName::DirExists( curr_dir ) )
-                curr_dir = PATHS::GetDefaultUserProjectsPath();
+                curr_dir = PATHS::MadeIfMissing( PATHS::GetDefaultUserProjectsPath() );
 
             if( !curr_dir.IsEmpty() )
                 curr_dir += wxFileName::GetPathSeparator();
