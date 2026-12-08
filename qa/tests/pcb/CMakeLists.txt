@@ -258,6 +258,7 @@ set( QA_PCBNEW_SRCS
     drc/test_drc_kept_trees.cpp
     drc/test_drc_check_board.cpp
     drc/test_drc_online_worker.cpp
+    drc/test_drc_online_cancel_key.cpp
     drc/test_drc_violation_overlay.cpp
     drc/test_drc_violation_text.cpp
     drc/test_drc_hover_detail.cpp

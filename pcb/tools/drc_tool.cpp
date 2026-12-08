@@ -45,6 +45,7 @@
 #include <drc/drc_check_board.h>
 #include <drc/drc_check_settings.h>
 #include <drc/drc_online_worker.h>
+#include <tools/drc_online_cancel_key.h>
 #include <drc/drc_report.h>
 #include <widgets/messages_pane.h>
 #include <widgets/pcb_messages_source.h>
@@ -79,6 +80,12 @@
 
 namespace
 {
+#ifdef __WXMAC__
+constexpr bool IS_MACINTOSH = true;
+#else
+constexpr bool IS_MACINTOSH = false;
+#endif
+
 /// How often the interface takes the worker's results and repaints the box while the worker is busy
 constexpr int ONLINE_POLL_MILLISECONDS = 100;
 
@@ -115,9 +122,9 @@ private:
 
 
 /**
- * The box's Cancel and Escape, while the box is shown (decision 48).  A click on the drawn Cancel cancels the run and
- * goes no further, nor does the release that follows it; every other click is the editor's as usual.  Escape cancels
- * the run and still does what it does in the editor.
+ * The box's Cancel, Escape and, on macOS, Command-period, while the box is shown (decision 48).  A click on the drawn
+ * Cancel cancels the run and goes no further, nor does the release that follows it; every other click is the editor's
+ * as usual.  A cancel key cancels the run and still does what it does in the editor.
  */
 class DRC_TOOL::ONLINE_CANCEL_FILTER : public wxEventFilter
 {
@@ -149,8 +156,10 @@ public:
         {
             wxWindow* window = wxDynamicCast( aEvent.GetEventObject(), wxWindow );
 
+            const wxKeyEvent& key = static_cast<wxKeyEvent&>( aEvent );
+
             if( window && wxGetTopLevelParent( window ) == m_tool.m_editFrame
-                && static_cast<wxKeyEvent&>( aEvent ).GetKeyCode() == WXK_ESCAPE )
+                && IsOnlineDrcCancelKey( key.GetKeyCode(), key.GetUnicodeKey(), key.GetModifiers(), IS_MACINTOSH ) )
             {
                 m_tool.CancelOnlineRun();
             }
