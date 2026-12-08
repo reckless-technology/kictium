@@ -610,6 +610,15 @@ int DRC_TEST_PROVIDER_PHYSICAL_CLEARANCE::testItemAgainstItem( BOARD_ITEM* aItem
     std::shared_ptr<SHAPE> otherShapeStorage = aOther->GetEffectiveShape( aLayer );
     SHAPE*                 otherShape = otherShapeStorage.get();
 
+    // Collide (and generate violations) based on a well-defined order so that exclusion checking against
+    // previously-generated violations will work.  Both the clearance and the hole clearance of a pair are judged from
+    // the same side, whichever item the walk reached the pair from (#468).
+    if( aItem->m_Uuid > aOther->m_Uuid )
+    {
+        std::swap( aItem, aOther );
+        std::swap( aItemShape, otherShape );
+    }
+
     if( testClearance )
     {
         constraint = m_drcEngine->EvalRules( PHYSICAL_CLEARANCE_CONSTRAINT, aItem, aOther, aLayer );
@@ -618,14 +627,6 @@ int DRC_TEST_PROVIDER_PHYSICAL_CLEARANCE::testItemAgainstItem( BOARD_ITEM* aItem
 
     if( constraint.GetSeverity() != RPT_SEVERITY_IGNORE && clearance > 0 )
     {
-        // Collide (and generate violations) based on a well-defined order so that exclusion
-        // checking against previously-generated violations will work.
-        if( aItem->m_Uuid > aOther->m_Uuid )
-        {
-            std::swap( aItem, aOther );
-            std::swap( aItemShape, otherShape );
-        }
-
         if( aItemShape->Collide( otherShape, clearance, &actual, &pos ) )
         {
             std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( DRCE_CLEARANCE );
