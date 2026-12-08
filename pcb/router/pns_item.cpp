@@ -24,6 +24,8 @@
 #include "pns_line.h"
 #include "pns_router.h"
 
+#include <atomic>
+
 #include <geometry/shape_compound.h>
 #include <geometry/shape_poly_set.h>
 
@@ -263,6 +265,8 @@ bool ITEM::collideSimple( const ITEM* aHead, const NODE* aNode, int aLayer,
                     OBSTACLE obs;
                     obs.m_head = const_cast<ITEM*>( aHead );
                     obs.m_item = const_cast<ITEM*>( this );
+                    obs.m_headSerialNumber = aHead->SerialNumber();
+                    obs.m_itemSerialNumber = SerialNumber();
                     obs.m_clearance = clearance;
                     obs.m_distFirst = 0;
                     obs.m_maxFanoutWidth = 0;
@@ -288,6 +292,8 @@ bool ITEM::collideSimple( const ITEM* aHead, const NODE* aNode, int aLayer,
                     OBSTACLE obs;
                     obs.m_head = const_cast<ITEM*>( aHead );
                     obs.m_item = const_cast<ITEM*>( this );
+                    obs.m_headSerialNumber = aHead->SerialNumber();
+                    obs.m_itemSerialNumber = SerialNumber();
                     obs.m_clearance = clearance;
                     obs.m_distFirst = 0;
                     obs.m_maxFanoutWidth = 0;
@@ -361,6 +367,14 @@ const NODE* ITEM::OwningNode() const
     else
         return static_cast<const NODE*>( Owner() );
 }
+
+uint64_t ITEM_SERIAL_NUMBER::next()
+{
+    static std::atomic<uint64_t> lastSerialNumber( 0 );
+
+    return lastSerialNumber.fetch_add( 1, std::memory_order_relaxed ) + 1;
+}
+
 
 LINKED_ITEM::UNIQ_ID LINKED_ITEM::genNextUid()
 {
