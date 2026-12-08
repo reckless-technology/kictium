@@ -19,6 +19,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <algorithm>
+#include <vector>
+
 #include "pns_index.h"
 #include "pns_router.h"
 
@@ -60,10 +63,20 @@ void INDEX::SetDeferred( bool aDeferred )
 
 void INDEX::BuildSpatialIndex()
 {
+    // The shape of the tree, and so the order a query visits items in, depends on the order the items are loaded in.
+    // The item set is hashed by address, so load the items in the order they were made instead.
+    std::vector<ITEM*> itemsInOrderMade( m_allItems.begin(), m_allItems.end() );
+
+    std::sort( itemsInOrderMade.begin(), itemsInOrderMade.end(),
+               []( const ITEM* aLeft, const ITEM* aRight )
+               {
+                   return aLeft->SerialNumber() < aRight->SerialNumber();
+               } );
+
     // Group items by sub-index layer
     std::map<int, std::vector<std::pair<ITEM*, BOX2I>>> layerItems;
 
-    for( ITEM* item : m_allItems )
+    for( ITEM* item : itemsInOrderMade )
     {
         const PNS_LAYER_RANGE& range = item->Layers();
 

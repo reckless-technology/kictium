@@ -20,9 +20,10 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#include <vector>
+#include <algorithm>
 #include <cassert>
 #include <utility>
+#include <vector>
 
 #include <math/vector2d.h>
 #include <thread_pool.h>
@@ -1580,22 +1581,40 @@ void NODE::Dump( bool aLong [[maybe_unused]] )
 }
 
 
+/// Sort the items from aFirst on in the order they were made: the sets they come from are hashed by address.
+static void sortBySerialNumber( NODE::ITEM_VECTOR& aItems, size_t aFirst )
+{
+    std::sort( aItems.begin() + aFirst, aItems.end(),
+               []( const ITEM* aLeft, const ITEM* aRight )
+               {
+                   return aLeft->SerialNumber() < aRight->SerialNumber();
+               } );
+}
+
+
 void NODE::GetUpdatedItems( ITEM_VECTOR& aRemoved, ITEM_VECTOR& aAdded )
 {
     if( isRoot() )
         return;
 
+    const size_t firstRemoved = aRemoved.size();
+    const size_t firstAdded = aAdded.size();
+
     if( m_override.size() )
-        aRemoved.reserve( m_override.size() );
+        aRemoved.reserve( firstRemoved + m_override.size() );
 
     if( m_index->Size() )
-        aAdded.reserve( m_index->Size() );
+        aAdded.reserve( firstAdded + m_index->Size() );
 
     for( ITEM* item : m_override )
         aRemoved.push_back( item );
 
     for( ITEM* item : *m_index )
         aAdded.push_back( item );
+
+    // The callers remove, add and commit the items in this order, which shapes the spatial index and the board.
+    sortBySerialNumber( aRemoved, firstRemoved );
+    sortBySerialNumber( aAdded, firstAdded );
 }
 
 
@@ -1653,10 +1672,15 @@ void NODE::Commit( NODE* aNode )
     if( aNode->isRoot() )
         return;
 
-    for( ITEM* item : aNode->m_override )
+    ITEM_VECTOR removed;
+    ITEM_VECTOR added;
+
+    aNode->GetUpdatedItems( removed, added );
+
+    for( ITEM* item : removed )
         Remove( item );
 
-    for( ITEM* item : *aNode->m_index )
+    for( ITEM* item : added )
     {
         if( item->HasHole() )
         {
