@@ -314,7 +314,7 @@ def test_sym_export_svg_single_derived_file_from_symdir(
 
     # This library contains "C", which extends "CAP".
     input_file = kitest.get_data_file_path(
-        "eeschema/spice_netlists/legacy_pspice/schematic_libspice.kicad_sym"
+        "sch/spice_netlists/legacy_pspice/schematic_libspice.kicad_sym"
     )
     output_path = kitest.get_output_path("cli/sym_derived_test/")
     output_path.mkdir(parents=True, exist_ok=True)
@@ -363,7 +363,7 @@ def test_sym_merge_driver_combines_field_and_pin_edits(kitest: KiTestFixture) ->
     both edits, which must count as a clean merge rather than a dropped edit.
     """
 
-    ancestor = kitest.get_data_file_path("eeschema/variants/pic_programmer.kicad_sym")
+    ancestor = kitest.get_data_file_path("sch/variants/pic_programmer.kicad_sym")
     output_path = kitest.get_output_path("cli/sym_merge_combine/")
     output_path.mkdir(parents=True, exist_ok=True)
 

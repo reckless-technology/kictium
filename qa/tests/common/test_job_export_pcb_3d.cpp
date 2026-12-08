@@ -49,7 +49,7 @@ public:
                     / ( "kicad_job_export_pcb_3d_test_" + KIID().AsString().ToStdString() );
         BOOST_REQUIRE( fs::create_directories( m_tempDir ) );
 
-        fs::path source = fs::path( KI_TEST::GetTestDataRootDir() ) / "pcbnew" / "issue25107"
+        fs::path source = fs::path( KI_TEST::GetTestDataRootDir() ) / "pcb" / "issue25107"
                           / "issue25107.kicad_jobset";
 
         m_jobsetPath = m_tempDir / "issue25107.kicad_jobset";

@@ -13,15 +13,15 @@ ICON_SOURCES = "../../resources/bitmaps_png/sources/light/"
 
 # (sourcename, (dest1, dest2, ...), output_dir)
 ICONS = [
-    # ("cvpcb", ("cvpcb", "cvpcb_doc"), "../../cvpcb"),
-    # ("eeschema", ("eeschema", "eeschema_doc"), "../../eeschema"),
-    ("libedit", ("libedit", "libedit_doc"), "../../eeschema"),
-    # ("gerbview", ("gerbview", "gerbview_doc"), "../../gerbview"),
+    # ("cvpcb", ("cvpcb", "cvpcb_doc"), "../../fp"),
+    # ("eeschema", ("eeschema", "eeschema_doc"), "../../sch"),
+    ("libedit", ("libedit", "libedit_doc"), "../../sch"),
+    # ("gerbview", ("gerbview", "gerbview_doc"), "../../gbr"),
     # ("kicad", ("kicad", "kicad_doc"), "../../kicad"),
-    # ("pagelayout_editor", ("pagelayout_editor", "pagelayout_editor_doc"), "../../pagelayout_editor"),
-    # ("pcbcalculator", ("pcb_calculator",), "../../pcb_calculator"),
-    # ("pcbnew", ("pcbnew", "pcbnew_doc"), "../../pcbnew"),
-    ("modedit", ("fpedit", "fpedit_doc"), "../../pcbnew")
+    # ("pagelayout_editor", ("pagelayout_editor", "pagelayout_editor_doc"), "../../dws"),
+    # ("pcbcalculator", ("pcb_calculator",), "../../calc"),
+    # ("pcbnew", ("pcbnew", "pcbnew_doc"), "../../pcb"),
+    ("modedit", ("fpedit", "fpedit_doc"), "../../pcb")
 ]
 
 SIZES = [

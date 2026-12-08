@@ -222,7 +222,7 @@ highest-priority tool on the active stack; failing that a global action. Only ke
 event loop. Two consequences: the same key can mean different things inside different tools (the conflict checker
 in `HOTKEY_STORE::CheckKeyConflicts` already allows it), and there is no multi-key sequence support anywhere.
 
-**4.3 Menus.** Each frame builds its menu bar in code (`eeschema/menubar.cpp`, `pcbnew/menubar_pcb_editor.cpp`) from
+**4.3 Menus.** Each frame builds its menu bar in code (`sch/menubar.cpp`, `pcb/menubar_pcb_editor.cpp`) from
 `ACTION_MENU`s. `TOOL_ACTION::GetMenuItem()` escapes `&`, so action items have no mnemonics; a mnemonic needs the
 override label of `ACTION_MENU::Add`. `WX_MENUBAR` installs an empty accelerator table, so on Windows the menu bar
 does not steal keys. A popup can be shown from any handler with `PopupMenu` on an `ACTION_MENU`
@@ -251,7 +251,7 @@ selection direction means the same, `E` opens properties of a part still on the 
 change sheet, zoom is `F1`/`F2`. Missing: in-place text editing, auto-increment of labels inside the label tool,
 any way to end a command with a right-click.
 
-**4.8 PCB editor and router.** The router (`pcbnew/router/router_tool.cpp`) has the functions but other keys:
+**4.8 PCB editor and router.** The router (`pcb/router/router_tool.cpp`) has the functions but other keys:
 posture `/`, corner mode cycle `Ctrl+/`, `CycleRouterMode` (Highlight collisions, Shove, Walk around; no default
 key), widths `W`/`Shift+W`, via sizes `'`/`\`, custom size dialog `Q`, undo segment `Backspace`, attempt finish `F`,
 route from other end `Ctrl+E`, via `V`, select layer and place via `<`. A layer-change key pressed mid-route
@@ -303,8 +303,8 @@ include/camera_drag_mode.h                              what a drag does to the 
 common/interaction/altium.hotkeys                       the checked-in default table, embedded at build time
 common/interaction/key_sequence.{h,cpp}                 the sequence state machine (no wx, unit-testable)
 common/interaction/menu_def.{h,cpp}                     declarative menu trees and their builders
-eeschema/interaction/sch_menus.cpp                      the schematic trees
-pcbnew/interaction/pcb_menus.cpp                        the PCB trees
+sch/interaction/sch_menus.cpp                      the schematic trees
+pcb/interaction/pcb_menus.cpp                        the PCB trees
 ```
 
 The static `common` library is linked into every module, so the layer is rebuilt from the embedded table where it is
@@ -533,7 +533,7 @@ Add it as a built-in theme beside "Reckless" for every editor, made the way the 
 script and a checked-in JSON). A theme in these layer colors already exists outside this repository with the
 converted libraries and is the reference. Any theme stays selectable in Preferences > Colors.
 
-**As built (step 6).** The views are PCB-editor actions in `pcbnew/tools/pcb_control.cpp`, and the profile table
+**As built (step 6).** The views are PCB-editor actions in `pcb/tools/pcb_control.cpp`, and the profile table
 binds them.
 
 - **`L`, `Ctrl+D`.** `pcbnew.Control.showAppearanceLayers` and `showAppearanceObjects` show the pane when it is hidden
@@ -686,7 +686,7 @@ retired theme lifted; these themes use it as Altium draws it, and the full contr
   processor time (2440 and 2464 ticks without, 2906 and 2893 with). Not shipped. As it stands the cut shows what is
   beneath, which on a two-layer board with both pours cut is the board-area wash.
 
-**As built (stack draw order, #168).** The order is a pure function in `pcbnew/pcb_stack_draw_order.{h,cpp}`
+**As built (stack draw order, #168).** The order is a pure function in `pcb/pcb_stack_draw_order.{h,cpp}`
 (`StackDrawOrder` of the copper layer count, the active layer, whether the board is flipped, the setting and the
 profile), and `PCB_DRAW_PANEL_GAL::applyStackDrawOrder` applies it inside `SetTopLayer`.
 
@@ -727,10 +727,10 @@ profile), and `PCB_DRAW_PANEL_GAL::applyStackDrawOrder` applies it inside `SetTo
 - **Setting.** `display.stack_draw_order` is an int in the PCB and footprint editor settings: -1 follows the profile
   (on in the Altium-style profile, off in stock), 0 is off, 1 is on. A canvas with no editor frame (dialog previews)
   keeps KiCad's order. Stock KiCad gets no order from the function and so runs its old code unchanged.
-- **Tests.** `qa/tests/pcbnew/test_pcb_stack_draw_order.cpp`.
+- **Tests.** `qa/tests/pcb/test_pcb_stack_draw_order.cpp`.
 
 **As built (layer drawing order, #220).** The 16 classes of Altium's list are `LAYER_DRAWING_CLASS`
-(`pcbnew/pcb_stack_draw_order.h`), and the stored order is a list of their keys in `display.layer_drawing_order` of the PCB
+(`pcb/pcb_stack_draw_order.h`), and the stored order is a list of their keys in `display.layer_drawing_order` of the PCB
 editor's settings (`PCBNEW_SETTINGS::m_LayerDrawingOrder`), one list per user that both editors read.
 `StackLayersNearestFirst` walks the classes in order and each class puts its layers in, a layer already put in staying
 where it went. The default order is Altium's list as shipped, which differs from the first build of #168 in one place:
@@ -763,7 +763,7 @@ round 5, `PCB_LAYER_TAB_BAR::showContextMenu`):
 The model (sets, name lengths, numbers) is `pcb_layer_tab_bar_model.{h,cpp}`, tested in `test_layer_tab_bar_model.cpp`.
 UI cases: `ui_layer_tab_menu`, `ui_layer_tab_names`.
 
-**As built (step 8).** The model is `pcbnew/widgets/pcb_heads_up_model.{h,cpp}` (no window: the lines a state says, the
+**As built (step 8).** The model is `pcb/widgets/pcb_heads_up_model.{h,cpp}` (no window: the lines a state says, the
 routing line, the item under a point, the setting), the item is `pcb_heads_up.{h,cpp}`, and the frame side is
 `PCB_BASE_EDIT_FRAME`'s `CreateHeadsUp`, `UpdateHeadsUp` and `SetHeadsUpRoute`, so the PCB and footprint editors both
 have it.
@@ -830,7 +830,7 @@ have it.
   renderer redraws the whole scene's composite on every move there, so no real GPU number exists from this run; the
   display is limited to repainting when a displayed value changes, which on a snapped grid is far fewer times than the
   mouse moves.
-- **Tests.** `qa/tests/pcbnew/test_heads_up_model.cpp`: the lines in mm, mil and inch, the routing line from constructed
+- **Tests.** `qa/tests/pcb/test_heads_up_model.cpp`: the lines in mm, mil and inch, the routing line from constructed
   `PNS` settings in each mode and width source, wrapping, the delta after a local origin reset, the item lookup on a
   small board, the tri-state setting and its stored keys, and the actions, their keys under each profile and the key
   conflicts above. `RECKLESS_HEADS_UP_BOARD=<board file>` makes its `HeadsUpCost` case time the model on that board.
@@ -1075,7 +1075,7 @@ and the global action that held the key idle stays where it was.
   what they were; a router on the stack prefers its own. Not given back: the footprint editor's `Ctrl+L`
   (`common.Control.libraryTreeSearch`, focus the library tree's search box), which is common to every editor and cannot be rebound
   for one, and the stock `1` to `4` of the tuner, above. `Ctrl+Shift`+wheel changing the layer (5.6) is not part of this step.
-- *Tests.* `qa/tests/pcbnew/test_routing_keys_profile.cpp`: every new action registered and bound under the profile only; each key
+- *Tests.* `qa/tests/pcb/test_routing_keys_profile.cpp`: every new action registered and bound under the profile only; each key
   to the action it reaches with the router, the tuner and nothing on the tool stack (through `ACTION_MANAGER::ChooseContextAction`,
   which `RunHotKey` uses); the session look-ahead against the stored setting. `test_layer_tab_bar_model.cpp` has the layer stepping,
   `test_menu_accelerators.cpp` the tri-state setting and the click, `test_heads_up_model.cpp` the routing line.
@@ -1155,7 +1155,7 @@ stock profile gives the same answers as before for all of them.
 **As built (step 11).** In the schematic editor, `F2` on the one selected field, label, sheet pin or single-line text, or a
 slow second click on it, opens a borderless single-line box over the text. Nothing is in the PCB editor.
 
-- *Model.* `SCH_IN_PLACE_TEXT` (`eeschema/interaction/`) decides what is edited (`KindOfType`, `IsEditable`), gives the
+- *Model.* `SCH_IN_PLACE_TEXT` (`sch/interaction/`) decides what is edited (`KindOfType`, `IsEditable`), gives the
   starting text and stages the edit in a `SCH_COMMIT` the tool pushes once, so one edit is one undo step; Esc never calls
   it. It follows each dialog's own conversions: a field goes through `GetFieldValidationErrorMessage` and the
   reference's `BaseRefFromUser`, text variables are converted, a label or sheet pin is escaped and may not be empty
@@ -1248,8 +1248,8 @@ of its buttons is a drop-down that shows its first entry, and the toolbars here 
 button whose menu lists its actions.
 
 *Drawing toolbars.* Under the profile, `DefaultToolbarConfig` of the PCB and schematic editors returns the Active Bar's
-order for the right-hand (drawing) toolbar, from `pcbnew/interaction/pcb_toolbar_altium.cpp` and
-`eeschema/interaction/sch_toolbar_altium.cpp`; stock's code is untouched, and a toolbar the user has customized (stored
+order for the right-hand (drawing) toolbar, from `pcb/interaction/pcb_toolbar_altium.cpp` and
+`sch/interaction/sch_toolbar_altium.cpp`; stock's code is untouched, and a toolbar the user has customized (stored
 in the toolbar file) still replaces the default, because that is decided before the default is asked for.
 Every action of stock's drawing toolbar is in the profile's, which a test asserts; one with no slot in the Active Bar
 is in the nearest group (the local ratsnest with Select, the router and zone menus kept, the sync-sheet-pins action
@@ -1313,8 +1313,8 @@ document object, and `PROPERTY_MANAGER` would have needed a copy of each in a se
 (`common/widgets/document_properties.h`) is a key, a label, a kind (check box, choice, length, text, read-only info)
 and a getter and a setter closed over the real setting. With an empty selection `PROPERTIES_PANEL::rebuildProperties`
 asks the editor for `documentProperties()`; an editor with none keeps "No objects selected". The rows are built by
-`BuildPcbDocumentProperties` (`pcbnew/widgets/pcb_document_properties.*`, title "Board") and
-`BuildSchDocumentProperties` (`eeschema/widgets/sch_document_properties.*`, title "Document Options"), from a struct of
+`BuildPcbDocumentProperties` (`pcb/widgets/pcb_document_properties.*`, title "Board") and
+`BuildSchDocumentProperties` (`sch/widgets/sch_document_properties.*`, title "Document Options"), from a struct of
 pointers to the live stores, so a test builds the rows with no window.
 
 *One store.* The Selection Filter rows edit `PCB_SELECTION_TOOL::GetFilter()` (the pane's own store) and then ask the
@@ -1549,7 +1549,7 @@ refused with a message and nothing changes. Define Board Cutout (`D` `S` `C`) is
 shape inside the outline is a hole in the board polygon. With nothing selected it starts the polygon tool on Edge.Cuts,
 which is Altium's draw-a-cutout. Create Primitives From Board Shape (`D` `S` `P`) copies every Edge.Cuts shape to the
 active layer when that is a user layer, and to Dwgs.User otherwise. Each is one undo step. The logic is in
-`pcbnew/tools/pcb_board_shape.cpp`, which a test runs on a constructed board. **Not built, and why:** Create Board Region
+`pcb/tools/pcb_board_shape.cpp`, which a test runs on a constructed board. **Not built, and why:** Create Board Region
 from Selected Object and from 3D body (both `D` `S` `R` in Altium), because KiCad's board has no board regions, the rigid
 and flex areas of the layer stack that each carry a stack of their own; and Define Board Shape from 3D body
 (`D` `S` `B`), because the 2D editor cannot pick a face of a model's solid, and the board shape is not taken from the
@@ -1624,7 +1624,7 @@ Altium Designer 21.7.2's PcbLib editor, as captured (issue 303). Built here: its
 do, the PCB Library panel and (piece 2, 5.19) the IPC Compliant Footprint Wizard. Not built, and a later piece of the
 same issue: the IPC Compliant Footprints Batch generator.
 
-**Menu bar.** `FootprintMenuBar()` (`pcbnew/interaction/footprint_menus.{h,cpp}`) is a `MENU_DEF` tree like the PCB
+**Menu bar.** `FootprintMenuBar()` (`pcb/interaction/footprint_menus.{h,cpp}`) is a `MENU_DEF` tree like the PCB
 editor's, built into the bar by `BuildMenuBar` in `menubar_footprint_editor.cpp` and read by the key-sequence engine
 through `FOOTPRINT_EDIT_FRAME::GetKeySequenceSpec`: File (`F`), Edit (`E`), View (`V`), Project (`C`), Place (`P`),
 Tools (`T`), Reports (`R`), Window and Help, with no Design, Route or Options menu. The letters are the PCB editor's
@@ -1669,7 +1669,7 @@ Batch generator (a later piece); Manage 3D Bodies for Library, Extract 3D Models
 Server Links, Library Splitter Wizard and SVN Database Library Maker; Layer Stack Manager and Import Mechanical Layers
 (a footprint has no layer stack); `P` `O`, the 3D Model entry (the same tab as `P` `B`).
 
-**PCB Library panel** (`pcbnew/widgets/panel_pcb_library.{h,cpp}`, its lists in `pcb_library_model.{h,cpp}`). An AUI
+**PCB Library panel** (`pcb/widgets/panel_pcb_library.{h,cpp}`, its lists in `pcb_library_model.{h,cpp}`). An AUI
 pane on the left under the library tree, shown when the editor opens, and in View > Panels. It follows the library of
 the footprint the editor works on (the tree's selection, else the loaded footprint), looking twice a second, and is read
 again whenever the tree is synchronized.
@@ -1699,7 +1699,7 @@ Tools > IPC Compliant Footprint Wizard (`T` `Z`, the mnemonics of the Tools menu
 which letter Altium gives it), `ModuleEditor.ipcFootprintWizard`. The IPC Compliant Footprints Batch generator is a
 later piece.
 
-**Pages** (`DIALOG_IPC_FOOTPRINT_WIZARD`, `pcbnew/dialogs/`): a welcome; *Select Component Type*, a table of Name,
+**Pages** (`DIALOG_IPC_FOOTPRINT_WIZARD`, `pcb/dialogs/`): a welcome; *Select Component Type*, a table of Name,
 Description and Included Packages with a picture of the family; the dimensions, a minimum and a maximum of each
 toleranced value in millimeters beside a picture whose letters say what each one is (chip: L, W, T; small outline: D,
 E1, E, L, b, e; quad flat: the same with D1; no-lead: D, E, L, b, e, D2 and E2); the density level (Least, Nominal,
@@ -1708,7 +1708,7 @@ footprint's name; a preview of the land pattern, whose Finish adds the footprint
 as New Blank Footprint does. The families are chip (resistors and capacitors, 0201 to 2512, from IPC-SM-782's body
 sizes), SOIC/SOP, QFN/DFN with or without an exposed pad, and QFP.
 
-**The model** (`pcbnew/ipc_land_pattern/ipc_land_pattern.{h,cpp}`, no board and no window): the IPC-7351B solder fillet
+**The model** (`pcb/ipc_land_pattern/ipc_land_pattern.{h,cpp}`, no board and no window): the IPC-7351B solder fillet
 model, `Zmax = Lmin + 2 Jt + sqrt( CL^2 + F^2 + P^2 )`, `Gmin = Smax - 2 Jh - sqrt( CS^2 + F^2 + P^2 )`,
 `Xmax = Wmin + 2 Js + sqrt( CW^2 + F^2 + P^2 )`, with the inside gap S built from the lead span and the lead length
 (S = L - 2 T) and given the root-sum-square tolerance of the standard. The fillet goals and the courtyard excess are
@@ -1727,7 +1727,7 @@ library's own style (`R_0603_1608Metric`, `SOIC-8_3.9x4.9mm_P1.27mm`, `QFN-32-1E
 
 **Checked against the library**: the tests build 15 chips, the SOIC-8, the QFN-32 and the LQFP-48 from the dimensions in
 kicad-footprint-generator's data files (for the chips IPC-SM-782's) and compare every pad of the official footprints
-(copies in `qa/data/pcbnew/ipc_land_patterns`, CC-BY-SA with the library exception) in position and size, and the
+(copies in `qa/data/pcb/ipc_land_patterns`, CC-BY-SA with the library exception) in position and size, and the
 courtyard's size; the largest difference is 0 mm (measured in internal units, nanometers): every pad, and the nine paste pads of the QFN, is where the library has it. What the generator's
 rules gave that this had to match: the rounding is to the style's grid and halves go up (a double holds 2.455 / 0.01 as
 245.49999999999997), the root-sum-square tolerance applies to S only, and the gull-wing style changes at 0.625 mm of

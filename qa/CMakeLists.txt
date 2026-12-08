@@ -28,9 +28,9 @@ function( setup_qa_dll_path )
             "PATH=path_list_prepend:${CMAKE_BINARY_DIR}/common/"
             "PATH=path_list_prepend:${CMAKE_BINARY_DIR}/api/"
             "PATH=path_list_prepend:${CMAKE_BINARY_DIR}/common/gal/"
-            "PATH=path_list_prepend:${CMAKE_BINARY_DIR}/pcbnew/"
-            "PATH=path_list_prepend:${CMAKE_BINARY_DIR}/eeschema/"
-            "PATH=path_list_prepend:${CMAKE_BINARY_DIR}/cvpcb/" )
+            "PATH=path_list_prepend:${CMAKE_BINARY_DIR}/pcb/"
+            "PATH=path_list_prepend:${CMAKE_BINARY_DIR}/sch/"
+            "PATH=path_list_prepend:${CMAKE_BINARY_DIR}/fp/" )
 
         if( MSVC )
             if( CMAKE_BUILD_TYPE STREQUAL "Debug" )
@@ -72,9 +72,9 @@ macro(setup_qa_env target_name)
       "PATH=path_list_prepend:${CMAKE_BINARY_DIR}/common/"
       "PATH=path_list_prepend:${CMAKE_BINARY_DIR}/api/"
       "PATH=path_list_prepend:${CMAKE_BINARY_DIR}/common/gal/"
-      "PATH=path_list_prepend:${CMAKE_BINARY_DIR}/pcbnew/"
-      "PATH=path_list_prepend:${CMAKE_BINARY_DIR}/eeschema/"
-      "PATH=path_list_prepend:${CMAKE_BINARY_DIR}/cvpcb/" )
+      "PATH=path_list_prepend:${CMAKE_BINARY_DIR}/pcb/"
+      "PATH=path_list_prepend:${CMAKE_BINARY_DIR}/sch/"
+      "PATH=path_list_prepend:${CMAKE_BINARY_DIR}/fp/" )
 
     set_tests_properties( ${target_name}
         PROPERTIES
@@ -86,7 +86,7 @@ macro(setup_qa_env target_name)
     # We now add another variable that holds the same paths as above but explicitly so that python tests
     # can configure python using its os.add_dll_directory() function. because python wont read from PATH anymore.
     set( KICAD_BUILD_PATHS
-    "KICAD_BUILD_PATHS=${CMAKE_BINARY_DIR}/kicad:${CMAKE_BINARY_DIR}/common:${CMAKE_BINARY_DIR}/api:${CMAKE_BINARY_DIR}/common/gal:${CMAKE_BINARY_DIR}/pcbnew:${CMAKE_BINARY_DIR}/eeschema:${CMAKE_BINARY_DIR}/cvpcb"
+    "KICAD_BUILD_PATHS=${CMAKE_BINARY_DIR}/kicad:${CMAKE_BINARY_DIR}/common:${CMAKE_BINARY_DIR}/api:${CMAKE_BINARY_DIR}/common/gal:${CMAKE_BINARY_DIR}/pcb:${CMAKE_BINARY_DIR}/sch:${CMAKE_BINARY_DIR}/fp"
     )
 
     # We also set KICAD_RUN_FROM_BUILD_DIR as its the only way all unit tests will run from the build directory
@@ -107,7 +107,7 @@ endforeach()
 
 # Shared QA helper libraries
 add_subdirectory( qa_utils )
-add_subdirectory( pcbnew_utils )
+add_subdirectory( pcb_utils )
 add_subdirectory( schematic_utils )
 
 # Unit tests

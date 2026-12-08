@@ -77,7 +77,7 @@
 #include <pcb_track.h>
 #include <zone.h>
 
-#include <pcbnew_utils/board_file_utils.h>
+#include <pcb_utils/board_file_utils.h>
 
 #include "../drc_benchmark/trace_capture.h"
 

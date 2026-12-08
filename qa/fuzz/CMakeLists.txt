@@ -49,10 +49,10 @@ if(KICAD_BUILD_FUZZ_TESTS)
         ${CMAKE_SOURCE_DIR}/include
         ${CMAKE_SOURCE_DIR}/3d-viewer
         ${CMAKE_SOURCE_DIR}/common
-        ${CMAKE_SOURCE_DIR}/pcbnew
-        ${CMAKE_SOURCE_DIR}/pcbnew/router
-        ${CMAKE_SOURCE_DIR}/pcbnew/tools
-        ${CMAKE_SOURCE_DIR}/pcbnew/dialogs
+        ${CMAKE_SOURCE_DIR}/pcb
+        ${CMAKE_SOURCE_DIR}/pcb/router
+        ${CMAKE_SOURCE_DIR}/pcb/tools
+        ${CMAKE_SOURCE_DIR}/pcb/dialogs
         ${CMAKE_SOURCE_DIR}/polygon
         ${CMAKE_SOURCE_DIR}/common/geometry
         ${CMAKE_SOURCE_DIR}/qa/qa_utils

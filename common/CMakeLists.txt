@@ -8,7 +8,7 @@ include_directories(
     ${CMAKE_SOURCE_DIR}/libs/sexpr/include
     ${CMAKE_SOURCE_DIR}/resources/bitmaps_png
     ${CMAKE_SOURCE_DIR}/3d-viewer
-    ${CMAKE_SOURCE_DIR}/pcbnew
+    ${CMAKE_SOURCE_DIR}/pcb
     ${CMAKE_SOURCE_DIR}/kicad
     ${INC_AFTER}
     )
@@ -53,7 +53,7 @@ add_custom_target(
 add_custom_target(
     banned_functions ALL
     COMMAND ${CMAKE_COMMAND}
-        -DBANNED_DIRS="${PROJECT_SOURCE_DIR}/common/io;${PROJECT_SOURCE_DIR}/pcbnew/pcb_io;${PROJECT_SOURCE_DIR}/eeschema/sch_io"
+        -DBANNED_DIRS="${PROJECT_SOURCE_DIR}/common/io;${PROJECT_SOURCE_DIR}/pcb/pcb_io;${PROJECT_SOURCE_DIR}/sch/sch_io"
         -P ${KICAD_CMAKE_MODULE_PATH}/CheckBannedFunctions.cmake
 )
 
@@ -1290,140 +1290,140 @@ target_include_directories( common SYSTEM PUBLIC
 
 set( PCB_COMMON_SRCS
     hash_eda.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/pcb_base_frame.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/pcbexpr_evaluator.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/pcbexpr_functions.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/board_commit.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/board_connected_item.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/board_design_settings.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/teardrop/teardrop_parameters.cpp     #needed by board_design_settings.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/router/pns_meander.cpp               #needed by board_design_settings.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/board_tables/generated_table_refresh.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/board_tables/generated_table_schema.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/board_tables/stackup_table_model.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/drill/drill_enumerator.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/exporters/fab_model/fab_pin.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/exporters/fab_model/fab_drill.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/exporters/fab_model/fab_sections.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/exporters/fab_model/fab_stackup.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/exporters/fab_model/fab_drill_model.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/exporters/fab_model/fab_layer_index.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/exporters/fab_model/fab_net_names.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/exporters/fab_model/fab_test_points.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/exporters/fab_model/fab_component_row.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/exporters/fab_model/fab_pad_geometry.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/drill/drill_symbol_profile.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/drill/drill_chart_model.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/drill/drill_chart_template.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/drill/drill_symbol_assigner.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/board.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/board_item_index.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/board_exchange_footprint.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/board_text_var_adapter.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/component_classes/component_class.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/component_classes/component_class_assignment_rule.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/component_classes/component_class_cache_proxy.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/component_classes/component_class_manager.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/board_item.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/pcb_barcode.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/pcb_dimension.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/pcb_shape.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/pcb_group.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/pcb_3d_body.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/constraints/constraint_builder.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/constraints/constraint_copy.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/constraints/pcb_constraint.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/pcb_marker.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/footprint.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/footprint_courtyard_index.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/footprint_utils.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/footprint_library_adapter.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/fix_board_shape.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/import_net_names.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/layer_utils.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/netinfo_item.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/netinfo_list.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/pad.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/pad_utils.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/padstack.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/pcb_point.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/pcb_target.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/pcb_reference_image.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/pcb_field.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/pcb_drill_chart.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/pcb_stackup_table.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/pcb_generated_table.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/pcb_drill_map.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/pcb_table.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/pcb_tablecell.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/pcb_grid_item.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/pcb_text.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/pcb_textbox.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/project_pcb.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/board_stackup_manager/board_stackup.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/pcb_track.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/pcb_generator.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/zone.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/zone_utils.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/zone_pour_state.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/collectors.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/connectivity/connectivity_algo.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/connectivity/connectivity_items.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/connectivity/connectivity_data.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/connectivity/from_to_cache.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/convert_shape_list_to_polygon.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/drc/drc_engine.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/drc/drc_exclusion.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/drc/drc_cache_generator.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/drc/drc_copper_item_tree.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/drc/drc_item.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/drc/drc_rule.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/drc/drc_rule_condition.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/drc/drc_rule_parser.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/drc/drc_test_provider.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/footprint_editor_settings.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/generators_mgr.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/kicad_clipboard.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/netlist_reader/kicad_netlist_reader.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/netlist_reader/legacy_netlist_reader.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/netlist_reader/netlist_reader.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/pcb_draw_panel_gal.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/pcb_stack_draw_order.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/netlist_reader/pcb_netlist.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/pcb_origin_transforms.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/pcb_painter.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/pcb_plot_params.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/pcb_screen.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/pcb_view.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/pcbnew_settings.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/ratsnest/ratsnest_data.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/ratsnest/ratsnest_view_item.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/sel_layer.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/teardrop/teardrop.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/teardrop/teardrop_parameters.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/teardrop/teardrop_utils.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/zone_settings.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/pcb_board_outline.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/pcb_base_frame.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/pcbexpr_evaluator.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/pcbexpr_functions.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/board_commit.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/board_connected_item.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/board_design_settings.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/teardrop/teardrop_parameters.cpp     #needed by board_design_settings.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/router/pns_meander.cpp               #needed by board_design_settings.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/board_tables/generated_table_refresh.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/board_tables/generated_table_schema.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/board_tables/stackup_table_model.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/drill/drill_enumerator.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/exporters/fab_model/fab_pin.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/exporters/fab_model/fab_drill.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/exporters/fab_model/fab_sections.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/exporters/fab_model/fab_stackup.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/exporters/fab_model/fab_drill_model.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/exporters/fab_model/fab_layer_index.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/exporters/fab_model/fab_net_names.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/exporters/fab_model/fab_test_points.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/exporters/fab_model/fab_component_row.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/exporters/fab_model/fab_pad_geometry.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/drill/drill_symbol_profile.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/drill/drill_chart_model.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/drill/drill_chart_template.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/drill/drill_symbol_assigner.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/board.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/board_item_index.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/board_exchange_footprint.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/board_text_var_adapter.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/component_classes/component_class.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/component_classes/component_class_assignment_rule.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/component_classes/component_class_cache_proxy.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/component_classes/component_class_manager.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/board_item.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/pcb_barcode.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/pcb_dimension.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/pcb_shape.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/pcb_group.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/pcb_3d_body.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/constraints/constraint_builder.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/constraints/constraint_copy.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/constraints/pcb_constraint.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/pcb_marker.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/footprint.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/footprint_courtyard_index.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/footprint_utils.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/footprint_library_adapter.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/fix_board_shape.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/import_net_names.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/layer_utils.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/netinfo_item.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/netinfo_list.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/pad.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/pad_utils.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/padstack.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/pcb_point.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/pcb_target.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/pcb_reference_image.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/pcb_field.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/pcb_drill_chart.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/pcb_stackup_table.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/pcb_generated_table.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/pcb_drill_map.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/pcb_table.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/pcb_tablecell.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/pcb_grid_item.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/pcb_text.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/pcb_textbox.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/project_pcb.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/board_stackup_manager/board_stackup.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/pcb_track.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/pcb_generator.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/zone.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/zone_utils.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/zone_pour_state.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/collectors.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/connectivity/connectivity_algo.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/connectivity/connectivity_items.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/connectivity/connectivity_data.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/connectivity/from_to_cache.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/convert_shape_list_to_polygon.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/drc/drc_engine.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/drc/drc_exclusion.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/drc/drc_cache_generator.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/drc/drc_copper_item_tree.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/drc/drc_item.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/drc/drc_rule.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/drc/drc_rule_condition.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/drc/drc_rule_parser.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/drc/drc_test_provider.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/footprint_editor_settings.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/generators_mgr.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/kicad_clipboard.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/netlist_reader/kicad_netlist_reader.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/netlist_reader/legacy_netlist_reader.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/netlist_reader/netlist_reader.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/pcb_draw_panel_gal.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/pcb_stack_draw_order.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/netlist_reader/pcb_netlist.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/pcb_origin_transforms.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/pcb_painter.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/pcb_plot_params.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/pcb_screen.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/pcb_view.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/pcbnew_settings.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/ratsnest/ratsnest_data.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/ratsnest/ratsnest_view_item.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/sel_layer.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/teardrop/teardrop.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/teardrop/teardrop_parameters.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/teardrop/teardrop_utils.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/zone_settings.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/pcb_board_outline.cpp
 
     # IO files
-    ${CMAKE_SOURCE_DIR}/pcbnew/pcb_io/pcb_io.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/pcb_io/pcb_io_mgr.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/pcb_io/kicad_legacy/pcb_io_kicad_legacy.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/pcb_io/kicad_sexpr/pcb_io_kicad_sexpr.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/pcb_io/kicad_sexpr/pcb_io_kicad_sexpr_parser.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/pcb_io/eagle/pcb_io_eagle.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/pcb_io/geda/pcb_io_geda.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/pcb_io/pcb_io.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/pcb_io/pcb_io_mgr.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/pcb_io/kicad_legacy/pcb_io_kicad_legacy.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/pcb_io/kicad_sexpr/pcb_io_kicad_sexpr.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/pcb_io/kicad_sexpr/pcb_io_kicad_sexpr_parser.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/pcb_io/eagle/pcb_io_eagle.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/pcb_io/geda/pcb_io_geda.cpp
 
-    ${CMAKE_SOURCE_DIR}/pcbnew/tools/board_item_geometry.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/tools/match_properties.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/tools/pcb_grid_helper.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/tools/pcb_actions.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/tools/pcb_editor_conditions.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/tools/pcb_viewer_tools.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/tools/board_item_geometry.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/tools/match_properties.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/tools/pcb_grid_helper.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/tools/pcb_actions.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/tools/pcb_editor_conditions.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/tools/pcb_viewer_tools.cpp
 
-    ${CMAKE_SOURCE_DIR}/pcbnew/length_delay_calculation/length_delay_calculation.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/length_delay_calculation/length_delay_calculation_item.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/length_delay_calculation/tuning_profile_parameters_user_defined.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/length_delay_calculation/length_delay_calculation.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/length_delay_calculation/length_delay_calculation_item.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/length_delay_calculation/tuning_profile_parameters_user_defined.cpp
 
     widgets/net_selector.cpp
     widgets/netclass_selector.cpp
@@ -1432,8 +1432,8 @@ set( PCB_COMMON_SRCS
 
 set( PCB_COMMON_SRCS
     ${PCB_COMMON_SRCS}
-    ${CMAKE_SOURCE_DIR}/pcbnew/api/api_pcb_enums.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/api/api_pcb_utils.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/api/api_pcb_enums.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/api/api_pcb_utils.cpp
 )
 
 add_library( pcbcommon STATIC ${PCB_COMMON_SRCS} )
@@ -1471,7 +1471,7 @@ target_link_libraries( pcbcommon PUBLIC
 if( APPLE OR NOT UNIX )
     # On Windows/MacOS, the SpaceMouse support is provided by the navlib subdirectory
     message( STATUS "Including 3Dconnexion SpaceMouse navigation support in pcbcommon" )
-    add_subdirectory( ../pcbnew/navlib ./navlib)
+    add_subdirectory( ../pcb/navlib ./navlib)
     target_link_libraries( pcbcommon PUBLIC pcb_navlib)
 endif()
 

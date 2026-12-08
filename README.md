@@ -34,17 +34,17 @@ GitLab CI pipeline status can be viewed for Linux and Windows builds of the late
 * [3d-viewer](3d-viewer)         - Sourcecode of the 3D viewer
 * [cmake](cmake)      - Modules for the CMAKE build tool
 * [common](common)            - Sourcecode of the common library
-* [cvpcb](cvpcb)             - Sourcecode of the CvPCB tool
+* [fp](fp)             - Sourcecode of the CvPCB tool
 * [demos](demos)             - Some demo examples
 * [doxygen](doxygen)     - Configuration for generating pretty doxygen manual of the codebase
-* [eeschema](eeschema)          - Sourcecode of the schematic editor
-* [gerbview](gerbview)          - Sourcecode of the gerber viewer
+* [sch](sch)          - Sourcecode of the schematic editor
+* [gbr](gbr)          - Sourcecode of the gerber viewer
 * [include](include)           - Interfaces to the common library
 * [kicad](kicad)             - Sourcecode of the project manager
 * [libs](libs)           - Sourcecode of KiCad utilities (geometry and others)
-* [pagelayout_editor](pagelayout_editor) - Sourcecode of the pagelayout editor
+* [dws](dws) - Sourcecode of the pagelayout editor
 * [patches](patches)           - Collection of patches for external dependencies
-* [pcbnew](pcbnew)           - Sourcecode of the printed circuit board editor
+* [pcb](pcb)           - Sourcecode of the printed circuit board editor
 * [plugins](plugins)           - Sourcecode for the 3D viewer plugins
 * [qa](qa)                - Unit testing framework for KiCad
 * [resources](resources)         - Packaging resources such as bitmaps and operating system specific files

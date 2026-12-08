@@ -1,0 +1,2684 @@
+/*
+ * This program source code file is part of Kictium, a free EDA CAD application derived from KiCad.
+ *
+ * Copyright Reckless Technology.
+ *
+ * This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
+ * License as published by the Free Software Foundation, version 3 of the License.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+ * warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+ * details.
+ *
+ * You should have received a copy of the GNU General Public License along with this program.  If not, see
+ * <https://www.gnu.org/licenses/>.
+ *
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+
+/**
+ * @file test_altium_pcbdoc_writer.cpp
+ *
+ * Boards written with ALTIUM_PCBDOC_WRITER and read back with PCB_IO_ALTIUM_DESIGNER.
+ *
+ * Each board is read, written, and read again, and the two reads are compared: the nets, which pad is on which net
+ * (the connectivity), where each footprint sits, the tracks, arcs and vias with their nets, the copper layers and the
+ * outline. Nothing here opens the file in Altium Designer: that the importer reads back what the writer wrote shows
+ * the writer and the reader agree, not that Altium agrees with either.
+ *
+ * KICTIUM_PCBDOC_ROUNDTRIP_DIR names a directory of boards to run the same over; what is printed for it is counts,
+ * never the name or content of a board.
+ */
+
+#include <pcb_utils/board_test_utils.h>
+#include <qa_utils/wx_utils/unit_test_utils.h>
+
+#include <pcb/pcb_io/altium/altium_parser_pcb.h>
+#include <pcb/pcb_io/altium/altium_pcb_compound_file.h>
+#include <pcb/pcb_io/altium/altium_pcbdoc_writer.h>
+#include <pcb/pcb_io/altium/pcb_io_altium_designer.h>
+
+#include <board.h>
+#include <board_design_settings.h>
+#include <component_classes/component_class.h>
+#include <component_classes/component_class_manager.h>
+#include <footprint.h>
+#include <geometry/shape_arc.h>
+#include <geometry/shape_poly_set.h>
+#include <compoundfilereader.h>
+#include <embedded_files.h>
+#include <ki_exception.h>
+#include <layer_ids.h>
+#include <lseq.h>
+#include <netclass.h>
+#include <netinfo.h>
+#include <pad.h>
+#include <pcb_dimension.h>
+#include <pcb_field.h>
+#include <pcb_shape.h>
+#include <pcb_text.h>
+#include <pcb_track.h>
+#include <project/net_settings.h>
+#include <zone.h>
+
+#include <wx/dir.h>
+#include <wx/filename.h>
+
+#include <algorithm>
+#include <cmath>
+#include <cstdlib>
+#include <cstring>
+#include <iostream>
+#include <map>
+#include <memory>
+#include <set>
+#include <sstream>
+
+
+namespace
+{
+
+/// Everything is compared to this many nanometers: the file keeps a tenth of a micro-inch, and the reader rounds to 10 nm
+constexpr int LENGTH_TOLERANCE = 20;
+
+constexpr int MM = 1000000;
+
+
+/// What a comparison of two boards found, by kind, so a run over many boards reports counts and never names
+struct BOARD_COMPARISON
+{
+    int                        m_boards = 0;
+    int                        m_nets = 0;
+    int                        m_footprints = 0;
+    int                        m_pads = 0;
+    int                        m_padNetPairs = 0;
+    int                        m_tracks = 0;
+    int                        m_arcs = 0;
+    int                        m_vias = 0;
+    int                        m_zones = 0;
+    int                        m_netClasses = 0;
+    int                        m_settings = 0;
+    int                        m_models = 0;
+    int                        m_dimensions = 0;
+    int                        m_boardsWithEqualConnectivity = 0;
+    int                        m_boardsWithNoDifference = 0;
+    std::map<std::string, int> m_differences;
+
+    void Differ( const std::string& aKind, int aCount = 1 ) { m_differences[aKind] += aCount; }
+
+    int DifferenceCount() const
+    {
+        int count = 0;
+
+        for( const auto& [kind, number] : m_differences )
+            count += number;
+
+        return count;
+    }
+
+    void Add( const BOARD_COMPARISON& aOther )
+    {
+        m_boards += aOther.m_boards;
+        m_nets += aOther.m_nets;
+        m_footprints += aOther.m_footprints;
+        m_pads += aOther.m_pads;
+        m_padNetPairs += aOther.m_padNetPairs;
+        m_tracks += aOther.m_tracks;
+        m_arcs += aOther.m_arcs;
+        m_vias += aOther.m_vias;
+        m_zones += aOther.m_zones;
+        m_netClasses += aOther.m_netClasses;
+        m_settings += aOther.m_settings;
+        m_models += aOther.m_models;
+        m_dimensions += aOther.m_dimensions;
+        m_boardsWithEqualConnectivity += aOther.m_boardsWithEqualConnectivity;
+        m_boardsWithNoDifference += aOther.m_boardsWithNoDifference;
+
+        for( const auto& [kind, number] : aOther.m_differences )
+            m_differences[kind] += number;
+    }
+};
+
+
+/// A thing with a place in a bucket and numbers that must agree to within a tolerance
+struct MEASURED
+{
+    std::string         m_bucket;
+    std::vector<double> m_values;
+};
+
+
+/// How many of \a aBefore have no partner in \a aAfter, and how many of \a aAfter have none in \a aBefore
+std::pair<int, int> unmatched( const std::vector<MEASURED>& aBefore, const std::vector<MEASURED>& aAfter,
+                               double aTolerance, double aRelativeTolerance = 0.0 )
+{
+    std::map<std::string, std::vector<const MEASURED*>> pool;
+
+    for( const MEASURED& item : aAfter )
+        pool[item.m_bucket].push_back( &item );
+
+    int missing = 0;
+
+    for( const MEASURED& item : aBefore )
+    {
+        std::vector<const MEASURED*>& candidates = pool[item.m_bucket];
+        bool                          isFound = false;
+
+        for( size_t i = 0; i < candidates.size() && !isFound; i++ )
+        {
+            const MEASURED& other = *candidates[i];
+            bool            isSame = other.m_values.size() == item.m_values.size();
+
+            for( size_t k = 0; isSame && k < item.m_values.size(); k++ )
+                isSame = std::abs( item.m_values[k] - other.m_values[k] )
+                         <= aTolerance
+                                    + aRelativeTolerance
+                                              * std::max( std::abs( item.m_values[k] ), std::abs( other.m_values[k] ) );
+
+            if( isSame )
+            {
+                candidates.erase( candidates.begin() + i );
+                isFound = true;
+            }
+        }
+
+        if( !isFound )
+        {
+            missing++;
+
+            if( std::getenv( "KICTIUM_PCBDOC_DEBUG" ) )
+            {
+                std::cout << "      no partner: " << item.m_bucket;
+
+                for( double value : item.m_values )
+                    std::cout << " " << value;
+
+                std::cout << std::endl;
+            }
+        }
+    }
+
+    int extra = 0;
+
+    for( const auto& [bucket, rest] : pool )
+    {
+        extra += static_cast<int>( rest.size() );
+
+        if( std::getenv( "KICTIUM_PCBDOC_DEBUG" ) )
+        {
+            for( const MEASURED* item : rest )
+            {
+                std::cout << "      extra: " << item->m_bucket;
+
+                for( double value : item->m_values )
+                    std::cout << " " << value;
+
+                std::cout << std::endl;
+            }
+        }
+    }
+
+    return { missing, extra };
+}
+
+
+double normalizedDegrees( double aDegrees )
+{
+    double degrees = std::fmod( aDegrees, 360.0 );
+
+    if( degrees < 0 )
+        degrees += 360.0;
+
+    // 359.9999 and 0 are the same direction
+    return degrees > 359.9995 ? 0.0 : degrees;
+}
+
+
+/// Measure what the writer is meant to keep of a board
+struct BOARD_FACTS
+{
+    std::set<std::string>    m_nets;
+    std::vector<MEASURED>    m_footprints;
+    std::vector<MEASURED>    m_pads;
+    std::vector<MEASURED>    m_padNets; ///< reference, pad number and net, with no number to compare
+    std::vector<MEASURED>    m_tracks;
+    std::vector<MEASURED>    m_arcs;
+    std::vector<MEASURED>    m_vias;
+    std::vector<MEASURED>    m_zones;      ///< a zone on a layer: its net, layer, priority and outline, and its rules
+    std::vector<MEASURED>    m_zoneAreas;  ///< its outline and its poured copper, in square millimeters
+    std::vector<MEASURED>    m_netClasses; ///< each class with the values it sets, and each net with its class
+    std::vector<MEASURED>    m_settings; ///< the board's smallest sizes and clearances and what the rules say of masks
+    std::vector<MEASURED>    m_models;
+    std::vector<MEASURED>    m_dimensions;
+    std::vector<std::string> m_copperNames;
+    int                      m_copperCount = 0;
+    double                   m_outlineArea = 0;
+    int                      m_outlineCount = 0;
+    int                      m_holeCount = 0;
+    BOX2I                    m_edges;
+};
+
+
+std::string netName( const BOARD_CONNECTED_ITEM& aItem )
+{
+    return std::string( aItem.GetNetname().utf8_str() );
+}
+
+
+BOARD_FACTS measure( BOARD& aBoard )
+{
+    BOARD_FACTS facts;
+
+    // The reader puts a board in the middle of its page by its outline; a board is measured from its own outline,
+    // whose corner does not depend on how thick the edge lines are drawn
+    SHAPE_POLY_SET outlines;
+    const bool     hasOutline = aBoard.GetBoardPolygonOutlines( outlines, false );
+
+    facts.m_edges =
+            hasOutline && outlines.OutlineCount() > 0 ? BOX2I( outlines.BBox() ) : aBoard.GetBoardEdgesBoundingBox();
+    const VECTOR2I origin = facts.m_edges.GetOrigin();
+
+    auto position = [&]( const VECTOR2I& aPoint ) -> std::pair<double, double>
+    {
+        return { static_cast<double>( aPoint.x - origin.x ), static_cast<double>( aPoint.y - origin.y ) };
+    };
+
+    for( const NETINFO_ITEM* net : aBoard.GetNetInfo() )
+    {
+        if( net->GetNetCode() > 0 )
+            facts.m_nets.insert( std::string( net->GetNetname().utf8_str() ) );
+    }
+
+    facts.m_copperCount = aBoard.GetCopperLayerCount();
+
+    for( PCB_LAYER_ID layer : LSET::AllCuMask( aBoard.GetCopperLayerCount() ).Seq() )
+        facts.m_copperNames.push_back( std::string( aBoard.GetLayerName( layer ).utf8_str() ) );
+
+    for( const FOOTPRINT* footprint : aBoard.Footprints() )
+    {
+        const std::string reference = std::string( footprint->GetReference().utf8_str() );
+        auto [x, y] = position( footprint->GetPosition() );
+
+        facts.m_footprints.push_back(
+                { reference + "|" + std::string( footprint->GetFPID().GetUniStringLibItemName().utf8_str() ) + "|"
+                          + ( footprint->GetLayer() == B_Cu ? "B" : "F" ),
+                  { x, y, normalizedDegrees( footprint->GetOrientationDegrees() ) } } );
+
+        for( const PAD* pad : footprint->Pads() )
+        {
+            auto [padX, padY] = position( pad->GetPosition() );
+
+            // A pad that is only a hole connects nothing, whatever net a file gives it
+            if( pad->GetAttribute() != PAD_ATTRIB::NPTH )
+            {
+                facts.m_padNets.push_back(
+                        { reference + "|" + std::string( pad->GetNumber().utf8_str() ) + "|" + netName( *pad ), {} } );
+            }
+
+            facts.m_pads.push_back( { reference + "|" + std::string( pad->GetNumber().utf8_str() ) + "|"
+                                              + netName( *pad ) + "|"
+                                              + std::to_string( static_cast<int>( pad->GetAttribute() ) ),
+                                      { padX, padY, static_cast<double>( pad->GetDrillSize().x ),
+                                        static_cast<double>( pad->GetDrillSize().y ) } } );
+        }
+    }
+
+    for( const PCB_TRACK* track : aBoard.Tracks() )
+    {
+        const std::string net = netName( *track );
+
+        if( track->Type() == PCB_VIA_T )
+        {
+            const PCB_VIA* via = static_cast<const PCB_VIA*>( track );
+            PCB_LAYER_ID   top = F_Cu;
+            PCB_LAYER_ID   bottom = B_Cu;
+            via->LayerPair( &top, &bottom );
+            auto [x, y] = position( via->GetPosition() );
+
+            facts.m_vias.push_back( { net + "|" + std::to_string( static_cast<int>( via->GetViaType() ) ) + "|"
+                                              + std::to_string( top ) + "|" + std::to_string( bottom ),
+                                      { x, y, static_cast<double>( via->GetWidth( PADSTACK::ALL_LAYERS ) ),
+                                        static_cast<double>( via->GetDrillValue() ) } } );
+        }
+        else if( track->Type() == PCB_ARC_T )
+        {
+            const PCB_ARC* arc = static_cast<const PCB_ARC*>( track );
+            auto [startX, startY] = position( arc->GetStart() );
+            auto [endX, endY] = position( arc->GetEnd() );
+            auto [midX, midY] = position( arc->GetMid() );
+
+            // An arc is the same arc from either end
+            if( std::make_pair( startX, startY ) > std::make_pair( endX, endY ) )
+            {
+                std::swap( startX, endX );
+                std::swap( startY, endY );
+            }
+
+            facts.m_arcs.push_back(
+                    { net + "|" + std::to_string( arc->GetLayer() ),
+                      { startX, startY, endX, endY, midX, midY, static_cast<double>( arc->GetWidth() ) } } );
+        }
+        else
+        {
+            // A track of no length is no copper, and the reader drops it
+            if( track->GetStart() == track->GetEnd() )
+                continue;
+
+            auto [startX, startY] = position( track->GetStart() );
+            auto [endX, endY] = position( track->GetEnd() );
+
+            if( std::make_pair( startX, startY ) > std::make_pair( endX, endY ) )
+            {
+                std::swap( startX, endX );
+                std::swap( startY, endY );
+            }
+
+            facts.m_tracks.push_back( { net + "|" + std::to_string( track->GetLayer() ),
+                                        { startX, startY, endX, endY, static_cast<double>( track->GetWidth() ) } } );
+        }
+    }
+
+    for( const ZONE* zone : aBoard.Zones() )
+    {
+        if( zone->GetIsRuleArea() )
+            continue;
+
+        const BOX2I box = zone->Outline()->BBox();
+        auto [boxX, boxY] = position( box.GetOrigin() );
+
+        for( PCB_LAYER_ID layer : LSET( zone->GetLayerSet() & LSET::AllCuMask() ).Seq() )
+        {
+            const std::string bucket = netName( *zone ) + "|" + std::to_string( layer ) + "|"
+                                       + std::to_string( zone->GetAssignedPriority() ) + "|"
+                                       + ( zone->IsLocked() ? "L" : "U" );
+
+            facts.m_zones.push_back(
+                    { bucket,
+                      { boxX, boxY, static_cast<double>( box.GetWidth() ), static_cast<double>( box.GetHeight() ),
+                        static_cast<double>( static_cast<int>( zone->GetPadConnection() ) ),
+                        static_cast<double>( zone->GetThermalReliefGap() ),
+                        static_cast<double>( zone->GetThermalReliefSpokeWidth() ),
+                        static_cast<double>( zone->GetLocalClearance().value_or( -1 ) ) } } );
+
+            const double squareMillimeter = static_cast<double>( MM ) * MM;
+            double       fillArea = 0.0;
+
+            if( zone->HasFilledPolysForLayer( layer ) )
+                fillArea = zone->GetFilledPolysList( layer )->Area() / squareMillimeter;
+
+            SHAPE_POLY_SET outlineCopy( *zone->Outline() );
+
+            facts.m_zoneAreas.push_back( { bucket + "|outline", { outlineCopy.Area() / squareMillimeter } } );
+            facts.m_zoneAreas.push_back( { bucket + "|fill", { fillArea } } );
+        }
+    }
+
+    {
+        BOARD_DESIGN_SETTINGS&        settings = aBoard.GetDesignSettings();
+        std::shared_ptr<NET_SETTINGS> netSettings = settings.m_NetSettings;
+
+        const std::pair<const char*, int> sizes[] = {
+            { "min clearance", settings.m_MinClearance },         { "min track width", settings.m_TrackMinWidth },
+            { "min via size", settings.m_ViasMinSize },           { "min through drill", settings.m_MinThroughDrill },
+            { "hole to hole", settings.m_HoleToHoleMin },         { "edge clearance", settings.m_CopperEdgeClearance },
+            { "mask expansion", settings.m_SolderMaskExpansion }, { "paste margin", settings.m_SolderPasteMargin }
+        };
+
+        for( const auto& [name, value] : sizes )
+            facts.m_settings.push_back( { name, { static_cast<double>( value ) } } );
+
+        auto describe = [&]( const std::string& aName, const NETCLASS& aClass )
+        {
+            facts.m_netClasses.push_back( { "class|" + aName,
+                                            { static_cast<double>( aClass.GetClearanceOpt().value_or( -1 ) ),
+                                              static_cast<double>( aClass.GetTrackWidthOpt().value_or( -1 ) ),
+                                              static_cast<double>( aClass.GetViaDiameterOpt().value_or( -1 ) ),
+                                              static_cast<double>( aClass.GetViaDrillOpt().value_or( -1 ) ) } } );
+        };
+
+        describe( "<default>", *netSettings->GetDefaultNetclass() );
+
+        for( const auto& [name, netclass] : netSettings->GetNetclasses() )
+        {
+            if( !netclass->IsDefault() )
+                describe( std::string( name.utf8_str() ), *netclass );
+        }
+
+        for( const NETINFO_ITEM* net : aBoard.GetNetInfo() )
+        {
+            if( net->GetNetCode() <= 0 )
+                continue;
+
+            std::shared_ptr<NETCLASS> effective = netSettings->GetEffectiveNetClass( net->GetNetname() );
+            facts.m_netClasses.push_back( { "net|" + std::string( net->GetNetname().utf8_str() ) + "|"
+                                                    + std::string( effective ? effective->GetName().utf8_str() : "" ),
+                                            {} } );
+        }
+    }
+
+    for( const FOOTPRINT* footprint : aBoard.Footprints() )
+    {
+        for( const FP_3DMODEL& model : footprint->Models() )
+        {
+            facts.m_models.push_back(
+                    { std::string( footprint->GetReference().utf8_str() ) + "|"
+                              + std::string( model.m_Filename.utf8_str() ),
+                      { model.m_Offset.x * MM, model.m_Offset.y * MM, model.m_Offset.z * MM,
+                        normalizedDegrees( model.m_Rotation.x ) * 1e6, normalizedDegrees( model.m_Rotation.y ) * 1e6,
+                        normalizedDegrees( model.m_Rotation.z ) * 1e6, model.m_Opacity * 1e6 } } );
+        }
+    }
+
+    for( const BOARD_ITEM* item : aBoard.Drawings() )
+    {
+        if( item->Type() != PCB_DIM_ALIGNED_T && item->Type() != PCB_DIM_RADIAL_T && item->Type() != PCB_DIM_CENTER_T )
+            continue;
+
+        const PCB_DIMENSION_BASE* dimension = static_cast<const PCB_DIMENSION_BASE*>( item );
+        auto [startX, startY] = position( dimension->GetStart() );
+        auto [endX, endY] = position( dimension->GetEnd() );
+        const double height =
+                item->Type() == PCB_DIM_ALIGNED_T ? static_cast<const PCB_DIM_ALIGNED*>( item )->GetHeight() : 0.0;
+
+        facts.m_dimensions.push_back(
+                { std::to_string( item->Type() ) + "|" + std::to_string( item->GetLayer() ),
+                  { startX, startY, endX, endY, height, static_cast<double>( dimension->GetLineThickness() ) } } );
+    }
+
+    if( hasOutline )
+    {
+        facts.m_outlineCount = outlines.OutlineCount();
+
+        for( int i = 0; i < outlines.OutlineCount(); i++ )
+        {
+            facts.m_holeCount += outlines.HoleCount( i );
+            facts.m_outlineArea += outlines.COutline( i ).Area();
+
+            for( int hole = 0; hole < outlines.HoleCount( i ); hole++ )
+                facts.m_outlineArea -= std::abs( outlines.CHole( i, hole ).Area() );
+        }
+    }
+
+    return facts;
+}
+
+
+/// Compare two boards by what the writer is meant to keep
+BOARD_COMPARISON compareBoards( BOARD& aBefore, BOARD& aAfter )
+{
+    BOARD_COMPARISON result;
+    result.m_boards = 1;
+
+    BOARD_FACTS before = measure( aBefore );
+    BOARD_FACTS after = measure( aAfter );
+
+    result.m_nets = static_cast<int>( before.m_nets.size() );
+    result.m_footprints = static_cast<int>( before.m_footprints.size() );
+    result.m_pads = static_cast<int>( before.m_pads.size() );
+    result.m_padNetPairs = static_cast<int>( before.m_padNets.size() );
+    result.m_tracks = static_cast<int>( before.m_tracks.size() );
+    result.m_arcs = static_cast<int>( before.m_arcs.size() );
+    result.m_vias = static_cast<int>( before.m_vias.size() );
+    result.m_zones = static_cast<int>( before.m_zones.size() );
+    result.m_netClasses = static_cast<int>( before.m_netClasses.size() );
+    result.m_settings = static_cast<int>( before.m_settings.size() );
+    result.m_models = static_cast<int>( before.m_models.size() );
+    result.m_dimensions = static_cast<int>( before.m_dimensions.size() );
+
+    if( before.m_nets != after.m_nets )
+        result.Differ( "net names" );
+
+    // The connectivity: which pad of which footprint is on which net
+    {
+        auto [missing, extra] = unmatched( before.m_padNets, after.m_padNets, 0 );
+
+        // What a board connects must all be written: a pad of the board that the file lost, or put on another net.
+        // A pad the second read has and the first did not is the reader finding what it dropped the first time.
+        if( missing == 0 )
+            result.m_boardsWithEqualConnectivity = 1;
+
+        result.Differ( "pad-to-net connectivity (pad lost or on another net)", missing );
+        result.Differ( "pad-to-net connectivity (pad only in the second read)", extra );
+    }
+
+    if( before.m_copperCount != after.m_copperCount )
+        result.Differ( "copper layer count" );
+
+    if( before.m_copperNames != after.m_copperNames )
+        result.Differ( "copper layer names" );
+
+    {
+        auto [missing, extra] = unmatched( before.m_footprints, after.m_footprints, LENGTH_TOLERANCE );
+        result.Differ( "footprint reference, name, side, position or rotation", missing + extra );
+    }
+
+    {
+        auto [missing, extra] = unmatched( before.m_pads, after.m_pads, LENGTH_TOLERANCE );
+        result.Differ( "pad position, hole or type", missing + extra );
+    }
+
+    {
+        auto [missing, extra] = unmatched( before.m_tracks, after.m_tracks, LENGTH_TOLERANCE );
+        result.Differ( "track geometry, layer or net", missing + extra );
+    }
+
+    {
+        auto [missing, extra] = unmatched( before.m_arcs, after.m_arcs, LENGTH_TOLERANCE );
+        result.Differ( "arc geometry, layer or net", missing + extra );
+    }
+
+    {
+        auto [missing, extra] = unmatched( before.m_vias, after.m_vias, LENGTH_TOLERANCE );
+        result.Differ( "via position, size, span, type or net", missing + extra );
+    }
+
+    {
+        auto [missing, extra] = unmatched( before.m_zones, after.m_zones, LENGTH_TOLERANCE );
+        result.Differ( "zone net, layer, priority, outline box or rules", missing + extra );
+    }
+
+    {
+        // An area is held to a part in five hundred and a few hundredths of a square millimeter
+        auto [missing, extra] = unmatched( before.m_zoneAreas, after.m_zoneAreas, 0.05, 0.002 );
+        result.Differ( "zone outline or poured copper area", missing + extra );
+    }
+
+    {
+        auto [missing, extra] = unmatched( before.m_netClasses, after.m_netClasses, LENGTH_TOLERANCE );
+        result.Differ( "net class values or net assignment", missing + extra );
+    }
+
+    {
+        auto [missing, extra] = unmatched( before.m_settings, after.m_settings, LENGTH_TOLERANCE );
+        result.Differ( "board minimum or mask setting", missing + extra );
+    }
+
+    {
+        auto [missing, extra] = unmatched( before.m_models, after.m_models, LENGTH_TOLERANCE );
+        result.Differ( "3D model reference or placement", missing + extra );
+    }
+
+    {
+        auto [missing, extra] = unmatched( before.m_dimensions, after.m_dimensions, LENGTH_TOLERANCE );
+        result.Differ( "dimension kind, layer, points or height", missing + extra );
+    }
+
+    if( before.m_outlineCount != after.m_outlineCount || before.m_holeCount != after.m_holeCount )
+        result.Differ( "outline count or cutout count" );
+
+    // Arcs come back as the arcs they were; the area is checked to a part in a thousand
+    if( std::abs( before.m_outlineArea - after.m_outlineArea ) > std::max( 1e9, 0.001 * before.m_outlineArea ) )
+        result.Differ( "outline area" );
+
+    if( std::abs( before.m_edges.GetWidth() - after.m_edges.GetWidth() ) > 2 * LENGTH_TOLERANCE
+        || std::abs( before.m_edges.GetHeight() - after.m_edges.GetHeight() ) > 2 * LENGTH_TOLERANCE )
+    {
+        result.Differ( "outline size" );
+    }
+
+    // A difference of zero is not an entry
+    for( auto it = result.m_differences.begin(); it != result.m_differences.end(); )
+        it = it->second == 0 ? result.m_differences.erase( it ) : std::next( it );
+
+    if( result.m_differences.empty() )
+        result.m_boardsWithNoDifference = 1;
+
+    return result;
+}
+
+
+wxFileName tempBoard( const wxString& aStem )
+{
+    return wxFileName( wxFileName::GetTempDir(), aStem + wxS( ".PcbDoc" ) );
+}
+
+
+/// Write \a aBoard, read it back and compare. \a aLosses gets what the writer left out.
+BOARD_COMPARISON roundTripBoard( BOARD& aBoard, const wxString& aStem, std::map<wxString, int>* aLosses = nullptr,
+                                 std::unique_ptr<BOARD>* aReadBack = nullptr )
+{
+    const wxFileName path = tempBoard( aStem );
+
+    ALTIUM_PCBDOC_WRITER writer;
+    writer.Write( path.GetFullPath(), aBoard );
+
+    if( aLosses )
+    {
+        for( const auto& [reason, count] : writer.GetLosses() )
+            ( *aLosses )[reason] += count;
+    }
+
+    PCB_IO_ALTIUM_DESIGNER plugin;
+    std::unique_ptr<BOARD> back;
+
+    try
+    {
+        back = plugin.LoadBoard( path.GetFullPath(), nullptr );
+    }
+    catch( ... )
+    {
+        wxRemoveFile( path.GetFullPath() );
+        throw;
+    }
+
+    if( !std::getenv( "KICTIUM_PCBDOC_ROUNDTRIP_KEEP" ) )
+        wxRemoveFile( path.GetFullPath() );
+
+    BOARD_COMPARISON result = compareBoards( aBoard, *back );
+
+    if( aReadBack )
+        *aReadBack = std::move( back );
+
+    return result;
+}
+
+
+void report( const std::string& aLabel, const BOARD_COMPARISON& aResult )
+{
+    std::cout << aLabel << ": " << aResult.m_boards << " boards, " << aResult.m_nets << " nets, "
+              << aResult.m_footprints << " footprints, " << aResult.m_pads << " pads, " << aResult.m_tracks
+              << " tracks, " << aResult.m_arcs << " arcs, " << aResult.m_vias << " vias, " << aResult.m_zones
+              << " zone layers, " << aResult.m_netClasses << " net class entries, " << aResult.m_models
+              << " 3D models, " << aResult.m_dimensions << " dimensions; connectivity equal in "
+              << aResult.m_boardsWithEqualConnectivity << " boards, no difference at all in "
+              << aResult.m_boardsWithNoDifference << " boards, " << aResult.DifferenceCount() << " differences"
+              << std::endl;
+
+    for( const auto& [kind, count] : aResult.m_differences )
+        std::cout << "    differs: " << kind << ": " << count << std::endl;
+}
+
+
+NETINFO_ITEM* addNet( BOARD& aBoard, const wxString& aName )
+{
+    NETINFO_ITEM* net = new NETINFO_ITEM( &aBoard, aName );
+    aBoard.Add( net );
+    return net;
+}
+
+
+PAD* addPad( FOOTPRINT& aFootprint, const wxString& aNumber, const VECTOR2I& aPosition, PAD_ATTRIB aAttribute,
+             PAD_SHAPE aShape, const VECTOR2I& aSize, NETINFO_ITEM* aNet )
+{
+    PAD* pad = new PAD( &aFootprint );
+    pad->SetNumber( aNumber );
+    pad->SetPosition( aPosition );
+    pad->SetAttribute( aAttribute );
+    pad->SetShape( PADSTACK::ALL_LAYERS, aShape );
+    pad->SetSize( PADSTACK::ALL_LAYERS, aSize );
+
+    if( aAttribute == PAD_ATTRIB::PTH )
+    {
+        pad->SetLayerSet( PAD::PTHMask() );
+        pad->SetDrillShape( PAD_DRILL_SHAPE::CIRCLE );
+        pad->SetDrillSize( VECTOR2I( 800000, 800000 ) );
+    }
+    else
+    {
+        pad->SetLayerSet( PAD::SMDMask() );
+    }
+
+    pad->SetNet( aNet );
+    aFootprint.Add( pad );
+    return pad;
+}
+
+
+FOOTPRINT* addFootprint( BOARD& aBoard, const wxString& aReference, const wxString& aName, const VECTOR2I& aPosition )
+{
+    FOOTPRINT* footprint = new FOOTPRINT( &aBoard );
+    footprint->SetFPID( LIB_ID( wxS( "Library" ), aName ) );
+    footprint->SetReference( aReference );
+    footprint->SetValue( wxS( "value" ) );
+    footprint->SetPosition( aPosition );
+    footprint->Reference().SetLayer( F_SilkS );
+    footprint->Reference().SetPosition( aPosition + VECTOR2I( 0, -2 * MM ) );
+    footprint->Value().SetLayer( F_Fab );
+    footprint->Value().SetPosition( aPosition + VECTOR2I( 0, 2 * MM ) );
+    aBoard.Add( footprint );
+    return footprint;
+}
+
+
+/// A four-layer board with an outline of straight edges and a round corner, three footprints on both sides, tracks, arcs,
+/// every kind of via and some free text
+std::unique_ptr<BOARD> syntheticBoard()
+{
+    std::unique_ptr<BOARD> board = std::make_unique<BOARD>();
+    board->SetCopperLayerCount( 4 );
+    board->SetLayerName( F_Cu, wxS( "Signal Top" ) );
+    board->SetLayerName( In1_Cu, wxS( "Ground" ) );
+    board->SetLayerName( In2_Cu, wxS( "Power" ) );
+    board->SetLayerName( B_Cu, wxS( "Signal Bottom" ) );
+
+    NETINFO_ITEM* vcc = addNet( *board, wxS( "VCC" ) );
+    NETINFO_ITEM* gnd = addNet( *board, wxS( "GND" ) );
+    NETINFO_ITEM* signal = addNet( *board, wxS( "/sheet/SIGNAL" ) );
+
+    // The outline: 40 x 30 mm, the upper right corner rounded with a 5 mm radius
+    auto edge = [&]( SHAPE_T aShape, const VECTOR2I& aStart, const VECTOR2I& aEnd )
+    {
+        PCB_SHAPE* shape = new PCB_SHAPE( board.get(), aShape );
+        shape->SetLayer( Edge_Cuts );
+        shape->SetStart( aStart );
+        shape->SetEnd( aEnd );
+        shape->SetWidth( 100000 );
+        board->Add( shape );
+        return shape;
+    };
+
+    edge( SHAPE_T::SEGMENT, VECTOR2I( 0, 0 ), VECTOR2I( 35 * MM, 0 ) );
+    edge( SHAPE_T::SEGMENT, VECTOR2I( 40 * MM, 5 * MM ), VECTOR2I( 40 * MM, 30 * MM ) );
+    edge( SHAPE_T::SEGMENT, VECTOR2I( 40 * MM, 30 * MM ), VECTOR2I( 0, 30 * MM ) );
+    edge( SHAPE_T::SEGMENT, VECTOR2I( 0, 30 * MM ), VECTOR2I( 0, 0 ) );
+
+    {
+        PCB_SHAPE* arc = new PCB_SHAPE( board.get(), SHAPE_T::ARC );
+        arc->SetLayer( Edge_Cuts );
+        arc->SetArcGeometry( VECTOR2I( 35 * MM, 0 ), VECTOR2I( 35 * MM + 3535534, 5 * MM - 3535534 ),
+                             VECTOR2I( 40 * MM, 5 * MM ) );
+        arc->SetWidth( 100000 );
+        board->Add( arc );
+    }
+
+    // A round cutout inside the board
+    {
+        PCB_SHAPE* circle = new PCB_SHAPE( board.get(), SHAPE_T::CIRCLE );
+        circle->SetLayer( Edge_Cuts );
+        circle->SetCenter( VECTOR2I( 30 * MM, 20 * MM ) );
+        circle->SetEnd( VECTOR2I( 32 * MM, 20 * MM ) );
+        circle->SetWidth( 100000 );
+        board->Add( circle );
+    }
+
+    // Two small parts on top, one turned, and a connector's pins turned on the bottom
+    FOOTPRINT* resistor = addFootprint( *board, wxS( "R1" ), wxS( "R_0603" ), VECTOR2I( 8 * MM, 8 * MM ) );
+    addPad( *resistor, wxS( "1" ), VECTOR2I( 7 * MM, 8 * MM ), PAD_ATTRIB::SMD, PAD_SHAPE::ROUNDRECT,
+            VECTOR2I( 900000, 1000000 ), vcc );
+    addPad( *resistor, wxS( "2" ), VECTOR2I( 9 * MM, 8 * MM ), PAD_ATTRIB::SMD, PAD_SHAPE::ROUNDRECT,
+            VECTOR2I( 900000, 1000000 ), signal );
+
+    FOOTPRINT* capacitor = addFootprint( *board, wxS( "C7" ), wxS( "C_0402" ), VECTOR2I( 20 * MM, 12 * MM ) );
+    addPad( *capacitor, wxS( "1" ), VECTOR2I( 19500000, 12 * MM ), PAD_ATTRIB::SMD, PAD_SHAPE::RECTANGLE,
+            VECTOR2I( 600000, 700000 ), signal );
+    addPad( *capacitor, wxS( "2" ), VECTOR2I( 20500000, 12 * MM ), PAD_ATTRIB::SMD, PAD_SHAPE::RECTANGLE,
+            VECTOR2I( 600000, 700000 ), gnd );
+    capacitor->SetOrientationDegrees( 90 );
+
+    FOOTPRINT* header = addFootprint( *board, wxS( "J1" ), wxS( "PinHeader_1x03" ), VECTOR2I( 6 * MM, 22 * MM ) );
+    addPad( *header, wxS( "1" ), VECTOR2I( 6 * MM, 22 * MM ), PAD_ATTRIB::PTH, PAD_SHAPE::RECTANGLE,
+            VECTOR2I( 1600000, 1600000 ), vcc );
+    addPad( *header, wxS( "2" ), VECTOR2I( 6 * MM, 24540000 ), PAD_ATTRIB::PTH, PAD_SHAPE::CIRCLE,
+            VECTOR2I( 1600000, 1600000 ), signal );
+    addPad( *header, wxS( "3" ), VECTOR2I( 6 * MM, 27080000 ), PAD_ATTRIB::PTH, PAD_SHAPE::OVAL,
+            VECTOR2I( 1600000, 2000000 ), gnd );
+    header->Flip( header->GetPosition(), FLIP_DIRECTION::TOP_BOTTOM );
+    header->SetOrientationDegrees( 270 );
+
+    // A line of silkscreen and some free text
+    {
+        PCB_SHAPE* line = new PCB_SHAPE( resistor, SHAPE_T::SEGMENT );
+        line->SetLayer( F_SilkS );
+        line->SetStart( VECTOR2I( 6 * MM, 7 * MM ) );
+        line->SetEnd( VECTOR2I( 10 * MM, 7 * MM ) );
+        line->SetWidth( 150000 );
+        resistor->Add( line );
+
+        PCB_TEXT* text = new PCB_TEXT( board.get() );
+        text->SetLayer( F_SilkS );
+        text->SetText( wxS( "REV A" ) );
+        text->SetPosition( VECTOR2I( 25 * MM, 4 * MM ) );
+        text->SetTextSize( VECTOR2I( 1 * MM, 1 * MM ) );
+        board->Add( text );
+    }
+
+    // Tracks on three layers and an arc
+    auto track = [&]( const VECTOR2I& aStart, const VECTOR2I& aEnd, PCB_LAYER_ID aLayer, NETINFO_ITEM* aNet )
+    {
+        PCB_TRACK* segment = new PCB_TRACK( board.get() );
+        segment->SetStart( aStart );
+        segment->SetEnd( aEnd );
+        segment->SetWidth( 200000 );
+        segment->SetLayer( aLayer );
+        segment->SetNet( aNet );
+        board->Add( segment );
+    };
+
+    track( VECTOR2I( 9 * MM, 8 * MM ), VECTOR2I( 15 * MM, 8 * MM ), F_Cu, signal );
+    track( VECTOR2I( 15 * MM, 8 * MM ), VECTOR2I( 19500000, 12 * MM ), F_Cu, signal );
+    track( VECTOR2I( 7 * MM, 8 * MM ), VECTOR2I( 7 * MM, 14 * MM ), In2_Cu, vcc );
+    track( VECTOR2I( 20 * MM, 14 * MM ), VECTOR2I( 20 * MM, 25 * MM ), B_Cu, gnd );
+
+    {
+        PCB_ARC* arc = new PCB_ARC( board.get() );
+        arc->SetStart( VECTOR2I( 20 * MM, 25 * MM ) );
+        arc->SetMid( VECTOR2I( 22 * MM, 27 * MM ) );
+        arc->SetEnd( VECTOR2I( 24 * MM, 25 * MM ) );
+        arc->SetWidth( 200000 );
+        arc->SetLayer( B_Cu );
+        arc->SetNet( gnd );
+        board->Add( arc );
+    }
+
+    // Through, blind and buried vias
+    auto via =
+            [&]( const VECTOR2I& aPosition, VIATYPE aType, PCB_LAYER_ID aTop, PCB_LAYER_ID aBottom, NETINFO_ITEM* aNet )
+    {
+        PCB_VIA* item = new PCB_VIA( board.get() );
+        item->SetPosition( aPosition );
+        item->SetViaType( aType );
+        item->SetLayerPair( aTop, aBottom );
+        item->SetWidth( PADSTACK::ALL_LAYERS, 600000 );
+        item->SetDrill( 300000 );
+        item->SetNet( aNet );
+        board->Add( item );
+    };
+
+    via( VECTOR2I( 15 * MM, 15 * MM ), VIATYPE::THROUGH, F_Cu, B_Cu, gnd );
+    via( VECTOR2I( 16 * MM, 15 * MM ), VIATYPE::BLIND, F_Cu, In1_Cu, signal );
+    via( VECTOR2I( 17 * MM, 15 * MM ), VIATYPE::BURIED, In1_Cu, In2_Cu, vcc );
+    via( VECTOR2I( 18 * MM, 15 * MM ), VIATYPE::BLIND, In2_Cu, B_Cu, gnd );
+
+    // Net classes, and the smallest sizes and the masks the rules carry
+    {
+        BOARD_DESIGN_SETTINGS&        settings = board->GetDesignSettings();
+        std::shared_ptr<NET_SETTINGS> netSettings = settings.m_NetSettings;
+
+        settings.m_MinClearance = 200000;
+        settings.m_TrackMinWidth = 150000;
+        settings.m_ViasMinSize = 500000;
+        settings.m_MinThroughDrill = 250000;
+        settings.m_HoleToHoleMin = 250000;
+        settings.m_CopperEdgeClearance = 300000;
+        settings.m_SolderMaskExpansion = 50000;
+        settings.m_SolderPasteMargin = -20000;
+
+        std::shared_ptr<NETCLASS> defaults = netSettings->GetDefaultNetclass();
+        defaults->SetClearance( 200000 );
+        defaults->SetTrackWidth( 250000 );
+        defaults->SetViaDiameter( 600000 );
+        defaults->SetViaDrill( 300000 );
+
+        std::shared_ptr<NETCLASS> power = std::make_shared<NETCLASS>( wxS( "Power" ), false );
+        power->SetClearance( 300000 );
+        power->SetTrackWidth( 500000 );
+        power->SetViaDiameter( 1000000 );
+        power->SetViaDrill( 500000 );
+        netSettings->SetNetclass( wxS( "Power" ), power );
+        netSettings->SetNetclassPatternAssignment( wxS( "VCC" ), wxS( "Power" ) );
+        netSettings->SetNetclassPatternAssignment( wxS( "GND" ), wxS( "Power" ) );
+        netSettings->RecomputeEffectiveNetclasses();
+
+        for( NETINFO_ITEM* net : board->GetNetInfo() )
+        {
+            if( net->GetNetCode() > 0 )
+                net->SetNetClass( netSettings->GetEffectiveNetClass( net->GetNetname() ) );
+        }
+    }
+
+    // Copper pours: a ground plane with a hole poured out of it, a power pour on both outer layers, and a hatched one
+    {
+        auto pour = [&]( NETINFO_ITEM* aNet, const std::vector<PCB_LAYER_ID>& aLayers, unsigned aPriority,
+                         const VECTOR2I& aCorner, const VECTOR2I& aOpposite, bool aIsHatched )
+        {
+            ZONE* zone = new ZONE( board.get() );
+            LSET  layers;
+
+            for( PCB_LAYER_ID layer : aLayers )
+                layers.set( layer );
+
+            zone->SetLayerSet( layers );
+            zone->SetNet( aNet );
+            zone->SetAssignedPriority( aPriority );
+            zone->SetPadConnection( ZONE_CONNECTION::THERMAL );
+            zone->SetThermalReliefGap( 500000 );
+            zone->SetThermalReliefSpokeWidth( 250000 );
+            zone->SetLocalClearance( 200000 );
+
+            zone->Outline()->NewOutline();
+            zone->Outline()->Append( aCorner.x, aCorner.y );
+            zone->Outline()->Append( aOpposite.x, aCorner.y );
+            zone->Outline()->Append( aOpposite.x, aOpposite.y );
+            zone->Outline()->Append( aCorner.x, aOpposite.y );
+
+            if( aIsHatched )
+            {
+                zone->SetFillMode( ZONE_FILL_MODE::HATCH_PATTERN );
+                zone->SetHatchThickness( 300000 );
+                zone->SetHatchGap( 700000 );
+                zone->SetHatchOrientation( ANGLE_45 );
+            }
+
+            for( PCB_LAYER_ID layer : aLayers )
+            {
+                SHAPE_POLY_SET fill;
+
+                if( aIsHatched )
+                {
+                    // Three bars of what a hatch leaves
+                    for( int bar = 0; bar < 3; bar++ )
+                    {
+                        const int x = aCorner.x + 2 * MM + bar * 4 * MM;
+                        fill.NewOutline();
+                        fill.Append( x, aCorner.y + MM );
+                        fill.Append( x + 300000, aCorner.y + MM );
+                        fill.Append( x + 300000, aOpposite.y - MM );
+                        fill.Append( x, aOpposite.y - MM );
+                    }
+                }
+                else
+                {
+                    fill.NewOutline();
+                    fill.Append( aCorner.x, aCorner.y );
+                    fill.Append( aOpposite.x, aCorner.y );
+                    fill.Append( aOpposite.x, aOpposite.y );
+                    fill.Append( aCorner.x, aOpposite.y );
+
+                    // A hole where something else is
+                    const int holeSize = 3 * MM;
+                    const int hx = aCorner.x + 5 * MM;
+                    const int hy = aCorner.y + 5 * MM;
+                    const int hole = fill.NewHole();
+                    fill.Append( hx, hy, 0, hole );
+                    fill.Append( hx + holeSize, hy, 0, hole );
+                    fill.Append( hx + holeSize, hy + holeSize, 0, hole );
+                    fill.Append( hx, hy + holeSize, 0, hole );
+                }
+
+                zone->SetFilledPolysList( layer, fill );
+            }
+
+            zone->SetIsFilled( true );
+            zone->SetNeedRefill( false );
+            board->Add( zone );
+        };
+
+        pour( gnd, { In1_Cu }, 0, VECTOR2I( 2 * MM, 2 * MM ), VECTOR2I( 38 * MM, 28 * MM ), false );
+        pour( vcc, { F_Cu, B_Cu }, 2, VECTOR2I( 3 * MM, 3 * MM ), VECTOR2I( 12 * MM, 20 * MM ), false );
+        pour( vcc, { In2_Cu }, 1, VECTOR2I( 2 * MM, 2 * MM ), VECTOR2I( 20 * MM, 28 * MM ), true );
+    }
+
+    // 3D models: one linked, one embedded, one on a part that is turned and on the bottom
+    {
+        FP_3DMODEL linked;
+        linked.m_Filename = wxS( "${KIPRJMOD}/models/R_0603.step" );
+        linked.m_Offset = VECTOR3D( 1.0, 0.5, 0.3 );
+        linked.m_Rotation = VECTOR3D( 0, 0, 90 );
+        linked.m_Opacity = 0.75;
+        resistor->Models().push_back( linked );
+
+        EMBEDDED_FILES::EMBEDDED_FILE* file = new EMBEDDED_FILES::EMBEDDED_FILE();
+        file->name = wxS( "C_0402.step" );
+        file->type = EMBEDDED_FILES::EMBEDDED_FILE::FILE_TYPE::MODEL;
+        const std::string content = "ISO-10303-21;\nHEADER;\nENDSEC;\nDATA;\nENDSEC;\nEND-ISO-10303-21;\n";
+        file->decompressedData.assign( content.begin(), content.end() );
+        EMBEDDED_FILES::CompressAndEncode( *file );
+        capacitor->GetEmbeddedFiles()->AddFile( file );
+
+        FP_3DMODEL embedded;
+        embedded.m_Filename = file->GetLink();
+        embedded.m_Offset = VECTOR3D( -0.25, 0.75, 0.0 );
+        embedded.m_Rotation = VECTOR3D( 0, 0, 180 );
+        capacitor->Models().push_back( embedded );
+
+        FP_3DMODEL bottom;
+        bottom.m_Filename = wxS( "${KIPRJMOD}/models/PinHeader_1x03.step" );
+        bottom.m_Offset = VECTOR3D( 2.54, -1.27, 0.0 );
+        bottom.m_Rotation = VECTOR3D( 0, 0, 30 );
+        header->Models().push_back( bottom );
+    }
+
+    // Dimensions: aligned (with the crossbar to one side), radial and center
+    {
+        PCB_DIM_ALIGNED* aligned = new PCB_DIM_ALIGNED( board.get(), PCB_DIM_ALIGNED_T );
+        aligned->SetLayer( User_1 );
+        aligned->SetStart( VECTOR2I( 5 * MM, 26 * MM ) );
+        aligned->SetEnd( VECTOR2I( 15 * MM, 26 * MM ) );
+        aligned->SetHeight( -2 * MM );
+        aligned->SetLineThickness( 150000 );
+        board->Add( aligned );
+
+        PCB_DIM_ALIGNED* slanted = new PCB_DIM_ALIGNED( board.get(), PCB_DIM_ALIGNED_T );
+        slanted->SetLayer( User_1 );
+        slanted->SetStart( VECTOR2I( 25 * MM, 3 * MM ) );
+        slanted->SetEnd( VECTOR2I( 33 * MM, 9 * MM ) );
+        slanted->SetHeight( 2 * MM );
+        slanted->SetLineThickness( 150000 );
+        board->Add( slanted );
+
+        PCB_DIM_RADIAL* radial = new PCB_DIM_RADIAL( board.get() );
+        radial->SetLayer( User_1 );
+        radial->SetStart( VECTOR2I( 30 * MM, 20 * MM ) );
+        radial->SetEnd( VECTOR2I( 32 * MM, 20 * MM ) );
+        radial->SetTextPos( VECTOR2I( 34 * MM, 22 * MM ) );
+        radial->SetLineThickness( 150000 );
+        board->Add( radial );
+
+        PCB_DIM_CENTER* center = new PCB_DIM_CENTER( board.get() );
+        center->SetLayer( User_1 );
+        center->SetStart( VECTOR2I( 30 * MM, 20 * MM ) );
+        center->SetEnd( VECTOR2I( 33 * MM, 20 * MM ) );
+        center->SetLineThickness( 150000 );
+        board->Add( center );
+    }
+
+    return board;
+}
+
+
+/// Every .PcbDoc below \a aDirectory
+std::vector<wxString> boardsIn( const wxString& aDirectory )
+{
+    wxArrayString files;
+    wxDir::GetAllFiles( aDirectory, &files, wxS( "*.PcbDoc" ), wxDIR_FILES | wxDIR_DIRS );
+    files.Sort();
+
+    std::vector<wxString> result;
+
+    for( const wxString& file : files )
+    {
+        // GetAllFiles matches in any case; the compound file formats of the other products end differently
+        if( wxFileName( file ).GetExt().CmpNoCase( wxS( "PcbDoc" ) ) == 0 )
+            result.push_back( file );
+    }
+
+    return result;
+}
+
+
+/// Read, write and read again each board; \a aVerbose says which kinds of difference each had
+BOARD_COMPARISON roundTripBoards( const std::vector<wxString>& aFiles, std::map<wxString, int>& aLosses,
+                                  int& aUnreadable, int& aUnwritable, bool aIsVerbose, bool aNameThem )
+{
+    BOARD_COMPARISON total;
+    int              index = 0;
+
+    for( const wxString& file : aFiles )
+    {
+        index++;
+        PCB_IO_ALTIUM_DESIGNER plugin;
+        std::unique_ptr<BOARD> board;
+
+        try
+        {
+            board = plugin.LoadBoard( file, nullptr );
+        }
+        catch( ... )
+        {
+            aUnreadable++;
+            continue;
+        }
+
+        try
+        {
+            BOARD_COMPARISON result = roundTripBoard( *board, wxS( "kictium_pcbdoc_data" ), &aLosses );
+
+            if( aIsVerbose && result.DifferenceCount() > 0 )
+            {
+                std::cout << ( aNameThem ? std::string( wxFileName( file ).GetName().utf8_str() )
+                                         : "board " + std::to_string( index ) )
+                          << ": " << result.DifferenceCount() << " differences" << std::endl;
+
+                for( const auto& [kind, count] : result.m_differences )
+                    std::cout << "    " << kind << ": " << count << std::endl;
+            }
+
+            total.Add( result );
+        }
+        catch( ... )
+        {
+            aUnwritable++;
+        }
+    }
+
+    return total;
+}
+
+} // namespace
+
+
+BOOST_AUTO_TEST_SUITE( AltiumPcbDocWriter )
+
+
+/// Every board of the test data: read, write, read again
+BOOST_AUTO_TEST_CASE( BoardsInTheTestData )
+{
+    const wxString directory = wxString::FromUTF8( KI_TEST::GetPcbnewTestDataDir() + "plugins" );
+
+    std::vector<wxString>   files = boardsIn( directory );
+    std::map<wxString, int> losses;
+    int                     unreadable = 0;
+    int                     unwritable = 0;
+
+    BOARD_COMPARISON total = roundTripBoards( files, losses, unreadable, unwritable, true, true );
+
+    std::cout << files.size() << " boards found, " << unreadable << " not read, " << unwritable << " not written"
+              << std::endl;
+    report( "test data", total );
+
+    for( const auto& [reason, count] : losses )
+        std::cout << "    left out: " << reason << ": " << count << std::endl;
+
+    BOOST_CHECK_GT( total.m_boards, 0 );
+    BOOST_CHECK_EQUAL( unwritable, 0 );
+
+    // What the board connects is the point of a board: every board keeps it
+    BOOST_CHECK_EQUAL( total.m_boardsWithEqualConnectivity, total.m_boards );
+    BOOST_CHECK_EQUAL( total.m_differences["net names"], 0 );
+    BOOST_CHECK_EQUAL( total.m_differences["pad-to-net connectivity (pad lost or on another net)"], 0 );
+    BOOST_CHECK_EQUAL( total.m_differences["copper layer count"], 0 );
+}
+
+
+/// A board made here: layers, an outline with an arc and a cutout, footprints on both sides, copper of every kind
+BOOST_AUTO_TEST_CASE( SyntheticBoard )
+{
+    std::unique_ptr<BOARD>  board = syntheticBoard();
+    std::map<wxString, int> losses;
+    std::unique_ptr<BOARD>  back;
+
+    BOARD_COMPARISON result = roundTripBoard( *board, wxS( "kictium_pcbdoc_synthetic" ), &losses, &back );
+    report( "synthetic board", result );
+
+    for( const auto& [reason, count] : losses )
+        std::cout << "    left out: " << reason << ": " << count << std::endl;
+
+    BOOST_CHECK_EQUAL( result.DifferenceCount(), 0 );
+    BOOST_CHECK_EQUAL( back->GetCopperLayerCount(), 4 );
+    BOOST_CHECK_EQUAL( back->Footprints().size(), 3u );
+    BOOST_CHECK_EQUAL( result.m_vias, 4 );
+
+    // The second pass is a fixed point: what the reader makes of a written board writes the same board again
+    std::map<wxString, int> againLosses;
+    BOARD_COMPARISON        again = roundTripBoard( *back, wxS( "kictium_pcbdoc_synthetic_again" ), &againLosses );
+
+    for( const auto& [reason, count] : againLosses )
+        std::cout << "    left out on the second pass: " << reason << ": " << count << std::endl;
+
+    BOOST_CHECK_EQUAL( again.DifferenceCount(), 0 );
+}
+
+
+/// The copper pours read back as zones, each on one layer with its outline, net, priority and poured copper
+BOOST_AUTO_TEST_CASE( CopperPours )
+{
+    std::unique_ptr<BOARD>  board = syntheticBoard();
+    std::map<wxString, int> losses;
+    std::unique_ptr<BOARD>  back;
+
+    roundTripBoard( *board, wxS( "kictium_pcbdoc_pours" ), &losses, &back );
+
+    // Three zones, one of them on two layers: four polygons
+    int                           hatched = 0;
+    std::map<std::string, int>    layersOfNet;
+    std::set<std::pair<int, int>> layerAndPriority;
+
+    for( const ZONE* zone : back->Zones() )
+    {
+        if( zone->GetIsRuleArea() )
+            continue;
+
+        layersOfNet[netName( *zone )]++;
+        layerAndPriority.insert(
+                { static_cast<int>( zone->GetFirstLayer() ), static_cast<int>( zone->GetAssignedPriority() ) } );
+
+        if( zone->GetFillMode() == ZONE_FILL_MODE::HATCH_PATTERN )
+        {
+            hatched++;
+            BOOST_CHECK_CLOSE( static_cast<double>( zone->GetHatchGap() ), 700000.0, 0.01 );
+            BOOST_CHECK_CLOSE( static_cast<double>( zone->GetHatchThickness() ), 300000.0, 0.01 );
+            BOOST_CHECK_CLOSE( zone->GetHatchOrientation().AsDegrees(), 45.0, 0.01 );
+        }
+
+        BOOST_CHECK( zone->IsFilled() );
+        BOOST_CHECK( zone->HasFilledPolysForLayer( zone->GetFirstLayer() ) );
+    }
+
+    BOOST_CHECK_EQUAL( hatched, 1 );
+    BOOST_CHECK_EQUAL( layersOfNet["GND"], 1 );
+    BOOST_CHECK_EQUAL( layersOfNet["VCC"], 3 );
+    BOOST_CHECK( layerAndPriority.count( { In1_Cu, 0 } ) );
+    BOOST_CHECK( layerAndPriority.count( { In2_Cu, 1 } ) );
+    BOOST_CHECK( layerAndPriority.count( { F_Cu, 2 } ) );
+    BOOST_CHECK( layerAndPriority.count( { B_Cu, 2 } ) );
+
+    // The pad connection and the thermal relief come back through the polygon connect rule
+    for( const ZONE* zone : back->Zones() )
+    {
+        if( zone->GetIsRuleArea() )
+            continue;
+
+        BOOST_CHECK( zone->GetPadConnection() == ZONE_CONNECTION::THERMAL );
+        BOOST_CHECK_EQUAL( zone->GetThermalReliefGap(), 500000 );
+        BOOST_CHECK_EQUAL( zone->GetThermalReliefSpokeWidth(), 250000 );
+    }
+}
+
+
+/// The net classes, component classes and rules, read from the streams of the file
+BOOST_AUTO_TEST_CASE( ClassesAndRules )
+{
+    std::unique_ptr<BOARD> board = syntheticBoard();
+
+    {
+        COMPONENT_CLASS_MANAGER& manager = board->GetComponentClassManager();
+        COMPONENT_CLASS*         passives = manager.GetEffectiveStaticComponentClass( { wxS( "Passives" ) } );
+
+        for( FOOTPRINT* footprint : board->Footprints() )
+        {
+            if( footprint->GetReference() == wxS( "R1" ) || footprint->GetReference() == wxS( "C7" ) )
+                footprint->SetStaticComponentClass( passives );
+        }
+    }
+
+    ALTIUM_PCBDOC_WRITER     writer;
+    std::vector<uint8_t>     bytes = writer.Serialize( *board );
+    ALTIUM_PCB_COMPOUND_FILE file( bytes.data(), bytes.size() );
+
+    // The classes
+    {
+        const CFB::COMPOUND_FILE_ENTRY* entry = file.FindStream( { "Classes6", "Data" } );
+        BOOST_REQUIRE( entry );
+
+        ALTIUM_BINARY_PARSER                         reader( file, entry );
+        std::map<std::string, std::set<std::string>> members;
+        std::map<std::string, ALTIUM_CLASS_KIND>     kinds;
+        std::map<std::string, bool>                  isSuper;
+
+        while( reader.GetRemainingBytes() >= 4 )
+        {
+            ACLASS6     record( reader );
+            std::string name( record.name.utf8_str() );
+
+            kinds[name] = record.kind;
+            isSuper[name] = record.superClass;
+
+            for( const wxString& member : record.names )
+                members[name].insert( std::string( member.utf8_str() ) );
+        }
+
+        BOOST_CHECK( kinds["All Nets"] == ALTIUM_CLASS_KIND::NET_CLASS );
+        BOOST_CHECK( isSuper["All Nets"] );
+        BOOST_CHECK_EQUAL( members["All Nets"].size(), 3u );
+
+        BOOST_CHECK( kinds["Power"] == ALTIUM_CLASS_KIND::NET_CLASS );
+        BOOST_CHECK( !isSuper["Power"] );
+        BOOST_CHECK( members["Power"] == ( std::set<std::string>{ "VCC", "GND" } ) );
+
+        BOOST_CHECK( kinds["Passives"] == ALTIUM_CLASS_KIND::SOURCE_SCHEMATIC_CLASS );
+        BOOST_CHECK( members["Passives"] == ( std::set<std::string>{ "R1", "C7" } ) );
+        BOOST_CHECK( isSuper["All Components"] );
+        BOOST_CHECK_EQUAL( members["All Components"].size(), 3u );
+    }
+
+    // The rules, each with the value the board has
+    {
+        const CFB::COMPOUND_FILE_ENTRY* entry = file.FindStream( { "Rules6", "Data" } );
+        BOOST_REQUIRE( entry );
+
+        ALTIUM_BINARY_PARSER                            reader( file, entry );
+        std::map<ALTIUM_RULE_KIND, std::vector<ARULE6>> byKind;
+
+        while( reader.GetRemainingBytes() >= 4 )
+        {
+            ARULE6 rule( reader );
+            byKind[rule.kind].push_back( rule );
+        }
+
+        auto close = [&]( int aActual, int aExpected )
+        {
+            BOOST_CHECK_SMALL( std::abs( aActual - aExpected ), 20 );
+        };
+
+        // Clearance: the class, the polygons and everything, in the order of their priority
+        BOOST_REQUIRE_EQUAL( byKind[ALTIUM_RULE_KIND::CLEARANCE].size(), 3u );
+        BOOST_CHECK( byKind[ALTIUM_RULE_KIND::CLEARANCE][0].scope1expr == wxS( "InNetClass('Power')" ) );
+        BOOST_CHECK( byKind[ALTIUM_RULE_KIND::CLEARANCE][1].scope1expr == wxS( "InPolygon" ) );
+        BOOST_CHECK( byKind[ALTIUM_RULE_KIND::CLEARANCE][2].scope1expr == wxS( "All" ) );
+        BOOST_CHECK_EQUAL( byKind[ALTIUM_RULE_KIND::CLEARANCE][0].priority, 1 );
+        BOOST_CHECK_EQUAL( byKind[ALTIUM_RULE_KIND::CLEARANCE][2].priority, 3 );
+        close( byKind[ALTIUM_RULE_KIND::CLEARANCE][0].clearanceGap, 300000 );
+        close( byKind[ALTIUM_RULE_KIND::CLEARANCE][1].clearanceGap, 200000 );
+        close( byKind[ALTIUM_RULE_KIND::CLEARANCE][2].clearanceGap, 200000 );
+
+        BOOST_REQUIRE_EQUAL( byKind[ALTIUM_RULE_KIND::WIDTH].size(), 2u );
+        close( byKind[ALTIUM_RULE_KIND::WIDTH][0].preferredWidth, 500000 );
+        close( byKind[ALTIUM_RULE_KIND::WIDTH][1].preferredWidth, 250000 );
+        close( byKind[ALTIUM_RULE_KIND::WIDTH][1].minLimit, 150000 );
+
+        BOOST_REQUIRE_EQUAL( byKind[ALTIUM_RULE_KIND::ROUTING_VIAS].size(), 2u );
+        close( byKind[ALTIUM_RULE_KIND::ROUTING_VIAS][0].width, 1000000 );
+        close( byKind[ALTIUM_RULE_KIND::ROUTING_VIAS][0].holeWidth, 500000 );
+        close( byKind[ALTIUM_RULE_KIND::ROUTING_VIAS][1].width, 600000 );
+        close( byKind[ALTIUM_RULE_KIND::ROUTING_VIAS][1].holeWidth, 300000 );
+        close( byKind[ALTIUM_RULE_KIND::ROUTING_VIAS][1].minWidth, 500000 );
+        close( byKind[ALTIUM_RULE_KIND::ROUTING_VIAS][1].minHoleWidth, 250000 );
+
+        BOOST_REQUIRE_EQUAL( byKind[ALTIUM_RULE_KIND::HOLE_SIZE].size(), 1u );
+        close( byKind[ALTIUM_RULE_KIND::HOLE_SIZE][0].minLimit, 250000 );
+
+        BOOST_REQUIRE_EQUAL( byKind[ALTIUM_RULE_KIND::HOLE_TO_HOLE_CLEARANCE].size(), 1u );
+        close( byKind[ALTIUM_RULE_KIND::HOLE_TO_HOLE_CLEARANCE][0].clearanceGap, 250000 );
+
+        BOOST_REQUIRE_EQUAL( byKind[ALTIUM_RULE_KIND::BOARD_OUTLINE_CLEARANCE].size(), 1u );
+        close( byKind[ALTIUM_RULE_KIND::BOARD_OUTLINE_CLEARANCE][0].clearanceGap, 300000 );
+
+        BOOST_REQUIRE_EQUAL( byKind[ALTIUM_RULE_KIND::SOLDER_MASK_EXPANSION].size(), 1u );
+        close( byKind[ALTIUM_RULE_KIND::SOLDER_MASK_EXPANSION][0].soldermaskExpansion, 50000 );
+
+        BOOST_REQUIRE_EQUAL( byKind[ALTIUM_RULE_KIND::PASTE_MASK_EXPANSION].size(), 1u );
+        close( byKind[ALTIUM_RULE_KIND::PASTE_MASK_EXPANSION][0].pastemaskExpansion, -20000 );
+
+        BOOST_REQUIRE_EQUAL( byKind[ALTIUM_RULE_KIND::POLYGON_CONNECT].size(), 1u );
+        BOOST_CHECK( byKind[ALTIUM_RULE_KIND::POLYGON_CONNECT][0].polygonconnectStyle == ALTIUM_CONNECT_STYLE::RELIEF );
+        close( byKind[ALTIUM_RULE_KIND::POLYGON_CONNECT][0].polygonconnectAirgapwidth, 500000 );
+        close( byKind[ALTIUM_RULE_KIND::POLYGON_CONNECT][0].polygonconnectReliefconductorwidth, 250000 );
+
+        BOOST_REQUIRE_EQUAL( byKind[ALTIUM_RULE_KIND::PLANE_CLEARANCE].size(), 1u );
+        close( byKind[ALTIUM_RULE_KIND::PLANE_CLEARANCE][0].planeclearanceClearance, 200000 );
+    }
+}
+
+
+/// Boards in a directory named by KICTIUM_PCBDOC_ROUNDTRIP_DIR, reported as counts
+namespace
+{
+
+std::vector<uint8_t> streamBytes( const ALTIUM_PCB_COMPOUND_FILE& aFile, const std::string& aStorage,
+                                  const std::string& aStream )
+{
+    const CFB::COMPOUND_FILE_ENTRY* entry = aFile.FindStream( { aStorage, aStream } );
+    BOOST_REQUIRE_MESSAGE( entry, "no stream " << aStorage << "/" << aStream );
+
+    std::vector<uint8_t> bytes( static_cast<size_t>( entry->size ) );
+
+    if( entry->size > 0 )
+        aFile.GetCompoundFileReader().ReadFile( entry, 0, reinterpret_cast<char*>( bytes.data() ), entry->size );
+
+    return bytes;
+}
+
+
+uint32_t u32At( const std::vector<uint8_t>& aBytes, size_t aOffset )
+{
+    BOOST_REQUIRE_LE( aOffset + 4, aBytes.size() );
+    return aBytes[aOffset] | ( aBytes[aOffset + 1] << 8 ) | ( aBytes[aOffset + 2] << 16 )
+           | ( static_cast<uint32_t>( aBytes[aOffset + 3] ) << 24 );
+}
+
+
+/// The text of a property block, "|KEY=VALUE|..." with a terminating zero, as a map; \a aLength is the block's length
+std::map<std::string, std::string> propertiesAt( const std::vector<uint8_t>& aBytes, size_t aOffset, size_t aLength )
+{
+    BOOST_REQUIRE_LE( aOffset + aLength, aBytes.size() );
+    BOOST_REQUIRE_GT( aLength, 0u );
+    BOOST_CHECK_EQUAL( aBytes[aOffset + aLength - 1], 0 ); // the terminator
+
+    std::string                        text( reinterpret_cast<const char*>( &aBytes[aOffset] ), aLength - 1 );
+    std::map<std::string, std::string> properties;
+    size_t                             start = 0;
+
+    while( start <= text.size() )
+    {
+        const size_t      end = std::min( text.find( '|', start ), text.size() );
+        const std::string field = text.substr( start, end - start );
+        const size_t      equals = field.find( '=' );
+
+        if( equals != std::string::npos )
+            properties[field.substr( 0, equals )] = field.substr( equals + 1 );
+
+        start = end + 1;
+    }
+
+    return properties;
+}
+
+
+constexpr double PI_CONSTANT = 3.14159265358979323846;
+
+
+/// What Altium wants of a board it opens, which the files of Altium's own writing show: the invariants of the streams
+void checkStreamStructure( const std::vector<uint8_t>& aBytes, BOARD& aBoard )
+{
+    ALTIUM_PCB_COMPOUND_FILE file( aBytes.data(), aBytes.size() );
+
+    // The list of union names has one empty record: without it Altium stops at "Stream read error"
+    {
+        const std::vector<uint8_t> header = streamBytes( file, "UnionNames", "Header" );
+        const std::vector<uint8_t> data = streamBytes( file, "UnionNames", "Data" );
+
+        BOOST_REQUIRE_EQUAL( header.size(), 4u );
+        BOOST_CHECK_EQUAL( u32At( header, 0 ), 1u );
+        BOOST_CHECK( data == ( std::vector<uint8_t>{ 0, 0, 0, 0 } ) );
+    }
+
+    // Tracks: never on Multi-Layer, whose number is 74 and whose V7 identity is 0x0103000F, and as many as the header says
+    {
+        const std::vector<uint8_t> header = streamBytes( file, "Tracks6", "Header" );
+        const std::vector<uint8_t> data = streamBytes( file, "Tracks6", "Data" );
+        uint32_t                   count = 0;
+
+        for( size_t at = 0; at < data.size(); count++ )
+        {
+            BOOST_REQUIRE_EQUAL( data[at], 4 );
+            const uint32_t length = u32At( data, at + 1 );
+            BOOST_REQUIRE_GE( length, 46u );
+            BOOST_REQUIRE_LE( at + 5 + length, data.size() );
+
+            BOOST_CHECK_NE( data[at + 5], 74 );
+            BOOST_CHECK_NE( data[at + 5], 0 );
+            BOOST_CHECK_NE( u32At( data, at + 5 + 41 ), 0x0103000Fu );
+
+            at += 5 + length;
+        }
+
+        BOOST_CHECK_EQUAL( u32At( header, 0 ), count );
+    }
+
+    // 3D bodies: the properties, then the outline as a count and that many points of two doubles, to the last byte
+    {
+        const std::vector<uint8_t> header = streamBytes( file, "ComponentBodies6", "Header" );
+        const std::vector<uint8_t> data = streamBytes( file, "ComponentBodies6", "Data" );
+        uint32_t                   count = 0;
+
+        for( size_t at = 0; at < data.size(); count++ )
+        {
+            BOOST_REQUIRE_EQUAL( data[at], 12 );
+            const uint32_t length = u32At( data, at + 1 );
+            const size_t   record = at + 5;
+            BOOST_REQUIRE_LE( record + length, data.size() );
+
+            BOOST_CHECK_EQUAL( data[record], 57 ); // the first mechanical layer, as every body of Altium's is
+            const uint32_t propertyLength = u32At( data, record + 18 );
+            const auto     properties = propertiesAt( data, record + 22, propertyLength );
+
+            BOOST_CHECK( properties.count( "MODELID" ) );
+            BOOST_CHECK( properties.count( "MODEL.NAME" ) );
+            BOOST_CHECK_EQUAL( properties.at( "V7_LAYER" ), "MECHANICAL1" );
+            BOOST_CHECK_EQUAL( properties.at( "SUBPOLYINDEX" ), "-1" );
+
+            const size_t   outline = record + 22 + propertyLength;
+            const uint32_t points = u32At( data, outline );
+            BOOST_CHECK_EQUAL( points, 4u );
+            BOOST_CHECK_EQUAL( outline + 4 + 16 * static_cast<size_t>( points ), record + length );
+
+            at = record + length;
+        }
+
+        BOOST_CHECK_EQUAL( u32At( header, 0 ), count );
+    }
+
+    // Rules: each record starts with the number of its kind, and the checks the compared designs switch off are off
+    {
+        static const std::map<std::string, uint32_t> numbers = {
+            { "Clearance", 0 },           { "Width", 2 },
+            { "RoutingVias", 11 },        { "SolderMaskExpansion", 13 },
+            { "PasteMaskExpansion", 14 }, { "PolygonConnect", 20 },
+            { "HoleSize", 42 },           { "HoleToHoleClearance", 52 },
+            { "SilkToSilkClearance", 55 }
+        };
+
+        const std::vector<uint8_t> data = streamBytes( file, "Rules6", "Data" );
+        int                        seen = 0;
+        bool                       sawEdgeRule = false;
+        bool                       sawSliverRule = false;
+
+        for( size_t at = 0; at < data.size(); )
+        {
+            const uint32_t number = data[at] | ( data[at + 1] << 8 );
+            const uint32_t length = u32At( data, at + 2 );
+            const auto     properties = propertiesAt( data, at + 6, length );
+            const auto     found = numbers.find( properties.at( "RULEKIND" ) );
+
+            if( found != numbers.end() )
+            {
+                BOOST_CHECK_EQUAL( number, found->second );
+                seen++;
+            }
+
+            if( properties.at( "RULEKIND" ) == "SilkToSilkClearance" )
+                BOOST_CHECK_EQUAL( properties.at( "ENABLED" ), "FALSE" );
+
+            // The clearance to the edge is the clearance of copper: it names copper and not "All"
+            if( properties.at( "RULEKIND" ) == "BoardOutlineClearance" )
+            {
+                BOOST_CHECK( properties.at( "SCOPE1EXPRESSION" ).find( "IsPad" ) != std::string::npos );
+                BOOST_CHECK( properties.at( "SCOPE1EXPRESSION" ).find( "OnLayer(" ) != std::string::npos );
+                BOOST_CHECK_NE( properties.at( "SCOPE1EXPRESSION" ), "All" );
+                sawEdgeRule = true;
+            }
+
+            if( properties.at( "RULEKIND" ) == "MinimumSolderMaskSliver" )
+            {
+                BOOST_CHECK_EQUAL( number, 53u );
+                sawSliverRule = true;
+            }
+
+            at += 6 + length;
+        }
+
+        BOOST_CHECK_GE( seen, 6 );
+        BOOST_CHECK( sawEdgeRule );
+        BOOST_CHECK( sawSliverRule );
+    }
+
+    // The board record: the outline, the layer stack and the layer sets the tabs come from
+    const std::vector<uint8_t> boardData = streamBytes( file, "Board6", "Data" );
+    const auto                 board = propertiesAt( boardData, 4, u32At( boardData, 0 ) );
+
+    // The board lies in the positive quadrant, as Altium's own boards do, with the sheet at its corner and the saved
+    // view over it
+    {
+        BOOST_CHECK_GE( std::stod( board.at( "SHEETX" ) ), 0.0 );
+        BOOST_CHECK_GE( std::stod( board.at( "SHEETY" ) ), 0.0 );
+        BOOST_CHECK_GE( std::stod( board.at( "SHEETWIDTH" ) ), 10000.0 );
+        BOOST_CHECK_GE( std::stod( board.at( "SHEETHEIGHT" ) ), 8000.0 );
+
+        for( int i = 0; board.count( "VX" + std::to_string( i ) ); i++ )
+        {
+            BOOST_CHECK_GE( std::stod( board.at( "VX" + std::to_string( i ) ) ), 999.0 );
+            BOOST_CHECK_GE( std::stod( board.at( "VY" + std::to_string( i ) ) ), 999.0 );
+        }
+
+        BOOST_CHECK_LT( std::stol( board.at( "VP.LX" ) ), std::stol( board.at( "VP.HX" ) ) );
+        BOOST_CHECK_LT( std::stol( board.at( "VP.LY" ) ), std::stol( board.at( "VP.HY" ) ) );
+    }
+
+    {
+        SHAPE_POLY_SET outlines;
+
+        if( aBoard.GetBoardPolygonOutlines( outlines, false, nullptr, true ) && outlines.OutlineCount() > 0 )
+        {
+            const SHAPE_LINE_CHAIN& chain = outlines.COutline( 0 );
+
+            // One vertex for each shape of the outline, and the closing one that repeats the first
+            size_t count = 0;
+
+            while( board.count( "VX" + std::to_string( count ) ) )
+                count++;
+
+            BOOST_REQUIRE_GE( count, 2u );
+            BOOST_CHECK_EQUAL( count, static_cast<size_t>( chain.ShapeCount() ) + 1 );
+            BOOST_CHECK_EQUAL( board.at( "VX0" ), board.at( "VX" + std::to_string( count - 1 ) ) );
+            BOOST_CHECK_EQUAL( board.at( "VY0" ), board.at( "VY" + std::to_string( count - 1 ) ) );
+            BOOST_CHECK_EQUAL( board.at( "KIND" + std::to_string( count - 1 ) ), "0" );
+
+            // An arc ends where the vertex after it is: that is where Altium draws it to
+            for( size_t i = 0; i + 1 < count; i++ )
+            {
+                const std::string at = std::to_string( i );
+
+                if( board.at( "KIND" + at ) != "1" )
+                    continue;
+
+                const auto mil = [&]( const std::string& aKey )
+                {
+                    return std::stod( board.at( aKey ) );
+                };
+                const double radius = mil( "R" + at );
+                const double start = std::stod( board.at( "SA" + at ) ) * PI_CONSTANT / 180.0;
+                const double end = std::stod( board.at( "EA" + at ) ) * PI_CONSTANT / 180.0;
+                const double nextX = mil( "VX" + std::to_string( i + 1 ) );
+                const double nextY = mil( "VY" + std::to_string( i + 1 ) );
+
+                auto distanceTo = [&]( double aAngle )
+                {
+                    return std::hypot( mil( "CX" + at ) + radius * std::cos( aAngle ) - nextX,
+                                       mil( "CY" + at ) + radius * std::sin( aAngle ) - nextY );
+                };
+
+                const double vertexX = mil( "VX" + at );
+                const double vertexY = mil( "VY" + at );
+                const double startToVertex = std::hypot( mil( "CX" + at ) + radius * std::cos( start ) - vertexX,
+                                                         mil( "CY" + at ) + radius * std::sin( start ) - vertexY );
+
+                // The vertex is one end of the arc and the next vertex the other, within a thousandth of a mil
+                BOOST_CHECK_SMALL(
+                        std::min( startToVertex, std::hypot( mil( "CX" + at ) + radius * std::cos( end ) - vertexX,
+                                                             mil( "CY" + at ) + radius * std::sin( end ) - vertexY ) ),
+                        0.01 );
+                BOOST_CHECK_SMALL( startToVertex < 0.01 ? distanceTo( end ) : distanceTo( start ), 0.01 );
+            }
+
+            // The region that is the board, in the name of the layer stack
+            const std::vector<uint8_t> regionHeader = streamBytes( file, "BoardRegions", "Header" );
+            const std::vector<uint8_t> regionData = streamBytes( file, "BoardRegions", "Data" );
+
+            BOOST_CHECK_EQUAL( u32At( regionHeader, 0 ), 1u );
+            BOOST_REQUIRE_GT( regionData.size(), 27u );
+            BOOST_CHECK_EQUAL( regionData[0], 11 );
+            BOOST_CHECK_EQUAL( regionData[5], 56 );
+
+            const uint32_t propertyLength = u32At( regionData, 5 + 18 );
+            const auto     properties = propertiesAt( regionData, 5 + 22, propertyLength );
+            BOOST_CHECK_EQUAL( properties.at( "OBJECTKIND" ), "BoardRegion" );
+            BOOST_CHECK_EQUAL( properties.at( "LAYERSTACKID" ), board.at( "V9_SUBSTACK0_ID" ) );
+
+            const size_t points = 5 + 22 + propertyLength;
+            BOOST_CHECK_EQUAL( u32At( regionData, points ), static_cast<uint32_t>( chain.PointCount() ) );
+            BOOST_CHECK_EQUAL( points + 4 + 16 * static_cast<size_t>( chain.PointCount() ), regionData.size() );
+        }
+    }
+
+    // The stack: the copper layers by identity, every cached layer once, and one toggle for each layer of the table
+    BOOST_CHECK_EQUAL( board.at( "TOGGLELAYERS" ).size(), 82u );
+    BOOST_CHECK_EQUAL( board.at( "LAYERSETSCOUNT" ), "5" );
+    BOOST_CHECK( board.at( "LAYERSET1LAYERS" ).find( "TopLayer" ) != std::string::npos );
+    BOOST_CHECK( board.at( "LAYERSET1LAYERS" ).find( "BottomLayer" ) != std::string::npos );
+    BOOST_CHECK( board.at( "LAYERSET1LAYERS" ).find( "KeepOutLayer" ) != std::string::npos );
+
+    std::map<std::string, std::string> stackLayerNames; // by LAYERID, as Altium lists them
+
+    for( int i = 0; board.count( "V9_STACK_LAYER" + std::to_string( i ) + "_ID" ); i++ )
+    {
+        const std::string prefix = "V9_STACK_LAYER" + std::to_string( i ) + "_";
+        stackLayerNames[board.at( prefix + "LAYERID" )] = board.at( prefix + "NAME" );
+    }
+
+    BOOST_CHECK( stackLayerNames.count( "16777217" ) ); // Top Layer
+    BOOST_CHECK( stackLayerNames.count( "16842751" ) ); // Bottom Layer
+    BOOST_CHECK( stackLayerNames.count( "16973830" ) ); // Top Overlay
+    BOOST_CHECK( stackLayerNames.count( "17039361" ) ); // Dielectric 1
+    BOOST_CHECK( board.count( "V9_CACHE_LAYER0_NAME" ) );
+
+    // The older naming of the same stack, with the layers a V9 reader finds in the cache
+    BOOST_CHECK( board.count( "LAYER_V8_0ID" ) );
+    BOOST_CHECK_EQUAL( board.at( "LAYERSUBSTACK_V8_0ID" ), board.at( "V9_SUBSTACK0_ID" ) );
+}
+
+} // namespace
+
+
+/// What Altium reads of the streams: the structure of the files it wrote itself, on the board of the tests
+BOOST_AUTO_TEST_CASE( StreamStructure )
+{
+    std::unique_ptr<BOARD> board = syntheticBoard();
+
+    ALTIUM_PCBDOC_WRITER       writer;
+    const std::vector<uint8_t> bytes = writer.Serialize( *board );
+    checkStreamStructure( bytes, *board );
+
+    // Three bodies of the three models, each with the outline Altium's reader wants after the properties
+    ALTIUM_PCB_COMPOUND_FILE file( bytes.data(), bytes.size() );
+    BOOST_CHECK_EQUAL( u32At( streamBytes( file, "ComponentBodies6", "Header" ), 0 ), 3u );
+}
+
+
+/// A custom clearance rule between pads that lie against each other becomes a pad class and a rule that names it
+BOOST_AUTO_TEST_CASE( PadClassRule )
+{
+    std::unique_ptr<BOARD> board = syntheticBoard();
+
+    const wxFileName path = tempBoard( wxS( "kictium_pcbdoc_padclass" ) );
+    board->SetFileName( path.GetFullPath() );
+
+    wxFileName rulesPath( path );
+    rulesPath.SetExt( wxS( "kicad_dru" ) );
+
+    {
+        FILE* file = wxFopen( rulesPath.GetFullPath(), wxS( "wb" ) );
+        BOOST_REQUIRE( file );
+        const std::string text =
+                "(version 1)\n(rule \"Altium Clearance Clearance_2\"\n    (constraint clearance (min 0.0005mm))\n"
+                "    (condition \"((A.Reference == 'SP1' && A.Pad_Number == 'P1') || (A.Reference == 'SP1' && "
+                "A.Pad_Number == 'P2')) && ((B.Reference == 'SP1' && B.Pad_Number == 'P1') || (B.Reference == 'SP1' && "
+                "B.Pad_Number == 'P2'))\"))\n(rule \"Altium Width\"\n    (constraint track_width (min 0.5mm)))\n";
+        fwrite( text.data(), 1, text.size(), file );
+        fclose( file );
+    }
+
+    ALTIUM_PCBDOC_WRITER       writer;
+    const std::vector<uint8_t> bytes = writer.Serialize( *board );
+    wxRemoveFile( rulesPath.GetFullPath() );
+
+    ALTIUM_PCB_COMPOUND_FILE file( bytes.data(), bytes.size() );
+
+    // The class: kind 3, with the pads as "designator-pad number"
+    {
+        const CFB::COMPOUND_FILE_ENTRY* entry = file.FindStream( { "Classes6", "Data" } );
+        BOOST_REQUIRE( entry );
+
+        ALTIUM_BINARY_PARSER reader( file, entry );
+        bool                 found = false;
+
+        while( reader.GetRemainingBytes() >= 4 )
+        {
+            ACLASS6 record( reader );
+
+            if( record.kind == ALTIUM_CLASS_KIND::PAD_CLASS )
+            {
+                found = true;
+                BOOST_CHECK( record.name == wxS( "Clearance_2 pads" ) );
+                BOOST_REQUIRE_EQUAL( record.names.size(), 2u );
+                BOOST_CHECK( record.names[0] == wxS( "SP1-P1" ) );
+                BOOST_CHECK( record.names[1] == wxS( "SP1-P2" ) );
+            }
+        }
+
+        BOOST_CHECK( found );
+    }
+
+    // The rule: a clearance of a thousandth of a micron, between members of that class, ahead of the others
+    {
+        const std::vector<uint8_t> data = streamBytes( file, "Rules6", "Data" );
+        bool                       found = false;
+
+        for( size_t at = 0; at < data.size(); )
+        {
+            const uint32_t length = u32At( data, at + 2 );
+            const auto     properties = propertiesAt( data, at + 6, length );
+
+            if( properties.at( "SCOPE1EXPRESSION" ) == "InPadClass('Clearance_2 pads')" )
+            {
+                found = true;
+                BOOST_CHECK_EQUAL( properties.at( "SCOPE2EXPRESSION" ), "InPadClass('Clearance_2 pads')" );
+                BOOST_CHECK_EQUAL( properties.at( "RULEKIND" ), "Clearance" );
+                BOOST_CHECK_EQUAL( properties.at( "PRIORITY" ), "1" );
+                BOOST_CHECK_LT( std::stod( properties.at( "GAP" ) ), 0.05 ); // mil
+            }
+
+            at += 6 + length;
+        }
+
+        BOOST_CHECK( found );
+    }
+}
+
+
+/// The outline is placed by its centerline, and the sheet and the saved view are the sheet's
+BOOST_AUTO_TEST_CASE( OutlineSheetAndSavedView )
+{
+    std::unique_ptr<BOARD> board = syntheticBoard();
+
+    ALTIUM_PCBDOC_WRITER       writer;
+    const std::vector<uint8_t> bytes = writer.Serialize( *board );
+    ALTIUM_PCB_COMPOUND_FILE   file( bytes.data(), bytes.size() );
+
+    const std::vector<uint8_t> boardData = streamBytes( file, "Board6", "Data" );
+    const auto                 properties = propertiesAt( boardData, 4, u32At( boardData, 0 ) );
+
+    // The synthetic outline is 40 by 30 mm drawn with a line 0.1 mm wide: the lower left corner of its centerline is
+    // at 1000 mil, not at 1000 mil less half the width of the line
+    double lowestX = 1e9;
+    double lowestY = 1e9;
+    double highestX = -1e9;
+    double highestY = -1e9;
+
+    for( int i = 0; properties.count( "VX" + std::to_string( i ) ); i++ )
+    {
+        const double x = std::stod( properties.at( "VX" + std::to_string( i ) ) );
+        const double y = std::stod( properties.at( "VY" + std::to_string( i ) ) );
+        lowestX = std::min( lowestX, x );
+        lowestY = std::min( lowestY, y );
+        highestX = std::max( highestX, x );
+        highestY = std::max( highestY, y );
+    }
+
+    BOOST_CHECK_SMALL( lowestX - 1000.0, 0.001 );
+    BOOST_CHECK_SMALL( lowestY - 1000.0, 0.001 );
+    BOOST_CHECK_CLOSE( highestX - lowestX, 40.0 / 0.0254, 0.001 );
+    BOOST_CHECK_CLOSE( highestY - lowestY, 30.0 / 0.0254, 0.001 );
+
+    // The region that is the board has the same corner
+    {
+        const std::vector<uint8_t> regionData = streamBytes( file, "BoardRegions", "Data" );
+        const uint32_t             propertyLength = u32At( regionData, 5 + 18 );
+        const size_t               points = 5 + 22 + propertyLength;
+        const uint32_t             count = u32At( regionData, points );
+        double                     regionLowestX = 1e9;
+        double                     regionLowestY = 1e9;
+
+        for( uint32_t i = 0; i < count; i++ )
+        {
+            double x;
+            double y;
+            std::memcpy( &x, &regionData[points + 4 + 16 * i], 8 );
+            std::memcpy( &y, &regionData[points + 4 + 16 * i + 8], 8 );
+            regionLowestX = std::min( regionLowestX, x / 10000.0 );
+            regionLowestY = std::min( regionLowestY, y / 10000.0 );
+        }
+
+        BOOST_CHECK_SMALL( regionLowestX - 1000.0, 0.001 );
+        BOOST_CHECK_SMALL( regionLowestY - 1000.0, 0.001 );
+    }
+
+    // The sheet is not shown or movable, as in Altium's own boards, and the saved view is all of it
+    BOOST_CHECK_EQUAL( properties.at( "SHOWSHEET" ), "FALSE" );
+    BOOST_CHECK_EQUAL( properties.at( "LOCKSHEET" ), "TRUE" );
+
+    const double sheetLeft = std::stod( properties.at( "SHEETX" ) );
+    const double sheetLow = std::stod( properties.at( "SHEETY" ) );
+    const double sheetRight = sheetLeft + std::stod( properties.at( "SHEETWIDTH" ) );
+    const double sheetHigh = sheetLow + std::stod( properties.at( "SHEETHEIGHT" ) );
+
+    // The saved view is in tenths of a micro-inch
+    const double viewLeft = std::stod( properties.at( "VP.LX" ) ) / 10000.0;
+    const double viewRight = std::stod( properties.at( "VP.HX" ) ) / 10000.0;
+    const double viewLow = std::stod( properties.at( "VP.LY" ) ) / 10000.0;
+    const double viewHigh = std::stod( properties.at( "VP.HY" ) ) / 10000.0;
+
+    BOOST_CHECK_LE( viewLeft, sheetLeft + 0.001 );
+    BOOST_CHECK_LE( viewLow, sheetLow + 0.001 );
+    BOOST_CHECK_GE( viewRight, sheetRight - 0.001 );
+    BOOST_CHECK_GE( viewHigh, sheetHigh - 0.001 );
+
+    // ... in the proportions of the 626 by 573 pixel window it is saved for, and no larger than it has to be
+    BOOST_CHECK_CLOSE( ( viewRight - viewLeft ) / ( viewHigh - viewLow ), 626.0 / 573.0, 0.01 );
+    BOOST_CHECK( viewRight - viewLeft < 1.001 * ( sheetRight - sheetLeft )
+                 || viewHigh - viewLow < 1.001 * ( sheetHigh - sheetLow ) );
+}
+
+
+/// A fill that cuts the corner of the clearance around a pad by a tenth of a micron is drawn back to meet the rule
+BOOST_AUTO_TEST_CASE( PourMeetsItsClearanceAfterConversion )
+{
+    constexpr int PAD_RADIUS = 500000; // 0.5 mm
+    constexpr int CLEARANCE = 1000000; // 1.0 mm, a rule that is not a whole number of tenths of a micro-inch
+    constexpr int KNOCKOUT_POINTS = 360;
+
+    std::unique_ptr<BOARD> board = std::make_unique<BOARD>();
+    board->SetCopperLayerCount( 2 );
+
+    NETINFO_ITEM* pourNet = addNet( *board, wxS( "POUR" ) );
+    NETINFO_ITEM* padNet = addNet( *board, wxS( "PAD" ) );
+
+    auto edge = [&]( const VECTOR2I& aStart, const VECTOR2I& aEnd )
+    {
+        PCB_SHAPE* shape = new PCB_SHAPE( board.get(), SHAPE_T::SEGMENT );
+        shape->SetLayer( Edge_Cuts );
+        shape->SetStart( aStart );
+        shape->SetEnd( aEnd );
+        shape->SetWidth( 100000 );
+        board->Add( shape );
+    };
+
+    edge( VECTOR2I( -10 * MM, -10 * MM ), VECTOR2I( 10 * MM, -10 * MM ) );
+    edge( VECTOR2I( 10 * MM, -10 * MM ), VECTOR2I( 10 * MM, 10 * MM ) );
+    edge( VECTOR2I( 10 * MM, 10 * MM ), VECTOR2I( -10 * MM, 10 * MM ) );
+    edge( VECTOR2I( -10 * MM, 10 * MM ), VECTOR2I( -10 * MM, -10 * MM ) );
+
+    FOOTPRINT* footprint = addFootprint( *board, wxS( "C1" ), wxS( "Round" ), VECTOR2I( 0, 0 ) );
+    addPad( *footprint, wxS( "1" ), VECTOR2I( 0, 0 ), PAD_ATTRIB::SMD, PAD_SHAPE::CIRCLE,
+            VECTOR2I( 2 * PAD_RADIUS, 2 * PAD_RADIUS ), padNet );
+
+    ZONE* zone = new ZONE( board.get() );
+    zone->SetLayerSet( LSET( { F_Cu } ) );
+    zone->SetNet( pourNet );
+    zone->SetLocalClearance( CLEARANCE );
+    zone->Outline()->NewOutline();
+    zone->Outline()->Append( -9 * MM, -9 * MM );
+    zone->Outline()->Append( 9 * MM, -9 * MM );
+    zone->Outline()->Append( 9 * MM, 9 * MM );
+    zone->Outline()->Append( -9 * MM, 9 * MM );
+
+    // The fill, with a knockout of the clearance made as KiCad's fill makes it: a polygon of the offset circle whose
+    // vertices lie on the circle, so that each edge falls inside it by the sagitta of the chord (57 nm here, and up to
+    // 104 nm in the boards this was measured on)
+    const double   knockoutRadius = PAD_RADIUS + CLEARANCE;
+    const double   sagitta = knockoutRadius * ( 1.0 - std::cos( M_PI / KNOCKOUT_POINTS ) );
+    SHAPE_POLY_SET fill;
+    fill.NewOutline();
+    fill.Append( -9 * MM, -9 * MM );
+    fill.Append( 9 * MM, -9 * MM );
+    fill.Append( 9 * MM, 9 * MM );
+    fill.Append( -9 * MM, 9 * MM );
+
+    const int hole = fill.NewHole();
+
+    for( int i = 0; i < KNOCKOUT_POINTS; i++ )
+    {
+        const double angle = 2.0 * M_PI * i / KNOCKOUT_POINTS;
+        fill.Append( KiROUND( knockoutRadius * std::cos( angle ) ), KiROUND( knockoutRadius * std::sin( angle ) ), 0,
+                     hole );
+    }
+
+    BOOST_CHECK_GT( sagitta, 50.0 );
+    BOOST_CHECK_LT( sagitta, 104.0 );
+
+    zone->SetFilledPolysList( F_Cu, fill );
+    zone->SetIsFilled( true );
+    zone->SetNeedRefill( false );
+    board->Add( zone );
+
+    // What the file says, read back as the board it is
+    std::unique_ptr<BOARD> back;
+    roundTripBoard( *board, wxS( "kictium_pcbdoc_pour_clearance" ), nullptr, &back );
+
+    const FOOTPRINT* backFootprint = back->Footprints().front();
+    const VECTOR2I   center = backFootprint->Pads().front()->GetPosition();
+
+    const ZONE* backZone = nullptr;
+
+    for( const ZONE* candidate : back->Zones() )
+    {
+        if( !candidate->GetIsRuleArea() && candidate->HasFilledPolysForLayer( F_Cu ) )
+            backZone = candidate;
+    }
+
+    BOOST_REQUIRE( backZone );
+
+    // The gap is measured in what Altium measures it in, tenths of a micro-inch, so nothing here may be short of the
+    // rule by more than one of them (2.54 nm); before the copper was drawn back it was short by 57 nm
+    const double gap =
+            std::sqrt( static_cast<double>( backZone->GetFilledPolysList( F_Cu )->SquaredDistance( center ) ) )
+            - PAD_RADIUS;
+
+    BOOST_CHECK_GE( gap, CLEARANCE - 2.54 );
+    BOOST_CHECK_LT( gap, CLEARANCE + 500.0 ); // and the copper is not drawn back much further than it has to be
+}
+
+
+/// The layer of each region a board keeps in the stream of shape-based regions, in the order they were written
+std::vector<int> regionLayers( const std::vector<uint8_t>& aBytes )
+{
+    ALTIUM_PCB_COMPOUND_FILE   file( aBytes.data(), aBytes.size() );
+    const std::vector<uint8_t> data = streamBytes( file, "ShapeBasedRegions6", "Data" );
+    std::vector<int>           layers;
+
+    for( size_t at = 0; at < data.size(); )
+    {
+        BOOST_REQUIRE_EQUAL( data[at], 11 );
+        const uint32_t length = u32At( data, at + 1 );
+        BOOST_REQUIRE_LE( at + 5 + length, data.size() );
+        layers.push_back( data[at + 5] );
+        at += 5 + length;
+    }
+
+    return layers;
+}
+
+
+/// A square rule area on the layers given, with the restrictions given, on a board or in one of its footprints
+ZONE* addRuleArea( BOARD& aBoard, FOOTPRINT* aFootprint, const LSET& aLayers, bool aKeepsEverythingOut,
+                   const VECTOR2I& aCenter )
+{
+    ZONE* zone = new ZONE( aFootprint ? static_cast<BOARD_ITEM_CONTAINER*>( aFootprint ) : &aBoard );
+    zone->SetIsRuleArea( true );
+    zone->SetLayerSet( aLayers );
+    zone->SetDoNotAllowTracks( true );
+    zone->SetDoNotAllowVias( aKeepsEverythingOut );
+    zone->SetDoNotAllowZoneFills( aKeepsEverythingOut );
+    zone->SetDoNotAllowPads( aKeepsEverythingOut );
+    zone->SetDoNotAllowFootprints( false );
+    zone->Outline()->NewOutline();
+    zone->Outline()->Append( aCenter.x - 2 * MM, aCenter.y - 2 * MM );
+    zone->Outline()->Append( aCenter.x + 2 * MM, aCenter.y - 2 * MM );
+    zone->Outline()->Append( aCenter.x + 2 * MM, aCenter.y + 2 * MM );
+    zone->Outline()->Append( aCenter.x - 2 * MM, aCenter.y + 2 * MM );
+
+    if( aFootprint )
+        aFootprint->Add( zone );
+    else
+        aBoard.Add( zone );
+
+    return zone;
+}
+
+
+/**
+ * A rule area that keeps tracks, vias, pads and pours out of every copper layer is a region on the Keep-Out layer,
+ * which Altium holds to no clearance; one that keeps out less, or only some layers, is a region on each copper layer
+ * it covers, which Altium holds to the clearance rule against the copper beside it
+ */
+BOOST_AUTO_TEST_CASE( RuleAreasOnTheKeepOutLayer )
+{
+    constexpr int KEEP_OUT_LAYER = 56;
+
+    for( const int copperLayers : { 2, 4 } )
+    {
+        std::unique_ptr<BOARD> board = std::make_unique<BOARD>();
+        board->SetCopperLayerCount( copperLayers );
+
+        const VECTOR2I corners[4] = { VECTOR2I( -10 * MM, -10 * MM ), VECTOR2I( 50 * MM, -10 * MM ),
+                                      VECTOR2I( 50 * MM, 20 * MM ), VECTOR2I( -10 * MM, 20 * MM ) };
+
+        for( int i = 0; i < 4; i++ )
+        {
+            PCB_SHAPE* edge = new PCB_SHAPE( board.get(), SHAPE_T::SEGMENT );
+            edge->SetLayer( Edge_Cuts );
+            edge->SetStart( corners[i] );
+            edge->SetEnd( corners[( i + 1 ) % 4] );
+            edge->SetWidth( 100000 );
+            board->Add( edge );
+        }
+
+        FOOTPRINT* footprint = addFootprint( *board, wxS( "U1" ), wxS( "Part" ), VECTOR2I( 10 * MM, 10 * MM ) );
+
+        const LSET everyCopperLayer = LSET::AllCuMask( copperLayers );
+
+        // On the board and in a footprint, on every copper layer
+        addRuleArea( *board, nullptr, everyCopperLayer, true, VECTOR2I( 0, 0 ) );
+        addRuleArea( *board, footprint, everyCopperLayer, true, VECTOR2I( 10 * MM, 10 * MM ) );
+
+        // Only tracks kept out of every layer, and everything kept out of the outer layers, which are every layer on a
+        // board of two and not on a board of four
+        addRuleArea( *board, nullptr, everyCopperLayer, false, VECTOR2I( 20 * MM, 0 ) );
+        addRuleArea( *board, nullptr, LSET( { F_Cu, B_Cu } ), true, VECTOR2I( 30 * MM, 0 ) );
+
+        ALTIUM_PCBDOC_WRITER       writer;
+        const std::vector<uint8_t> bytes = writer.Serialize( *board );
+        const std::vector<int>     layers = regionLayers( bytes );
+
+        const bool isOuterEveryLayer = copperLayers == 2;
+        const int  expectedOnKeepOut = isOuterEveryLayer ? 3 : 2;
+        int        onKeepOut = 0;
+
+        for( int layer : layers )
+            onKeepOut += layer == KEEP_OUT_LAYER;
+
+        BOOST_CHECK_EQUAL( onKeepOut, expectedOnKeepOut );
+
+        // The rest is one region on each copper layer an area covers: the tracks area on all of them, and the outer
+        // area on its two where it does not keep out of every layer
+        BOOST_CHECK_EQUAL( static_cast<int>( layers.size() ),
+                           expectedOnKeepOut + copperLayers + ( isOuterEveryLayer ? 0 : 2 ) );
+
+        // They read back as rule areas that keep out what they did
+        std::unique_ptr<BOARD> back;
+        roundTripBoard( *board, wxString::Format( wxS( "kictium_pcbdoc_keepout_%d" ), copperLayers ), nullptr, &back );
+
+        int keepsEverythingOut = 0;
+        int ruleAreas = 0;
+
+        std::vector<const ZONE*> zones;
+
+        for( const ZONE* zone : back->Zones() )
+            zones.push_back( zone );
+
+        for( const FOOTPRINT* backFootprint : back->Footprints() )
+        {
+            for( const ZONE* zone : backFootprint->Zones() )
+                zones.push_back( zone );
+        }
+
+        for( const ZONE* zone : zones )
+        {
+            if( !zone->GetIsRuleArea() )
+                continue;
+
+            ruleAreas++;
+
+            if( zone->GetDoNotAllowTracks() && zone->GetDoNotAllowVias() && zone->GetDoNotAllowZoneFills()
+                && zone->GetDoNotAllowPads() )
+            {
+                keepsEverythingOut++;
+            }
+        }
+
+        BOOST_CHECK_GE( keepsEverythingOut, 2 );
+        BOOST_CHECK_GE( ruleAreas, 4 );
+    }
+}
+
+
+/// The records of Fills6 and of the stream of shape-based regions, as the reader sees them
+void readFillsAndRegions( const std::vector<uint8_t>& aBytes, std::vector<AFILL6>& aFills,
+                          std::vector<AREGION6>& aRegions )
+{
+    ALTIUM_PCB_COMPOUND_FILE file( aBytes.data(), aBytes.size() );
+
+    if( const CFB::COMPOUND_FILE_ENTRY* entry = file.FindStream( { "Fills6", "Data" } ) )
+    {
+        ALTIUM_BINARY_PARSER reader( file, entry );
+
+        while( reader.GetRemainingBytes() >= 4 )
+            aFills.emplace_back( reader );
+    }
+
+    if( const CFB::COMPOUND_FILE_ENTRY* entry = file.FindStream( { "ShapeBasedRegions6", "Data" } ) )
+    {
+        ALTIUM_BINARY_PARSER reader( file, entry );
+
+        while( reader.GetRemainingBytes() >= 4 )
+            aRegions.emplace_back( reader, true );
+    }
+}
+
+
+/// A rectangular board outline of 60 x 40 mm
+void addRectangleOutline( BOARD& aBoard )
+{
+    const VECTOR2I corners[4] = { VECTOR2I( -10 * MM, -10 * MM ), VECTOR2I( 50 * MM, -10 * MM ),
+                                  VECTOR2I( 50 * MM, 30 * MM ), VECTOR2I( -10 * MM, 30 * MM ) };
+
+    for( int i = 0; i < 4; i++ )
+    {
+        PCB_SHAPE* edge = new PCB_SHAPE( &aBoard, SHAPE_T::SEGMENT );
+        edge->SetLayer( Edge_Cuts );
+        edge->SetStart( corners[i] );
+        edge->SetEnd( corners[( i + 1 ) % 4] );
+        edge->SetWidth( 100000 );
+        aBoard.Add( edge );
+    }
+}
+
+
+/// Copper that KiCad holds on a net as a graphic (a filled rectangle, a filled polygon) is a Fill or a Region of that
+/// net in Altium, not copper of no net that shorts against every pad and via it covers
+BOOST_AUTO_TEST_CASE( CopperGraphicsCarryTheirNet )
+{
+    std::unique_ptr<BOARD> board = std::make_unique<BOARD>();
+    board->SetCopperLayerCount( 2 );
+    addRectangleOutline( *board );
+    NETINFO_ITEM* gnd = addNet( *board, wxS( "GND" ) );
+    NETINFO_ITEM* vcc = addNet( *board, wxS( "VCC" ) );
+
+    auto addGraphic = [&]( SHAPE_T aShape, PCB_LAYER_ID aLayer, NETINFO_ITEM* aNet, const VECTOR2I& aAt )
+    {
+        PCB_SHAPE* shape = new PCB_SHAPE( board.get(), aShape );
+        shape->SetLayer( aLayer );
+        shape->SetFilled( true );
+        shape->SetWidth( 0 );
+
+        if( aShape == SHAPE_T::RECTANGLE )
+        {
+            shape->SetStart( aAt );
+            shape->SetEnd( aAt + VECTOR2I( 5 * MM, 3 * MM ) );
+        }
+        else
+        {
+            shape->SetPolyPoints( { aAt, aAt + VECTOR2I( 5 * MM, 0 ), aAt + VECTOR2I( 5 * MM, 4 * MM ),
+                                    aAt + VECTOR2I( 0, 6 * MM ) } );
+        }
+
+        if( aNet )
+            shape->SetNet( aNet );
+
+        board->Add( shape );
+    };
+
+    addGraphic( SHAPE_T::RECTANGLE, F_Cu, gnd, VECTOR2I( 0, 0 ) );
+    addGraphic( SHAPE_T::RECTANGLE, F_Cu, nullptr, VECTOR2I( 10 * MM, 0 ) );
+    addGraphic( SHAPE_T::POLY, B_Cu, vcc, VECTOR2I( 0, 10 * MM ) );
+    addGraphic( SHAPE_T::POLY, B_Cu, nullptr, VECTOR2I( 10 * MM, 10 * MM ) );
+
+    ALTIUM_PCBDOC_WRITER       writer;
+    const std::vector<uint8_t> bytes = writer.Serialize( *board );
+
+    std::vector<AFILL6>   fills;
+    std::vector<AREGION6> regions;
+    readFillsAndRegions( bytes, fills, regions );
+
+    BOOST_REQUIRE_EQUAL( fills.size(), 2u );
+    BOOST_REQUIRE_EQUAL( regions.size(), 2u );
+
+    // GND is the first net written, VCC the second; the graphics of no net stay of none
+    std::multiset<int> fillNets;
+    std::multiset<int> regionNets;
+
+    for( const AFILL6& fill : fills )
+        fillNets.insert( fill.net );
+
+    for( const AREGION6& region : regions )
+        regionNets.insert( region.net );
+
+    BOOST_CHECK( fillNets == std::multiset<int>( { 0, 0xFFFF } ) );
+    BOOST_CHECK( regionNets == std::multiset<int>( { 1, 0xFFFF } ) );
+}
+
+
+/// Every kind of KiCad dimension, written and read back. Altium reads the first byte of each Dimensions6 record as the
+/// kind of dimension to make and faults when it is zero (an access violation in ADVPCB.DLL on loading), so the kinds
+/// written are checked here; the two kinds Altium's reader has no counterpart for are counted losses, never records
+BOOST_AUTO_TEST_CASE( DimensionKindsHaveTheirKindByte )
+{
+    std::unique_ptr<BOARD> board = std::make_unique<BOARD>();
+    board->SetCopperLayerCount( 2 );
+    addRectangleOutline( *board );
+
+    PCB_DIM_ALIGNED* aligned = new PCB_DIM_ALIGNED( board.get(), PCB_DIM_ALIGNED_T );
+    aligned->SetLayer( User_1 );
+    aligned->SetStart( VECTOR2I( 5 * MM, 6 * MM ) );
+    aligned->SetEnd( VECTOR2I( 15 * MM, 6 * MM ) );
+    aligned->SetHeight( -2 * MM );
+    board->Add( aligned );
+
+    PCB_DIM_ORTHOGONAL* orthogonal = new PCB_DIM_ORTHOGONAL( board.get() );
+    orthogonal->SetLayer( User_1 );
+    orthogonal->SetStart( VECTOR2I( 5 * MM, 10 * MM ) );
+    orthogonal->SetEnd( VECTOR2I( 12 * MM, 14 * MM ) );
+    orthogonal->SetHeight( 2 * MM );
+    board->Add( orthogonal );
+
+    PCB_DIM_RADIAL* radial = new PCB_DIM_RADIAL( board.get() );
+    radial->SetLayer( User_1 );
+    radial->SetStart( VECTOR2I( 30 * MM, 20 * MM ) );
+    radial->SetEnd( VECTOR2I( 32 * MM, 20 * MM ) );
+    radial->SetTextPos( VECTOR2I( 34 * MM, 22 * MM ) );
+    board->Add( radial );
+
+    PCB_DIM_LEADER* leader = new PCB_DIM_LEADER( board.get() );
+    leader->SetLayer( User_1 );
+    leader->SetStart( VECTOR2I( 20 * MM, 20 * MM ) );
+    leader->SetEnd( VECTOR2I( 24 * MM, 24 * MM ) );
+    leader->SetTextPos( VECTOR2I( 25 * MM, 25 * MM ) );
+    board->Add( leader );
+
+    PCB_DIM_CENTER* center = new PCB_DIM_CENTER( board.get() );
+    center->SetLayer( User_1 );
+    center->SetStart( VECTOR2I( 30 * MM, 10 * MM ) );
+    center->SetEnd( VECTOR2I( 33 * MM, 10 * MM ) );
+    board->Add( center );
+
+    ALTIUM_PCBDOC_WRITER       writer;
+    const std::vector<uint8_t> bytes = writer.Serialize( *board );
+
+    // Records are a kind byte, a zero byte, a length and the properties, one after another
+    ALTIUM_PCB_COMPOUND_FILE   file( bytes.data(), bytes.size() );
+    const std::vector<uint8_t> data = streamBytes( file, "Dimensions6", "Data" );
+    std::vector<int>           kinds;
+
+    for( size_t at = 0; at + 6 <= data.size(); )
+    {
+        const uint32_t length = u32At( data, at + 2 );
+        BOOST_REQUIRE_LE( at + 6 + length, data.size() );
+
+        const std::string properties( data.begin() + at + 6, data.begin() + at + 6 + length );
+        const size_t      kindAt = properties.find( "|DIMENSIONKIND=" );
+        BOOST_REQUIRE( kindAt != std::string::npos );
+        BOOST_CHECK_EQUAL( static_cast<int>( data[at] ), std::stoi( properties.substr( kindAt + 15 ) ) );
+        BOOST_CHECK_EQUAL( static_cast<int>( data[at + 1] ), 0 );
+        BOOST_CHECK( properties.find( "|REFERENCES_COUNT=" ) != std::string::npos );
+        kinds.push_back( data[at] );
+        at += 6 + length;
+    }
+
+    std::sort( kinds.begin(), kinds.end() );
+    BOOST_CHECK( kinds == std::vector<int>( { 1, 3, 7 } ) );
+    BOOST_CHECK_EQUAL( u32At( streamBytes( file, "Dimensions6", "Header" ), 0 ), 3u );
+
+    // The orthogonal and the leader dimension are counted, not written
+    int lostDimensions = 0;
+
+    for( const auto& [reason, count] : writer.GetLosses() )
+    {
+        if( reason.Contains( wxS( "orthogonal or leader dimension" ) ) )
+            lostDimensions += count;
+    }
+
+    BOOST_CHECK_EQUAL( lostDimensions, 2 );
+
+    // And the importer reads back the three that were written
+    int readBack = 0;
+
+    std::unique_ptr<BOARD> back;
+    roundTripBoard( *board, wxS( "kictium_pcbdoc_dimensions" ), nullptr, &back );
+
+    for( const BOARD_ITEM* item : back->Drawings() )
+    {
+        if( dynamic_cast<const PCB_DIMENSION_BASE*>( item ) )
+            readBack++;
+    }
+
+    BOOST_CHECK_EQUAL( readBack, 3 );
+}
+
+
+/// KiCad names the net of a pin nothing else joins "unconnected-(...)": two pads of one number on it are a net that
+/// Altium wants joined by copper, and the original design has no net on either
+BOOST_AUTO_TEST_CASE( UnconnectedPinsHaveNoNet )
+{
+    std::unique_ptr<BOARD> board = std::make_unique<BOARD>();
+    board->SetCopperLayerCount( 2 );
+    addRectangleOutline( *board );
+    NETINFO_ITEM* unconnected = addNet( *board, wxS( "unconnected-(J1-PadSHLD)" ) );
+    NETINFO_ITEM* gnd = addNet( *board, wxS( "GND" ) );
+
+    FOOTPRINT* footprint = addFootprint( *board, wxS( "J1" ), wxS( "Jack" ), VECTOR2I( 10 * MM, 10 * MM ) );
+    addPad( *footprint, wxS( "SHLD" ), VECTOR2I( 10 * MM, 10 * MM ), PAD_ATTRIB::PTH, PAD_SHAPE::CIRCLE,
+            VECTOR2I( 1600000, 1600000 ), unconnected );
+    addPad( *footprint, wxS( "SHLD" ), VECTOR2I( 14 * MM, 10 * MM ), PAD_ATTRIB::PTH, PAD_SHAPE::CIRCLE,
+            VECTOR2I( 1600000, 1600000 ), unconnected );
+    addPad( *footprint, wxS( "1" ), VECTOR2I( 10 * MM, 14 * MM ), PAD_ATTRIB::PTH, PAD_SHAPE::CIRCLE,
+            VECTOR2I( 1600000, 1600000 ), gnd );
+
+    ALTIUM_PCBDOC_WRITER       writer;
+    const std::vector<uint8_t> bytes = writer.Serialize( *board );
+    ALTIUM_PCB_COMPOUND_FILE   file( bytes.data(), bytes.size() );
+
+    // The net table holds GND alone
+    const std::vector<uint8_t> nets = streamBytes( file, "Nets6", "Data" );
+    BOOST_CHECK_EQUAL( u32At( streamBytes( file, "Nets6", "Header" ), 0 ), 1u );
+    BOOST_CHECK( std::search( nets.begin(), nets.end(), std::string( "unconnected" ).begin(),
+                              std::string( "unconnected" ).end() )
+                 == nets.end() );
+
+    std::unique_ptr<BOARD> back;
+    roundTripBoard( *board, wxS( "kictium_pcbdoc_unconnected" ), nullptr, &back );
+    BOOST_REQUIRE_EQUAL( back->Footprints().size(), 1u );
+
+    int padsWithoutNet = 0;
+    int padsOnGround = 0;
+
+    for( const PAD* pad : back->Footprints().front()->Pads() )
+    {
+        padsWithoutNet += pad->GetNetCode() == 0;
+        padsOnGround += pad->GetNetname() == wxS( "GND" );
+    }
+
+    BOOST_CHECK_EQUAL( padsWithoutNet, 2 );
+    BOOST_CHECK_EQUAL( padsOnGround, 1 );
+}
+
+
+/// A rule area that only keeps the pour out is a polygon cutout (a region of kind 1), which the pours on its layer go
+/// around; as a keep-out region it clashed with its own plane
+BOOST_AUTO_TEST_CASE( PourOnlyRuleAreaIsAPolygonCutout )
+{
+    std::unique_ptr<BOARD> board = std::make_unique<BOARD>();
+    board->SetCopperLayerCount( 4 );
+    addRectangleOutline( *board );
+
+    ZONE* pourOnly = addRuleArea( *board, nullptr, LSET( { In1_Cu, In2_Cu } ), true, VECTOR2I( 0, 0 ) );
+    pourOnly->SetDoNotAllowTracks( false );
+    pourOnly->SetDoNotAllowVias( false );
+    pourOnly->SetDoNotAllowPads( false );
+
+    addRuleArea( *board, nullptr, LSET( { F_Cu } ), true, VECTOR2I( 20 * MM, 0 ) );
+
+    ALTIUM_PCBDOC_WRITER       writer;
+    const std::vector<uint8_t> bytes = writer.Serialize( *board );
+
+    std::vector<AFILL6>   fills;
+    std::vector<AREGION6> regions;
+    readFillsAndRegions( bytes, fills, regions );
+
+    int cutouts = 0;
+    int keepOuts = 0;
+
+    for( const AREGION6& region : regions )
+    {
+        cutouts += region.kind == ALTIUM_REGION_KIND::POLYGON_CUTOUT && !region.is_keepout;
+        keepOuts += region.is_keepout;
+    }
+
+    BOOST_CHECK_EQUAL( cutouts, 2 );
+    BOOST_CHECK_EQUAL( keepOuts, 1 );
+
+    std::unique_ptr<BOARD> back;
+    roundTripBoard( *board, wxS( "kictium_pcbdoc_pourcutout" ), nullptr, &back );
+
+    int pourOnlyAreas = 0;
+
+    for( const ZONE* zone : back->Zones() )
+    {
+        if( zone->GetIsRuleArea() && zone->GetDoNotAllowZoneFills() && !zone->GetDoNotAllowTracks()
+            && !zone->GetDoNotAllowVias() )
+        {
+            pourOnlyAreas++;
+        }
+    }
+
+    BOOST_CHECK_GE( pourOnlyAreas, 1 );
+}
+
+
+/// KiCad's fill reaches a rule area, which it holds to no clearance, and Altium holds the keep-out of its Keep-Out layer
+/// to the clearance rule against the pour beside it: the poured copper is written drawn back from the keep-out by the rule
+BOOST_AUTO_TEST_CASE( PourStaysClearOfTheKeepOutLayer )
+{
+    constexpr int CLEARANCE = 1000000; // 1.0 mm
+
+    std::unique_ptr<BOARD> board = std::make_unique<BOARD>();
+    board->SetCopperLayerCount( 2 );
+    addRectangleOutline( *board );
+
+    NETINFO_ITEM* pourNet = addNet( *board, wxS( "POUR" ) );
+
+    // A keep-out of everything on every layer, 4 mm square about the origin
+    addRuleArea( *board, nullptr, LSET( { F_Cu, B_Cu } ), true, VECTOR2I( 0, 0 ) );
+
+    ZONE* zone = new ZONE( board.get() );
+    zone->SetLayerSet( LSET( { F_Cu } ) );
+    zone->SetNet( pourNet );
+    zone->SetLocalClearance( CLEARANCE );
+    zone->Outline()->NewOutline();
+    zone->Outline()->Append( -9 * MM, -9 * MM );
+    zone->Outline()->Append( 9 * MM, -9 * MM );
+    zone->Outline()->Append( 9 * MM, 9 * MM );
+    zone->Outline()->Append( -9 * MM, 9 * MM );
+
+    // The fill is KiCad's: the whole outline, with nothing taken out for the rule area
+    SHAPE_POLY_SET fill( *zone->Outline() );
+    zone->SetFilledPolysList( F_Cu, fill );
+    zone->SetIsFilled( true );
+    zone->SetNeedRefill( false );
+    board->Add( zone );
+
+    std::unique_ptr<BOARD> back;
+    roundTripBoard( *board, wxS( "kictium_pcbdoc_pour_keepout" ), nullptr, &back );
+
+    const ZONE* backZone = nullptr;
+
+    for( const ZONE* candidate : back->Zones() )
+    {
+        if( !candidate->GetIsRuleArea() && candidate->HasFilledPolysForLayer( F_Cu ) )
+            backZone = candidate;
+    }
+
+    BOOST_REQUIRE( backZone );
+
+    const SHAPE_POLY_SET& poured = *backZone->GetFilledPolysList( F_Cu );
+
+    // The file puts the board's origin elsewhere, as the board's own origin is not the page's: the pour was written
+    // about the origin (its outline is 18 mm square about it), so its middle is where the origin has gone
+    const VECTOR2I origin = poured.BBox().GetCenter();
+
+    BOOST_CHECK_CLOSE( static_cast<double>( poured.BBox().GetWidth() ), 18.0 * MM, 0.01 );
+
+    // The keep-out's edge at x = 2 mm and its corner at (2, 2) mm: the copper is a clearance away from both, less one
+    // tenth of a micro-inch of Altium's measure
+    for( const VECTOR2I& point : { VECTOR2I( 2 * MM, 0 ), VECTOR2I( 2 * MM, 2 * MM ), VECTOR2I( 0, -2 * MM ) } )
+    {
+        BOOST_CHECK_GE( std::sqrt( static_cast<double>( poured.SquaredDistance( origin + point ) ) ),
+                        CLEARANCE - 2.54 );
+    }
+
+    // and away from the keep-out the pour is still there, up to the zone's own outline
+    BOOST_CHECK( poured.Contains( origin + VECTOR2I( 8 * MM, 8 * MM ) ) );
+    BOOST_CHECK( !poured.Contains( origin + VECTOR2I( 2500000, 0 ) ) );
+}
+
+
+/// A clearance rule of a whole component (a star point, whose pads lie against each other on purpose) is written as
+/// the rule of that component, so Altium holds the pads of the part to it and not to the board's clearance
+BOOST_AUTO_TEST_CASE( ComponentClearanceRule )
+{
+    std::unique_ptr<BOARD> board = syntheticBoard();
+
+    const wxFileName path = tempBoard( wxS( "kictium_pcbdoc_componentrule" ) );
+    board->SetFileName( path.GetFullPath() );
+
+    wxFileName rulesPath( path );
+    rulesPath.SetExt( wxS( "kicad_dru" ) );
+
+    {
+        FILE* file = wxFopen( rulesPath.GetFullPath(), wxS( "wb" ) );
+        BOOST_REQUIRE( file );
+        const std::string text =
+                "(version 1)\n(rule \"Altium Clearance Star point\"\n    (constraint clearance (min 0mm))\n"
+                "    (condition \"A.Reference == 'SP1' && B.Reference == 'SP1'\"))\n"
+                "(rule \"Altium Clearance Mounting\"\n    (constraint clearance (min 0.1mm))\n"
+                "    (condition \"A.Reference == 'MH1'\"))\n";
+        fwrite( text.data(), 1, text.size(), file );
+        fclose( file );
+    }
+
+    ALTIUM_PCBDOC_WRITER       writer;
+    const std::vector<uint8_t> bytes = writer.Serialize( *board );
+    wxRemoveFile( rulesPath.GetFullPath() );
+
+    ALTIUM_PCB_COMPOUND_FILE   file( bytes.data(), bytes.size() );
+    const std::vector<uint8_t> data = streamBytes( file, "Rules6", "Data" );
+
+    std::map<std::string, std::string> secondScopeOf;
+
+    for( size_t at = 0; at < data.size(); )
+    {
+        const uint32_t length = u32At( data, at + 2 );
+        const auto     properties = propertiesAt( data, at + 6, length );
+
+        if( properties.at( "RULEKIND" ) == "Clearance" )
+            secondScopeOf[properties.at( "SCOPE1EXPRESSION" )] = properties.at( "SCOPE2EXPRESSION" );
+
+        at += 6 + length;
+    }
+
+    BOOST_CHECK_EQUAL( secondScopeOf["InComponent('SP1')"], "InComponent('SP1')" );
+    BOOST_CHECK_EQUAL( secondScopeOf["InComponent('MH1')"], "All" );
+}
+
+
+/**
+ * A footprint's rule area is held in the footprint's frame, so a board writes it at the footprint's place; a ring (an
+ * outline joined to its hole by a seam, which is how a keep-out drawn as a wide arc is held) is written as an outline
+ * with a hole and no seam
+ */
+BOOST_AUTO_TEST_CASE( FootprintRuleAreaRingAtTheFootprintsPlace )
+{
+    constexpr int OUTER_RADIUS = 5 * MM;
+    constexpr int INNER_RADIUS = 5 * MM - 200000;
+
+    std::unique_ptr<BOARD> board = std::make_unique<BOARD>();
+    board->SetCopperLayerCount( 2 );
+
+    const VECTOR2I corners[4] = { VECTOR2I( -10 * MM, -10 * MM ), VECTOR2I( 60 * MM, -10 * MM ),
+                                  VECTOR2I( 60 * MM, 40 * MM ), VECTOR2I( -10 * MM, 40 * MM ) };
+
+    for( int i = 0; i < 4; i++ )
+    {
+        PCB_SHAPE* edge = new PCB_SHAPE( board.get(), SHAPE_T::SEGMENT );
+        edge->SetLayer( Edge_Cuts );
+        edge->SetStart( corners[i] );
+        edge->SetEnd( corners[( i + 1 ) % 4] );
+        edge->SetWidth( 100000 );
+        board->Add( edge );
+    }
+
+    const VECTOR2I place( 30 * MM, 20 * MM );
+    FOOTPRINT*     footprint = addFootprint( *board, wxS( "U1" ), wxS( "Part" ), place );
+
+    ZONE* zone = new ZONE( footprint );
+    zone->SetIsRuleArea( true );
+    zone->SetLayerSet( LSET::AllCuMask( 2 ) );
+    zone->SetDoNotAllowTracks( true );
+    zone->SetDoNotAllowVias( true );
+    zone->SetDoNotAllowZoneFills( true );
+    zone->SetDoNotAllowPads( true );
+    zone->SetDoNotAllowFootprints( false );
+
+    SHAPE_POLY_SET ring;
+    ring.NewOutline();
+
+    for( int i = 0; i < 90; i++ )
+        ring.Append( KiROUND( OUTER_RADIUS * std::cos( 2 * M_PI * i / 90 ) ),
+                     KiROUND( OUTER_RADIUS * std::sin( 2 * M_PI * i / 90 ) ) );
+
+    const int hole = ring.NewHole();
+
+    for( int i = 0; i < 90; i++ )
+        ring.Append( KiROUND( INNER_RADIUS * std::cos( 2 * M_PI * i / 90 ) ),
+                     KiROUND( INNER_RADIUS * std::sin( 2 * M_PI * i / 90 ) ), 0, hole );
+
+    ring.Fracture();
+    BOOST_REQUIRE_EQUAL( ring.HoleCount( 0 ), 0 ); // a seam and no hole, as KiCad holds it
+    *zone->Outline() = ring;
+    footprint->Add( zone );
+
+    // The footprint's place is the footprint's own transform, which the zone's outline is relative to
+    BOOST_REQUIRE( zone->GetBoardOutline().BBox().Centre() == place );
+
+    ALTIUM_PCBDOC_WRITER       writer;
+    const std::vector<uint8_t> bytes = writer.Serialize( *board );
+
+    ALTIUM_PCB_COMPOUND_FILE   file( bytes.data(), bytes.size() );
+    const std::vector<uint8_t> data = streamBytes( file, "ShapeBasedRegions6", "Data" );
+
+    BOOST_REQUIRE_GT( data.size(), 24u );
+    BOOST_CHECK_EQUAL( data[5], 56 );         // on the Keep-Out layer
+    BOOST_CHECK_EQUAL( data[5 + 13 + 1], 1 ); // with one hole, the low byte of the hole count
+    BOOST_CHECK_EQUAL( regionLayers( bytes ).size(), 1u );
+
+    std::unique_ptr<BOARD> back;
+    roundTripBoard( *board, wxS( "kictium_pcbdoc_keepout_ring" ), nullptr, &back );
+
+    int found = 0;
+
+    for( const FOOTPRINT* backFootprint : back->Footprints() )
+    {
+        for( const ZONE* backZone : backFootprint->Zones() )
+        {
+            if( !backZone->GetIsRuleArea() )
+                continue;
+
+            found++;
+            const BOX2I box = backZone->GetBoardOutline().BBox();
+            BOOST_CHECK_LT( std::abs( box.Centre().x - backFootprint->GetPosition().x ), 1000 );
+            BOOST_CHECK_LT( std::abs( box.Centre().y - backFootprint->GetPosition().y ), 1000 );
+            BOOST_CHECK_LT( std::abs( box.GetWidth() - 2 * OUTER_RADIUS ), 1000 );
+        }
+    }
+
+    BOOST_CHECK_GE( found, 1 );
+}
+
+
+/// The same of the boards of the test data
+BOOST_AUTO_TEST_CASE( StreamStructureOfTheTestData )
+{
+    const wxString        directory = wxString::FromUTF8( KI_TEST::GetPcbnewTestDataDir() + "plugins" );
+    std::vector<wxString> files = boardsIn( directory );
+    int                   checked = 0;
+
+    for( const wxString& file : files )
+    {
+        PCB_IO_ALTIUM_DESIGNER plugin;
+        std::unique_ptr<BOARD> board;
+
+        try
+        {
+            board = plugin.LoadBoard( file, nullptr );
+        }
+        catch( ... )
+        {
+            continue;
+        }
+
+        ALTIUM_PCBDOC_WRITER writer;
+        checkStreamStructure( writer.Serialize( *board ), *board );
+
+        if( ++checked >= 12 )
+            break;
+    }
+
+    BOOST_CHECK_GT( checked, 0 );
+}
+
+
+BOOST_AUTO_TEST_CASE( BoardsInADirectory )
+{
+    const char* directory = std::getenv( "KICTIUM_PCBDOC_ROUNDTRIP_DIR" );
+
+    if( !directory )
+        return;
+
+    std::vector<wxString>   files = boardsIn( wxString::FromUTF8( directory ) );
+    std::map<wxString, int> losses;
+    int                     unreadable = 0;
+    int                     unwritable = 0;
+
+    BOARD_COMPARISON total = roundTripBoards( files, losses, unreadable, unwritable,
+                                              std::getenv( "KICTIUM_PCBDOC_VERBOSE" ) != nullptr, false );
+
+    std::cout << "directory run: " << files.size() << " boards found, " << unreadable << " not read, " << unwritable
+              << " not written" << std::endl;
+    report( "total", total );
+
+    for( const auto& [reason, count] : losses )
+        std::cout << "    left out: " << reason << ": " << count << std::endl;
+
+    BOOST_CHECK_EQUAL( unwritable, 0 );
+}
+
+
+BOOST_AUTO_TEST_SUITE_END()

@@ -33,8 +33,8 @@ target_include_directories( qa_schematic_utils PUBLIC
     # target_include_directories and made PUBLIC)
     ${CMAKE_SOURCE_DIR}
     ${CMAKE_SOURCE_DIR}/include
-    ${CMAKE_SOURCE_DIR}/eeschema
-    ${CMAKE_SOURCE_DIR}/pcbnew
+    ${CMAKE_SOURCE_DIR}/sch
+    ${CMAKE_SOURCE_DIR}/pcb
     ${CMAKE_SOURCE_DIR}/common
     ${INC_AFTER}
 )

@@ -84,7 +84,7 @@
 #include <jobs/jobset.h>
 #include <widgets/wx_aui_art_providers.h>
 
-#include <../pcbnew/pcb_io/kicad_sexpr/pcb_io_kicad_sexpr.h>   // for SEXPR_BOARD_FILE_VERSION def
+#include <../pcb/pcb_io/kicad_sexpr/pcb_io_kicad_sexpr.h>   // for SEXPR_BOARD_FILE_VERSION def
 
 
 #ifdef __WXMAC__

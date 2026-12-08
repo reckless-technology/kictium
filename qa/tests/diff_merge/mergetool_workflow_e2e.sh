@@ -9,7 +9,7 @@
 # expecting the merged board to be written to disk.
 #
 # Because kicad-cli mergetool re-execs into the kicad GUI binary (the
-# resolution UI lives in eeschema/pcbnew kifaces), this test needs a
+# resolution UI lives in sch/pcb kifaces), this test needs a
 # display server. On macOS it uses the desktop session. On other systems
 # it uses DISPLAY or xvfb-run and skips if neither is available.
 #
@@ -81,7 +81,7 @@ fi
 
 # Locate a tiny fixture board.  complex_hierarchy is shared across other
 # diff/merge tests so it's a known-good baseline.
-FIXTURE_BOARD="$QA_DATA_DIR/pcbnew/complex_hierarchy.kicad_pcb"
+FIXTURE_BOARD="$QA_DATA_DIR/pcb/complex_hierarchy.kicad_pcb"
 
 if [ ! -f "$FIXTURE_BOARD" ]; then
     echo "SKIP: fixture board not found at $FIXTURE_BOARD" >&2

@@ -31,10 +31,10 @@ add_executable(test_window WIN32
     ${CMAKE_SOURCE_DIR}/qa/qa_utils/mocks.cpp
 
     ${CMAKE_SOURCE_DIR}/common/base_units.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/tools/pcb_tool_base.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/tools/pcbnew_selection.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/tools/selection_tool.cpp
-    ${CMAKE_SOURCE_DIR}/pcbnew/tools/tool_event_utils.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/tools/pcb_tool_base.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/tools/pcbnew_selection.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/tools/selection_tool.cpp
+    ${CMAKE_SOURCE_DIR}/pcb/tools/tool_event_utils.cpp
 )
 
 include_directories( BEFORE ${INC_BEFORE} )
@@ -43,10 +43,10 @@ include_directories(
     ${CMAKE_SOURCE_DIR}/include
     ${CMAKE_SOURCE_DIR}/3d-viewer
     ${CMAKE_SOURCE_DIR}/common
-    ${CMAKE_SOURCE_DIR}/pcbnew
-    ${CMAKE_SOURCE_DIR}/pcbnew/router
-    ${CMAKE_SOURCE_DIR}/pcbnew/tools
-    ${CMAKE_SOURCE_DIR}/pcbnew/dialogs
+    ${CMAKE_SOURCE_DIR}/pcb
+    ${CMAKE_SOURCE_DIR}/pcb/router
+    ${CMAKE_SOURCE_DIR}/pcb/tools
+    ${CMAKE_SOURCE_DIR}/pcb/dialogs
     ${CMAKE_SOURCE_DIR}/common/geometry
     ${CMAKE_SOURCE_DIR}/qa/qa_utils
     ${Boost_INCLUDE_DIR}

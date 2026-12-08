@@ -25,7 +25,7 @@
 #include <api/python_manager.h>
 #include <footprint_wizard.h>
 #include <mock_pgm_base.h>
-#include <pcbnew_utils/board_file_utils.h>
+#include <pcb_utils/board_file_utils.h>
 #include <reporter.h>
 #include <settings/common_settings.h>
 #include <wx/ffile.h>

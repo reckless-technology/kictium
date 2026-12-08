@@ -3,7 +3,7 @@ add_compile_definitions( PCBNEW )
 
 include_directories(BEFORE ${INC_BEFORE})
 include_directories(
-    ../pcbnew
+    ../pcb
     3d_canvas
     3d_cache
     3d_rendering

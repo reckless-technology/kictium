@@ -61,10 +61,10 @@ extern KICOMMON_API const wxString PL_EDITOR_EXE;
 /**
  * Give the stock (KiCad) name of a program, from its name in this build.
  *
- * "kictium-sch" gives "eeschema", "kictium-pcb" gives "pcbnew", "kictium" gives "kicad" and "kictium-cli" gives "kicad-cli". A name that is not
- * one of this build's program names, including a stock name in a build that does not rename them, is returned as it
- * is. The code that decides what a program is (its settings, its launcher, its place in a build tree) goes by the stock
- * names, which are the names of the sources and of the build directories.
+ * "kictium-sch" gives "eeschema", "kictium-pcb" gives "pcbnew", "kictium" gives "kicad" and "kictium-cli" gives
+ * "kicad-cli". A name that is not one of this build's program names, including a stock name in a build that does not
+ * rename them, is returned as it is. The code that decides what a program is (its settings, its launcher) goes by the
+ * stock names.
  *
  * @param aProgramName is a program name without a directory or an extension, in any case.
  */

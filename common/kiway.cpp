@@ -181,17 +181,17 @@ const wxString KIWAY::dso_search_path( FACE_T aFaceId )
 #else
         const char*   dirName;
 
-        // The subdirectory of the build tree is the stock name of the program, which the kiface's own name does not
+        // The subdirectory of the build tree is the short name of the program, which the kiface's own name does not
         // always say: a Kictium kiface is named for the product (_kictium-sch).
         switch( aFaceId )
         {
-        case FACE_SCH:            dirName = "eeschema";          break;
-        case FACE_PCB:            dirName = "pcbnew";            break;
-        case FACE_CVPCB:          dirName = "cvpcb";             break;
-        case FACE_GERBVIEW:       dirName = "gerbview";          break;
-        case FACE_PL_EDITOR:      dirName = "pagelayout_editor"; break;
-        case FACE_PCB_CALCULATOR: dirName = "pcb_calculator";    break;
-        default:                  dirName = name + 1;            break;
+        case FACE_SCH:            dirName = "sch";  break;
+        case FACE_PCB:            dirName = "pcb";  break;
+        case FACE_CVPCB:          dirName = "fp";   break;
+        case FACE_GERBVIEW:       dirName = "gbr";  break;
+        case FACE_PL_EDITOR:      dirName = "dws";  break;
+        case FACE_PCB_CALCULATOR: dirName = "calc"; break;
+        default:                  dirName = name + 1; break;
         }
 
         const wxString& buildRoot = PATHS::GetBuildRoot();
@@ -254,12 +254,12 @@ KIFACE* KIWAY::KiFACE( FACE_T aFaceId, bool doLoad )
             else
                 myPath.Assign( wxStandardPaths::Get().GetExecutablePath() );
 
-            if( !myPath.GetPath().EndsWith( wxT( "pcbnew" ) ) )
+            if( !myPath.GetPath().EndsWith( wxT( "pcb" ) ) )
             {
                 if( buildRoot.IsEmpty() )
                     myPath.RemoveLastDir();
 
-                myPath.AppendDir( wxT( "pcbnew" ) );
+                myPath.AppendDir( wxT( "pcb" ) );
                 KIPLATFORM::APP::AddDynamicLibrarySearchPath( myPath.GetPath() );
             }
         }

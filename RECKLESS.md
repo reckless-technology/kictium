@@ -128,8 +128,8 @@ editors can give a key different meanings. Menus are data (step 2, #135): `MENU_
 submenus, separators and named slots, with no wx widgets in it, so the key-sequence engine of step 3 can read the
 same tree. `BuildMenuBar()` and `BuildActionMenu()` turn a tree into menus, and `BuildConditionalMenu()` into one
 whose entries follow the selection (for step 14's right-click menus). The schematic's and the PCB editor's trees are
-`SchMenuBar()` (`eeschema/interaction/sch_menus.cpp`) and `PcbAltiumMenuBar()`
-(`pcbnew/interaction/pcb_menus_altium.cpp`), from tables 6.1 and 6.3 of the note, each with a short list of deliberate
+`SchMenuBar()` (`sch/interaction/sch_menus.cpp`) and `PcbAltiumMenuBar()`
+(`pcb/interaction/pcb_menus_altium.cpp`), from tables 6.1 and 6.3 of the note, each with a short list of deliberate
 omissions that the tests use. Each editor's `doReCreateMenuBar()` builds its bar from its tree (`createMenuBar()`).
 
 Key sequences (step 3, #136; `include/key_sequence.h`, `common/interaction/key_sequence.cpp`,
@@ -155,7 +155,7 @@ completed before the delay shows nothing. The keys typed so far show in the stat
 the popup carries the letters as accelerator text (`MENU_DEF::WithLetterHints()`, compiled for `__WXMAC__` only and
 not run there).
 
-Polygon pours (#298; `pcbnew/zone_pour_state.{h,cpp}`, `pcbnew/tools/zone_filler_tool.cpp`, `pcbnew/tools/drawing_tool.cpp`).
+Polygon pours (#298; `pcb/zone_pour_state.{h,cpp}`, `pcb/tools/zone_filler_tool.cpp`, `pcb/tools/drawing_tool.cpp`).
 KiCad's zone filler stays underneath; a polygon pour is a copper zone that is not a rule area, a teardrop area or a
 footprint's. `P` `G` (Place > Polygon Pour, `DRAWING_TOOL::DrawZone`) starts at once with no dialog, taking the settings
 of the last pour placed in the session (the board's defaults before the first), a unique name ("Polygon Pour", "Polygon
@@ -181,7 +181,7 @@ roots `T` and `G` already existed; `O` and `E` are new second-level mnemonics in
 
 Edit > Select and DeSelect (#237) have Altium's items and letters, each on the selection tool
 (`PCB_SELECTION_TOOL::selectByScope`). The commands that pick by rule (All on Layer, Free Objects, All Locked, Off Grid
-Pads, Outside Area) get their items from `pcbnew/tools/pcb_select_scopes.cpp`, which touches no display and is
+Pads, Outside Area) get their items from `pcb/tools/pcb_select_scopes.cpp`, which touches no display and is
 unit-tested on a constructed board; the tool then applies the selection filter and layer visibility, so a hidden layer or
 a filtered kind is never selected. The area, line and lasso commands run a small modal loop in the same tool: two
 clicks or one drag pick a rectangle or a line, a drag draws a lasso, a right click or Esc ends with nothing changed, and
@@ -191,7 +191,7 @@ Edit > DeSelect is reached by `X` and, as in Altium, by `E` `E` (a keys-only cop
 and Lasso Select stay the stock mode-setters for the next drag. Left out because KiCad cannot do them (they are in
 `PcbMenuOmissions()`, which the menu tests read): Select next (`Tab` in Altium) and Select overlapped (`Shift+Tab`), Physical
 Connection Single Layer, and Component Connections, Component Nets and Room Connections.
-Live net highlighting (#222; `pcbnew/tools/live_highlight.*`, `live_highlight_ramp.*`, `live_net_outline.*`) is Altium's
+Live net highlighting (#222; `pcb/tools/live_highlight.*`, `live_highlight_ramp.*`, `live_net_outline.*`) is Altium's
 Board Insight Live Highlighting. With the pointer over a copper object and Shift held (the default; "only when Shift is
 down" is a setting) the net is outlined in the outline color (pale yellow by default, with a black or white casing under
 it chosen by `LiveHighlightCasingColor()`, so it reads by luminance on a light or a dark board) and everything else dims
@@ -281,7 +281,7 @@ Administrators: delete it from an elevated shell, or set `PYTEST_DEBUG_TEMPROOT`
 It is ON by default with Clang and MSVC and OFF with other compilers; `-DKICAD_WERROR=OFF` turns it off. Code under
 `thirdparty/` keeps its own flags. The warnings are upstream's set (`-Wall` and the extras in `cmake/Warnings.cmake`)
 plus `-Wextra` and `-Wpedantic` (#6), applied once at the top level to all of KiCad's own C, C++ and Objective-C++
-(#46), so `qa/`, `3d-viewer/`, `pcb_calculator/` and the libraries are checked too. A warning is fixed at its cause,
+(#46), so `qa/`, `3d-viewer/`, `calc/` and the libraries are checked too. A warning is fixed at its cause,
 not silenced with a pragma or a `-Wno-` flag. Upstream changes can introduce a warning when `reckless/main` is
 rebased: fix it in that rebase.
 
@@ -378,6 +378,7 @@ Export to Altium Designer (#273): `File > Export > Altium Designer Project...` i
 The programs are `kictium` (the project manager), `kictium-cli` and one short name per editor: `kictium-sch`,
 `kictium-pcb`, `kictium-gbr`, `kictium-dws` (drawing sheet editor), `kictium-calc` and `kictium-fp`. The kiface modules,
 icons, launchers, CMake targets (`sch`, `pcb`, `gbr`, `dws`, `calc`, `fp`, `qa_sch`, `qa_pcb`, `qa_gbr`) and settings
-files (`sch.json`, `pcb.json` ...) follow. The source directories (`pcbnew/`, `eeschema/` ...) and the C++ class and file
-names keep the old names, and so do the identifiers inside the code (the kiface names, the hotkey sections).
+files (`sch.json`, `pcb.json` ...) follow, and so do the source directories (`sch/`, `pcb/`, `gbr/`, `dws/`, `calc/`,
+`fp/`, #457) and their test directories (`qa/tests/sch/`, `qa/data/pcb/` ...). The C++ class and file names keep the
+old names, and so do the identifiers inside the code (the kiface names, the hotkey sections).
 A settings file under its earlier name is copied to the new name on first run (`JSON_SETTINGS::MigrateRenamedFile`).

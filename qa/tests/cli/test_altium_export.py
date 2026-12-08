@@ -117,7 +117,7 @@ def export_netlist( kitest: KiTestFixture, schematic: Path, output: Path ):
     return netlist_connectivity( output )
 
 
-MULTI_TOP_LEVEL_DIRECTORY = Path( __file__ ).resolve().parents[2] / "data" / "eeschema" / "issue25198"
+MULTI_TOP_LEVEL_DIRECTORY = Path( __file__ ).resolve().parents[2] / "data" / "sch" / "issue25198"
 CLI_DATA_DIRECTORY = Path( __file__ ).resolve().parents[2] / "data" / "cli"
 COMPOUND_FILE_MAGIC = bytes.fromhex( "D0CF11E0A1B11AE1" )
 

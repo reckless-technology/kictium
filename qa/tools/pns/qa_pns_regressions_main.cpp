@@ -28,8 +28,8 @@
 #include <io/io_utils.h>
 
 #include <qa_utils/utility_registry.h>
-#include <pcbnew_utils/board_test_utils.h>
-#include <pcbnew_utils/board_file_utils.h>
+#include <pcb_utils/board_test_utils.h>
+#include <pcb_utils/board_file_utils.h>
 #include <wx/dir.h>
 #include <wx/utils.h>
 

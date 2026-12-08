@@ -34,8 +34,8 @@
 
 #include <board_design_settings.h>
 
-#include <pcbnew/pcb_io/kicad_sexpr/pcb_io_kicad_sexpr.h>
-#include <pcbnew/drc/drc_engine.h>
+#include <pcb/pcb_io/kicad_sexpr/pcb_io_kicad_sexpr.h>
+#include <pcb/drc/drc_engine.h>
 
 #include <project.h>
 #include <project/project_local_settings.h>

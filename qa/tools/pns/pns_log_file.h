@@ -38,8 +38,8 @@
 #include <router/pns_item.h>
 #include <router/pns_routing_settings.h>
 
-#include <pcbnew/board.h>
-#include <pcbnew/board_connected_item.h>
+#include <pcb/board.h>
+#include <pcb/board_connected_item.h>
 
 #include <settings/settings_manager.h>
 

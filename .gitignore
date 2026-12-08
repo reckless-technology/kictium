@@ -18,13 +18,13 @@ include/fp_lib_table_lexer.h
 include/lib_table_lexer.h
 include/netlist_lexer.h
 include/page_layout_reader_lexer.h
-eeschema/dialogs/dialog_bom_cfg_keywords.cpp
-eeschema/dialogs/dialog_bom_cfg_lexer.h
+sch/dialogs/dialog_bom_cfg_keywords.cpp
+sch/dialogs/dialog_bom_cfg_lexer.h
 common/template_fieldnames_keywords.cpp
 common/template_fieldnames_lexer.h
-eeschema/schematic_keywords.*
-pcbnew/pcb_plot_params_keywords.cpp
-pcbnew/pcb_plot_params_lexer.h
+sch/schematic_keywords.*
+pcb/pcb_plot_params_keywords.cpp
+pcb/pcb_plot_params_lexer.h
 Makefile
 .cache/
 auto_renamed_to_cpp
@@ -36,10 +36,10 @@ doxygen/out
 *.pyc
 common/pcb_plot_params_keywords.cpp
 include/pcb_plot_params_lexer.h
-pcbnew/specctra_import_export/specctra_keywords.cpp
-pcbnew/specctra_import_export/specctra_lexer.h
-pcb_calculator/pcb_calculator_datafile_keywords.cpp
-pcb_calculator/pcb_calculator_datafile_lexer.h
+pcb/specctra_import_export/specctra_keywords.cpp
+pcb/specctra_import_export/specctra_lexer.h
+calc/pcb_calculator_datafile_keywords.cpp
+calc/pcb_calculator_datafile_lexer.h
 new/html
 new/sch_lib_table_keywords.cpp
 new/sch_lib_table_lexer.h
@@ -71,13 +71,13 @@ qa/data/**/~*.lck
 qa/data/**/.history
 
 # MacOS package info created by CMake
-cvpcb/Info.plist
-eeschema/Info.plist
-gerbview/Info.plist
+fp/Info.plist
+sch/Info.plist
+gbr/Info.plist
 kicad/Info.plist
-pagelayout_editor/Info.plist
-pcb_calculator/Info.plist
-pcbnew/Info.plist
+dws/Info.plist
+calc/Info.plist
+pcb/Info.plist
 
 # editor/OS fluff
 .*.swp

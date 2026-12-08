@@ -218,13 +218,13 @@ endif()
 # The document icons follow.
 set( KICAD_APP_ICNS
     "kicad|kicad|kicad"
-    "eeschema|eeschema|sch"
-    "libedit|eeschema|libedit"
-    "pcbnew|pcbnew|pcb"
-    "fpedit|pcbnew|modedit"
-    "gerbview|gerbview|gbr"
-    "pcb_calculator|pcb_calculator|calc"
-    "pagelayout_editor|pagelayout_editor|dws"
+    "eeschema|sch|sch"
+    "libedit|sch|libedit"
+    "pcbnew|pcb|pcb"
+    "fpedit|pcb|modedit"
+    "gerbview|gbr|gbr"
+    "pcb_calculator|calc|calc"
+    "pagelayout_editor|dws|dws"
     )
 
 foreach( _ENTRY ${KICAD_APP_ICNS} )
@@ -1422,13 +1422,13 @@ endif()
 add_subdirectory( libs )
 add_subdirectory( common )
 add_subdirectory( 3d-viewer )
-add_subdirectory( eeschema )
-add_subdirectory( gerbview )
-add_subdirectory( pcbnew )
-add_subdirectory( pagelayout_editor )
-add_subdirectory( pcb_calculator )
+add_subdirectory( sch )
+add_subdirectory( gbr )
+add_subdirectory( pcb )
+add_subdirectory( dws )
+add_subdirectory( calc )
 add_subdirectory( plugins )             # 3D plugins must be built before kicad
-add_subdirectory( cvpcb )               # must be after pcbnew
+add_subdirectory( fp )               # must be after pcbnew
 add_subdirectory( kicad )               # should follow pcbnew, eeschema, api
 add_subdirectory( tools )
 add_subdirectory( utils )

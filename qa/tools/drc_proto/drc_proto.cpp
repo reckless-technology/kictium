@@ -26,12 +26,12 @@
 
 #include <properties/property_mgr.h>
 
-#include <pcbnew_utils/board_file_utils.h>
-#include <pcbnew/drc/drc_engine.h>
-#include <pcbnew/board.h>
-#include <pcbnew/drc/drc_rule_parser.h>
-#include <pcbnew/drc/drc_test_provider.h>
-#include <pcbnew/pcbexpr_evaluator.h>
+#include <pcb_utils/board_file_utils.h>
+#include <pcb/drc/drc_engine.h>
+#include <pcb/board.h>
+#include <pcb/drc/drc_rule_parser.h>
+#include <pcb/drc/drc_test_provider.h>
+#include <pcb/pcbexpr_evaluator.h>
 #include <board_design_settings.h>
 
 #include <string_utils.h>

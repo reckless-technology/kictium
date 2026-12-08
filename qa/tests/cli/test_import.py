@@ -49,7 +49,7 @@ def get_project_stem( kitest: KiTestFixture, test_name: str, stem: str ) -> Path
 
 def get_pads_test_file() -> str:
     """Get path to a PADS board test file from the QA test data directory."""
-    pads_file = os.path.join( os.path.dirname( __file__ ), "..", "..", "data", "pcbnew", "plugins",
+    pads_file = os.path.join( os.path.dirname( __file__ ), "..", "..", "data", "pcb", "plugins",
                               "pads", "ClaySight_MK1", "ClaySight_MK1.asc" )
 
     return pads_file if os.path.exists( pads_file ) else None
@@ -57,9 +57,9 @@ def get_pads_test_file() -> str:
 
 def get_pcad_test_files() -> tuple:
     """Paths to the P-CAD schematic and board test files, or (None, None)."""
-    sch = os.path.join( os.path.dirname( __file__ ), "..", "..", "data", "eeschema", "io",
+    sch = os.path.join( os.path.dirname( __file__ ), "..", "..", "data", "sch", "io",
                         "pcad", "pcad_feature_test.sch" )
-    pcb = os.path.join( os.path.dirname( __file__ ), "..", "..", "data", "pcbnew", "plugins",
+    pcb = os.path.join( os.path.dirname( __file__ ), "..", "..", "data", "pcb", "plugins",
                         "pcad", "pcad_4layer_glyph_test_ascii.PCB" )
 
     if os.path.exists( sch ) and os.path.exists( pcb ):
@@ -70,7 +70,7 @@ def get_pcad_test_files() -> tuple:
 
 def get_eagle_test_file() -> str:
     """Get path to an Eagle schematic test file from the QA test data directory."""
-    eagle_file = os.path.join( os.path.dirname( __file__ ), "..", "..", "data", "eeschema", "io",
+    eagle_file = os.path.join( os.path.dirname( __file__ ), "..", "..", "data", "sch", "io",
                                "eagle", "eagle-import-testfile.sch" )
 
     return eagle_file if os.path.exists( eagle_file ) else None
@@ -78,7 +78,7 @@ def get_eagle_test_file() -> str:
 
 def get_easyedapro_v3_test_file() -> str:
     """Get an EasyEDA Pro v3 project fixture with multiple boards."""
-    archive = os.path.join( os.path.dirname( __file__ ), "..", "..", "data", "pcbnew", "plugins",
+    archive = os.path.join( os.path.dirname( __file__ ), "..", "..", "data", "pcb", "plugins",
                             "easyedapro", "ProProject_LS2K0300Core_2025-11-14.epro2" )
 
     return archive if os.path.exists( archive ) else None
@@ -86,7 +86,7 @@ def get_easyedapro_v3_test_file() -> str:
 
 def get_easyedapro_v2_test_file() -> str:
     """Get an EasyEDA Pro v2 project fixture with multiple boards."""
-    archive = os.path.join( os.path.dirname( __file__ ), "..", "..", "data", "pcbnew", "plugins",
+    archive = os.path.join( os.path.dirname( __file__ ), "..", "..", "data", "pcb", "plugins",
                             "easyedapro", "ProProject_Yuzuki Chameleon_2023-09-02.epro" )
 
     return archive if os.path.exists( archive ) else None
@@ -94,7 +94,7 @@ def get_easyedapro_v2_test_file() -> str:
 
 def get_easyedapro_v2_single_board_test_file() -> str:
     """Get an EasyEDA Pro v2 project fixture with one board."""
-    archive = os.path.join( os.path.dirname( __file__ ), "..", "..", "data", "pcbnew", "plugins",
+    archive = os.path.join( os.path.dirname( __file__ ), "..", "..", "data", "pcb", "plugins",
                             "easyedapro", "Scanning Tunneling Microscope OpenSTM ControlBoard.zip" )
 
     return archive if os.path.exists( archive ) else None
@@ -436,7 +436,7 @@ class TestImportPcadProject:
 
 def get_altium_pair_test_files() -> tuple:
     """Paths to an Altium schematic and the board drawn from it, or (None, None)."""
-    folder = os.path.join( os.path.dirname( __file__ ), "..", "..", "data", "pcbnew", "plugins",
+    folder = os.path.join( os.path.dirname( __file__ ), "..", "..", "data", "pcb", "plugins",
                            "altium", "issue25374" )
     sch = os.path.join( folder, "altium_import_netname.SchDoc" )
     pcb = os.path.join( folder, "altium_import_netname.CSPcbDoc" )
@@ -535,7 +535,7 @@ class TestImportAltiumProject:
         """An Altium project (.PrjPcb) is imported whole, as File > Import Non-KiCad Project does:
         every sheet it lists, its board, its parameters and its output jobs
         (https://github.com/reckless-technology/kictium/issues/16)"""
-        source = os.path.join( os.path.dirname( __file__ ), "..", "..", "data", "pcbnew", "plugins", "altium",
+        source = os.path.join( os.path.dirname( __file__ ), "..", "..", "data", "pcb", "plugins", "altium",
                                "eDP_adapter_dvt1_source" )
 
         if not os.path.isdir( source ):
@@ -588,7 +588,7 @@ class TestImportAltiumProject:
 
 def get_template_sheet_test_file() -> str:
     """An Altium schematic whose sheet template becomes the imported schematic's drawing sheet."""
-    sch = os.path.join( os.path.dirname( __file__ ), "..", "..", "data", "eeschema", "plugins", "altium",
+    sch = os.path.join( os.path.dirname( __file__ ), "..", "..", "data", "sch", "plugins", "altium",
                         "issue26128", "drawing_sheet.SchDoc" )
 
     return sch if os.path.exists( sch ) else None

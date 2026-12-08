@@ -500,13 +500,13 @@ def command_generate(args):
 # --- toolbars and the preview -------------------------------------------------------------------------------------------
 
 TOOLBAR_FILES = {
-    "pcbnew": os.path.join(REPO, "pcbnew", "toolbars_pcb_editor.cpp"),
-    "eeschema": os.path.join(REPO, "eeschema", "toolbars_sch_editor.cpp"),
+    "pcbnew": os.path.join(REPO, "pcb", "toolbars_pcb_editor.cpp"),
+    "eeschema": os.path.join(REPO, "sch", "toolbars_sch_editor.cpp"),
 }
 ACTION_FILES = [os.path.join(REPO, "common", "tool", "actions.cpp")] + glob.glob(
-    os.path.join(REPO, "pcbnew", "tools", "pcb_actions.cpp")) + glob.glob(
-    os.path.join(REPO, "eeschema", "tools", "sch_actions.cpp")) + glob.glob(
-    os.path.join(REPO, "pcbnew", "tools", "*actions*.cpp"))
+    os.path.join(REPO, "pcb", "tools", "pcb_actions.cpp")) + glob.glob(
+    os.path.join(REPO, "sch", "tools", "sch_actions.cpp")) + glob.glob(
+    os.path.join(REPO, "pcb", "tools", "*actions*.cpp"))
 
 
 def action_icons():

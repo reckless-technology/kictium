@@ -46,6 +46,7 @@ TARGETS = [
 OUTPUT = Path(__file__).resolve().parent.parent / "include" / "drc_rules_release_vocabulary.h"
 
 KEYWORDS = "common/drc_rules.keywords"
+# the releases it reads are the stock KiCad ones, whose source directory is still pcbnew/
 FUNCTIONS = "pcbnew/pcbexpr_functions.cpp"
 EVALUATOR = "pcbnew/pcbexpr_evaluator.cpp"
 ENGINE = "pcbnew/drc/drc_engine.cpp"

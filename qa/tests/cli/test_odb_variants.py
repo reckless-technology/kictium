@@ -9,7 +9,7 @@ import utils
 
 @pytest.mark.parametrize("output_name", ["out-${VARIANT}.zip", "out.zip"])
 def test_pcb_export_odb_multiple_variants(kitest: KiTestFixture, output_name: str):
-    board = kitest.get_data_file_path("pcbnew/issue24735/issue24735.kicad_pcb")
+    board = kitest.get_data_file_path("pcb/issue24735/issue24735.kicad_pcb")
     output_dir = kitest.get_output_path("cli/odb_variants/" + output_name.replace("${VARIANT}", "token"))
     target = output_dir / output_name
     command = [
@@ -28,7 +28,7 @@ def test_pcb_export_odb_multiple_variants(kitest: KiTestFixture, output_name: st
 
 
 def test_pcb_export_odb_mapped_part_name(kitest: KiTestFixture):
-    board = kitest.get_data_file_path("pcbnew/issue17559.kicad_pcb")
+    board = kitest.get_data_file_path("pcb/issue17559.kicad_pcb")
     output_dir = kitest.get_output_path("cli/odb_mapped_part_name")
     archive = output_dir / "mapped.zip"
     command = [
@@ -46,7 +46,7 @@ def test_pcb_export_odb_mapped_part_name(kitest: KiTestFixture):
 
 
 def _export_options_archive(kitest: KiTestFixture, name: str, board_name: str, *options: str):
-    board = kitest.get_data_file_path("pcbnew/" + board_name)
+    board = kitest.get_data_file_path("pcb/" + board_name)
     archive = kitest.get_output_path("cli/odb_options/" + name) / "output.zip"
     command = [utils.kicad_cli(), "pcb", "export", "odb", *options,
                "-o", str(archive), str(board)]

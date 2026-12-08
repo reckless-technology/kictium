@@ -43,7 +43,7 @@ class wxTextFile;
  * Helper class to handle the list of footprints available in libraries. It stores
  * footprint names, doc and keywords.
  *
- * This is a virtual class; its implementation lives in pcbnew/footprint_info_impl.cpp.
+ * This is a virtual class; its implementation lives in pcb/footprint_info_impl.cpp.
  * To get instances of these classes, see FOOTPRINT_LIST::GetInstance().
  */
 class APIEXPORT FOOTPRINT_INFO : public LIB_TREE_ITEM
@@ -155,7 +155,7 @@ protected:
  * A list of #FOOTPRINT_INFO objects, along with a list of #IO_ERROR objects or
  * PARSE_ERRORs that were thrown acquiring the FOOTPRINT_INFOs.
  *
- * This is a virtual class; its implementation lives in pcbnew/footprint_info_impl.cpp.
+ * This is a virtual class; its implementation lives in pcb/footprint_info_impl.cpp.
  * To get instances of these classes, see FOOTPRINT_LIST::GetInstance().
  */
 class APIEXPORT FOOTPRINT_LIST

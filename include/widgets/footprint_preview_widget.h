@@ -110,7 +110,7 @@ protected:
 
 /**
  * Base class for the actual viewer panel. The implementation is in
- * pcbnew/footprint_preview_panel.cpp, accessed via kiface.
+ * pcb/footprint_preview_panel.cpp, accessed via kiface.
  */
 class APIEXPORT FOOTPRINT_PREVIEW_PANEL_BASE
 {

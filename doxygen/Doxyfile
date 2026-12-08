@@ -997,15 +997,15 @@ WARN_LOGFILE           =
 
 INPUT                  = ../3d-viewer \
                          ../common \
-                         ../cvpcb \
-                         ../eeschema \
-                         ../gerbview \
+                         ../fp \
+                         ../sch \
+                         ../gbr \
                          ../include \
                          ../kicad \
                          ../libs \
-                         ../pagelayout_editor \
-                         ../pcb_calculator \
-                         ../pcbnew \
+                         ../dws \
+                         ../calc \
+                         ../pcb \
                          ../plugins \
                          ../qa
 
@@ -1065,7 +1065,7 @@ RECURSIVE              = YES
 # run.
 
 EXCLUDE                = ../common/streamwrapper.cpp    \
-                         ../pcbnew/pcb_text_help.md
+                         ../pcb/pcb_text_help.md
 
 # The EXCLUDE_SYMLINKS tag can be used to select whether or not files or
 # directories that are symbolic links (a Unix file system feature) are excluded
@@ -1082,12 +1082,12 @@ EXCLUDE_SYMLINKS       = NO
 # exclude all test directories for example use the pattern */test/*
 
 EXCLUDE_PATTERNS       = */resources/bitmaps_png/*.md \
-                         */pcb_calculator/*.md \
-                         */pcb_calculator/attenuators/*.md \
-                         */eeschema/*.md \
-                         */eeschema/dialogs/*.md \
-                         */pcbnew/*.md \
-                         */pcbnew/dialogs/*.md \
+                         */calc/*.md \
+                         */calc/attenuators/*.md \
+                         */sch/*.md \
+                         */sch/dialogs/*.md \
+                         */pcb/*.md \
+                         */pcb/dialogs/*.md \
                          */qa/data/* \
                          */libs/kiplatform/gtk/wayland-pointer-constraints-unstable-v1.h \
                          */common/gal/opengl/bitmap_font_img.c
@@ -2512,9 +2512,9 @@ SEARCH_INCLUDES        = YES
 # This tag requires that the tag SEARCH_INCLUDES is set to YES.
 
 INCLUDE_PATH           = ../include \
-                         ../pcbnew \
-                         ../eeschema \
-                         ../gerbview
+                         ../pcb \
+                         ../sch \
+                         ../gbr
 
 # You can use the INCLUDE_FILE_PATTERNS tag to specify one or more wildcard
 # patterns (like *.h and *.hpp) to filter out the header-files in the

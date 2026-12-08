@@ -42,9 +42,9 @@ Licensed under MIT:
 - sentry-native in thirdparty/sentry-native
 - thread-pool in thirdparty/thread-pool
 - tinyspline_lib in thirdparty/tinyspline_lib
-- portions of eeschema/sch_io/altium/altium_schlib_writer.cpp, derived from AltiumSharp [https://github.com/issus/AltiumSharp]
-- portions of pcbnew/pcb_io/altium/altium_pcblib_writer.cpp, derived from AltiumSharp [https://github.com/issus/AltiumSharp]
-- portions of eeschema/sch_io/altium/altium_schdoc_writer.cpp, derived from AltiumSharp [https://github.com/issus/AltiumSharp]
+- portions of sch/sch_io/altium/altium_schlib_writer.cpp, derived from AltiumSharp [https://github.com/issus/AltiumSharp]
+- portions of pcb/pcb_io/altium/altium_pcblib_writer.cpp, derived from AltiumSharp [https://github.com/issus/AltiumSharp]
+- portions of sch/sch_io/altium/altium_schdoc_writer.cpp, derived from AltiumSharp [https://github.com/issus/AltiumSharp]
 Licensed under BSD2:
 - gzip-hpp in thirdparty/gzip-hpp
 - libpopcnt in thirdparty/libpopcnt
@@ -67,11 +67,11 @@ Licensed in the public domain:
 Licensed under CC BY-SA 4.0:
 - All the demo files provided in demos/*
 Licensed under clause-3 BSD:
-- ibis / kibis files in eeschema/sim/kibis
+- ibis / kibis files in sch/sim/kibis
 - rapidcsv in thirdparty/rapidcsv
 Licensed under CC0:
 - expected in thirdparty/expected
-- uopamp.lib.spice in some directories in qa/data/eeschema/spice_netlists/
+- uopamp.lib.spice in some directories in qa/data/sch/spice_netlists/
 Licensed under GPLv3 (or later):
 - 3dxware_sdk [Copyright 3Dconnexion] in thirdparty/3dxware_sdk
 - zint (fork of https://github.com/zint/zint) in thirdparty/zint

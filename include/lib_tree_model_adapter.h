@@ -38,9 +38,9 @@
  * Adapter class in the symbol selector Model-View-Adapter (mediated MVC)
  * architecture. The other pieces are in:
  *
- * - Model: SYM_TREE_NODE and descendants in eeschema/cmp_tree_model.h
+ * - Model: SYM_TREE_NODE and descendants in sch/cmp_tree_model.h
  * - View:
- *   - DIALOG_CHOOSE_COMPONENT in eeschema/dialogs/dialog_choose_component.h
+ *   - DIALOG_CHOOSE_COMPONENT in sch/dialogs/dialog_choose_component.h
  *   - wxDataViewCtrl
  *
  * This adapter presents the interface specified by wxDataViewModel to the

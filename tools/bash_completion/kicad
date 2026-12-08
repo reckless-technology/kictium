@@ -177,7 +177,7 @@ _comp_kicad_cli ()
 } &&
     complete -F _comp_kicad_cli kicad-cli
 
-# Completes kicad/pcbnew/eeschema, etc commands with only
+# Completes kicad/pcb/eeschema, etc commands with only
 # the relevant filetypes
 _comp_kicad_execs ()
 {

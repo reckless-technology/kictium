@@ -78,7 +78,7 @@ int CLI::API_SERVER_COMMAND::doPerform( KIWAY& aKiway )
     API_HANDLER_LIBRARIES             designBlockLibrariesHandler( LIBRARY_TABLE_TYPE::DESIGN_BLOCK );
 
     // The design block library handler handles LoadAllLibraries commands which need to be able
-    // to lazy-load the eeschema/pcbnew faces if they aren't loaded
+    // to lazy-load the sch/pcbnew faces if they aren't loaded
     designBlockLibrariesHandler.SetKiway( &aKiway );
     designBlockLibrariesHandler.SetLibraryHandlerRegistrar(
             [&server]( KIFACE* aKiface )

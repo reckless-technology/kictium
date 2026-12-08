@@ -20,8 +20,8 @@ the owner says so. The repository was renamed from `reckless-technology/kicad` t
 ### 2.1 User-facing product strings
 
 - **Window and About titles, one per program (`m_aboutTitle`).** `kicad/kicad_manager_frame.cpp:169` (`"KiCad"`),
-  `eeschema/sch_edit_frame.cpp:185`, `pcbnew/footprint_edit_frame.cpp:134`, `pcbnew/footprint_viewer_frame.cpp:107`,
-  `eeschema/symbol_viewer_frame.cpp:112`; read through `GetAboutTitle()` at `include/eda_base_frame.h:578`. Becomes:
+  `sch/sch_edit_frame.cpp:185`, `pcb/footprint_edit_frame.cpp:134`, `pcb/footprint_viewer_frame.cpp:107`,
+  `sch/symbol_viewer_frame.cpp:112`; read through `GetAboutTitle()` at `include/eda_base_frame.h:578`. Becomes:
   rename: "Kictium", "Kictium Schematic Editor", and so on.
 - **Manager window title.** `kicad/kicad_manager_frame.cpp:329` and `:1387` build `"KiCad " + GetMajorMinorVersion()`;
   `common/single_top.cpp:409` does the same for the relaunch name. Becomes: `"Kictium " +` the **product**
@@ -65,17 +65,17 @@ the owner says so. The repository was renamed from `reckless-technology/kicad` t
 - **Crash reporting.** `common/app_monitor.cpp:189` and `:197` tag reports with the version; `KICAD_USE_SENTRY` is OFF
   by default. Becomes: stays off; if ever on, tag with both versions.
 - **Generated file text.** `GetBuildVersion()` is written into exports at 22 call sites, for example
-  `pcbnew/pcbplot.cpp:296` (`%TF.GenerationSoftware,KiCad,Pcbnew,%s`),
-  `pcbnew/exporters/export_gencad_writer.cpp:1030`, `pcbnew/pcb_io/odbpp/odb_entity.cpp:200`,
-  `pcbnew/exporters/step/step_pcb_model.cpp:4236`. Becomes: decide per format: a vendor field that tools match on
+  `pcb/pcbplot.cpp:296` (`%TF.GenerationSoftware,KiCad,Pcbnew,%s`),
+  `pcb/exporters/export_gencad_writer.cpp:1030`, `pcb/pcb_io/odbpp/odb_entity.cpp:200`,
+  `pcb/exporters/step/step_pcb_model.cpp:4236`. Becomes: decide per format: a vendor field that tools match on
   stays "KiCad"; free text can say Kictium (decide).
 
 ### 2.2 Executable and library names
 
 - **Executables: `kicad`, `kicad-cli`, `eeschema`, `pcbnew`, `gerbview`, `pl_editor`, `pcb_calculator`.**
-  `kicad/CMakeLists.txt:136,143`; `eeschema/CMakeLists.txt:682`; `pcbnew/CMakeLists.txt:741`;
-  `gerbview/CMakeLists.txt:102`; `pagelayout_editor/CMakeLists.txt:71`; `pcb_calculator/CMakeLists.txt:93`; `cvpcb` is
-  a library (`cvpcb/CMakeLists.txt:61`). Becomes: the user-started ones (`kictium`, `kictium-cli` at least) so
+  `kicad/CMakeLists.txt:136,143`; `sch/CMakeLists.txt:682`; `pcb/CMakeLists.txt:741`;
+  `gbr/CMakeLists.txt:102`; `dws/CMakeLists.txt:71`; `calc/CMakeLists.txt:93`; `cvpcb` is
+  a library (`fp/CMakeLists.txt:61`). Becomes: the user-started ones (`kictium`, `kictium-cli` at least) so
   both can be installed; the sub-programs are decide.
 - **Libraries: `kicommon`, `kigal`, `kiapi`, `kiface` plug-ins.** `common/CMakeLists.txt:598`,
   `common/gal/CMakeLists.txt:114`, `api/CMakeLists.txt:79`, `CMakeLists.txt:723-738` (`KIFACE_PREFIX`,
@@ -168,7 +168,7 @@ Detail in section 4. The names:
 - **File formats and extensions: `.kicad_pro`, `.kicad_sch`, `.kicad_pcb`, `.kicad_sym`, `.kicad_mod`, `.kicad_wks`,
   `.kicad_dru`, library tables, and the `(kicad_pcb ..)` / `(generator "pcbnew")` headers.** Why: The issue requires
   files to move freely between the two programs. The version stamps are the base version
-  (`pcbnew/pcb_io/kicad_sexpr/pcb_io_kicad_sexpr.cpp:332`), which tells KiCad whether it can read the file.
+  (`pcb/pcb_io/kicad_sexpr/pcb_io_kicad_sexpr.cpp:332`), which tells KiCad whether it can read the file.
 - **MIME type names `application/x-kicad-*` and macOS type ids `org.kicad.step`, `org.kicad.vrml`.** Why: They name
   file formats, not the product. Renaming would stop a file manager offering either program for the other's files.
 - **`KICAD10_*_DIR`, `KICAD_USER_TEMPLATE_DIR`, `KIPRJMOD`, `KICAD_API_SOCKET` and `KICAD_API_TOKEN`.** Why: Project
@@ -249,11 +249,11 @@ them apart, and it must be applied in both directions (5.3).
 - the API version reply (`common/api/api_handler_common.cpp:92-95`) and the `kiapi` `SOVERSION`
   (`api/CMakeLists.txt:130`);
 - the file-format version stamps and generator version in every file written (24 files call `GetMajorMinorVersion()`,
-  for example `pcbnew/pcb_io/kicad_sexpr/pcb_io_kicad_sexpr.cpp:333`, `eeschema/sch_io/kicad_sexpr/writers/
+  for example `pcb/pcb_io/kicad_sexpr/pcb_io_kicad_sexpr.cpp:333`, `sch/sch_io/kicad_sexpr/writers/
   sch_writer_v10.cpp:800`, `common/drawing_sheet/ds_data_model_io.cpp:167`);
-- DRC and ERC report headers (`pcbnew/drc/drc_report.cpp:158`, `eeschema/erc/erc_report.cpp:170`);
+- DRC and ERC report headers (`pcb/drc/drc_report.cpp:158`, `sch/erc/erc_report.cpp:170`);
 - the documentation URL (`startwizard.cpp:114`, `common_control.cpp:299`);
-- the remote-symbol protocol versions (`eeschema/widgets/panel_remote_symbol.cpp:510,794,803`);
+- the remote-symbol protocol versions (`sch/widgets/panel_remote_symbol.cpp:510,794,803`);
 - the Windows AppUserModelID (`libs/kiplatform/os/windows/environment.cpp:434`);
 - `KICAD_IS_NIGHTLY` (derived from minor `99`, `cmake/BuildSteps/WriteVersionHeader.cmake:41`).
 

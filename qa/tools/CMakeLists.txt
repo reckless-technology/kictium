@@ -24,8 +24,8 @@ endif()
 
 # Utility/debugging/profiling programs
 add_subdirectory( common_tools )
-add_subdirectory( eeschema_tools )
-add_subdirectory( pcbnew_tools )
+add_subdirectory( sch_tools )
+add_subdirectory( pcb_tools )
 add_subdirectory( drc_benchmark )
 add_subdirectory( drc_scoped_timing )
 

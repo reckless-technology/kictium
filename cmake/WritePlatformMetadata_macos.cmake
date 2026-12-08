@@ -36,11 +36,11 @@ set( KICAD_PRODUCT_VERSION_FULL "${KICTIUM_VERSION}" )
 
 # Configure each plist file from the respurces directory and store it in the build directory
 configure_file( ${PROJECT_SOURCE_DIR}/resources/macos/plist/eeschema.Info.plist.in
-                ${PROJECT_BINARY_DIR}/eeschema/Info.plist
+                ${PROJECT_BINARY_DIR}/sch/Info.plist
                 @ONLY )
 
 configure_file( ${PROJECT_SOURCE_DIR}/resources/macos/plist/gerbview.Info.plist.in
-                ${PROJECT_BINARY_DIR}/gerbview/Info.plist
+                ${PROJECT_BINARY_DIR}/gbr/Info.plist
                 @ONLY )
 
 configure_file( ${PROJECT_SOURCE_DIR}/resources/macos/plist/kicad.Info.plist.in
@@ -48,13 +48,13 @@ configure_file( ${PROJECT_SOURCE_DIR}/resources/macos/plist/kicad.Info.plist.in
                 @ONLY )
 
 configure_file( ${PROJECT_SOURCE_DIR}/resources/macos/plist/pcb_calculator.Info.plist.in
-                ${PROJECT_BINARY_DIR}/pcb_calculator/Info.plist
+                ${PROJECT_BINARY_DIR}/calc/Info.plist
                 @ONLY )
 
 configure_file( ${PROJECT_SOURCE_DIR}/resources/macos/plist/pcbnew.Info.plist.in
-                ${PROJECT_BINARY_DIR}/pcbnew/Info.plist
+                ${PROJECT_BINARY_DIR}/pcb/Info.plist
                 @ONLY )
 
 configure_file( ${PROJECT_SOURCE_DIR}/resources/macos/plist/pleditor.Info.plist.in
-                ${PROJECT_BINARY_DIR}/pagelayout_editor/Info.plist
+                ${PROJECT_BINARY_DIR}/dws/Info.plist
                 @ONLY )

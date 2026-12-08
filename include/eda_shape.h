@@ -706,7 +706,7 @@ protected:
     /**
      * Finish editing the shape.
      *
-     * @param aClosed Should polygon shapes be closed (yes for pcbnew/fpeditor, no for libedit).
+     * @param aClosed Should polygon shapes be closed (yes for pcb/fpeditor, no for libedit).
      */
     void endEdit( bool aClosed = true );
     void setEditState( int aState ) { m_editState = aState; }

@@ -87,7 +87,7 @@ public:
     /**
      * Set whether the Y axis is reversed (Y-up vs Y-down).
      *
-     * pcbnew uses Y-up coordinates while gerbview/Cairo use Y-down.
+     * pcbnew uses Y-up coordinates while gbr/Cairo use Y-down.
      * Default is false (Y-down, matching Cairo).
      *
      * Note: uses the base class PLOTTER::m_yaxisReversed member.

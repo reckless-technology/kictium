@@ -321,7 +321,7 @@ BOOST_AUTO_TEST_CASE( ExecuteBuiltinVariables )
     wxString sep = wxFileName::GetPathSeparator();
     wxString base = wxFileName::GetTempDir() + sep + wxS( "kicad_test_exec_vars_" )
                     + wxString::Format( wxS( "%d" ), (int) getpid() );
-    wxString src = wxString::FromUTF8( KI_TEST::GetTestDataRootDir() ) + sep + wxS( "pcbnew" ) + sep;
+    wxString src = wxString::FromUTF8( KI_TEST::GetTestDataRootDir() ) + sep + wxS( "pcb" ) + sep;
 
     BOOST_REQUIRE( wxFileName::Mkdir( base, wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL ) );
 

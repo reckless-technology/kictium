@@ -121,7 +121,7 @@ class TestCaseResult:
 
 def get_pads_test_cases() -> List[str]:
     """Get list of available PADS test cases."""
-    test_data_dir = Path( __file__ ).parent.parent.parent / "data" / "pcbnew" / "plugins" / "pads"
+    test_data_dir = Path( __file__ ).parent.parent.parent / "data" / "pcb" / "plugins" / "pads"
 
     if not test_data_dir.exists():
         return []
@@ -137,7 +137,7 @@ def get_pads_test_cases() -> List[str]:
 
 def load_test_config( test_case: str ) -> Dict:
     """Load the configuration for a test case."""
-    test_data_dir = Path( __file__ ).parent.parent.parent / "data" / "pcbnew" / "plugins" / "pads"
+    test_data_dir = Path( __file__ ).parent.parent.parent / "data" / "pcb" / "plugins" / "pads"
     config_path = test_data_dir / test_case / "config.json"
 
     with open( config_path, "r" ) as f:
@@ -146,7 +146,7 @@ def load_test_config( test_case: str ) -> Dict:
 
 def get_test_data_path( test_case: str ) -> Path:
     """Get the path to test data for a test case."""
-    return Path( __file__ ).parent.parent.parent / "data" / "pcbnew" / "plugins" / "pads" / test_case
+    return Path( __file__ ).parent.parent.parent / "data" / "pcb" / "plugins" / "pads" / test_case
 
 
 class PadsImporterHelper:

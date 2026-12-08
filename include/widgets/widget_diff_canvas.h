@@ -91,7 +91,7 @@ public:
     void SetWorldUnitLength( double aWorldUnitLength );
 
     /// Install the native painter used for drawing source document context.
-    /// pcbnew/eeschema provide module-specific painters configured with a
+    /// pcb/eeschema provide module-specific painters configured with a
     /// forced neutral color. The diff overlay remains owned by this widget.
     void SetContextPainter( std::unique_ptr<KIGFX::PAINTER> aPainter );
 

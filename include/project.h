@@ -233,7 +233,7 @@ public:
     {
         DOC_PATH,
         SCH_LIB_PATH,
-        SCH_LIB_SELECT, // eeschema/selpart.cpp
+        SCH_LIB_SELECT, // sch/selpart.cpp
 
         VIEWER_3D_PATH,
         VIEWER_3D_FILTER_INDEX,

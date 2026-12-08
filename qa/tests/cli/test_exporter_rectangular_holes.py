@@ -40,7 +40,7 @@ RECTANGULAR_HOLES = {
 
 
 def _export(kitest: KiTestFixture, fmt: str, name: str, *options: str):
-    board = kitest.get_data_file_path("pcbnew/rectangular_holes/fab.kicad_pcb")
+    board = kitest.get_data_file_path("pcb/rectangular_holes/fab.kicad_pcb")
     target = kitest.get_output_path("cli/exporter_rectangular_holes/") / name
     # The output directory outlives a run
     target.unlink(missing_ok=True)

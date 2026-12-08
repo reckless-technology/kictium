@@ -51,7 +51,7 @@ def get_output_path( kitest: KiTestFixture, test_name: str, filename: str ) -> P
 
 def get_pcad_test_file() -> str:
     """Get path to a P-CAD schematic test file from the QA test data directory."""
-    test_data_dir = os.path.join( os.path.dirname( __file__ ), "..", "..", "data", "eeschema",
+    test_data_dir = os.path.join( os.path.dirname( __file__ ), "..", "..", "data", "sch",
                                   "io", "pcad" )
     pcad_file = os.path.join( test_data_dir, "pcad_feature_test.sch" )
 
@@ -63,7 +63,7 @@ def get_pcad_test_file() -> str:
 
 def get_easyedapro_v3_test_file() -> str:
     """Get path to an EasyEDA Pro v3 archive, an importer that retains symbol definitions."""
-    test_data_dir = os.path.join( os.path.dirname( __file__ ), "..", "..", "data", "pcbnew",
+    test_data_dir = os.path.join( os.path.dirname( __file__ ), "..", "..", "data", "pcb",
                                   "plugins", "easyedapro" )
     archive = os.path.join( test_data_dir, "ProProject_LS2K0300Core_2025-11-14.epro2" )
 
@@ -80,7 +80,7 @@ def sch_lib_nicknames( path: Path ) -> set:
 
 def get_eagle_test_file() -> str:
     """Get path to an Eagle schematic test file from the QA test data directory."""
-    test_data_dir = os.path.join( os.path.dirname( __file__ ), "..", "..", "data", "eeschema",
+    test_data_dir = os.path.join( os.path.dirname( __file__ ), "..", "..", "data", "sch",
                                   "io", "eagle" )
     eagle_file = os.path.join( test_data_dir, "eagle-import-testfile.sch" )
 

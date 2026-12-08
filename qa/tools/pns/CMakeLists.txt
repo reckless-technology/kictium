@@ -25,34 +25,34 @@ add_compile_definitions( BOOST_TEST_DYN_LINK PCBNEW USE_TOOL_MANAGER)
 
 
 set( COMMON_SRCS
-    ../../../pcbnew/net_chain_bridging.cpp
-    ../../../pcbnew/drc/drc_creepage_utils.cpp
-    ../../../pcbnew/drc/drc_creepage_engine.cpp
-    ../../../pcbnew/drc/drc_rule.cpp
-    ../../../pcbnew/drc/drc_rule_condition.cpp
-    ../../../pcbnew/drc/drc_rule_parser.cpp
-    ../../../pcbnew/drc/drc_test_provider.cpp
-    ../../../pcbnew/drc/drc_test_provider_creepage.cpp
-    ../../../pcbnew/drc/drc_test_provider_copper_clearance.cpp
-    ../../../pcbnew/drc/drc_test_provider_hole_to_hole.cpp
-    ../../../pcbnew/drc/drc_test_provider_edge_clearance.cpp
-    ../../../pcbnew/drc/drc_test_provider_hole_size.cpp
-    ../../../pcbnew/drc/drc_test_provider_disallow.cpp
-    ../../../pcbnew/drc/drc_test_provider_track_width.cpp
-    ../../../pcbnew/drc/drc_test_provider_annular_width.cpp
-    ../../../pcbnew/drc/drc_test_provider_connectivity.cpp
-    ../../../pcbnew/drc/drc_test_provider_courtyard_clearance.cpp
-    ../../../pcbnew/drc/drc_test_provider_via_diameter.cpp
-    ../../../pcbnew/drc/drc_test_provider_schematic_parity.cpp
-    ../../../pcbnew/drc/drc_test_provider_misc.cpp
-    ../../../pcbnew/drc/drc_test_provider_solder_mask.cpp
-    ../../../pcbnew/drc/drc_test_provider_silk_clearance.cpp
-    ../../../pcbnew/drc/drc_test_provider_matched_length.cpp
-    ../../../pcbnew/drc/drc_test_provider_diff_pair_coupling.cpp
-    ../../../pcbnew/drc/drc_chain_topology.cpp
-    ../../../pcbnew/drc/drc_engine.cpp
-    ../../../pcbnew/drc/drc_item.cpp
-    ../../../pcbnew/board_stackup_manager/stackup_predefined_prms.cpp
+    ../../../pcb/net_chain_bridging.cpp
+    ../../../pcb/drc/drc_creepage_utils.cpp
+    ../../../pcb/drc/drc_creepage_engine.cpp
+    ../../../pcb/drc/drc_rule.cpp
+    ../../../pcb/drc/drc_rule_condition.cpp
+    ../../../pcb/drc/drc_rule_parser.cpp
+    ../../../pcb/drc/drc_test_provider.cpp
+    ../../../pcb/drc/drc_test_provider_creepage.cpp
+    ../../../pcb/drc/drc_test_provider_copper_clearance.cpp
+    ../../../pcb/drc/drc_test_provider_hole_to_hole.cpp
+    ../../../pcb/drc/drc_test_provider_edge_clearance.cpp
+    ../../../pcb/drc/drc_test_provider_hole_size.cpp
+    ../../../pcb/drc/drc_test_provider_disallow.cpp
+    ../../../pcb/drc/drc_test_provider_track_width.cpp
+    ../../../pcb/drc/drc_test_provider_annular_width.cpp
+    ../../../pcb/drc/drc_test_provider_connectivity.cpp
+    ../../../pcb/drc/drc_test_provider_courtyard_clearance.cpp
+    ../../../pcb/drc/drc_test_provider_via_diameter.cpp
+    ../../../pcb/drc/drc_test_provider_schematic_parity.cpp
+    ../../../pcb/drc/drc_test_provider_misc.cpp
+    ../../../pcb/drc/drc_test_provider_solder_mask.cpp
+    ../../../pcb/drc/drc_test_provider_silk_clearance.cpp
+    ../../../pcb/drc/drc_test_provider_matched_length.cpp
+    ../../../pcb/drc/drc_test_provider_diff_pair_coupling.cpp
+    ../../../pcb/drc/drc_chain_topology.cpp
+    ../../../pcb/drc/drc_engine.cpp
+    ../../../pcb/drc/drc_item.cpp
+    ../../../pcb/board_stackup_manager/stackup_predefined_prms.cpp
     mock_pcb_tuning_pattern.cpp    
     pns_log_file.cpp
     pns_log_player.cpp
@@ -154,10 +154,10 @@ include_directories(
     ${CMAKE_SOURCE_DIR}/include
     ${CMAKE_SOURCE_DIR}/3d-viewer
     ${CMAKE_SOURCE_DIR}/common
-    ${CMAKE_SOURCE_DIR}/pcbnew
-    ${CMAKE_SOURCE_DIR}/pcbnew/router
-    ${CMAKE_SOURCE_DIR}/pcbnew/tools
-    ${CMAKE_SOURCE_DIR}/pcbnew/dialogs
+    ${CMAKE_SOURCE_DIR}/pcb
+    ${CMAKE_SOURCE_DIR}/pcb/router
+    ${CMAKE_SOURCE_DIR}/pcb/tools
+    ${CMAKE_SOURCE_DIR}/pcb/dialogs
     ${CMAKE_SOURCE_DIR}/polygon
     ${CMAKE_SOURCE_DIR}/common/geometry
     ${CMAKE_SOURCE_DIR}/qa/common

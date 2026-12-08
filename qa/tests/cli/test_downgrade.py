@@ -21,7 +21,7 @@ import xml.etree.ElementTree as ET
 
 GOLDEN = Path(__file__).resolve().parents[2] / "data/downgrade/golden"
 REGRESSIONS = GOLDEN.parent / "regressions"
-RECTANGULAR_HOLES = GOLDEN.parents[1] / "pcbnew/rectangular_holes/fab.kicad_pcb"
+RECTANGULAR_HOLES = GOLDEN.parents[1] / "pcb/rectangular_holes/fab.kicad_pcb"
 U1_UUID = "a4c99c12-ed9f-4373-b780-7fdce8d40657"
 HATCH_FOOTPRINT = """(footprint "Hatch" (version 20260623) (generator "pcbnew")
   (layer "F.Cu")
@@ -973,7 +973,7 @@ class TestDropApproximations(unittest.TestCase):
 
 
     def test_native_time_domain_tuning_keeps_copper_but_loses_v9_editability(self):
-        native = Path(__file__).resolve().parents[2] / "data/pcbnew/issue24772/fw16_MCIO8i.kicad_pcb"
+        native = Path(__file__).resolve().parents[2] / "data/pcb/issue24772/fw16_MCIO8i.kicad_pcb"
         board = self.source / "time_domain.kicad_pcb"
         project = self.source / "time_domain.kicad_pro"
         shutil.copyfile(native, board)
@@ -1016,7 +1016,7 @@ class TestDropApproximations(unittest.TestCase):
 
 
     def test_board_embedded_worksheets_keep_released_checksums(self):
-        fixture = Path(__file__).resolve().parents[2] / "data/pcbnew/issue22102.kicad_pcb"
+        fixture = Path(__file__).resolve().parents[2] / "data/pcb/issue22102.kicad_pcb"
         board = self.source / "embedded.kicad_pcb"
         shutil.copyfile(fixture, board)
         original = self.source_snapshot()

@@ -424,7 +424,7 @@ def test_sch_child_input_validation( kitest: KiTestFixture, tmp_path: Path, monk
         monkeypatch.setenv( "KICAD_ENABLE_WXTRACE", "1" )
         monkeypatch.setenv( "KICAD_FORCE_CONSOLE_TRACE", "1" )
 
-    source = kitest.get_data_file_path( "eeschema/issue23840" )
+    source = kitest.get_data_file_path( "sch/issue23840" )
     project = tmp_path / "project-é-100%%"
     shutil.copytree( source, project )
     child = project / "LEDs.kicad_sch"

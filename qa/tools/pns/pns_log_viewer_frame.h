@@ -29,7 +29,7 @@
 #include <pcb_painter.h>
 #include <pcb_track.h>
 #include <pcb_test_frame.h>
-#include <pcbnew_utils/board_test_utils.h>
+#include <pcb_utils/board_test_utils.h>
 #include <reporter.h>
 #include <router/pns_solid.h>
 

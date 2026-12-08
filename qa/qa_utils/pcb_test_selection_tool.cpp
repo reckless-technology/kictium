@@ -1,7 +1,7 @@
 #include "pcb_test_frame.h"
 #include "pcb_test_selection_tool.h"
 
-#include <pcbnew/tools/pcb_actions.h>
+#include <pcb/tools/pcb_actions.h>
 #include <tool/actions.h>
 #include <tool/tool_manager.h>
 

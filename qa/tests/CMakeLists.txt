@@ -19,10 +19,10 @@
 add_subdirectory( api )
 add_subdirectory( common )
 add_subdirectory( diff_merge )
-add_subdirectory( gerbview )
-add_subdirectory( eeschema )
+add_subdirectory( gbr )
+add_subdirectory( sch )
 add_subdirectory( libs )
-add_subdirectory( pcbnew )
+add_subdirectory( pcb )
 add_subdirectory( ui )
 
 if( KICAD_SPICE_QA )
@@ -121,7 +121,7 @@ add_test(NAME qa_cli
 
 set_tests_properties( qa_cli
     PROPERTIES
-        ENVIRONMENT "KICAD_CLI=$<TARGET_FILE:kicad-cli>;PYTHONPATH=${CMAKE_BINARY_DIR}/pcbnew;${PYTHON_QA_PATH};${EXTRA_PYTEST_ENVIRONMENT}"
+        ENVIRONMENT "KICAD_CLI=$<TARGET_FILE:kicad-cli>;PYTHONPATH=${CMAKE_BINARY_DIR}/pcb;${PYTHON_QA_PATH};${EXTRA_PYTEST_ENVIRONMENT}"
 )
 
 setup_qa_env( qa_cli )

@@ -1,4 +1,4 @@
-#include "../../eeschema/sim/kibis/kibis.h"
+#include "../../sch/sim/kibis/kibis.h"
 #include <wx/textfile.h>
 
 int main( void )

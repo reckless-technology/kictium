@@ -63,7 +63,7 @@ wxString GetStockProgramName( const wxString& aProgramName )
 
     if( name.StartsWith( wxS( KICAD_PROGRAM_PREFIX ) ) )
     {
-        // The short names (sch, pcb) stand for the names of the sources and of the build directories
+        // The short names (sch, pcb) stand for the stock names
         static const std::pair<const wxChar*, const wxChar*> shortToStock[] = {
             { wxS( KICAD_SHORT_EESCHEMA ), wxS( "eeschema" ) },
             { wxS( KICAD_SHORT_PCBNEW ), wxS( "pcbnew" ) },

@@ -1,0 +1,1756 @@
+/*
+ * This program source code file is part of KiCad, a free EDA CAD application.
+ *
+ * Copyright The KiCad Developers, see AUTHORS.txt for contributors.
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License
+ * as published by the Free Software Foundation; either version 3
+ * of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+/**
+ * @file test_altium_pcblib_writer.cpp
+ *
+ * PCB libraries written with ALTIUM_PCBLIB_WRITER and read back with PCB_IO_ALTIUM_DESIGNER, footprint by footprint.
+ *
+ * Nothing here opens the file in Altium Designer: that the importer reads back what the writer wrote shows
+ * the writer and the reader agree, not that Altium agrees with either.
+ */
+
+#include <pcb_utils/board_test_utils.h>
+#include <qa_utils/wx_utils/unit_test_utils.h>
+
+#include <common/io/altium/altium_binary_parser.h>
+#include <compoundfilereader.h>
+#include <pcb/pcb_io/altium/altium_pcblib_writer.h>
+#include <pcb/pcb_io/altium/pcb_io_altium_designer.h>
+
+#include <board.h>
+#include <convert_basic_shapes_to_polygon.h>
+#include <embedded_files.h>
+#include <footprint.h>
+#include <font/font.h>
+#include <geometry/shape_arc.h>
+#include <geometry/shape_circle.h>
+#include <geometry/shape_line_chain.h>
+#include <geometry/shape_poly_set.h>
+#include <geometry/shape_segment.h>
+#include <ki_exception.h>
+#include <lseq.h>
+#include <pad.h>
+#include <pcb_field.h>
+#include <pcb_shape.h>
+#include <pcb_text.h>
+#include <string_utils.h>
+#include <trigo.h>
+#include <zone.h>
+
+#include <wx/dir.h>
+#include <wx/filename.h>
+
+#include <algorithm>
+#include <cmath>
+#include <cstring>
+#include <cstdlib>
+#include <iostream>
+#include <map>
+#include <memory>
+#include <set>
+#include <sstream>
+
+
+namespace
+{
+
+/// What a comparison of two PCB libraries found, by kind, so a run over many libraries reports counts and never names
+struct COMPARISON
+{
+    int                        m_footprints = 0;
+    int                        m_pads = 0;
+    int                        m_graphics = 0;
+    int                        m_texts = 0;
+    std::map<std::string, int> m_differences;
+    std::map<std::string, int> m_losses;
+
+    void Differ( const std::string& aKind ) { m_differences[aKind]++; }
+
+    int DifferenceCount() const
+    {
+        int total = 0;
+
+        for( const auto& [kind, count] : m_differences )
+            total += count;
+
+        return total;
+    }
+
+    void Add( const COMPARISON& aOther )
+    {
+        m_footprints += aOther.m_footprints;
+        m_pads += aOther.m_pads;
+        m_graphics += aOther.m_graphics;
+        m_texts += aOther.m_texts;
+
+        for( const auto& [kind, count] : aOther.m_differences )
+            m_differences[kind] += count;
+
+        for( const auto& [kind, count] : aOther.m_losses )
+            m_losses[kind] += count;
+    }
+};
+
+
+/// Altium holds a tenth of a micro-inch and the reader rounds to 10 nm, so a coordinate comes back within that
+constexpr int LENGTH_TOLERANCE = 12;
+
+/// Text is placed from the reader's own measure of the glyphs; the ink comes back within a few micrometers
+constexpr int TEXT_TOLERANCE = 6000;
+
+
+bool withinTolerance( int aLeft, int aRight, int aTolerance = LENGTH_TOLERANCE )
+{
+    return std::abs( aLeft - aRight ) <= aTolerance;
+}
+
+
+bool nearPoint( const VECTOR2I& aLeft, const VECTOR2I& aRight, int aTolerance = LENGTH_TOLERANCE )
+{
+    return withinTolerance( aLeft.x, aRight.x, aTolerance ) && withinTolerance( aLeft.y, aRight.y, aTolerance );
+}
+
+
+/// One primitive of a footprint's artwork in a form both a KiCad rectangle and four tracks come to
+struct PRIMITIVE
+{
+    std::string         m_kind;
+    int                 m_layer = 0;
+    std::vector<double> m_values;
+    int                 m_tolerance = LENGTH_TOLERANCE;
+};
+
+
+bool samePrimitive( const PRIMITIVE& aLeft, const PRIMITIVE& aRight )
+{
+    if( aLeft.m_kind != aRight.m_kind || aLeft.m_layer != aRight.m_layer
+        || aLeft.m_values.size() != aRight.m_values.size() )
+        return false;
+
+    for( size_t i = 0; i < aLeft.m_values.size(); i++ )
+    {
+        // An area comes back within the error a curve is approximated to
+        double tolerance = aLeft.m_kind == "area" ? ( i == 0 ? std::max( 1e4, aLeft.m_values[0] * 0.015 ) : 6000.0 )
+                                                  : aLeft.m_tolerance;
+
+        if( std::abs( aLeft.m_values[i] - aRight.m_values[i] ) > tolerance )
+            return false;
+    }
+
+    return true;
+}
+
+
+/// A footprint's graphics as strokes (a segment, an arc, a circle) and filled areas
+std::vector<PRIMITIVE> primitivesOf( const FOOTPRINT& aFootprint )
+{
+    std::vector<PRIMITIVE> result;
+
+    for( const BOARD_ITEM* item : aFootprint.GraphicalItems() )
+    {
+        if( item->Type() != PCB_SHAPE_T )
+            continue;
+
+        const PCB_SHAPE* shape = static_cast<const PCB_SHAPE*>( item );
+        int              layer = shape->GetLayer();
+
+        // Altium has no layer to put these on; the writer says so, and what it leaves out is not compared
+        if( layer == Eco1_User || layer == Eco2_User || layer == Margin )
+            continue;
+
+        if( shape->IsAnyFill() )
+        {
+            SHAPE_POLY_SET polygons;
+            shape->TransformShapeToPolygon( polygons, shape->GetLayer(), 0, 500, ERROR_INSIDE );
+            polygons.Simplify();
+
+            BOX2I box = polygons.BBox();
+            result.push_back(
+                    { "area",
+                      layer,
+                      { polygons.Area(), static_cast<double>( box.GetLeft() ), static_cast<double>( box.GetTop() ),
+                        static_cast<double>( box.GetRight() ), static_cast<double>( box.GetBottom() ) },
+                      200 } );
+            continue;
+        }
+
+        for( SHAPE* effective : shape->MakeEffectiveShapes( true ) )
+        {
+            auto addSegment = [&]( VECTOR2I aStart, VECTOR2I aEnd )
+            {
+                if( std::tie( aEnd.x, aEnd.y ) < std::tie( aStart.x, aStart.y ) )
+                    std::swap( aStart, aEnd );
+
+                result.push_back( { "segment",
+                                    layer,
+                                    { double( aStart.x ), double( aStart.y ), double( aEnd.x ), double( aEnd.y ),
+                                      double( shape->GetWidth() ) } } );
+            };
+
+            if( effective->Type() == SH_SEGMENT )
+            {
+                SEG segment = static_cast<SHAPE_SEGMENT*>( effective )->GetSeg();
+                addSegment( segment.A, segment.B );
+            }
+            else if( effective->Type() == SH_LINE_CHAIN )
+            {
+                const SHAPE_LINE_CHAIN* chain = static_cast<SHAPE_LINE_CHAIN*>( effective );
+
+                for( int i = 0; i < chain->SegmentCount(); i++ )
+                    addSegment( chain->CSegment( i ).A, chain->CSegment( i ).B );
+            }
+            else if( effective->Type() == SH_ARC )
+            {
+                const SHAPE_ARC* arc = static_cast<SHAPE_ARC*>( effective );
+                VECTOR2I         start = arc->GetP0();
+                VECTOR2I         end = arc->GetP1();
+
+                if( std::tie( end.x, end.y ) < std::tie( start.x, start.y ) )
+                    std::swap( start, end );
+
+                VECTOR2I mid = arc->GetArcMid();
+
+                if( arc->GetP0() == arc->GetP1() )
+                {
+                    result.push_back( { "circle",
+                                        layer,
+                                        { double( arc->GetCenter().x ), double( arc->GetCenter().y ),
+                                          double( arc->GetRadius() ), double( shape->GetWidth() ) } } );
+                    delete effective;
+                    continue;
+                }
+
+                result.push_back( { "arc",
+                                    layer,
+                                    { double( arc->GetCenter().x ), double( arc->GetCenter().y ),
+                                      double( arc->GetRadius() ), double( start.x ), double( start.y ), double( end.x ),
+                                      double( end.y ), double( mid.x ), double( mid.y ), double( shape->GetWidth() ) },
+                                    80 } );
+            }
+            else if( effective->Type() == SH_CIRCLE )
+            {
+                const SHAPE_CIRCLE* circle = static_cast<SHAPE_CIRCLE*>( effective );
+                result.push_back( { "circle",
+                                    layer,
+                                    { double( circle->GetCenter().x ), double( circle->GetCenter().y ),
+                                      double( circle->GetRadius() ), double( shape->GetWidth() ) } } );
+            }
+
+            delete effective;
+        }
+    }
+
+    return result;
+}
+
+
+/// The strings a footprint's text is drawn from, with where the ink is
+std::vector<PRIMITIVE> textsOf( const FOOTPRINT& aFootprint )
+{
+    std::vector<PRIMITIVE> result;
+
+    auto addText = [&]( const EDA_TEXT& aText, const BOARD_ITEM& aItem, const std::string& aKind )
+    {
+        BOX2I ink = aText.GetEffectiveTextShape()->BBox();
+
+        std::string kind = aKind + ":" + std::string( aText.GetText().utf8_str() ) + ":"
+                           + ( aText.IsMirrored() ? "m" : "-" ) + ( aText.IsItalic() ? "i" : "-" );
+
+        if( std::getenv( "KICTIUM_PCBLIB_VERBOSE" ) )
+        {
+            std::cout << "    text size " << aText.GetTextSize().x << "x" << aText.GetTextSize().y << " angle "
+                      << aText.GetTextAngleDegrees() << " h " << int( aText.GetHorizJustify() ) << " v "
+                      << int( aText.GetVertJustify() ) << " bold " << aText.IsBold() << " thick "
+                      << aText.GetTextThickness() << " font " << ( aText.GetFont() ? "set" : "default" ) << std::endl;
+        }
+
+        result.push_back(
+                { kind,
+                  static_cast<int>( aItem.GetLayer() ),
+                  { double( aText.GetTextSize().y ), double( aText.GetEffectiveTextPenWidth() ),
+                    double( ink.GetLeft() ), double( ink.GetTop() ), double( ink.GetRight() ),
+                    double( ink.GetBottom() ), double( aText.GetTextSize().x ), double( aText.GetTextThickness() ) },
+                  TEXT_TOLERANCE } );
+    };
+
+    for( const BOARD_ITEM* item : aFootprint.GraphicalItems() )
+    {
+        if( item->Type() == PCB_TEXT_T )
+            addText( *static_cast<const PCB_TEXT*>( item ), *item, "text" );
+    }
+
+    // The reader places the reference and the value itself, from the courtyard and the pads, and gives them its own
+    // thickness, so only their layers are compared; a designator and a comment are the same string however each
+    // side spells it
+    result.push_back( { "reference", static_cast<int>( aFootprint.Reference().GetLayer() ), {}, TEXT_TOLERANCE } );
+    result.push_back( { "value", static_cast<int>( aFootprint.Value().GetLayer() ), {}, TEXT_TOLERANCE } );
+
+    return result;
+}
+
+
+std::string describe( const PRIMITIVE& aPrimitive )
+{
+    std::ostringstream text;
+    text << aPrimitive.m_kind << " layer " << aPrimitive.m_layer << ":";
+
+    for( double value : aPrimitive.m_values )
+        text << " " << value;
+
+    return text.str();
+}
+
+
+/// Match two lists of primitives one to one, counting each one without a match as a difference
+void matchPrimitives( const std::vector<PRIMITIVE>& aBefore, const std::vector<PRIMITIVE>& aAfter,
+                      const std::string& aWhat, COMPARISON& aResult )
+{
+    std::vector<bool> used( aAfter.size(), false );
+
+    for( const PRIMITIVE& before : aBefore )
+    {
+        bool isMatched = false;
+
+        for( size_t i = 0; i < aAfter.size() && !isMatched; i++ )
+        {
+            if( !used[i] && samePrimitive( before, aAfter[i] ) )
+            {
+                used[i] = true;
+                isMatched = true;
+            }
+        }
+
+        if( !isMatched && std::getenv( "KICTIUM_PCBLIB_VERBOSE" ) )
+            std::cout << "    before: " << describe( before ) << std::endl;
+
+        if( !isMatched )
+            aResult.Differ( aWhat + ".missing:" + before.m_kind.substr( 0, before.m_kind.find( ':' ) ) );
+    }
+
+    for( size_t i = 0; i < aAfter.size(); i++ )
+    {
+        if( !used[i] && std::getenv( "KICTIUM_PCBLIB_VERBOSE" ) )
+            std::cout << "    after:  " << describe( aAfter[i] ) << std::endl;
+
+        if( !used[i] )
+            aResult.Differ( aWhat + ".extra:" + aAfter[i].m_kind.substr( 0, aAfter[i].m_kind.find( ':' ) ) );
+    }
+}
+
+
+/// Compare the pads of two footprints; pads are paired by number and position
+void comparePads( const FOOTPRINT& aBefore, const FOOTPRINT& aAfter, COMPARISON& aResult, bool aSkipExtensions )
+{
+    // Copper drawn over a pad is a pad of its own that the reader puts where its outline starts; the second pass of the
+    // test, on a footprint the reader made, compares those
+    auto isExtension = []( const PAD* aPad )
+    {
+        return aPad->GetAttribute() == PAD_ATTRIB::SMD && aPad->GetShape( PADSTACK::ALL_LAYERS ) == PAD_SHAPE::CUSTOM
+               && aPad->GetSize( PADSTACK::ALL_LAYERS ).x <= 2 && aPad->GetLayerSet().count() == 1;
+    };
+
+    std::vector<const PAD*> beforePads;
+    std::vector<const PAD*> after;
+
+    for( const PAD* pad : aBefore.Pads() )
+    {
+        if( !aSkipExtensions || !isExtension( pad ) )
+            beforePads.push_back( pad );
+    }
+
+    for( const PAD* pad : aAfter.Pads() )
+    {
+        if( !aSkipExtensions || !isExtension( pad ) )
+            after.push_back( pad );
+    }
+
+    std::vector<bool> used( after.size(), false );
+
+    aResult.m_pads += static_cast<int>( beforePads.size() );
+
+    if( beforePads.size() != after.size() )
+        aResult.Differ( "pad.count" );
+
+    for( const PAD* before : beforePads )
+    {
+        int found = -1;
+
+        for( size_t i = 0; i < after.size(); i++ )
+        {
+            if( !used[i] && after[i]->GetNumber() == before->GetNumber()
+                && nearPoint( after[i]->GetPosition(), before->GetPosition() ) )
+            {
+                found = static_cast<int>( i );
+                break;
+            }
+        }
+
+        if( found < 0 )
+        {
+            aResult.Differ( "pad.unmatched" );
+            continue;
+        }
+
+        used[found] = true;
+        const PAD& other = *after[found];
+
+        auto differ = [&]( const char* aKind )
+        {
+            aResult.Differ( std::string( "pad." ) + aKind );
+
+            if( std::getenv( "KICTIUM_PCBLIB_VERBOSE" ) )
+            {
+                std::cout << "    pad " << aKind << " mode " << int( before->GetPadstackMode() ) << "/"
+                          << int( other.GetPadstackMode() ) << " shapes F " << int( before->GetShape( F_Cu ) ) << "/"
+                          << int( other.GetShape( F_Cu ) ) << " In1 " << int( before->GetShape( In1_Cu ) ) << "/"
+                          << int( other.GetShape( In1_Cu ) ) << " B " << int( before->GetShape( B_Cu ) ) << "/"
+                          << int( other.GetShape( B_Cu ) ) << " attr " << int( before->GetAttribute() ) << " layers "
+                          << before->GetLayerSet().FmtHex() << " vs " << other.GetLayerSet().FmtHex() << " prims "
+                          << before->GetPrimitives( F_Cu ).size() << "/" << other.GetPrimitives( F_Cu ).size()
+                          << " anchor " << int( before->GetAnchorPadShape( F_Cu ) ) << " size "
+                          << before->GetSize( F_Cu ).x << "x" << before->GetSize( F_Cu ).y << " pos "
+                          << before->GetPosition().x << "," << before->GetPosition().y;
+
+                for( const std::shared_ptr<PCB_SHAPE>& primitive : before->GetPrimitives( F_Cu ) )
+                    std::cout << " [" << int( primitive->GetShape() ) << " f" << primitive->IsAnyFill() << " w"
+                              << primitive->GetWidth() << "]";
+
+                std::cout << std::endl;
+            }
+        };
+
+        if( before->GetAttribute() != other.GetAttribute() )
+            differ( "attribute" );
+
+        EDA_ANGLE turn = ( before->GetOrientation() - other.GetOrientation() ).Normalize180();
+
+        if( std::abs( turn.AsDegrees() ) > 0.001 )
+            differ( "orientation" );
+
+        if( before->GetPadstackMode() != other.GetPadstackMode() )
+            differ( "padstack mode" );
+
+        if( before->GetLayerSet() != other.GetLayerSet() )
+        {
+            // Altium has no pad without paste openings: the reader gives every surface mount pad its paste layer
+            LSET extra = other.GetLayerSet() & ~before->GetLayerSet();
+            LSET missing = before->GetLayerSet() & ~other.GetLayerSet();
+
+            if( missing.none() && ( extra & ~LSET( { F_Paste, B_Paste } ) ).none() )
+                aResult.m_losses["pad paste layer"]++;
+            else
+                differ( "layers" );
+        }
+
+        if( before->GetLocalSolderMaskMargin() != other.GetLocalSolderMaskMargin()
+            && !( before->GetLocalSolderMaskMargin() && other.GetLocalSolderMaskMargin()
+                  && withinTolerance( *before->GetLocalSolderMaskMargin(), *other.GetLocalSolderMaskMargin() ) ) )
+        {
+            differ( "mask margin" );
+        }
+
+        if( before->GetLocalSolderPasteMargin() != other.GetLocalSolderPasteMargin()
+            && !( before->GetLocalSolderPasteMargin() && other.GetLocalSolderPasteMargin()
+                  && withinTolerance( *before->GetLocalSolderPasteMargin(), *other.GetLocalSolderPasteMargin() ) ) )
+        {
+            differ( "paste margin" );
+        }
+
+        if( !withinTolerance( before->GetPadToDieLength(), other.GetPadToDieLength() ) )
+            differ( "pad to die length" );
+
+        if( before->HasHole() != other.HasHole() )
+        {
+            differ( "hole presence" );
+        }
+        else if( before->HasHole() )
+        {
+            if( before->GetDrillShape() != other.GetDrillShape() )
+                differ( "drill shape" );
+
+            if( !nearPoint( before->GetDrillSize(), other.GetDrillSize() ) )
+                differ( "drill size" );
+        }
+
+        std::vector<PCB_LAYER_ID> layers = { F_Cu, B_Cu };
+
+        if( before->GetPadstackMode() == PADSTACK::MODE::CUSTOM )
+        {
+            for( PCB_LAYER_ID layer : { In1_Cu, In2_Cu, In3_Cu, In4_Cu } )
+                layers.push_back( layer );
+        }
+        else if( before->GetPadstackMode() == PADSTACK::MODE::FRONT_INNER_BACK )
+        {
+            layers.push_back( In1_Cu );
+        }
+
+        for( PCB_LAYER_ID layer : layers )
+        {
+            if( before->GetShape( layer ) != other.GetShape( layer ) )
+            {
+                // A trapezoid, or a chamfer that is not Altium's octagon, is written as an outline and read as one
+                bool isOutline = before->GetShape( layer ) == PAD_SHAPE::TRAPEZOID
+                                 || before->GetShape( layer ) == PAD_SHAPE::CHAMFERED_RECT;
+
+                if( isOutline && other.GetShape( layer ) == PAD_SHAPE::CUSTOM )
+                {
+                    double areaBefore = before->GetEffectivePolygon( layer, ERROR_INSIDE )->Area();
+                    double areaAfter = other.GetEffectivePolygon( layer, ERROR_INSIDE )->Area();
+
+                    if( std::abs( areaBefore - areaAfter ) > std::max( 1e4, areaBefore * 0.01 ) )
+                        differ( "custom outline" );
+                    else
+                        aResult.m_losses["pad outline became a custom shape"]++;
+                }
+                else
+                {
+                    differ( "shape" );
+                }
+
+                continue;
+            }
+
+            if( !nearPoint( before->GetSize( layer ), other.GetSize( layer ) ) )
+                differ( "size" );
+
+            if( before->HasHole() && !nearPoint( before->GetOffset( layer ), other.GetOffset( layer ) ) )
+                differ( "hole offset" );
+
+            if( before->GetShape( layer ) == PAD_SHAPE::ROUNDRECT
+                && std::abs( before->GetRoundRectRadiusRatio( layer ) - other.GetRoundRectRadiusRatio( layer ) )
+                           > 0.006 )
+            {
+                differ( "corner radius" );
+            }
+
+            if( before->GetShape( layer ) == PAD_SHAPE::CUSTOM )
+            {
+                double areaBefore = before->GetEffectivePolygon( layer, ERROR_INSIDE )->Area();
+                double areaAfter = other.GetEffectivePolygon( layer, ERROR_INSIDE )->Area();
+
+                if( std::abs( areaBefore - areaAfter ) > std::max( 1e4, areaBefore * 0.01 ) )
+                    differ( "custom outline" );
+            }
+        }
+    }
+}
+
+
+/// Rule areas are paired by outline area, layers and what they keep out
+void compareRuleAreas( const FOOTPRINT& aBefore, const FOOTPRINT& aAfter, COMPARISON& aResult )
+{
+    auto describeZones = []( const FOOTPRINT& aFootprint )
+    {
+        std::vector<std::vector<double>> zones;
+
+        for( const ZONE* zone : aFootprint.Zones() )
+        {
+            if( !zone->GetIsRuleArea() )
+                continue;
+
+            BOX2I box = zone->Outline()->BBox();
+            zones.push_back( { SHAPE_POLY_SET( *zone->Outline() ).Area(),
+                               double( zone->GetLayerSet().count() * 10 + zone->GetLayerSet().test( F_Cu ) * 2
+                                       + zone->GetLayerSet().test( B_Cu ) ),
+                               double( zone->GetDoNotAllowVias() ), double( zone->GetDoNotAllowTracks() ),
+                               double( zone->GetDoNotAllowZoneFills() ), double( zone->GetDoNotAllowPads() ),
+                               double( box.GetLeft() ), double( box.GetTop() ), double( box.GetRight() ),
+                               double( box.GetBottom() ) } );
+        }
+
+        return zones;
+    };
+
+    std::vector<std::vector<double>> before = describeZones( aBefore );
+    std::vector<std::vector<double>> after = describeZones( aAfter );
+    std::vector<bool>                used( after.size(), false );
+
+    for( const std::vector<double>& zone : before )
+    {
+        bool isMatched = false;
+
+        for( size_t i = 0; i < after.size() && !isMatched; i++ )
+        {
+            if( used[i] )
+                continue;
+
+            bool isSame = std::abs( zone[0] - after[i][0] ) <= std::max( 1e4, zone[0] * 0.001 );
+
+            for( size_t k = 1; k < zone.size(); k++ )
+                isSame = isSame && std::abs( zone[k] - after[i][k] ) <= ( k >= 6 ? LENGTH_TOLERANCE : 0.5 );
+
+            if( isSame )
+            {
+                used[i] = true;
+                isMatched = true;
+            }
+        }
+
+        if( !isMatched )
+            aResult.Differ( "rule area.missing" );
+    }
+
+    if( before.size() != after.size() )
+        aResult.Differ( "rule area.count" );
+}
+
+
+/// Compare two footprints, and say what is different by kind
+COMPARISON compareFootprints( const FOOTPRINT& aBefore, const FOOTPRINT& aAfter, bool aIsFirstPass )
+{
+    COMPARISON result;
+    result.m_footprints = 1;
+
+    if( aBefore.GetLibDescription() != aAfter.GetLibDescription() )
+        result.Differ( "description" );
+
+    comparePads( aBefore, aAfter, result, aIsFirstPass );
+    compareRuleAreas( aBefore, aAfter, result );
+
+    std::vector<PRIMITIVE> artworkBefore = primitivesOf( aBefore );
+    result.m_graphics += static_cast<int>( artworkBefore.size() );
+    matchPrimitives( artworkBefore, primitivesOf( aAfter ), "graphic", result );
+
+    std::vector<PRIMITIVE> textsBefore = textsOf( aBefore );
+    result.m_texts += static_cast<int>( textsBefore.size() );
+    matchPrimitives( textsBefore, textsOf( aAfter ), "text", result );
+
+    // The mounting style comes from the pads, and a pad that has lost its paste layer can change it
+    if( !aIsFirstPass && result.m_losses.count( "pad paste layer" ) == 0
+        && aBefore.GetAttributes() != aAfter.GetAttributes() )
+    {
+        result.Differ( "attributes" );
+
+        if( std::getenv( "KICTIUM_PCBLIB_VERBOSE" ) )
+        {
+            std::cout << "    attributes " << aBefore.GetAttributes() << " vs " << aAfter.GetAttributes() << " pads "
+                      << aBefore.Pads().size() << " th " << aBefore.HasThroughHolePads() << "/"
+                      << aAfter.HasThroughHolePads() << std::endl;
+
+            for( const FOOTPRINT* side : { &aBefore, &aAfter } )
+            {
+                for( const PAD* pad : side->Pads() )
+                {
+                    std::cout << "      " << ( side == &aBefore ? "b " : "a " ) << int( pad->GetAttribute() )
+                              << " shape " << int( pad->GetShape( F_Cu ) ) << " " << pad->GetSize( F_Cu ).x << "x"
+                              << pad->GetSize( F_Cu ).y << " drill " << pad->GetDrillSize().x << " at "
+                              << pad->GetPosition().x << "," << pad->GetPosition().y << " L "
+                              << pad->GetLayerSet().FmtHex() << std::endl;
+                }
+            }
+        }
+    }
+
+    return result;
+}
+
+
+wxFileName tempLibrary( const wxString& aStem )
+{
+    return wxFileName( wxFileName::GetTempDir(), aStem + wxS( ".PcbLib" ) );
+}
+
+
+/// Delete a library the test wrote, unless KICTIUM_PCBLIB_ROUNDTRIP_KEEP asks for it to be left to be looked at
+void removeTemp( const wxFileName& aPath )
+{
+    if( !std::getenv( "KICTIUM_PCBLIB_ROUNDTRIP_KEEP" ) && aPath.FileExists() )
+        wxRemoveFile( aPath.GetFullPath() );
+}
+
+
+std::vector<std::unique_ptr<FOOTPRINT>> loadAll( const wxString& aPath )
+{
+    PCB_IO_ALTIUM_DESIGNER                  plugin;
+    wxArrayString                           names;
+    std::vector<std::unique_ptr<FOOTPRINT>> footprints;
+
+    plugin.FootprintEnumerate( names, aPath, false, nullptr );
+
+    for( const wxString& name : names )
+        footprints.push_back( plugin.FootprintLoad( aPath, name, false, nullptr ) );
+
+    return footprints;
+}
+
+
+COMPARISON compareLibraries( const std::vector<std::unique_ptr<FOOTPRINT>>& aBefore,
+                             const std::vector<std::unique_ptr<FOOTPRINT>>& aAfter, bool aIsFirstPass = false )
+{
+    COMPARISON result;
+
+    if( aBefore.size() != aAfter.size() )
+    {
+        result.Differ( "footprint count" );
+        return result;
+    }
+
+    std::map<wxString, const FOOTPRINT*> byName;
+
+    for( const std::unique_ptr<FOOTPRINT>& footprint : aAfter )
+        byName[footprint->GetFPID().GetLibItemName()] = footprint.get();
+
+    for( const std::unique_ptr<FOOTPRINT>& footprint : aBefore )
+    {
+        auto found = byName.find( footprint->GetFPID().GetLibItemName() );
+
+        if( found == byName.end() )
+        {
+            result.Differ( "footprint name" );
+            continue;
+        }
+
+        result.Add( compareFootprints( *footprint, *found->second, aIsFirstPass ) );
+    }
+
+    return result;
+}
+
+
+/// Write footprints, read them back and compare
+COMPARISON roundTripFootprints( const std::vector<std::unique_ptr<FOOTPRINT>>& aBefore, const wxString& aStem,
+                                std::map<wxString, int>* aLosses = nullptr )
+{
+    std::vector<const FOOTPRINT*> toWrite;
+
+    for( const std::unique_ptr<FOOTPRINT>& footprint : aBefore )
+        toWrite.push_back( footprint.get() );
+
+    wxFileName           output = tempLibrary( aStem );
+    ALTIUM_PCBLIB_WRITER writer;
+
+    writer.Write( output.GetFullPath(), toWrite );
+
+    if( aLosses )
+    {
+        for( const auto& [reason, count] : writer.GetLosses() )
+            ( *aLosses )[reason] += count;
+    }
+
+    COMPARISON result = compareLibraries( aBefore, loadAll( output.GetFullPath() ) );
+    removeTemp( output );
+    return result;
+}
+
+
+COMPARISON roundTripLibrary( const wxString& aPath, const wxString& aStem, std::map<wxString, int>* aLosses = nullptr )
+{
+    return roundTripFootprints( loadAll( aPath ), aStem, aLosses );
+}
+
+
+void report( const std::string& aTitle, const COMPARISON& aResult )
+{
+    std::cout << aTitle << ": " << aResult.m_footprints << " footprints, " << aResult.m_pads << " pads, "
+              << aResult.m_graphics << " graphics, " << aResult.m_texts << " texts, " << aResult.DifferenceCount()
+              << " differences" << std::endl;
+
+    for( const auto& [kind, count] : aResult.m_differences )
+        std::cout << "    " << kind << ": " << count << std::endl;
+
+    for( const auto& [kind, count] : aResult.m_losses )
+        std::cout << "    known loss: " << kind << ": " << count << std::endl;
+}
+
+
+PAD* addPad( FOOTPRINT& aFootprint, const wxString& aNumber, PAD_ATTRIB aAttribute, const VECTOR2I& aPosition,
+             PAD_SHAPE aShape, const VECTOR2I& aSize )
+{
+    PAD* pad = new PAD( &aFootprint );
+    pad->SetNumber( aNumber );
+    pad->SetAttribute( aAttribute );
+    pad->SetPosition( aPosition );
+    pad->SetShape( PADSTACK::ALL_LAYERS, aShape );
+    pad->SetSize( PADSTACK::ALL_LAYERS, aSize );
+
+    switch( aAttribute )
+    {
+    case PAD_ATTRIB::PTH: pad->SetLayerSet( PAD::PTHMask() ); break;
+    case PAD_ATTRIB::NPTH: pad->SetLayerSet( PAD::UnplatedHoleMask() ); break;
+    default: pad->SetLayerSet( PAD::SMDMask() ); break;
+    }
+
+    aFootprint.Add( pad, ADD_MODE::APPEND );
+    return pad;
+}
+
+
+PCB_SHAPE* addShape( FOOTPRINT& aFootprint, SHAPE_T aType, PCB_LAYER_ID aLayer, int aWidth )
+{
+    PCB_SHAPE* shape = new PCB_SHAPE( &aFootprint, aType );
+    shape->SetLayer( aLayer );
+    shape->SetStroke( STROKE_PARAMS( aWidth, LINE_STYLE::SOLID ) );
+    aFootprint.Add( shape, ADD_MODE::APPEND );
+    return shape;
+}
+
+
+PCB_TEXT* addText( FOOTPRINT& aFootprint, const wxString& aText, PCB_LAYER_ID aLayer, const VECTOR2I& aPosition,
+                   int aSize, double aDegrees )
+{
+    PCB_TEXT* text = new PCB_TEXT( &aFootprint );
+    text->SetText( aText );
+    text->SetLayer( aLayer );
+    text->SetTextPos( aPosition );
+    text->SetTextSize( VECTOR2I( aSize, aSize ) );
+    text->SetTextThickness( aSize / 8 );
+    text->SetTextAngleDegrees( aDegrees );
+    aFootprint.Add( text, ADD_MODE::APPEND );
+    return text;
+}
+
+
+/// A footprint with every kind of pad and primitive the writer holds
+std::unique_ptr<FOOTPRINT> makeFootprint( const wxString& aName )
+{
+    auto footprint = std::make_unique<FOOTPRINT>( nullptr );
+    footprint->SetFPID( LIB_ID( wxEmptyString, aName ) );
+    footprint->SetLibDescription( wxS( "Every pad and primitive" ) );
+
+    const int mm = 1000000;
+
+    // surface mount pads
+    addPad( *footprint, wxS( "1" ), PAD_ATTRIB::SMD, VECTOR2I( -3 * mm, -2 * mm ), PAD_SHAPE::CIRCLE,
+            VECTOR2I( 1 * mm, 1 * mm ) );
+    addPad( *footprint, wxS( "2" ), PAD_ATTRIB::SMD, VECTOR2I( -1 * mm, -2 * mm ), PAD_SHAPE::RECTANGLE,
+            VECTOR2I( 1200000, 800000 ) );
+    addPad( *footprint, wxS( "3" ), PAD_ATTRIB::SMD, VECTOR2I( 1 * mm, -2 * mm ), PAD_SHAPE::OVAL,
+            VECTOR2I( 1600000, 800000 ) )
+            ->SetOrientationDegrees( 30 );
+
+    PAD* rounded = addPad( *footprint, wxS( "4" ), PAD_ATTRIB::SMD, VECTOR2I( 3 * mm, -2 * mm ), PAD_SHAPE::ROUNDRECT,
+                           VECTOR2I( 1200000, 900000 ) );
+    rounded->SetRoundRectRadiusRatio( PADSTACK::ALL_LAYERS, 0.25 );
+    rounded->SetLocalSolderMaskMargin( 50000 );
+    rounded->SetLocalSolderPasteMargin( -30000 );
+    rounded->SetPadToDieLength( 1500000 );
+
+    PAD* octagon = addPad( *footprint, wxS( "5" ), PAD_ATTRIB::SMD, VECTOR2I( 5 * mm, -2 * mm ),
+                           PAD_SHAPE::CHAMFERED_RECT, VECTOR2I( 1 * mm, 1 * mm ) );
+    octagon->SetChamferRectRatio( PADSTACK::ALL_LAYERS, 0.25 );
+    octagon->SetChamferPositions( PADSTACK::ALL_LAYERS, RECT_CHAMFER_ALL );
+
+    // a pad on the back, with its mask opening closed
+    PAD* back = addPad( *footprint, wxS( "6" ), PAD_ATTRIB::SMD, VECTOR2I( -3 * mm, 0 ), PAD_SHAPE::RECTANGLE,
+                        VECTOR2I( 1 * mm, 1 * mm ) );
+    back->SetLayerSet( PAD::SMDMask().FlipStandardLayers().reset( B_Mask ) );
+    back->SetLayer( B_Cu );
+
+    // holes: round, slotted either way, square
+    PAD* round = addPad( *footprint, wxS( "7" ), PAD_ATTRIB::PTH, VECTOR2I( -1 * mm, 2 * mm ), PAD_SHAPE::CIRCLE,
+                         VECTOR2I( 1600000, 1600000 ) );
+    round->SetDrillShape( PAD_DRILL_SHAPE::CIRCLE );
+    round->SetDrillSize( VECTOR2I( 800000, 800000 ) );
+
+    PAD* slot = addPad( *footprint, wxS( "8" ), PAD_ATTRIB::PTH, VECTOR2I( 2 * mm, 2 * mm ), PAD_SHAPE::OVAL,
+                        VECTOR2I( 2400000, 1400000 ) );
+    slot->SetDrillShape( PAD_DRILL_SHAPE::OBLONG );
+    slot->SetDrillSize( VECTOR2I( 1600000, 700000 ) );
+
+    PAD* upright = addPad( *footprint, wxS( "9" ), PAD_ATTRIB::PTH, VECTOR2I( 5 * mm, 2 * mm ), PAD_SHAPE::OVAL,
+                           VECTOR2I( 1400000, 2400000 ) );
+    upright->SetDrillShape( PAD_DRILL_SHAPE::OBLONG );
+    upright->SetDrillSize( VECTOR2I( 700000, 1600000 ) );
+
+    PAD* square = addPad( *footprint, wxS( "10" ), PAD_ATTRIB::PTH, VECTOR2I( 8 * mm, 2 * mm ), PAD_SHAPE::RECTANGLE,
+                          VECTOR2I( 2 * mm, 2 * mm ) );
+    square->SetDrillShape( PAD_DRILL_SHAPE::RECTANGLE );
+    square->SetDrillSize( VECTOR2I( 1 * mm, 1 * mm ) );
+
+    PAD* hole = addPad( *footprint, wxS( "" ), PAD_ATTRIB::NPTH, VECTOR2I( 8 * mm, 0 ), PAD_SHAPE::CIRCLE,
+                        VECTOR2I( 3 * mm, 3 * mm ) );
+    hole->SetDrillShape( PAD_DRILL_SHAPE::CIRCLE );
+    hole->SetDrillSize( VECTOR2I( 3 * mm, 3 * mm ) );
+
+    // sizes that differ from layer to layer
+    PAD* layered = addPad( *footprint, wxS( "11" ), PAD_ATTRIB::PTH, VECTOR2I( -6 * mm, 2 * mm ), PAD_SHAPE::CIRCLE,
+                           VECTOR2I( 1600000, 1600000 ) );
+    layered->SetDrillShape( PAD_DRILL_SHAPE::CIRCLE );
+    layered->SetDrillSize( VECTOR2I( 800000, 800000 ) );
+    layered->SetPadstackMode( PADSTACK::MODE::FRONT_INNER_BACK );
+    layered->SetSize( F_Cu, VECTOR2I( 1800000, 1800000 ) );
+    layered->SetShape( F_Cu, PAD_SHAPE::RECTANGLE );
+    layered->SetSize( PADSTACK::INNER_LAYERS, VECTOR2I( 1200000, 1200000 ) );
+    layered->SetShape( PADSTACK::INNER_LAYERS, PAD_SHAPE::CIRCLE );
+    layered->SetSize( B_Cu, VECTOR2I( 1500000, 1500000 ) );
+    layered->SetShape( B_Cu, PAD_SHAPE::CIRCLE );
+
+    // a size and a shape for every layer
+    PAD* stacked = addPad( *footprint, wxS( "15" ), PAD_ATTRIB::PTH, VECTOR2I( 11 * mm, -2 * mm ), PAD_SHAPE::CIRCLE,
+                           VECTOR2I( 1600000, 1600000 ) );
+    stacked->SetDrillShape( PAD_DRILL_SHAPE::CIRCLE );
+    stacked->SetDrillSize( VECTOR2I( 700000, 700000 ) );
+    stacked->SetPadstackMode( PADSTACK::MODE::CUSTOM );
+    stacked->SetSize( F_Cu, VECTOR2I( 1700000, 1700000 ) );
+    stacked->SetShape( F_Cu, PAD_SHAPE::RECTANGLE );
+    stacked->SetSize( In1_Cu, VECTOR2I( 1300000, 1100000 ) );
+    stacked->SetShape( In1_Cu, PAD_SHAPE::OVAL );
+    stacked->SetSize( In2_Cu, VECTOR2I( 1000000, 1000000 ) );
+    stacked->SetShape( In2_Cu, PAD_SHAPE::CIRCLE );
+    stacked->SetSize( B_Cu, VECTOR2I( 1500000, 1400000 ) );
+    stacked->SetShape( B_Cu, PAD_SHAPE::OVAL );
+
+    // a pad of no Altium shape, a trapezoid, becomes a region
+    PAD* trapezoid = addPad( *footprint, wxS( "12" ), PAD_ATTRIB::SMD, VECTOR2I( -6 * mm, -2 * mm ),
+                             PAD_SHAPE::TRAPEZOID, VECTOR2I( 2 * mm, 1 * mm ) );
+    trapezoid->SetDelta( PADSTACK::ALL_LAYERS, VECTOR2I( 0, 400000 ) );
+
+    // a custom shape: a circular anchor and a polygon around it
+    PAD* custom = addPad( *footprint, wxS( "13" ), PAD_ATTRIB::SMD, VECTOR2I( -9 * mm, -2 * mm ), PAD_SHAPE::CUSTOM,
+                          VECTOR2I( 500000, 500000 ) );
+    custom->SetAnchorPadShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::CIRCLE );
+
+    SHAPE_POLY_SET star;
+    star.NewOutline();
+
+    for( const VECTOR2I& point : { VECTOR2I( -900000, -500000 ), VECTOR2I( 900000, -500000 ),
+                                   VECTOR2I( 900000, 100000 ), VECTOR2I( 0, 700000 ), VECTOR2I( -900000, 100000 ) } )
+    {
+        star.Append( point );
+    }
+
+    custom->AddPrimitivePoly( PADSTACK::ALL_LAYERS, star, 0, true );
+
+    // copper drawn over pad 2 with a wide line, which the reader makes a pad of its own that carries the number
+    PAD* ring = addPad( *footprint, wxS( "2" ), PAD_ATTRIB::SMD, VECTOR2I( -1 * mm, -2 * mm ), PAD_SHAPE::CUSTOM,
+                        VECTOR2I( 1, 1 ) );
+    ring->SetAnchorPadShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::CIRCLE );
+    ring->SetLayerSet( LSET( { F_Cu } ) );
+
+    PCB_SHAPE* disc2 = new PCB_SHAPE( nullptr, SHAPE_T::CIRCLE );
+    disc2->SetFilled( false );
+    disc2->SetStroke( STROKE_PARAMS( 200000, LINE_STYLE::SOLID ) );
+    disc2->SetCenter( VECTOR2I( 0, 0 ) );
+    disc2->SetEnd( VECTOR2I( 600000, 0 ) );
+    ring->AddPrimitive( PADSTACK::ALL_LAYERS, disc2 );
+
+    // artwork
+    {
+        PCB_SHAPE* line = addShape( *footprint, SHAPE_T::SEGMENT, F_SilkS, 150000 );
+        line->SetStart( VECTOR2I( -4 * mm, 4 * mm ) );
+        line->SetEnd( VECTOR2I( 4 * mm, 4 * mm ) );
+    }
+    {
+        PCB_SHAPE* line = addShape( *footprint, SHAPE_T::SEGMENT, B_SilkS, 200000 );
+        line->SetStart( VECTOR2I( -4 * mm, 5 * mm ) );
+        line->SetEnd( VECTOR2I( 4 * mm, 6 * mm ) );
+    }
+
+    PCB_SHAPE* arc = addShape( *footprint, SHAPE_T::ARC, F_SilkS, 120000 );
+    arc->SetArcGeometry( VECTOR2I( 4 * mm, 0 ), VECTOR2I( 3 * mm, -1 * mm ), VECTOR2I( 2 * mm, 0 ) );
+
+    PCB_SHAPE* longArc = addShape( *footprint, SHAPE_T::ARC, F_Fab, 100000 );
+    longArc->SetArcGeometry( VECTOR2I( -2 * mm, 8 * mm ), VECTOR2I( 0, 10 * mm ), VECTOR2I( -2 * mm, 12 * mm ) );
+
+    PCB_SHAPE* backArc = addShape( *footprint, SHAPE_T::ARC, B_CrtYd, 50000 );
+    backArc->SetArcGeometry( VECTOR2I( 3 * mm, 8 * mm ), VECTOR2I( 4 * mm, 9 * mm ), VECTOR2I( 3 * mm, 10 * mm ) );
+
+    PCB_SHAPE* circle = addShape( *footprint, SHAPE_T::CIRCLE, F_Fab, 100000 );
+    circle->SetCenter( VECTOR2I( 7 * mm, 8 * mm ) );
+    circle->SetEnd( VECTOR2I( 8 * mm, 8 * mm ) );
+
+    PCB_SHAPE* disc = addShape( *footprint, SHAPE_T::CIRCLE, User_1, 0 );
+    disc->SetFilled( true );
+    disc->SetCenter( VECTOR2I( 10 * mm, 8 * mm ) );
+    disc->SetEnd( VECTOR2I( 10500000, 8 * mm ) );
+
+    PCB_SHAPE* courtyard = addShape( *footprint, SHAPE_T::RECTANGLE, F_CrtYd, 50000 );
+    courtyard->SetStart( VECTOR2I( -10 * mm, -5 * mm ) );
+    courtyard->SetEnd( VECTOR2I( 10 * mm, 5 * mm ) );
+
+    PCB_SHAPE* block = addShape( *footprint, SHAPE_T::RECTANGLE, F_Fab, 0 );
+    block->SetFilled( true );
+    block->SetStart( VECTOR2I( -1 * mm, 6 * mm ) );
+    block->SetEnd( VECTOR2I( 1 * mm, 7 * mm ) );
+
+    PCB_SHAPE* polygon = addShape( *footprint, SHAPE_T::POLY, Cmts_User, 100000 );
+    polygon->SetPolyPoints( { VECTOR2I( 0, 12 * mm ), VECTOR2I( 2 * mm, 12 * mm ), VECTOR2I( 1 * mm, 14 * mm ) } );
+    polygon->OverrideLibPoly( polygon->GetPolyShape() ); // the shape as the footprint was drawn, which a move keeps
+
+    PCB_SHAPE* solid = addShape( *footprint, SHAPE_T::POLY, F_SilkS, 0 );
+    solid->SetFilled( true );
+    solid->SetPolyPoints( { VECTOR2I( 4 * mm, 12 * mm ), VECTOR2I( 6 * mm, 12 * mm ), VECTOR2I( 6 * mm, 13 * mm ),
+                            VECTOR2I( 5 * mm, 14 * mm ) } );
+    solid->OverrideLibPoly( solid->GetPolyShape() );
+
+    PCB_SHAPE* curve = addShape( *footprint, SHAPE_T::BEZIER, Dwgs_User, 100000 );
+    curve->SetStart( VECTOR2I( -8 * mm, 8 * mm ) );
+    curve->SetBezierC1( VECTOR2I( -7 * mm, 6 * mm ) );
+    curve->SetBezierC2( VECTOR2I( -6 * mm, 10 * mm ) );
+    curve->SetEnd( VECTOR2I( -5 * mm, 8 * mm ) );
+    curve->RebuildBezierToSegmentsPointsList( 5000 );
+
+    // rule areas
+    {
+        ZONE* both = new ZONE( footprint.get() );
+        both->SetIsRuleArea( true );
+        both->SetLayerSet( LSET::AllCuMask() );
+        both->SetDoNotAllowVias( true );
+        both->SetDoNotAllowTracks( true );
+        both->SetDoNotAllowZoneFills( false );
+        both->SetDoNotAllowPads( false );
+        both->SetDoNotAllowFootprints( false );
+        both->Outline()->NewOutline();
+
+        for( const VECTOR2I& point : { VECTOR2I( -14 * mm, -8 * mm ), VECTOR2I( -12 * mm, -8 * mm ),
+                                       VECTOR2I( -12 * mm, -6 * mm ), VECTOR2I( -14 * mm, -6 * mm ) } )
+        {
+            both->Outline()->Append( point );
+        }
+
+        footprint->Add( both, ADD_MODE::APPEND );
+
+        ZONE* top = new ZONE( footprint.get() );
+        top->SetIsRuleArea( true );
+        top->SetLayerSet( LSET( { F_Cu } ) );
+        top->SetDoNotAllowVias( false );
+        top->SetDoNotAllowTracks( false );
+        top->SetDoNotAllowZoneFills( true );
+        top->SetDoNotAllowPads( true );
+        top->SetDoNotAllowFootprints( false );
+        top->Outline()->NewOutline();
+
+        for( const VECTOR2I& point :
+             { VECTOR2I( 12 * mm, -8 * mm ), VECTOR2I( 14 * mm, -8 * mm ), VECTOR2I( 13 * mm, -6 * mm ) } )
+        {
+            top->Outline()->Append( point );
+        }
+
+        footprint->Add( top, ADD_MODE::APPEND );
+    }
+
+    // text
+    addText( *footprint, wxS( "LABEL" ), F_SilkS, VECTOR2I( 0, -4 * mm ), 1000000, 0 );
+    addText( *footprint, wxS( "Turned" ), F_Fab, VECTOR2I( 6 * mm, -4 * mm ), 800000, 90 );
+    addText( *footprint, wxS( "Back" ), B_SilkS, VECTOR2I( -6 * mm, -5 * mm ), 900000, 0 )->SetMirrored( true );
+
+    PCB_TEXT* centered = addText( *footprint, wxS( "Centered" ), F_Fab, VECTOR2I( 0, 9 * mm ), 700000, 15 );
+    centered->SetHorizJustify( GR_TEXT_H_ALIGN_CENTER );
+    centered->SetVertJustify( GR_TEXT_V_ALIGN_CENTER );
+
+    PCB_TEXT* lines = addText( *footprint, wxS( "Two\nlines" ), F_Fab, VECTOR2I( 12 * mm, 0 ), 800000, 0 );
+    lines->SetHorizJustify( GR_TEXT_H_ALIGN_RIGHT );
+
+    footprint->Reference().SetText( wxS( "REF**" ) );
+    footprint->Reference().SetLayer( F_SilkS );
+    footprint->Reference().SetTextPos( VECTOR2I( -3 * mm, -6 * mm ) );
+    footprint->Reference().SetTextSize( VECTOR2I( 1 * mm, 1 * mm ) );
+    footprint->Reference().SetTextThickness( 150000 );
+    footprint->Reference().SetVisible( true );
+
+    footprint->Value().SetText( aName );
+    footprint->Value().SetLayer( F_Fab );
+    footprint->Value().SetTextPos( VECTOR2I( 3 * mm, 6 * mm ) );
+    footprint->Value().SetTextSize( VECTOR2I( 1 * mm, 1 * mm ) );
+    footprint->Value().SetTextThickness( 150000 );
+    footprint->Value().SetVisible( true );
+
+    return footprint;
+}
+
+
+/// What the reader makes of a footprint is what the writer is asked to hold: read the synthetic footprint once so
+/// the test compares what Altium can hold with itself
+std::vector<std::unique_ptr<FOOTPRINT>> throughTheReader( const std::vector<std::unique_ptr<FOOTPRINT>>& aFootprints )
+{
+    std::vector<const FOOTPRINT*> toWrite;
+
+    for( const std::unique_ptr<FOOTPRINT>& footprint : aFootprints )
+        toWrite.push_back( footprint.get() );
+
+    wxFileName output = tempLibrary( wxS( "kictium_pcblib_first_pass" ) );
+    ALTIUM_PCBLIB_WRITER().Write( output.GetFullPath(), toWrite );
+
+    std::vector<std::unique_ptr<FOOTPRINT>> result = loadAll( output.GetFullPath() );
+    removeTemp( output );
+    return result;
+}
+
+} // namespace
+
+
+BOOST_AUTO_TEST_SUITE( AltiumPcbLibWriter )
+
+
+/// Every library of the test data: read, write, read again
+BOOST_AUTO_TEST_CASE( LibrariesInTheTestData )
+{
+    const std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/pcblib/";
+
+    COMPARISON total;
+
+    for( const char* name :
+         { "Tracks.v5.PcbLib", "Tracks.v6.PcbLib", "Espressif ESP32-WROOM-32.PcbLib", "GW_JTLMS1_CM.PcbLib" } )
+    {
+        std::map<wxString, int> losses;
+        COMPARISON              result = roundTripLibrary( dataPath + name, wxS( "kictium_pcblib_data" ), &losses );
+
+        report( name, result );
+
+        for( const auto& [reason, count] : losses )
+            std::cout << "    loss: " << reason << ": " << count << std::endl;
+
+        BOOST_CHECK_EQUAL( result.DifferenceCount(), 0 );
+        total.Add( result );
+    }
+
+    BOOST_CHECK_GT( total.m_footprints, 0 );
+}
+
+
+/// A footprint with every kind of pad and primitive, as KiCad makes it
+BOOST_AUTO_TEST_CASE( FootprintWithEverything )
+{
+    std::vector<std::unique_ptr<FOOTPRINT>> footprints;
+    footprints.push_back( makeFootprint( wxS( "EVERYTHING" ) ) );
+
+    std::vector<const FOOTPRINT*> toWrite = { footprints[0].get() };
+
+    wxFileName           output = tempLibrary( wxS( "kictium_pcblib_everything" ) );
+    ALTIUM_PCBLIB_WRITER writer;
+    writer.Write( output.GetFullPath(), toWrite );
+
+    std::vector<std::unique_ptr<FOOTPRINT>> reread = loadAll( output.GetFullPath() );
+    COMPARISON                              result = compareLibraries( footprints, reread, true );
+
+    if( std::getenv( "KICTIUM_PCBLIB_VERBOSE" ) )
+    {
+        for( const PAD* pad : reread[0]->Pads() )
+        {
+            std::cout << "      a " << std::string( pad->GetNumber().utf8_str() ) << " shape "
+                      << int( pad->GetShape( F_Cu ) ) << " " << pad->GetSize( F_Cu ).x << " L "
+                      << pad->GetLayerSet().FmtHex() << " at " << pad->GetPosition().x << "," << pad->GetPosition().y
+                      << std::endl;
+        }
+    }
+
+    report( "synthetic footprint", result );
+    removeTemp( output );
+
+    BOOST_REQUIRE_EQUAL( reread.size(), 1u );
+    BOOST_CHECK_EQUAL( result.DifferenceCount(), 0 );
+}
+
+
+/// A footprint the reader made from a file is a fixed point: written and read again it comes back unchanged
+BOOST_AUTO_TEST_CASE( SyntheticFootprintIsAFixedPointOfTheReader )
+{
+    std::vector<std::unique_ptr<FOOTPRINT>> footprints;
+    footprints.push_back( makeFootprint( wxS( "EVERYTHING" ) ) );
+
+    std::vector<std::unique_ptr<FOOTPRINT>> once = throughTheReader( footprints );
+    COMPARISON                              result = roundTripFootprints( once, wxS( "kictium_pcblib_fixed" ) );
+
+    report( "second pass", result );
+    BOOST_CHECK_EQUAL( result.DifferenceCount(), 0 );
+}
+
+
+BOOST_AUTO_TEST_CASE( NamesAltiumCannotKeyAStorageBy )
+{
+    std::vector<std::unique_ptr<FOOTPRINT>> footprints;
+    footprints.push_back( makeFootprint( wxS( "A name over thirty-one characters long, 0.5mm" ) ) );
+    footprints.push_back( makeFootprint( wxS( "A name over thirty-one characters long, 0.6mm" ) ) );
+    footprints.push_back( makeFootprint( wxS( "R/C 0402" ) ) );
+
+    std::vector<const FOOTPRINT*> toWrite;
+
+    for( const std::unique_ptr<FOOTPRINT>& footprint : footprints )
+        toWrite.push_back( footprint.get() );
+
+    wxFileName output = tempLibrary( wxS( "kictium_pcblib_names" ) );
+    ALTIUM_PCBLIB_WRITER().Write( output.GetFullPath(), toWrite );
+
+    std::vector<std::unique_ptr<FOOTPRINT>> reread = loadAll( output.GetFullPath() );
+    removeTemp( output );
+
+    BOOST_REQUIRE_EQUAL( reread.size(), 3u );
+
+    std::set<wxString> names;
+
+    for( const std::unique_ptr<FOOTPRINT>& footprint : reread )
+        names.insert( footprint->GetFPID().GetLibItemName() );
+
+    BOOST_CHECK( names.count( wxS( "A name over thirty-one characters long, 0.5mm" ) ) );
+    BOOST_CHECK( names.count( wxS( "A name over thirty-one characters long, 0.6mm" ) ) );
+    BOOST_CHECK( names.count( wxS( "R/C 0402" ) ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( EveryNameShapeRoundTrips )
+{
+    // Over 31 characters, each forbidden character, two names that shorten to
+    // the same 31 characters, and the names the file uses itself
+    std::vector<wxString> names = { wxS( "A name over thirty-one characters long, 0.5mm" ),
+                                    wxS( "A name over thirty-one characters long, 0.6mm" ),
+                                    wxS( "Slash/Name" ),
+                                    wxS( "Back\\Slash" ),
+                                    wxS( "Colon:Name" ),
+                                    wxS( "Bang!Name" ),
+                                    wxS( "Semi;Name" ),
+                                    wxS( "Library" ),
+                                    wxS( "SectionKeys" ),
+                                    wxS( "FileHeader" ),
+                                    wxS( "R_C" ),
+                                    wxS( "R/C" ) };
+
+    std::vector<std::unique_ptr<FOOTPRINT>> footprints;
+    std::vector<const FOOTPRINT*>           toWrite;
+
+    for( const wxString& name : names )
+    {
+        footprints.push_back( makeFootprint( name ) );
+        toWrite.push_back( footprints.back().get() );
+    }
+
+    wxFileName output = tempLibrary( wxS( "kictium_pcblib_every_name" ) );
+    BOOST_REQUIRE_NO_THROW( ALTIUM_PCBLIB_WRITER().Write( output.GetFullPath(), toWrite ) );
+
+    std::vector<std::unique_ptr<FOOTPRINT>> reread = loadAll( output.GetFullPath() );
+    removeTemp( output );
+
+    BOOST_REQUIRE_EQUAL( reread.size(), names.size() );
+
+    std::multiset<wxString> found;
+
+    for( const std::unique_ptr<FOOTPRINT>& footprint : reread )
+        found.insert( footprint->GetFPID().GetLibItemName() );
+
+    // The importer makes a name a library identifier, which has no backslash or colon: that is its doing, not the
+    // writer's, and Altium itself compares names without regard to case, so none of these differ by case alone
+    for( const wxString& name : names )
+    {
+        wxString expected = EscapeString( name, CTX_LIBID );
+
+        BOOST_CHECK_MESSAGE( found.count( expected ) == 1, "name came back once: " << name.ToStdString() );
+    }
+}
+
+
+BOOST_AUTO_TEST_CASE( EmptyNamesAreStillWritten )
+{
+    // A footprint with no name cannot be asked for by name, but it must not stop the library being written
+    std::vector<std::unique_ptr<FOOTPRINT>> footprints;
+    footprints.push_back( makeFootprint( wxS( "" ) ) );
+    footprints.push_back( makeFootprint( wxS( "Named" ) ) );
+
+    std::vector<const FOOTPRINT*> toWrite;
+
+    for( const std::unique_ptr<FOOTPRINT>& footprint : footprints )
+        toWrite.push_back( footprint.get() );
+
+    wxFileName output = tempLibrary( wxS( "kictium_pcblib_empty_names" ) );
+    BOOST_CHECK_NO_THROW( ALTIUM_PCBLIB_WRITER().Write( output.GetFullPath(), toWrite ) );
+
+    wxArrayString names;
+    PCB_IO_ALTIUM_DESIGNER().FootprintEnumerate( names, output.GetFullPath(), false, nullptr );
+    removeTemp( output );
+
+    BOOST_CHECK( names.Index( wxS( "Named" ) ) != wxNOT_FOUND );
+}
+
+
+BOOST_AUTO_TEST_CASE( PluginSavesAndDeletesFootprints )
+{
+    wxFileName path = tempLibrary( wxS( "kictium_pcblib_plugin" ) );
+
+    if( path.FileExists() )
+        wxRemoveFile( path.GetFullPath() );
+
+    PCB_IO_ALTIUM_DESIGNER plugin;
+
+    BOOST_CHECK( plugin.IsLibraryWritable( path.GetFullPath() ) );
+    BOOST_CHECK( !plugin.IsLibraryWritable( wxS( "something.IntLib" ) ) );
+    BOOST_CHECK( !plugin.IsLibraryWritable( wxS( "something.PcbDoc" ) ) );
+
+    std::unique_ptr<FOOTPRINT> first = makeFootprint( wxS( "First" ) );
+    std::unique_ptr<FOOTPRINT> second = makeFootprint( wxS( "Second" ) );
+
+    plugin.FootprintSave( path.GetFullPath(), first.get() );
+    plugin.FootprintSave( path.GetFullPath(), second.get() );
+
+    {
+        PCB_IO_ALTIUM_DESIGNER other;
+        wxArrayString          names;
+        other.FootprintEnumerate( names, path.GetFullPath(), false );
+        BOOST_CHECK_EQUAL( names.size(), 2u );
+    }
+
+    // replacing a footprint keeps the library the same size
+    first->SetLibDescription( wxS( "Changed" ) );
+    plugin.FootprintSave( path.GetFullPath(), first.get() );
+    plugin.FootprintDelete( path.GetFullPath(), wxS( "Second" ) );
+
+    {
+        PCB_IO_ALTIUM_DESIGNER other;
+        wxArrayString          names;
+        other.FootprintEnumerate( names, path.GetFullPath(), false );
+        BOOST_REQUIRE_EQUAL( names.size(), 1u );
+        BOOST_CHECK_EQUAL( other.FootprintLoad( path.GetFullPath(), wxS( "First" ) )->GetLibDescription(),
+                           wxS( "Changed" ) );
+    }
+
+    BOOST_CHECK_THROW( plugin.FootprintDelete( path.GetFullPath(), wxS( "Absent" ) ), IO_ERROR );
+    BOOST_CHECK_THROW( plugin.FootprintSave( wxS( "library.IntLib" ), first.get() ), IO_ERROR );
+    removeTemp( path );
+}
+
+
+/**
+ * The same round trip over every library in the directory named by KICTIUM_PCBLIB_ROUNDTRIP_DIR, for libraries that
+ * are not in the repository. Prints totals, the differences by kind and what the writer left out, and no names.
+ */
+BOOST_AUTO_TEST_CASE( LibrariesInADirectory )
+{
+    const char* directory = std::getenv( "KICTIUM_PCBLIB_ROUNDTRIP_DIR" );
+
+    if( !directory )
+        return;
+
+    wxArrayString files;
+    wxDir::GetAllFiles( wxString::FromUTF8( directory ), &files, wxS( "*.PcbLib" ), wxDIR_FILES | wxDIR_DIRS );
+    files.Sort();
+
+    COMPARISON              total;
+    std::map<wxString, int> losses;
+    int                     libraries = 0;
+    int                     unreadable = 0;
+    int                     unwritable = 0;
+    std::string             countsByLibrary;
+
+    for( const wxString& file : files )
+    {
+        COMPARISON result;
+
+        try
+        {
+            result = roundTripLibrary( file, wxS( "kictium_pcblib_dir" ), &losses );
+        }
+        catch( const IO_ERROR& error )
+        {
+            unreadable++;
+            std::cout << "not round-tripped: " << std::string( error.What().utf8_str() ).substr( 0, 60 ) << std::endl;
+            continue;
+        }
+        catch( const std::exception& )
+        {
+            unwritable++;
+            continue;
+        }
+
+        libraries++;
+        total.Add( result );
+        countsByLibrary += std::to_string( libraries ) + ":" + std::to_string( result.DifferenceCount() ) + " ";
+    }
+
+    std::cout << "directory run: " << files.size() << " files, " << libraries << " round-tripped, " << unreadable
+              << " not read, " << unwritable << " not written" << std::endl;
+    std::cout << "differences per round-tripped library: " << countsByLibrary << std::endl;
+    report( "total", total );
+
+    for( const auto& [reason, count] : losses )
+        std::cout << "    left out: " << reason << ": " << count << std::endl;
+
+    BOOST_CHECK_EQUAL( unwritable, 0 );
+}
+
+
+namespace
+{
+
+std::vector<uint8_t> streamOf( const ALTIUM_COMPOUND_FILE& aFile, const std::vector<std::string>& aPath )
+{
+    const CFB::COMPOUND_FILE_ENTRY* entry = aFile.FindStream( aPath );
+
+    if( !entry )
+        return {};
+
+    ALTIUM_BINARY_PARSER parser( aFile, entry );
+    std::vector<uint8_t> data;
+
+    while( parser.GetRemainingBytes() > 0 )
+        data.push_back( parser.Read<uint8_t>() );
+
+    return data;
+}
+
+
+uint32_t u32At( const std::vector<uint8_t>& aBytes, size_t aOffset )
+{
+    uint32_t value = 0;
+
+    if( aOffset + 4 <= aBytes.size() )
+        std::memcpy( &value, aBytes.data() + aOffset, 4 );
+
+    return value;
+}
+
+} // namespace
+
+
+/// Altium Designer 21.7.2 reported the first libraries written without these as corrupted, and every library of its
+/// own writing has them: these streams, a file header whose second length is the length of the text and not of the block, a
+/// layer stack in the library's own record, and a list of the pad identities in each footprint that has pads
+BOOST_AUTO_TEST_CASE( LibraryHasWhatAltiumsOwnLibrariesHave )
+{
+    std::vector<std::unique_ptr<FOOTPRINT>> footprints;
+    footprints.push_back( makeFootprint( wxS( "EVERYTHING" ) ) );
+
+    std::vector<uint8_t> buffer = ALTIUM_PCBLIB_WRITER().Serialize( { footprints[0].get() } );
+    ALTIUM_COMPOUND_FILE file( buffer.data(), buffer.size() );
+
+    for( const std::vector<std::string>& path :
+         std::vector<std::vector<std::string>>{ { "FileVersionInfo", "Header" },
+                                                { "FileVersionInfo", "Data" },
+                                                { "Library", "Header" },
+                                                { "Library", "Data" },
+                                                { "Library", "EmbeddedFonts" },
+                                                { "Library", "Models", "Header" },
+                                                { "Library", "Models", "Data" },
+                                                { "Library", "ModelsNoEmbed", "Header" },
+                                                { "Library", "ModelsNoEmbed", "Data" },
+                                                { "Library", "Textures", "Header" },
+                                                { "Library", "Textures", "Data" },
+                                                { "Library", "ComponentParamsTOC", "Header" },
+                                                { "Library", "ComponentParamsTOC", "Data" } } )
+    {
+        BOOST_CHECK_MESSAGE( file.FindStream( path ) != nullptr, "missing stream " << path.back() );
+    }
+
+    // FileHeader: the length of the title, the title's own length byte and the title, the version as a double, then
+    // the length of the library's identifier, its length byte and the identifier
+    const std::vector<uint8_t> header = streamOf( file, { "FileHeader" } );
+    BOOST_REQUIRE_GT( header.size(), 40u );
+    BOOST_CHECK_EQUAL( u32At( header, 0 ), header[4] );
+
+    const size_t identifierAt = 4 + 1 + header[4] + 8;
+    BOOST_CHECK_EQUAL( u32At( header, identifierAt ), header[identifierAt + 4] );
+    BOOST_CHECK_EQUAL( header.size(), identifierAt + 5 + header[identifierAt + 4] );
+
+    // The library's record holds the layer stack
+    const std::vector<uint8_t> library = streamOf( file, { "Library", "Data" } );
+    const std::string          text( library.begin(), library.end() );
+    BOOST_CHECK( text.find( "|V9_STACK_LAYER0_NAME=" ) != std::string::npos );
+    BOOST_CHECK( text.find( "|LAYER_V8_0NAME=" ) != std::string::npos );
+    BOOST_CHECK( text.find( "|RECORD=Board" ) != std::string::npos );
+
+    // One identity for each pad
+    const std::vector<uint8_t> count = streamOf( file, { "EVERYTHING", "UniqueIDPrimitiveInformation", "Header" } );
+    BOOST_REQUIRE_EQUAL( count.size(), 4u );
+    BOOST_CHECK_EQUAL( u32At( count, 0 ), footprints[0]->Pads().size() );
+
+    const std::vector<uint8_t> identities = streamOf( file, { "EVERYTHING", "UniqueIDPrimitiveInformation", "Data" } );
+    const std::string          identityText( identities.begin(), identities.end() );
+    size_t                     found = 0;
+
+    for( size_t at = identityText.find( "|PRIMITIVEOBJECTID=Pad|UNIQUEID=" ); at != std::string::npos;
+         at = identityText.find( "|PRIMITIVEOBJECTID=Pad|UNIQUEID=", at + 1 ) )
+        found++;
+
+    BOOST_CHECK_EQUAL( found, footprints[0]->Pads().size() );
+}
+
+
+/// A footprint placed on a board is written as it was drawn: about its own origin and not turned, whatever the board
+/// does with it, so the library of a board has the same footprint as the library it came from
+BOOST_AUTO_TEST_CASE( PlacedFootprintIsWrittenAboutItsOwnOrigin )
+{
+    std::unique_ptr<FOOTPRINT> drawn = makeFootprint( wxS( "PLACED" ) );
+    std::unique_ptr<FOOTPRINT> placed = makeFootprint( wxS( "PLACED" ) );
+
+    const int mm = 1000000;
+    placed->SetOrientation( ANGLE_90 );
+    placed->SetPosition( VECTOR2I( 120 * mm, 90 * mm ) );
+
+    BOOST_REQUIRE( placed->GetPosition() != drawn->GetPosition() );
+
+    std::vector<uint8_t> drawnBytes = ALTIUM_PCBLIB_WRITER().Serialize( { drawn.get() } );
+    std::vector<uint8_t> placedBytes = ALTIUM_PCBLIB_WRITER().Serialize( { placed.get() } );
+
+    ALTIUM_COMPOUND_FILE drawnLibrary( drawnBytes.data(), drawnBytes.size() );
+    ALTIUM_COMPOUND_FILE placedLibrary( placedBytes.data(), placedBytes.size() );
+
+    const std::vector<uint8_t> drawnData = streamOf( drawnLibrary, { "PLACED", "Data" } );
+    const std::vector<uint8_t> placedData = streamOf( placedLibrary, { "PLACED", "Data" } );
+
+    BOOST_REQUIRE_GT( drawnData.size(), 100u );
+    BOOST_CHECK_EQUAL( placedData.size(), drawnData.size() );
+    BOOST_CHECK( placedData == drawnData );
+
+    // and the footprint on the board is left where it was
+    BOOST_CHECK_EQUAL( placed->GetPosition().x, 120 * mm );
+}
+
+
+/// A free pad is a primitive of the board, which the board document writes without a component, and so it is no
+/// footprint of the board's library; the other footprints are there once each by name
+BOOST_AUTO_TEST_CASE( LibraryOfABoardHasNoFreePads )
+{
+    BOARD board;
+
+    auto addFootprint = [&]( const wxString& aName, const wxString& aReference, bool aIsBoardOnly )
+    {
+        FOOTPRINT* footprint = new FOOTPRINT( &board );
+        footprint->SetFPID( LIB_ID( wxEmptyString, aName ) );
+        footprint->SetReference( aReference );
+
+        if( aIsBoardOnly )
+            footprint->SetAttributes( FP_BOARD_ONLY );
+
+        addPad( *footprint, wxS( "1" ), PAD_ATTRIB::PTH, VECTOR2I( 0, 0 ), PAD_SHAPE::CIRCLE,
+                VECTOR2I( 1000000, 1000000 ) );
+        board.Add( footprint );
+    };
+
+    addFootprint( wxEmptyString, wxEmptyString, true ); // a free pad
+    addFootprint( wxEmptyString, wxEmptyString, true ); // another
+    addFootprint( wxS( "RES" ), wxS( "R1" ), false );
+    addFootprint( wxS( "res" ), wxS( "R2" ), false ); // the same name
+    addFootprint( wxS( "CAP" ), wxS( "C1" ), false );
+
+    std::vector<const FOOTPRINT*> library = ALTIUM_PCBLIB_WRITER::FootprintsOfBoard( board );
+
+    BOOST_REQUIRE_EQUAL( library.size(), 2u );
+
+    std::set<wxString> names;
+
+    for( const FOOTPRINT* footprint : library )
+        names.insert( footprint->GetFPID().GetLibItemName().wx_str().Upper() );
+
+    BOOST_CHECK( names == std::set<wxString>( { wxS( "RES" ), wxS( "CAP" ) } ) );
+}
+
+
+/// A footprint with a designator is never left out of the library, whatever it is marked: a board only footprint (a
+/// holder the schematic does not have) and one with a name of one character or an odd one among them
+BOOST_AUTO_TEST_CASE( LibraryOfABoardKeepsEveryFootprintWithADesignator )
+{
+    BOARD board;
+
+    auto addFootprint = [&]( const wxString& aName, const wxString& aReference, bool aIsBoardOnly )
+    {
+        FOOTPRINT* footprint = new FOOTPRINT( &board );
+        footprint->SetFPID( LIB_ID( wxS( "lib" ), aName ) );
+        footprint->SetReference( aReference );
+
+        if( aIsBoardOnly )
+            footprint->SetAttributes( FP_BOARD_ONLY );
+
+        addPad( *footprint, wxS( "1" ), PAD_ATTRIB::PTH, VECTOR2I( 0, 0 ), PAD_SHAPE::CIRCLE,
+                VECTOR2I( 1000000, 1000000 ) );
+        board.Add( footprint );
+    };
+
+    addFootprint( wxS( "HOLDER_20MM" ), wxS( "FSH1" ), true ); // board only, with a designator
+    addFootprint( wxS( "R" ), wxS( "R1" ), false );
+    addFootprint( wxS( "~" ), wxS( "TP1" ), true );
+    addFootprint( wxS( "HOLDER_20MM" ), wxEmptyString, true ); // a free pad that shares the name: not a footprint
+
+    std::set<wxString> names;
+
+    for( const FOOTPRINT* footprint : ALTIUM_PCBLIB_WRITER::FootprintsOfBoard( board ) )
+        names.insert( footprint->GetFPID().GetLibItemName().wx_str() );
+
+    BOOST_CHECK( names == std::set<wxString>( { wxS( "HOLDER_20MM" ), wxS( "R" ), wxS( "~" ) } ) );
+}
+
+
+/// A footprint's embedded 3D model is written in the library, with the body that places it
+BOOST_AUTO_TEST_CASE( LibraryEmbedsTheModelsOfItsFootprints )
+{
+    std::unique_ptr<FOOTPRINT> footprint = makeFootprint( wxS( "WITH_MODEL" ) );
+
+    const std::string content = "ISO-10303-21;\nHEADER;\nENDSEC;\nEND-ISO-10303-21;\n";
+
+    auto embedded = std::make_shared<EMBEDDED_FILES::EMBEDDED_FILE>();
+    embedded->name = wxS( "body.step" );
+    embedded->type = EMBEDDED_FILES::EMBEDDED_FILE::FILE_TYPE::MODEL;
+    embedded->decompressedData.assign( content.begin(), content.end() );
+    embedded->is_valid = true;
+    EMBEDDED_FILES::CompressAndEncode( *embedded );
+    footprint->GetEmbeddedFiles()->AddFile( embedded );
+
+    FP_3DMODEL model;
+    model.m_Filename = wxS( "kicad-embed://body.step" );
+    footprint->Add3DModel( &model );
+
+    std::unique_ptr<FOOTPRINT> without = makeFootprint( wxS( "WITH_MODEL" ) );
+
+    std::vector<uint8_t> bytes = ALTIUM_PCBLIB_WRITER().Serialize( { footprint.get() } );
+    std::vector<uint8_t> plainBytes = ALTIUM_PCBLIB_WRITER().Serialize( { without.get() } );
+    ALTIUM_COMPOUND_FILE library( bytes.data(), bytes.size() );
+    ALTIUM_COMPOUND_FILE plain( plainBytes.data(), plainBytes.size() );
+
+    BOOST_CHECK_EQUAL( u32At( streamOf( library, { "Library", "Models", "Header" } ), 0 ), 1u );
+    BOOST_CHECK( library.FindStream( { "Library", "Models", "0" } ) != nullptr );
+    BOOST_CHECK( plain.FindStream( { "Library", "Models", "0" } ) == nullptr );
+
+    // One more record in the footprint, the body, which is a record of kind 12
+    BOOST_CHECK_EQUAL( u32At( streamOf( library, { "WITH_MODEL", "Header" } ), 0 ),
+                       u32At( streamOf( plain, { "WITH_MODEL", "Header" } ), 0 ) + 1 );
+    BOOST_CHECK_GT( streamOf( library, { "WITH_MODEL", "Data" } ).size(),
+                    streamOf( plain, { "WITH_MODEL", "Data" } ).size() );
+}
+
+
+/// The angles of the library's text records, in the order they are written: text placed on a board to read well where
+/// the footprint stands can be upside down in the footprint's own frame, and Altium draws it upside down
+static std::vector<double> textAnglesOf( const std::vector<uint8_t>& aData )
+{
+    std::vector<double> angles;
+    size_t              at = 4 + u32At( aData, 0 );
+
+    while( at < aData.size() )
+    {
+        const uint8_t type = aData[at++];
+        const int     blocks = type == 2 ? 6 : type == 5 ? 2 : 1;
+
+        for( int block = 0; block < blocks; block++ )
+        {
+            const uint32_t length = u32At( aData, at );
+
+            if( type == 5 && block == 0 )
+            {
+                double angle = 0;
+                std::memcpy( &angle, aData.data() + at + 4 + 27, sizeof( angle ) );
+                angles.push_back( angle );
+            }
+
+            at += 4 + length;
+        }
+    }
+
+    return angles;
+}
+
+
+/// Where the last text record of a footprint's data has the center of its box: the box starts at the anchor and runs
+/// along the string's rotation for its width and across it for its height, in Altium's units and its y up
+static VECTOR2D lastTextCenter( const std::vector<uint8_t>& aData, double& aHeight )
+{
+    size_t   at = 4 + u32At( aData, 0 );
+    VECTOR2D center;
+
+    while( at < aData.size() )
+    {
+        const uint8_t type = aData[at++];
+        const int     blocks = type == 2 ? 6 : type == 5 ? 2 : 1;
+
+        for( int block = 0; block < blocks; block++ )
+        {
+            const uint32_t length = u32At( aData, at );
+
+            if( type == 5 && block == 0 )
+            {
+                const uint8_t* record = aData.data() + at + 4;
+                double         angle = 0;
+                std::memcpy( &angle, record + 27, sizeof( angle ) );
+
+                const double x = static_cast<int32_t>( u32At( aData, at + 4 + 13 ) );
+                const double y = static_cast<int32_t>( u32At( aData, at + 4 + 17 ) );
+                const double width = static_cast<int32_t>( u32At( aData, at + 4 + 124 ) );
+                aHeight = static_cast<int32_t>( u32At( aData, at + 4 + 128 ) );
+
+                const double radians = angle * M_PI / 180.0;
+                center = VECTOR2D( x + std::cos( radians ) * width / 2 - std::sin( radians ) * aHeight / 2,
+                                   y + std::sin( radians ) * width / 2 + std::cos( radians ) * aHeight / 2 );
+            }
+
+            at += 4 + length;
+        }
+    }
+
+    return center;
+}
+
+
+/// The half turn of a designator leaves the box of the string where it was: a text turned to 180 degrees and the same
+/// text at 0 are mirror images of each other about the anchor, whichever way the string is written
+BOOST_AUTO_TEST_CASE( HalfTurnOfADesignatorKeepsItsBox )
+{
+    const int mm = 1000000;
+
+    auto centerAt = [&]( double aDegrees, double& aHeight )
+    {
+        std::unique_ptr<FOOTPRINT> footprint = makeFootprint( wxS( "BOXED" ) );
+        footprint->Reference().SetText( wxS( "R1" ) );
+        footprint->Value().SetVisible( false );
+        footprint->Reference().SetTextAngleDegrees( aDegrees );
+        footprint->Reference().SetTextPos( VECTOR2I( 2 * mm, -5 * mm ) );
+        footprint->Reference().SetHorizJustify( GR_TEXT_H_ALIGN_LEFT );
+        footprint->Reference().SetVertJustify( GR_TEXT_V_ALIGN_BOTTOM );
+        footprint->Reference().SetVisible( true );
+        footprint->Reference().SetLayer( F_SilkS );
+
+        std::vector<uint8_t> bytes = ALTIUM_PCBLIB_WRITER().Serialize( { footprint.get() } );
+        ALTIUM_COMPOUND_FILE library( bytes.data(), bytes.size() );
+        return lastTextCenter( streamOf( library, { "BOXED", "Data" } ), aHeight );
+    };
+
+    double   height = 0;
+    VECTOR2D upright = centerAt( 0, height );
+    VECTOR2D turned = centerAt( 180, height );
+    VECTOR2D quarter = centerAt( 270, height );
+    VECTOR2D quarterOpposite = centerAt( 90, height );
+
+    // Altium's units are 2.54 nm; the anchor is at (2, 5) mm with y up
+    const VECTOR2D anchor( 2 * mm / 2.54, 5 * mm / 2.54 );
+
+    BOOST_REQUIRE_GT( height, 1000 );
+    BOOST_CHECK_SMALL( upright.x + turned.x - 2 * anchor.x, 0.3 * height );
+    BOOST_CHECK_SMALL( upright.y + turned.y - 2 * anchor.y, 0.3 * height );
+    BOOST_CHECK_SMALL( quarter.x + quarterOpposite.x - 2 * anchor.x, 0.3 * height );
+    BOOST_CHECK_SMALL( quarter.y + quarterOpposite.y - 2 * anchor.y, 0.3 * height );
+}
+
+
+BOOST_AUTO_TEST_CASE( LibraryDesignatorReadsTheRightWayUp )
+{
+    const int mm = 1000000;
+
+    for( const auto& [boardDegrees, libraryDegrees] :
+         std::vector<std::pair<double, double>>{ { 0, 0 }, { 90, 90 }, { 180, 0 }, { 270, 90 }, { 135, 315 } } )
+    {
+        std::unique_ptr<FOOTPRINT> footprint = makeFootprint( wxS( "UPRIGHT" ) );
+        footprint->Reference().SetText( wxS( "R1" ) );
+        footprint->Value().SetVisible( false );
+        footprint->Reference().SetTextAngleDegrees( boardDegrees );
+        footprint->Reference().SetTextPos( VECTOR2I( 2 * mm, -5 * mm ) );
+        footprint->Reference().SetHorizJustify( GR_TEXT_H_ALIGN_LEFT );
+        footprint->Reference().SetVertJustify( GR_TEXT_V_ALIGN_BOTTOM );
+        footprint->Reference().SetVisible( true );
+        footprint->Reference().SetLayer( F_SilkS );
+
+        std::vector<uint8_t> bytes = ALTIUM_PCBLIB_WRITER().Serialize( { footprint.get() } );
+        ALTIUM_COMPOUND_FILE library( bytes.data(), bytes.size() );
+        std::vector<double>  angles = textAnglesOf( streamOf( library, { "UPRIGHT", "Data" } ) );
+
+        // The designator is written after the texts of the footprint, and the comment is not written, being hidden
+        BOOST_REQUIRE( !angles.empty() );
+
+        const double written = angles.back();
+        BOOST_CHECK_MESSAGE( std::abs( written - libraryDegrees ) < 1e-6,
+                             "designator at " << boardDegrees << " written at " << written << ", expected "
+                                              << libraryDegrees );
+    }
+}
+
+
+BOOST_AUTO_TEST_SUITE_END()

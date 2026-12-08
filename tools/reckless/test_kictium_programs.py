@@ -26,24 +26,24 @@ SHORT_NAMES = {
     'cvpcb': 'fp',
 }
 
-# the directory of the build tree each program is in, and its stock name
+# the directory of the build tree each program is in (the short name of the program), and its stock name
 PROGRAMS = {
     'kicad': [ 'kicad', 'kicad-cli' ],
-    'eeschema': [ 'eeschema' ],
-    'pcbnew': [ 'pcbnew' ],
-    'gerbview': [ 'gerbview' ],
-    'pagelayout_editor': [ 'pl_editor' ],
-    'pcb_calculator': [ 'pcb_calculator' ],
+    'sch': [ 'eeschema' ],
+    'pcb': [ 'pcbnew' ],
+    'gbr': [ 'gerbview' ],
+    'dws': [ 'pl_editor' ],
+    'calc': [ 'pcb_calculator' ],
 }
 
 # the kiface modules: the directory, and the stock name of the program they belong to
 KIFACES = {
-    'eeschema': 'eeschema',
-    'pcbnew': 'pcbnew',
-    'gerbview': 'gerbview',
-    'cvpcb': 'cvpcb',
-    'pagelayout_editor': 'pl_editor',
-    'pcb_calculator': 'pcb_calculator',
+    'sch': 'eeschema',
+    'pcb': 'pcbnew',
+    'gbr': 'gerbview',
+    'fp': 'cvpcb',
+    'dws': 'pl_editor',
+    'calc': 'pcb_calculator',
 }
 
 

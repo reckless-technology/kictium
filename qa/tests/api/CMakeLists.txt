@@ -68,7 +68,7 @@ target_include_directories( qa_api PRIVATE
     ${CMAKE_SOURCE_DIR}/include
     ${CMAKE_SOURCE_DIR}/common
     ${CMAKE_SOURCE_DIR}/qa/mocks/include
-    ${CMAKE_SOURCE_DIR}/pcbnew
+    ${CMAKE_SOURCE_DIR}/pcb
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${NNG_INCLUDE_DIR}
     $<TARGET_PROPERTY:magic_enum,INTERFACE_INCLUDE_DIRECTORIES>

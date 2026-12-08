@@ -38,7 +38,7 @@
  *
  * - Adapter: LIB_TREE_MODEL_ADAPTER in common/lib_tree_model_adapter.h
  * - View:
- *   - DIALOG_CHOOSE_COMPONENT in eeschema/dialogs/dialog_choose_component.h
+ *   - DIALOG_CHOOSE_COMPONENT in sch/dialogs/dialog_choose_component.h
  *   - wxDataViewCtrl
  *
  * This model is populated from LIB_ALIASes; helper methods in the adapter

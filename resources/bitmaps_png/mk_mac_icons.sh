@@ -106,32 +106,42 @@ do
         output+="macos_tmp/${pgm}_${sz}px.png "
     done
 
+    # the source directory of each program
+    case ${pgm} in
+        eeschema) dir=sch ;;
+        pcbnew) dir=pcb ;;
+        gerbview) dir=gbr ;;
+        pagelayout_editor) dir=dws ;;
+        pcbcalculator) dir=calc ;;
+        *) dir=${pgm} ;;
+    esac
+
     case ${pgm} in
         pcbcalculator)
             # mismatch in the pcbcalculator icon names
-            png2icns ../pcb_calculator/pcb_calculator.icns ${output}
+            png2icns ../calc/pcb_calculator.icns ${output}
             ;;
         eeschema)
-            png2icns ../${pgm}/${pgm}.icns ${output}
-            cp macos_tmp/schematic.icns ../${pgm}/${pgm}_doc.icns
-            cp macos_tmp/symbol.icns ../${pgm}/libedit_doc.icns
+            png2icns ../${dir}/${pgm}.icns ${output}
+            cp macos_tmp/schematic.icns ../${dir}/${pgm}_doc.icns
+            cp macos_tmp/symbol.icns ../${dir}/libedit_doc.icns
             ;;
         pcbnew)
-            png2icns ../${pgm}/${pgm}.icns ${output}
-            cp macos_tmp/pcb.icns ../${pgm}/${pgm}_doc.icns
-            cp macos_tmp/footprint.icns ../${pgm}/fpedit_doc.icns
+            png2icns ../${dir}/${pgm}.icns ${output}
+            cp macos_tmp/pcb.icns ../${dir}/${pgm}_doc.icns
+            cp macos_tmp/footprint.icns ../${dir}/fpedit_doc.icns
             ;;
         kicad)
-            png2icns ../${pgm}/${pgm}.icns ${output}
-            cp macos_tmp/project.icns ../${pgm}/${pgm}_doc.icns
+            png2icns ../${dir}/${pgm}.icns ${output}
+            cp macos_tmp/project.icns ../${dir}/${pgm}_doc.icns
             ;;
         pagelayout_editor)
-            png2icns ../${pgm}/${pgm}.icns ${output}
-            cp macos_tmp/worksheet.icns ../${pgm}/${pgm}_doc.icns
+            png2icns ../${dir}/${pgm}.icns ${output}
+            cp macos_tmp/worksheet.icns ../${dir}/${pgm}_doc.icns
             ;;
         *)
-            png2icns ../${pgm}/${pgm}.icns ${output}
-            cp ../${pgm}/${pgm}.icns ../${pgm}/${pgm}_doc.icns
+            png2icns ../${dir}/${pgm}.icns ${output}
+            cp ../${dir}/${pgm}.icns ../${dir}/${pgm}_doc.icns
             ;;
     esac
 done

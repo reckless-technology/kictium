@@ -24,7 +24,7 @@
 #include <import_export.h>
 #include <qa_utils/api_test_utils.h>
 #include <qa_utils/wx_utils/wx_assert.h>
-#include <pcbnew_utils/board_test_utils.h>
+#include <pcb_utils/board_test_utils.h>
 #include <settings/settings_manager.h>
 
 #include <api/board/board_types.pb.h>

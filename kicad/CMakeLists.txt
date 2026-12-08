@@ -4,8 +4,8 @@ add_subdirectory( pcm )
 include_directories( BEFORE ${INC_BEFORE} )
 include_directories(
     ${CMAKE_SOURCE_DIR}/common/dialogs
-    ${CMAKE_SOURCE_DIR}/pcbnew
-    ${CMAKE_SOURCE_DIR}/eeschema
+    ${CMAKE_SOURCE_DIR}/pcb
+    ${CMAKE_SOURCE_DIR}/sch
     ${CMAKE_SOURCE_DIR}/kicad/pcm
     ${INC_AFTER}
     )

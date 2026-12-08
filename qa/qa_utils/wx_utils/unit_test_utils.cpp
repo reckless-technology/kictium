@@ -46,7 +46,7 @@ std::string KI_TEST::GetEeschemaTestDataDir()
         // Use the compiled-in location of the data dir
         // (i.e. where the files were at build time)
         fn = GetTestDataRootDir();
-        fn += "eeschema";
+        fn += "sch";
     }
     else
     {

@@ -126,7 +126,7 @@ jobs:
           {
             echo "### GCC $GCC_VERSION warnings (distinct, with counts)"
             echo '```'
-            grep -E '(warning|error):' build/build.log | sed -E 's/^[^ ]*\/(libs|common|include|pcbnew|eeschema|qa|thirdparty)/\1/' | cut -c1-240 \
+            grep -E '(warning|error):' build/build.log | sed -E 's/^[^ ]*\/(libs|common|include|pcb|sch|qa|thirdparty)/\1/' | cut -c1-240 \
               | sort | uniq -c | sort -rn | head -80
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"

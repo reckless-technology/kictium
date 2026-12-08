@@ -35,8 +35,8 @@ common/bitmap_info.cpp      generated
 **/sim/*_base.h             generated
 **/import_gfx/*_base.cpp    generated
 **/import_gfx/*_base.h      generated
-pcb_calculator/calculator_panels/*_base.cpp    generated
-pcb_calculator/calculator_panels/*_base.h      generated
+calc/calculator_panels/*_base.cpp    generated
+calc/calculator_panels/*_base.h      generated
 
 # Lemon grammars
 common/libeval/grammar.c    generated

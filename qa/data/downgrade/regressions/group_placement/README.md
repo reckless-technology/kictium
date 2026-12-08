@@ -2,7 +2,7 @@
 
 `group_placement.kicad_pcb` is a current-format regression input, not an
 expected file produced by the older-version exporter. It was copied from the
-native `qa/data/pcbnew/issue22983/issue22983.kicad_pcb` fixture, then opened,
+native `qa/data/pcb/issue22983/issue22983.kicad_pcb` fixture, then opened,
 annotated, and saved in the development KiCad PCB editor on 2026-10-09. The
 editor generated the explanatory text item's UUID. The original board items
 retain their UUIDs.

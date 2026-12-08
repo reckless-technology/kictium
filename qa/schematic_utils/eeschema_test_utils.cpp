@@ -26,12 +26,12 @@
 #include <cstdlib>
 #include <memory>
 
-#include <eeschema/sch_io/sch_io.h>
-#include <eeschema/sch_io/sch_io_mgr.h>
-#include <eeschema/sch_screen.h>
-#include <eeschema/schematic.h>
-#include <eeschema/connection_graph.h>
-#include <eeschema/sch_rule_area.h>
+#include <sch/sch_io/sch_io.h>
+#include <sch/sch_io/sch_io_mgr.h>
+#include <sch/sch_screen.h>
+#include <sch/schematic.h>
+#include <sch/connection_graph.h>
+#include <sch/sch_rule_area.h>
 
 
 KI_TEST::SCHEMATIC_TEST_FIXTURE::SCHEMATIC_TEST_FIXTURE() :

@@ -25,7 +25,7 @@
 #include <wx/filename.h>
 
 #include <qa_utils/wx_utils/unit_test_utils.h>
-#include <pcbnew_utils/board_test_utils.h>
+#include <pcb_utils/board_test_utils.h>
 
 #include <board.h>
 #include <connectivity/connectivity_data.h>

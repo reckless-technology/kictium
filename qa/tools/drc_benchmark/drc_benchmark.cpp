@@ -70,7 +70,7 @@
 #include <widgets/progress_reporter_base.h>
 #include <wx_log_utils.h>
 
-#include <pcbnew_utils/board_file_utils.h>
+#include <pcb_utils/board_file_utils.h>
 
 #include "corpus.h"
 #include "trace_capture.h"
@@ -278,7 +278,7 @@ std::unique_ptr<BOARD> loadBoard( const wxFileName& aBoardName, SETTINGS_MANAGER
 
 /**
  * Provider name to the DRC error codes it can report, taken directly from the DRCE_* uses in
- * each pcbnew/drc/drc_test_provider_*.cpp. --isolate uses this to leave only the target
+ * each pcb/drc/drc_test_provider_*.cpp. --isolate uses this to leave only the target
  * provider's codes active so every other provider self-skips on its raised error limit, which
  * attributes the evaluation cost to the one provider under study. A provider absent from this
  * table cannot be isolated precisely, so --isolate reports that and runs the full set.

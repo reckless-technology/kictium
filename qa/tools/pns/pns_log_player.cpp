@@ -25,7 +25,7 @@
 #include "pns_log_file.h"
 #include "pns_log_player.h"
 
-#include <pcbnew_utils/board_test_utils.h>
+#include <pcb_utils/board_test_utils.h>
 
 #define PNSLOGINFO PNS::DEBUG_DECORATOR::SRC_LOCATION_INFO( __FILE__, __FUNCTION__, __LINE__ )
 

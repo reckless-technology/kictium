@@ -303,7 +303,7 @@ def test_pcb_export_drill( kitest: KiTestFixture,
 
 
 def test_pcb_export_pos_exclude_bom(kitest: KiTestFixture, tmp_path: Path):
-    source = kitest.get_data_file_path("pcbnew/issue5830.kicad_pcb")
+    source = kitest.get_data_file_path("pcb/issue5830.kicad_pcb")
     board = tmp_path / source.name
 
     # Flag D2 as excluded from BOM, the stock board has no such footprint
@@ -328,7 +328,7 @@ def test_pcb_export_pos_exclude_bom(kitest: KiTestFixture, tmp_path: Path):
 
 
 def test_pcb_export_dxf_exclude_value(kitest: KiTestFixture, tmp_path: Path):
-    board = kitest.get_data_file_path("pcbnew/issue5830.kicad_pcb")
+    board = kitest.get_data_file_path("pcb/issue5830.kicad_pcb")
 
     def export(name: str, *options: str) -> int:
         out = tmp_path / name

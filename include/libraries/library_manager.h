@@ -107,7 +107,7 @@ class KICOMMON_API LIBRARY_MANAGER_ADAPTER
 public:
     /**
      * Constructs a type-specific adapter into the library manager.  The code for these
-     * generally resides in app-specific libraries (eeschema/pcbnew for example) rather than
+     * generally resides in app-specific libraries (sch/pcbnew for example) rather than
      * being in kicommon.
      *
      * @param aManager should usually be Pgm().GetLibraryManager() except in QA tests

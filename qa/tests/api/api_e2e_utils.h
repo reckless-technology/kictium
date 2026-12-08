@@ -52,7 +52,7 @@
 #include <api/common/types/enums.pb.h>
 #include <api/common/types/jobs.pb.h>
 #include <footprint.h>
-#include <pcbnew_utils/board_file_utils.h>
+#include <pcb_utils/board_file_utils.h>
 #include <qa_utils/wx_utils/unit_test_utils.h>
 #include <wx/log.h>
 

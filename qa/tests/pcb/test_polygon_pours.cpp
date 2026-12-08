@@ -1,0 +1,344 @@
+/*
+ * This program source code file is part of Kictium, a free EDA CAD application derived from KiCad.
+ *
+ * Copyright Reckless Technology.
+ *
+ * This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
+ * License as published by the Free Software Foundation, version 3 of the License.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+ * warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+ * details.
+ *
+ * You should have received a copy of the GNU General Public License along with this program.  If not, see
+ * <https://www.gnu.org/licenses/>.
+ *
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+
+/**
+ * Altium-style polygon pours (#298): what "Modified" means, the counts the Tools > Polygon Pours captions show, and
+ * shelving and restoring through a save and a reload.
+ */
+
+#include <qa_utils/wx_utils/unit_test_utils.h>
+
+#include <board.h>
+#include <pcb_utils/board_file_utils.h>
+#include <properties/property.h>
+#include <zone.h>
+#include <zone_pour_state.h>
+
+#include <filesystem>
+#include <fstream>
+#include <memory>
+
+
+namespace
+{
+
+/// A copper pour on \a aLayer with a square outline, as if it had been placed and poured.
+ZONE* addPour( BOARD& aBoard, PCB_LAYER_ID aLayer, int aOffset, bool aIsPoured )
+{
+    ZONE* zone = new ZONE( &aBoard );
+
+    zone->SetLayer( aLayer );
+    zone->SetZoneName( wxString::Format( wxS( "Pour %d" ), aOffset ) );
+    zone->AppendCorner( VECTOR2I( aOffset, 0 ), -1 );
+    zone->AppendCorner( VECTOR2I( aOffset + 1000000, 0 ), -1 );
+    zone->AppendCorner( VECTOR2I( aOffset + 1000000, 1000000 ), -1 );
+    zone->AppendCorner( VECTOR2I( aOffset, 1000000 ), -1 );
+    zone->SetNeedRefill( false );
+    zone->SetIsFilled( aIsPoured );
+
+    aBoard.Add( zone );
+    return zone;
+}
+
+} // namespace
+
+
+BOOST_AUTO_TEST_SUITE( PolygonPours )
+
+
+BOOST_AUTO_TEST_CASE( ModifiedIsNeedsRefillOrNeverPoured )
+{
+    BOARD board;
+    ZONE* pour = addPour( board, F_Cu, 0, true );
+
+    BOOST_CHECK( POLYGON_POURS::IsPour( *pour ) );
+    BOOST_CHECK( !POLYGON_POURS::IsModified( *pour ) );
+
+    // a change of the outline or of the settings sets the flag the zone already has
+    pour->SetNeedRefill( true );
+    BOOST_CHECK( POLYGON_POURS::IsModified( *pour ) );
+
+    pour->SetNeedRefill( false );
+    pour->SetThermalReliefGap( pour->GetThermalReliefGap() + 1000 );
+    BOOST_CHECK_MESSAGE( POLYGON_POURS::IsModified( *pour ), "a settings change makes the pour modified" );
+
+    // a pour that has never been poured is modified, and a fill (which clears both) makes it clean again
+    ZONE* fresh = addPour( board, B_Cu, 5000000, false );
+    BOOST_CHECK( POLYGON_POURS::IsModified( *fresh ) );
+
+    fresh->SetIsFilled( true );
+    fresh->SetNeedRefill( false );
+    BOOST_CHECK( !POLYGON_POURS::IsModified( *fresh ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( RuleAreasAndTeardropsAreNotPours )
+{
+    BOARD board;
+    ZONE* keepout = addPour( board, F_Cu, 0, false );
+    keepout->SetIsRuleArea( true );
+
+    ZONE* teardrop = addPour( board, F_Cu, 2000000, false );
+    teardrop->SetTeardropAreaType( TEARDROP_TYPE::TD_VIAPAD );
+
+    ZONE* graphicLayer = addPour( board, F_SilkS, 4000000, false );
+
+    BOOST_CHECK( !POLYGON_POURS::IsPour( *keepout ) );
+    BOOST_CHECK( !POLYGON_POURS::IsPour( *teardrop ) );
+    BOOST_CHECK( !POLYGON_POURS::IsPour( *graphicLayer ) );
+    BOOST_CHECK_EQUAL( POLYGON_POURS::Count( board ).m_all, 0 );
+}
+
+
+BOOST_AUTO_TEST_CASE( CountsFollowTheStateOfThePours )
+{
+    BOARD board;
+    ZONE* first = addPour( board, F_Cu, 0, true );
+    ZONE* second = addPour( board, F_Cu, 2000000, true );
+    ZONE* third = addPour( board, B_Cu, 4000000, false );
+
+    std::vector<ZONE*>    selected = { first, third };
+    POLYGON_POURS::COUNTS counts = POLYGON_POURS::Count( board, &selected );
+
+    BOOST_CHECK_EQUAL( counts.m_all, 3 );
+    BOOST_CHECK_EQUAL( counts.m_shelvable, 3 );
+    BOOST_CHECK_EQUAL( counts.m_shelved, 0 );
+    BOOST_CHECK_EQUAL( counts.m_modified, 1 );
+    BOOST_CHECK_EQUAL( counts.m_selected, 2 );
+
+    BOOST_CHECK_EQUAL( POLYGON_POURS::ShelveCaption( counts ), wxString( wxS( "S&helve 3 Polygon(s)" ) ) );
+    BOOST_CHECK_EQUAL( POLYGON_POURS::RestoreCaption( counts ), wxString( wxS( "R&estore 0 Shelved Polygon(s)" ) ) );
+    BOOST_CHECK_EQUAL( POLYGON_POURS::RepourAllCaption( counts ), wxString( wxS( "Repour &All 3 Polygon(s)" ) ) );
+    BOOST_CHECK_EQUAL( POLYGON_POURS::RepourSelectedCaption( counts ),
+                       wxString( wxS( "&Repour Selected 2 Polygon(s)" ) ) );
+    BOOST_CHECK_EQUAL( POLYGON_POURS::RepourModifiedCaption( counts ),
+                       wxString( wxS( "Repour M&odified 1 Polygon(s)" ) ) );
+
+    POLYGON_POURS::Shelve( *second );
+    counts = POLYGON_POURS::Count( board, &selected );
+
+    BOOST_CHECK_EQUAL( counts.m_all, 3 );
+    BOOST_CHECK_EQUAL( counts.m_shelvable, 2 );
+    BOOST_CHECK_EQUAL( counts.m_shelved, 1 );
+    BOOST_CHECK_EQUAL( POLYGON_POURS::ShelveCaption( counts ), wxString( wxS( "S&helve 2 Polygon(s)" ) ) );
+    BOOST_CHECK_EQUAL( POLYGON_POURS::RestoreCaption( counts ), wxString( wxS( "R&estore 1 Shelved Polygon(s)" ) ) );
+
+    // a shelved pour is neither selected for a repour nor modified
+    selected.push_back( second );
+    BOOST_CHECK_EQUAL( POLYGON_POURS::Count( board, &selected ).m_selected, 2 );
+    BOOST_CHECK( !POLYGON_POURS::IsModified( *second ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( ShelveHidesAndUnfillsAndRestoreBringsThemBackModified )
+{
+    BOARD board;
+    ZONE* pour = addPour( board, F_Cu, 0, true );
+
+    POLYGON_POURS::Shelve( *pour );
+
+    BOOST_CHECK( pour->IsShelved() );
+    BOOST_CHECK( !pour->IsFilled() );
+    BOOST_CHECK_EQUAL( pour->Outline()->OutlineCount(), 1 );
+
+    POLYGON_POURS::Restore( *pour );
+
+    BOOST_CHECK( !pour->IsShelved() );
+    BOOST_CHECK( !pour->IsFilled() );
+    BOOST_CHECK( POLYGON_POURS::IsModified( *pour ) );
+    BOOST_CHECK_EQUAL( pour->Outline()->OutlineCount(), 1 );
+
+    // an undo step copies the zone, and the copy keeps the state
+    POLYGON_POURS::Shelve( *pour );
+    ZONE copy( *pour );
+    BOOST_CHECK( copy.IsShelved() );
+}
+
+
+BOOST_AUTO_TEST_CASE( ShelvedStateSurvivesASaveAndAReloadFromTheBoardFileAlone )
+{
+    const std::filesystem::path directory = std::filesystem::temp_directory_path() / "kictium_shelved_pours";
+    std::filesystem::remove_all( directory );
+    std::filesystem::create_directories( directory );
+
+    BOARD          board;
+    ZONE*          kept = addPour( board, F_Cu, 0, true );
+    ZONE*          shelved = addPour( board, B_Cu, 2000000, true );
+    const KIID     shelvedId = shelved->m_Uuid;
+
+    POLYGON_POURS::Shelve( *shelved );
+
+    // no project file, so no .kicad_prl: the board file is the only place the state can be
+    const std::filesystem::path boardPath = directory / "shelved.kicad_pcb";
+    KI_TEST::DumpBoardToFile( board, boardPath );
+
+    BOOST_CHECK( !std::filesystem::exists( directory / "shelved.kicad_prl" ) );
+
+    std::unique_ptr<BOARD> reloaded = KI_TEST::ReadBoardFromFileOrStream( boardPath.string() );
+    BOOST_REQUIRE( reloaded );
+    BOOST_REQUIRE_EQUAL( reloaded->Zones().size(), 2u );
+
+    int shelvedCount = 0;
+
+    for( ZONE* zone : reloaded->Zones() )
+    {
+        if( zone->m_Uuid == kept->m_Uuid )
+        {
+            BOOST_CHECK( !zone->IsShelved() );
+        }
+        else
+        {
+            BOOST_CHECK( zone->m_Uuid == shelvedId );
+            BOOST_CHECK( zone->IsShelved() );
+            BOOST_CHECK( !zone->IsFilled() );
+            BOOST_CHECK_EQUAL( zone->Outline()->OutlineCount(), 1 );
+            ++shelvedCount;
+        }
+    }
+
+    BOOST_CHECK_EQUAL( shelvedCount, 1 );
+    BOOST_CHECK_EQUAL( POLYGON_POURS::Count( *reloaded ).m_shelved, 1 );
+
+    // restoring takes the property out of the file again
+    for( ZONE* zone : reloaded->Zones() )
+    {
+        if( zone->IsShelved() )
+            POLYGON_POURS::Restore( *zone );
+    }
+
+    KI_TEST::DumpBoardToFile( *reloaded, boardPath );
+    std::unique_ptr<BOARD> restored = KI_TEST::ReadBoardFromFileOrStream( boardPath.string() );
+    BOOST_REQUIRE( restored );
+    BOOST_CHECK_EQUAL( POLYGON_POURS::Count( *restored ).m_shelved, 0 );
+
+    std::filesystem::remove_all( directory );
+}
+
+
+/// The state is a custom property, which the board file format has for every item and every KiCad version reads and
+/// writes back: a board that is loaded and saved again, as any version does, keeps it byte for byte.
+BOOST_AUTO_TEST_CASE( ShelvedStateIsACustomPropertyThatRoundTrips )
+{
+    const std::filesystem::path directory = std::filesystem::temp_directory_path() / "kictium_shelved_roundtrip";
+    std::filesystem::remove_all( directory );
+    std::filesystem::create_directories( directory );
+
+    BOARD board;
+    addPour( board, F_Cu, 0, true );
+    POLYGON_POURS::Shelve( *addPour( board, B_Cu, 2000000, true ) );
+
+    const std::filesystem::path firstPath = directory / "first.kicad_pcb";
+    const std::filesystem::path secondPath = directory / "second.kicad_pcb";
+
+    KI_TEST::DumpBoardToFile( board, firstPath );
+
+    std::unique_ptr<BOARD> loaded = KI_TEST::ReadBoardFromFileOrStream( firstPath.string() );
+    BOOST_REQUIRE( loaded );
+    KI_TEST::DumpBoardToFile( *loaded, secondPath );
+
+    auto readAll = []( const std::filesystem::path& aPath )
+    {
+        std::ifstream file( aPath );
+        return std::string( std::istreambuf_iterator<char>( file ), std::istreambuf_iterator<char>() );
+    };
+
+    const std::string first = readAll( firstPath );
+    const std::string second = readAll( secondPath );
+
+    // the property is written once, in the form every version parses
+    BOOST_CHECK( first.find( "(custom_property \"kictium_shelved\" \"yes\")" ) != std::string::npos );
+    BOOST_CHECK_EQUAL( first.find( "(custom_property", first.find( "(custom_property" ) + 1 ), std::string::npos );
+
+    // the board file's property list carries nothing for the shelved state
+    BOOST_CHECK_EQUAL( first.find( "(property \"kictium" ), std::string::npos );
+
+    BOOST_CHECK( first == second );
+
+    // the properties panel does not list it
+    for( ZONE* zone : loaded->Zones() )
+    {
+        for( PROPERTY_BASE* property : zone->GetDynamicProperties() )
+            BOOST_CHECK( property->Name() != wxS( "kictium_shelved" ) );
+    }
+
+    std::filesystem::remove_all( directory );
+}
+
+
+BOOST_AUTO_TEST_CASE( ShelvedPoursListedInTheProjectSettingsMoveIntoTheBoardOnce )
+{
+    BOARD board;
+    ZONE* first = addPour( board, F_Cu, 0, true );
+    ZONE* second = addPour( board, B_Cu, 2000000, true );
+
+    const std::vector<wxString> listed = { second->m_Uuid.AsString() };
+
+    // a board with no shelved state takes the list over, and the pour is unfilled as a shelved pour is
+    BOOST_CHECK( POLYGON_POURS::MigrateShelvedIds( board, listed ) );
+    BOOST_CHECK( !first->IsShelved() );
+    BOOST_CHECK( second->IsShelved() );
+    BOOST_CHECK( !second->IsFilled() );
+
+    // a board that carries its own state ignores the list
+    POLYGON_POURS::Restore( *second );
+    POLYGON_POURS::Shelve( *first );
+    BOOST_CHECK( !POLYGON_POURS::MigrateShelvedIds( board, listed ) );
+    BOOST_CHECK( first->IsShelved() );
+    BOOST_CHECK( !second->IsShelved() );
+
+    // an empty list changes nothing
+    BOARD other;
+    addPour( other, F_Cu, 0, true );
+    BOOST_CHECK( !POLYGON_POURS::MigrateShelvedIds( other, {} ) );
+
+    // and the migrated board writes the state into its file
+    BOARD migrated;
+    ZONE* pour = addPour( migrated, F_Cu, 0, true );
+    BOOST_REQUIRE( POLYGON_POURS::MigrateShelvedIds( migrated, { pour->m_Uuid.AsString() } ) );
+
+    const std::filesystem::path directory = std::filesystem::temp_directory_path() / "kictium_shelved_migrated";
+    std::filesystem::remove_all( directory );
+    std::filesystem::create_directories( directory );
+    const std::filesystem::path path = directory / "migrated.kicad_pcb";
+
+    KI_TEST::DumpBoardToFile( migrated, path );
+    std::unique_ptr<BOARD> reloaded = KI_TEST::ReadBoardFromFileOrStream( path.string() );
+    BOOST_REQUIRE( reloaded );
+    BOOST_CHECK_EQUAL( POLYGON_POURS::Count( *reloaded ).m_shelved, 1 );
+
+    std::filesystem::remove_all( directory );
+}
+
+
+BOOST_AUTO_TEST_CASE( AShelvedPourThatAnotherProgramRefilledIsUnfilledOnLoad )
+{
+    BOARD board;
+    ZONE* pour = addPour( board, F_Cu, 0, true );
+
+    // shelved, then filled again, as a program that does not know about shelving would leave it
+    POLYGON_POURS::Shelve( *pour );
+    pour->SetIsFilled( true );
+
+    POLYGON_POURS::UnfillShelved( board );
+
+    BOOST_CHECK( pour->IsShelved() );
+    BOOST_CHECK( !pour->IsFilled() );
+}
+
+
+BOOST_AUTO_TEST_SUITE_END()

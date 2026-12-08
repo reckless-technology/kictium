@@ -30,6 +30,7 @@
 #include <wx/utils.h>
 
 #include <filesystem>
+#include <utility>
 
 #include <pgm_base.h>
 #include <kiplatform/io.h>
@@ -53,6 +54,7 @@
 
 #include <algorithm>
 #include <filesystem>
+#include <utility>
 #include <string>
 #include <system_error>
 #include <unordered_set>
@@ -95,21 +97,30 @@ wxString FindKicadFile( const wxString& shortname )
 #endif
         buildDir.RemoveLastDir();
 
-        // The program's directory in the build tree is named for the stock program (pcbnew), whatever the program is
-        // called in this build (kictium-pcb)
-        const wxString stockName = GetStockProgramName( shortname );
+        // The program's directory in the build tree is its short name (pcb), whatever the program is called in this
+        // build (kictium-pcb)
+        static const std::pair<const wxChar*, const wxChar*> stockToDirectory[] = {
+            { wxS( "eeschema" ), wxS( KICAD_SHORT_EESCHEMA ) },
+            { wxS( "pcbnew" ), wxS( KICAD_SHORT_PCBNEW ) },
+            { wxS( "gerbview" ), wxS( KICAD_SHORT_GERBVIEW ) },
+            { wxS( "pl_editor" ), wxS( KICAD_SHORT_PL_EDITOR ) },
+            { wxS( "pcb_calculator" ), wxS( KICAD_SHORT_PCB_CALCULATOR ) },
+            { wxS( "cvpcb" ), wxS( KICAD_SHORT_CVPCB ) },
+        };
+
+        wxString directoryName = GetStockProgramName( shortname );
+
+        for( const auto& [stockName, directory] : stockToDirectory )
+        {
+            if( directoryName == stockName )
+                directoryName = directory;
+        }
 
 #ifndef __WXMSW__
-        buildDir.AppendDir( stockName );
+        buildDir.AppendDir( directoryName );
 #else
-        buildDir.AppendDir( stockName.BeforeLast( '.' ) );
+        buildDir.AppendDir( directoryName.BeforeLast( '.' ) );
 #endif
-
-        if( buildDir.GetDirs().Last() == "pl_editor" )
-        {
-            buildDir.RemoveLastDir();
-            buildDir.AppendDir( "pagelayout_editor" );
-        }
 
 #ifdef __WXMAC__
         buildDir.AppendDir( shortname + wxT( ".app" ) );

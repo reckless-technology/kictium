@@ -20,7 +20,7 @@
 #define __PNS_LOG_PLAYER_H
 
 #include <map>
-#include <pcbnew/board.h>
+#include <pcb/board.h>
 
 #include <router/pns_routing_settings.h>
 #include <router/pns_kicad_iface.h>

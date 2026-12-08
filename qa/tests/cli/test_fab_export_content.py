@@ -24,7 +24,7 @@ import utils
 
 
 def _export(kitest: KiTestFixture, fmt: str, name: str, *options: str):
-    board = kitest.get_data_file_path("pcbnew/issue5830.kicad_pcb")
+    board = kitest.get_data_file_path("pcb/issue5830.kicad_pcb")
     target = kitest.get_output_path("cli/fab_export_content/") / name
     # The output directory outlives a run, and a rejected export must leave no file
     target.unlink(missing_ok=True)

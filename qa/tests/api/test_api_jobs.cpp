@@ -421,7 +421,7 @@ BOOST_FIXTURE_TEST_CASE( ExportBoardOdbVariants, API_SERVER_E2E_FIXTURE )
 {
     BOOST_REQUIRE_MESSAGE( Start(), LastError() );
 
-    wxFileName boardPath( wxString::FromUTF8( KI_TEST::GetTestDataRootDir() ) + wxS( "pcbnew/issue24735/" ),
+    wxFileName boardPath( wxString::FromUTF8( KI_TEST::GetTestDataRootDir() ) + wxS( "pcb/issue24735/" ),
                           wxS( "issue24735.kicad_pcb" ) );
 
     kiapi::common::types::DocumentSpecifier document;

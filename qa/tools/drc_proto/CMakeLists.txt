@@ -26,36 +26,36 @@ add_compile_definitions( BOOST_TEST_DYN_LINK PCBNEW DRC_PROTO TEST_APP_NO_MAIN)
 add_executable( drc_proto
     drc_proto_test.cpp
     drc_proto.cpp
-    ../../../pcbnew/net_chain_bridging.cpp
-    ../../../pcbnew/drc/drc_creepage_engine.cpp
-    ../../../pcbnew/drc/drc_creepage_utils.cpp
-    ../../../pcbnew/drc/drc_rule.cpp
-    ../../../pcbnew/drc/drc_rule_condition.cpp
-    ../../../pcbnew/drc/drc_rule_parser.cpp
-    ../../../pcbnew/drc/drc_test_provider.cpp
-    ../../../pcbnew/drc/drc_test_provider_creepage.cpp
-    ../../../pcbnew/drc/drc_test_provider_copper_clearance.cpp
-    ../../../pcbnew/board_stackup_manager/stackup_predefined_prms.cpp
-    ../../../pcbnew/drc/drc_test_provider_hole_to_hole.cpp
-    ../../../pcbnew/drc/drc_test_provider_edge_clearance.cpp
-    ../../../pcbnew/drc/drc_test_provider_hole_size.cpp
-    ../../../pcbnew/drc/drc_test_provider_disallow.cpp
-    ../../../pcbnew/drc/drc_test_provider_track_width.cpp
-    ../../../pcbnew/drc/drc_test_provider_annular_width.cpp
-    ../../../pcbnew/drc/drc_test_provider_connectivity.cpp
-    ../../../pcbnew/drc/drc_test_provider_courtyard_clearance.cpp
-    ../../../pcbnew/drc/drc_test_provider_via_diameter.cpp
-    ../../../pcbnew/drc/drc_test_provider_schematic_parity.cpp
-    ../../../pcbnew/drc/drc_test_provider_misc.cpp
-    ../../../pcbnew/drc/drc_test_provider_solder_mask.cpp
-    ../../../pcbnew/drc/drc_test_provider_silk_clearance.cpp
-    ../../../pcbnew/drc/drc_test_provider_matched_length.cpp
-    ../../../pcbnew/drc/drc_test_provider_diff_pair_coupling.cpp
-    ../../../pcbnew/drc/drc_chain_topology.cpp
-    ../../../pcbnew/drc/drc_engine.cpp
-    ../../../pcbnew/drc/drc_item.cpp
+    ../../../pcb/net_chain_bridging.cpp
+    ../../../pcb/drc/drc_creepage_engine.cpp
+    ../../../pcb/drc/drc_creepage_utils.cpp
+    ../../../pcb/drc/drc_rule.cpp
+    ../../../pcb/drc/drc_rule_condition.cpp
+    ../../../pcb/drc/drc_rule_parser.cpp
+    ../../../pcb/drc/drc_test_provider.cpp
+    ../../../pcb/drc/drc_test_provider_creepage.cpp
+    ../../../pcb/drc/drc_test_provider_copper_clearance.cpp
+    ../../../pcb/board_stackup_manager/stackup_predefined_prms.cpp
+    ../../../pcb/drc/drc_test_provider_hole_to_hole.cpp
+    ../../../pcb/drc/drc_test_provider_edge_clearance.cpp
+    ../../../pcb/drc/drc_test_provider_hole_size.cpp
+    ../../../pcb/drc/drc_test_provider_disallow.cpp
+    ../../../pcb/drc/drc_test_provider_track_width.cpp
+    ../../../pcb/drc/drc_test_provider_annular_width.cpp
+    ../../../pcb/drc/drc_test_provider_connectivity.cpp
+    ../../../pcb/drc/drc_test_provider_courtyard_clearance.cpp
+    ../../../pcb/drc/drc_test_provider_via_diameter.cpp
+    ../../../pcb/drc/drc_test_provider_schematic_parity.cpp
+    ../../../pcb/drc/drc_test_provider_misc.cpp
+    ../../../pcb/drc/drc_test_provider_solder_mask.cpp
+    ../../../pcb/drc/drc_test_provider_silk_clearance.cpp
+    ../../../pcb/drc/drc_test_provider_matched_length.cpp
+    ../../../pcb/drc/drc_test_provider_diff_pair_coupling.cpp
+    ../../../pcb/drc/drc_chain_topology.cpp
+    ../../../pcb/drc/drc_engine.cpp
+    ../../../pcb/drc/drc_item.cpp
     ../../qa_utils/mocks.cpp
-    ../../pcbnew_utils/board_file_utils.cpp
+    ../../pcb_utils/board_file_utils.cpp
     ../../qa_utils/test_app_main.cpp
     ../../qa_utils/utility_program.cpp
     ../../qa_utils/stdstream_line_reader.cpp
@@ -72,10 +72,10 @@ include_directories(
     ${CMAKE_SOURCE_DIR}/include
     ${CMAKE_SOURCE_DIR}/3d-viewer
     ${CMAKE_SOURCE_DIR}/common
-    ${CMAKE_SOURCE_DIR}/pcbnew
-    ${CMAKE_SOURCE_DIR}/pcbnew/router
-    ${CMAKE_SOURCE_DIR}/pcbnew/tools
-    ${CMAKE_SOURCE_DIR}/pcbnew/dialogs
+    ${CMAKE_SOURCE_DIR}/pcb
+    ${CMAKE_SOURCE_DIR}/pcb/router
+    ${CMAKE_SOURCE_DIR}/pcb/tools
+    ${CMAKE_SOURCE_DIR}/pcb/dialogs
     ${CMAKE_SOURCE_DIR}/polygon
     ${CMAKE_SOURCE_DIR}/common/geometry
     ${CMAKE_SOURCE_DIR}/libs/kimath/include/math
@@ -83,7 +83,7 @@ include_directories(
     ${CMAKE_SOURCE_DIR}/qa
     ${CMAKE_SOURCE_DIR}/qa/qa_utils
     ${CMAKE_SOURCE_DIR}/qa/qa_utils/include
-    ${CMAKE_SOURCE_DIR}/qa/pcbnew_utils/include
+    ${CMAKE_SOURCE_DIR}/qa/pcb_utils/include
     ${INC_AFTER}
 )
 
@@ -125,7 +125,7 @@ add_test( NAME drc_proto_missing_board COMMAND drc_proto ${CMAKE_CURRENT_BINARY_
 set_tests_properties( drc_proto_missing_board PROPERTIES PASS_REGULAR_EXPRESSION "cannot load a board" TIMEOUT ${KICAD_QA_TIMEOUT_60} )
 
 add_test( NAME drc_proto_runs_to_completion
-          COMMAND drc_proto ${CMAKE_SOURCE_DIR}/qa/data/pcbnew/issue18839.kicad_pcb )
+          COMMAND drc_proto ${CMAKE_SOURCE_DIR}/qa/data/pcb/issue18839.kicad_pcb )
 set_tests_properties( drc_proto_runs_to_completion PROPERTIES TIMEOUT ${KICAD_QA_TIMEOUT_300} )
 
 setup_qa_dll_path( drc_proto_help drc_proto_missing_board drc_proto_runs_to_completion )

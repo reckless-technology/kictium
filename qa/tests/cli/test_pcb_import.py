@@ -54,7 +54,7 @@ def get_output_path( kitest: KiTestFixture, test_name: str, filename: str ) -> P
 
 def get_easyedapro_v3_test_file() -> str:
     """Get path to an EasyEDA Pro v3 archive, an importer that retains footprint definitions."""
-    test_data_dir = os.path.join( os.path.dirname( __file__ ), "..", "..", "data", "pcbnew",
+    test_data_dir = os.path.join( os.path.dirname( __file__ ), "..", "..", "data", "pcb",
                                   "plugins", "easyedapro" )
     archive = os.path.join( test_data_dir, "ProProject_LS2K0300Core_2025-11-14.epro2" )
 
@@ -71,7 +71,7 @@ def board_lib_nicknames( path: Path ) -> set:
 
 def get_pads_test_file() -> str:
     """Get path to a PADS test file from the QA test data directory."""
-    test_data_dir = os.path.join( os.path.dirname( __file__ ), "..", "..", "data", "pcbnew", "plugins", "pads" )
+    test_data_dir = os.path.join( os.path.dirname( __file__ ), "..", "..", "data", "pcb", "plugins", "pads" )
     pads_file = os.path.join( test_data_dir, "ClaySight_MK1", "ClaySight_MK1.asc" )
 
     if os.path.exists( pads_file ):
@@ -82,7 +82,7 @@ def get_pads_test_file() -> str:
 
 def get_pads_binary_test_file() -> str:
     """Get path to a binary PADS PowerPCB test file from the QA test data directory."""
-    test_data_dir = os.path.join( os.path.dirname( __file__ ), "..", "..", "data", "pcbnew", "plugins", "pads" )
+    test_data_dir = os.path.join( os.path.dirname( __file__ ), "..", "..", "data", "pcb", "plugins", "pads" )
     pads_file = os.path.join( test_data_dir, "LCORE_4", "LCORE_4.pcb" )
 
     if os.path.exists( pads_file ):

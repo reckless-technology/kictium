@@ -25,10 +25,10 @@ add_compile_definitions( BOOST_TEST_DYN_LINK EESCHEMA DRC_PROTO TEST_APP_NO_MAIN
 
 add_executable( ibis_proto
     qaIbisParser.cpp
-    ${CMAKE_SOURCE_DIR}/eeschema/sim/kibis/ibis_parser.cpp
-    ${CMAKE_SOURCE_DIR}/eeschema/sim/kibis/kibis.cpp
-    ${CMAKE_SOURCE_DIR}/eeschema/sim/ngspice_circuit_model.cpp
-    ${CMAKE_SOURCE_DIR}/eeschema/sim/ngspice.cpp
+    ${CMAKE_SOURCE_DIR}/sch/sim/kibis/ibis_parser.cpp
+    ${CMAKE_SOURCE_DIR}/sch/sim/kibis/kibis.cpp
+    ${CMAKE_SOURCE_DIR}/sch/sim/ngspice_circuit_model.cpp
+    ${CMAKE_SOURCE_DIR}/sch/sim/ngspice.cpp
 )
 
 add_dependencies( ibis_proto pnsrouter pcbcommon )
@@ -38,8 +38,8 @@ include_directories(
     ${CMAKE_SOURCE_DIR}
     ${CMAKE_SOURCE_DIR}/include
     ${CMAKE_SOURCE_DIR}/common
-    ${CMAKE_SOURCE_DIR}/eeschema
-    ${CMAKE_SOURCE_DIR}/eeschema/sim
+    ${CMAKE_SOURCE_DIR}/sch
+    ${CMAKE_SOURCE_DIR}/sch/sim
     ${CMAKE_SOURCE_DIR}/qa/eeschema_utils/include
     ${INC_AFTER}
 )

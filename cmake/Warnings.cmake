@@ -26,7 +26,7 @@ if( CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang" )
     set( COMPILER_SUPPORTS_WARNINGS TRUE )
 
     # Establish -Wall early, so specialized relaxations of this may come
-    # subsequently on the command line, such as in pcbnew/github/CMakeLists.txt
+    # subsequently on the command line, such as in pcb/github/CMakeLists.txt
     set( WARN_FLAGS_C   "-Wall" )
     set( WARN_FLAGS_CXX "-Wall" )
 

@@ -1,7 +1,7 @@
 
 include_directories(
     ${PROJECT_SOURCE_DIR}/include
-    ${PROJECT_SOURCE_DIR}/pcbnew
+    ${PROJECT_SOURCE_DIR}/pcb
     ${BOOST_INCLUDE}
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CMAKE_BINARY_DIR}

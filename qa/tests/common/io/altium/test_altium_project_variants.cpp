@@ -59,7 +59,7 @@ BOOST_AUTO_TEST_CASE( ParseVariationBackslashBeforeSeparator )
 BOOST_AUTO_TEST_CASE( ParseParametersFromRelativePath )
 {
     wxFileName projectFile( wxString::FromUTF8( KI_TEST::GetTestDataRootDir() )
-                            + wxS( "pcbnew/plugins/altium/issue24456/Fastino_Ground_Isolator.PrjPcb" ) );
+                            + wxS( "pcb/plugins/altium/issue24456/Fastino_Ground_Isolator.PrjPcb" ) );
 
     const wxString previousCwd = wxGetCwd();
 

@@ -61,7 +61,7 @@ def test_jobset_run_relative_project_path(tmp_path):
     jobset runner when a kiface board loader reloaded it by its absolute path. The dangling
     project pointer then crashed while resolving ${PROJECTNAME} for the archive output path.
     """
-    source_dir = Path(__file__).resolve().parent.parent.parent / "data" / "pcbnew" / "issue24474"
+    source_dir = Path(__file__).resolve().parent.parent.parent / "data" / "pcb" / "issue24474"
     work_dir = tmp_path / "issue24474"
     shutil.copytree(source_dir, work_dir)
 
@@ -83,7 +83,7 @@ def test_jobset_run_relative_project_path(tmp_path):
 
 
 def test_jobset_drc_uses_selected_variant(tmp_path):
-    source_dir = Path(__file__).resolve().parent.parent.parent / "data" / "pcbnew" / "issue24900"
+    source_dir = Path(__file__).resolve().parent.parent.parent / "data" / "pcb" / "issue24900"
     work_dir = tmp_path / "issue24900"
     shutil.copytree(source_dir, work_dir)
 
