@@ -56,6 +56,18 @@
  * Run it on a quiet machine (no build running, no other load), at least three times, and compare the runs: one run's
  * figures are not a baseline. `--help` lists the options. The benchmark is not a ctest entry, because a large board
  * takes minutes to load and to replay.
+ *
+ * Results, to show a change to the router keeps them: after every timed move the benchmark takes a fingerprint of the
+ * router's proposed result (the items it would add and remove, and the head traces), writes it to the CSV file and
+ * folds it into one checksum per scenario, printed at the end. Two builds that print the same checksum for a scenario
+ * proposed the same board change at every move of it. The router has three wall-clock limits, so a result can depend
+ * on the machine's speed: the shove time limit (a routing setting, 1 s), the walk-around's per-cluster timeout and
+ * the topology's branch-following timeout (advanced settings, 100 ms and 500 ms). To compare results, lift all three:
+ * `--no-time-limits` lifts the first, and a `kicad_advanced` file in the version directory (`10.99/`) of a settings
+ * directory named by `KICAD_CONFIG_HOME` raises the others to their maximums:
+ *
+ *     PNSProcessClusterTimeout=10000
+ *     FollowBranchTimeoutMs=5000
  */
 
 #include <algorithm>
@@ -76,6 +88,7 @@
 #include <lseq.h>
 #include <pcb/board.h>
 #include <pcb/footprint.h>
+#include <pcb/netinfo.h>
 #include <pcb/pad.h>
 #include <pcb/pcb_track.h>
 #include <pcb/drc/drc_engine.h>
@@ -85,11 +98,15 @@
 #include <settings/settings_manager.h>
 #include <wildcards_and_files_ext.h>
 
+#include <router/pns_arc.h>
 #include <router/pns_kicad_iface.h>
+#include <router/pns_line.h>
 #include <router/pns_node.h>
 #include <router/pns_router.h>
 #include <router/pns_routing_settings.h>
+#include <router/pns_segment.h>
 #include <router/pns_sizes_settings.h>
+#include <router/pns_via.h>
 
 
 namespace
@@ -171,6 +188,9 @@ struct OPTIONS
     int                      m_moves = 150;
     int                      m_warmupRoutes = 2;
     int                      m_repetitions = 4;
+    int                      m_onlyRoute = -1; ///< replay only this counted route, and no warm-up (for profiling)
+    bool                     m_listPaths = false;
+    bool                     m_noTimeLimits = false; ///< lift the shove time limit, for comparing results
 };
 
 
@@ -181,6 +201,7 @@ struct SCENARIO_RESULT
     int                 m_refusedStarts = 0;
     int                 m_refusedMoves = 0;
     int                 m_startedPaths = 0;
+    uint64_t            m_resultChecksum = 0xCBF29CE484222325ULL; ///< every move's result fingerprint, in order
 };
 
 
@@ -208,6 +229,134 @@ uint64_t foldChecksum( uint64_t aChecksum, int64_t aValue )
     }
 
     return aChecksum;
+}
+
+
+uint64_t foldPoint( uint64_t aChecksum, const VECTOR2I& aPoint )
+{
+    return foldChecksum( foldChecksum( aChecksum, aPoint.x ), aPoint.y );
+}
+
+
+/// A fingerprint of one router item: its kind, layers, net and geometry, independent of where it lives in memory.
+uint64_t itemFingerprint( const PNS::ITEM* aItem )
+{
+    uint64_t checksum = 0xCBF29CE484222325ULL;
+    int      netCode = -1;
+
+    if( aItem->Net() )
+        netCode = static_cast<NETINFO_ITEM*>( aItem->Net() )->GetNetCode();
+
+    checksum = foldChecksum( checksum, aItem->Kind() );
+    checksum = foldChecksum( checksum, aItem->Layers().Start() );
+    checksum = foldChecksum( checksum, aItem->Layers().End() );
+    checksum = foldChecksum( checksum, netCode );
+
+    switch( aItem->Kind() )
+    {
+    case PNS::ITEM::SEGMENT_T:
+    {
+        const PNS::SEGMENT* segment = static_cast<const PNS::SEGMENT*>( aItem );
+        checksum = foldPoint( checksum, segment->Seg().A );
+        checksum = foldPoint( checksum, segment->Seg().B );
+        checksum = foldChecksum( checksum, segment->Width() );
+        break;
+    }
+
+    case PNS::ITEM::ARC_T:
+    {
+        const PNS::ARC* arc = static_cast<const PNS::ARC*>( aItem );
+        checksum = foldPoint( checksum, arc->CArc().GetP0() );
+        checksum = foldPoint( checksum, arc->CArc().GetArcMid() );
+        checksum = foldPoint( checksum, arc->CArc().GetP1() );
+        checksum = foldChecksum( checksum, arc->Width() );
+        break;
+    }
+
+    case PNS::ITEM::VIA_T:
+    {
+        const PNS::VIA* via = static_cast<const PNS::VIA*>( aItem );
+        checksum = foldPoint( checksum, via->Pos() );
+        checksum = foldChecksum( checksum, via->Diameter( via->Layers().Start() ) );
+        checksum = foldChecksum( checksum, via->Drill() );
+        break;
+    }
+
+    case PNS::ITEM::LINE_T:
+    {
+        const PNS::LINE* line = static_cast<const PNS::LINE*>( aItem );
+
+        for( int index = 0; index < line->CLine().PointCount(); ++index )
+            checksum = foldPoint( checksum, line->CLine().CPoint( index ) );
+
+        checksum = foldChecksum( checksum, line->Width() );
+        checksum = foldChecksum( checksum, line->EndsWithVia() ? 1 : 0 );
+
+        if( line->EndsWithVia() )
+            checksum = foldPoint( checksum, line->Via().Pos() );
+
+        break;
+    }
+
+    default:
+    {
+        if( const SHAPE* shape = aItem->Shape( -1 ) )
+        {
+            BOX2I box = shape->BBox();
+            checksum = foldPoint( checksum, box.GetOrigin() );
+            checksum = foldPoint( checksum, box.GetEnd() );
+        }
+
+        break;
+    }
+    }
+
+    return checksum;
+}
+
+
+/**
+ * A fingerprint of the router's proposed result after a move: the items it would add to the board, the board items
+ * it would remove, the head traces, and whether the move succeeded. Items are hashed one by one and the hashes sorted,
+ * so the order the router keeps them in does not matter. Two builds that give the same fingerprint for every move
+ * proposed the same board change at every move.
+ */
+uint64_t resultFingerprint( PNS::ROUTER& aRouter, bool aDidMove )
+{
+    std::vector<PNS::ITEM*> removed;
+    std::vector<PNS::ITEM*> added;
+    std::vector<PNS::ITEM*> heads;
+
+    aRouter.GetUpdatedItems( removed, added, heads );
+
+    std::vector<uint64_t> addedHashes;
+    std::vector<uint64_t> removedHashes;
+    std::vector<uint64_t> headHashes;
+
+    for( const PNS::ITEM* item : added )
+        addedHashes.push_back( itemFingerprint( item ) );
+
+    for( const PNS::ITEM* item : removed )
+        removedHashes.push_back( itemFingerprint( item ) );
+
+    for( PNS::ITEM* item : heads )
+    {
+        headHashes.push_back( itemFingerprint( item ) );
+        delete item; // GetUpdatedItems() hands out clones of the heads
+    }
+
+    uint64_t checksum = foldChecksum( 0xCBF29CE484222325ULL, aDidMove ? 1 : 0 );
+
+    for( std::vector<uint64_t>* hashes : { &addedHashes, &removedHashes, &headHashes } )
+    {
+        std::sort( hashes->begin(), hashes->end() );
+        checksum = foldChecksum( checksum, static_cast<int64_t>( hashes->size() ) );
+
+        for( uint64_t hash : *hashes )
+            checksum = foldChecksum( checksum, static_cast<int64_t>( hash ) );
+    }
+
+    return checksum;
 }
 
 
@@ -353,7 +502,12 @@ void printUsage()
             "  --moves N            mouse moves per route or drag (default 150)\n"
             "  --warmup-routes N    uncounted routes before each scenario's first pass (default 2)\n"
             "  --seed N             seed of the cursor path (default 20261208)\n"
-            "  --csv FILE           write one line per move: scenario,repetition,route,move,milliseconds\n" );
+            "  --only-route N       replay only counted route N (from 0) and skip the warm-up, for profiling; the\n"
+            "                       paths stay those of the full run\n"
+            "  --list-paths         print where each route and drag starts\n"
+            "  --no-time-limits     lift the shove time limit (see below), so results do not depend on speed\n"
+            "  --csv FILE           write one line per move: scenario,repetition,route,move,milliseconds,x,y,\n"
+            "                       did_move,result (x and y in nanometers; result is a fingerprint of the result)\n" );
 }
 
 
@@ -378,6 +532,12 @@ bool parseOptions( int aArgc, char** aArgv, OPTIONS& aOptions )
             aOptions.m_warmupRoutes = std::stoi( aArgv[++i] );
         else if( argument == "--repetitions" && hasValue )
             aOptions.m_repetitions = std::stoi( aArgv[++i] );
+        else if( argument == "--list-paths" )
+            aOptions.m_listPaths = true;
+        else if( argument == "--no-time-limits" )
+            aOptions.m_noTimeLimits = true;
+        else if( argument == "--only-route" && hasValue )
+            aOptions.m_onlyRoute = std::stoi( aArgv[++i] );
         else if( argument == "--scenarios" && hasValue )
         {
             std::string list = aArgv[++i];
@@ -399,7 +559,7 @@ bool parseOptions( int aArgc, char** aArgv, OPTIONS& aOptions )
     }
 
     return !aOptions.m_boardPath.empty() && aOptions.m_routes > 0 && aOptions.m_moves > 0 && aOptions.m_repetitions > 0
-           && aOptions.m_warmupRoutes >= 0;
+           && aOptions.m_warmupRoutes >= 0 && aOptions.m_onlyRoute < aOptions.m_routes;
 }
 
 } // namespace
@@ -466,6 +626,14 @@ int main( int aArgc, char** aArgv )
         auto syncStart = std::chrono::steady_clock::now();
         router.SyncWorld();
         double syncSeconds = std::chrono::duration<double>( std::chrono::steady_clock::now() - syncStart ).count();
+
+        if( options.m_noTimeLimits )
+        {
+            // Through the settings document, as a settings file would set it.
+            routingSettings.Store();
+            routingSettings.Set( "shove_time_limit", 1000000 );
+            routingSettings.Load();
+        }
 
         router.LoadSettings( &routingSettings );
         router.SetMode( PNS::PNS_MODE_ROUTE_SINGLE );
@@ -582,12 +750,31 @@ int main( int aArgc, char** aArgv )
             || dragPaths.size() < static_cast<size_t>( pathCount ) )
             std::printf( "warning: the board has too few start items for the requested routes\n" );
 
+        if( options.m_listPaths )
+        {
+            for( const std::vector<CURSOR_PATH>* set : { &routePaths, &dragPaths } )
+            {
+                for( size_t index = 0; index < set->size(); ++index )
+                {
+                    const CURSOR_PATH&    path = ( *set )[index];
+                    BOARD_CONNECTED_ITEM* item = path.m_startItem;
+                    int                   counted = static_cast<int>( index ) - options.m_warmupRoutes;
+
+                    std::printf( "%s %d (%s): start %.3f, %.3f mm on %s, net %s\n",
+                                 set == &routePaths ? "route" : "drag", counted, counted < 0 ? "warm-up" : "counted",
+                                 path.m_start.x / 1.0e6, path.m_start.y / 1.0e6,
+                                 board->GetLayerName( path.m_layer ).ToUTF8().data(),
+                                 item->GetNetname().ToUTF8().data() );
+                }
+            }
+        }
+
         std::ofstream csv;
 
         if( !options.m_csvPath.empty() )
         {
             csv.open( options.m_csvPath );
-            csv << "scenario,repetition,route,move,milliseconds\n";
+            csv << "scenario,repetition,route,move,milliseconds,x,y,did_move,result\n";
         }
 
         std::vector<SCENARIO_RESULT> results( scenarios.size() );
@@ -634,6 +821,8 @@ int main( int aArgc, char** aArgv )
                 if( !aOut )
                     continue;
 
+                uint64_t result = resultFingerprint( router, didMove );
+                aOut->m_resultChecksum = foldChecksum( aOut->m_resultChecksum, static_cast<int64_t>( result ) );
                 aOut->m_allMilliseconds.push_back( milliseconds );
                 aRepetitionTimes->push_back( milliseconds );
 
@@ -642,8 +831,12 @@ int main( int aArgc, char** aArgv )
 
                 if( csv.is_open() )
                 {
+                    char resultText[17];
+                    std::snprintf( resultText, sizeof( resultText ), "%016llx",
+                                   static_cast<unsigned long long>( result ) );
                     csv << scenarios[aScenarioIndex].m_name << ',' << aRepetition << ',' << aRoute << ',' << moveIndex
-                        << ',' << milliseconds << '\n';
+                        << ',' << milliseconds << ',' << aPath.m_moves[moveIndex].x << ',' << aPath.m_moves[moveIndex].y
+                        << ',' << ( didMove ? 1 : 0 ) << ',' << resultText << '\n';
                 }
             }
 
@@ -651,7 +844,7 @@ int main( int aArgc, char** aArgv )
         };
 
         // Warm-up: the first routes of each scenario, uncounted.
-        for( size_t scenarioIndex = 0; scenarioIndex < scenarios.size(); ++scenarioIndex )
+        for( size_t scenarioIndex = 0; scenarioIndex < scenarios.size() && options.m_onlyRoute < 0; ++scenarioIndex )
         {
             const std::vector<CURSOR_PATH>& paths = scenarios[scenarioIndex].m_isDrag ? dragPaths : routePaths;
 
@@ -669,6 +862,9 @@ int main( int aArgc, char** aArgv )
 
                 for( int route = 0; route < options.m_routes; ++route )
                 {
+                    if( options.m_onlyRoute >= 0 && route != options.m_onlyRoute )
+                        continue;
+
                     size_t pathIndex = static_cast<size_t>( options.m_warmupRoutes + route );
 
                     if( pathIndex >= paths.size() )
@@ -722,6 +918,19 @@ int main( int aArgc, char** aArgv )
         std::printf( "\nframe> is the share of moves slower than one 60 Hz frame (%.1f ms). refused is "
                      "starts refused / moves the router reported as failed.\n",
                      ONE_FRAME_MILLISECONDS );
+
+        // The fingerprint of every move's proposed result, in order: two builds that print the same line for a
+        // scenario proposed the same board change at every move of it (unless a shove ran into its time limit,
+        // which makes a result depend on the machine's speed).
+        std::printf( "\nresult checksums:" );
+
+        for( size_t scenarioIndex = 0; scenarioIndex < scenarios.size(); ++scenarioIndex )
+        {
+            std::printf( " %s %016llx", scenarios[scenarioIndex].m_name.c_str(),
+                         static_cast<unsigned long long>( results[scenarioIndex].m_resultChecksum ) );
+        }
+
+        std::printf( "\n" );
     }
 
     wxUninitialize();
