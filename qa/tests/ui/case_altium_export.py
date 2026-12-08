@@ -15,10 +15,10 @@
 #
 # SPDX-License-Identifier: GPL-3.0-only
 """
-Export to Altium Designer: in pcbnew under the Altium-style profile a fast F, E, A (File > Export > Altium Designer
-Project...) opens the export dialog, which is captured. Export writes the project, the schematic sheet, the board and
-the two libraries into the project's "-altium" folder, and the summary dialog (the files written, the losses and the
-log file) is captured and closed with Enter. Nothing here has been opened in Altium Designer itself.
+Export to Altium Designer: in the PCB editor under the Altium-style profile a fast F, E, A (File > Export > Altium
+Designer Project...) opens the export dialog, which is captured. Export writes the project, the schematic sheet, the
+board and the two libraries into the project's "-altium" folder, and the summary dialog (the files written, the losses
+and the log file) is captured and closed with Enter. Nothing here has been opened in Altium Designer itself.
 """
 
 import os
@@ -37,7 +37,7 @@ def new_dialog( session, before ):
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
+    session.start_editor( 'pcb' )
 
     session.key( 'f', 'e', 'p' )
     dialog = harness.wait_for( lambda: session.search_windows( EXPORT_TITLE ), 15, 'the export dialog' )

@@ -99,7 +99,7 @@ def resize_round( session, label, canvas, original_size, before ):
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
+    session.start_editor( 'pcb' )
     original_size = session.window_size( session.window_id )
     canvas = session.canvas_rectangle()
     x, y, width, height = canvas
@@ -134,7 +134,7 @@ def case( session, arguments ):
     park_pointer( session, canvas )
     before = solder_mask_color( session, session.capture( 'mask_before', canvas ) )
 
-    session.click( *session.position( 'pcbnew', 'menu_view' ) )
+    session.click( *session.position( 'pcb', 'menu_view' ) )
     session.wait_idle()
     session.click( *VIEW_MENU_3D_VIEWER )
     harness.wait_for( lambda: session.search_windows( '3D Viewer' ), 30, 'the 3D Viewer window' )

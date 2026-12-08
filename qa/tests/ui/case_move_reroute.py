@@ -45,7 +45,7 @@ CARRIED_FURTHER = ( 362, 421 )
 AXES_BOX = ( CARRIED_TO[0] + 17, CARRIED_TO[1] + 78 )
 # a pointer that comes within ten pixels of the pads C4 and P3 along its column and its row
 ALIGNED_AT = ( 322, 332 )
-STATUS_REGION = 'pcbnew_tool_message'
+STATUS_REGION = 'pcb_tool_message'
 # WCAG contrast the line must have against the canvas beside it, which is luminance and not hue
 MINIMUM_CONTRAST = 4.5
 
@@ -81,7 +81,7 @@ def toggle_reroute( session, point ):
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
+    session.start_editor( 'pcb' )
     before = session.capture( 'before', PART_REGION )
 
     # Off is how a move starts, and the display says so

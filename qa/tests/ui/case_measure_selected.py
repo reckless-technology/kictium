@@ -39,7 +39,7 @@ INFOBAR_REGION = harness.CanvasTop( 36, 100, 984, 60 )
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
+    session.start_editor( 'pcb' )
     session.move( *EMPTY_CANVAS )
     session.wait_idle()
 

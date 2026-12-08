@@ -71,7 +71,7 @@ def read_board( session ):
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
+    session.start_editor( 'pcb' )
 
     if arguments.scenario == 'wheel_idle':
         run_idle_wheel( session )
@@ -89,9 +89,9 @@ def case( session, arguments ):
     # Route Single Track, a click on the pad, and a click that fixes the first segment, so that the route has left its
     # start pad and the layer keys need a via
     session.wait_idle()
-    idle = session.capture( 'idle', session.region( 'pcbnew_tool_message' ) )
+    idle = session.capture( 'idle', session.region( 'pcb_tool_message' ) )
     session.key( 'p', 't' )
-    session.wait_for_change( session.region( 'pcbnew_tool_message' ), idle )
+    session.wait_for_change( session.region( 'pcb_tool_message' ), idle )
     session.wait_idle()
     session.click( *START_PAD )
     session.carry( START_PAD, FIRST_POINT )
@@ -112,7 +112,7 @@ def case( session, arguments ):
     session.check_picture( 'via_placed', ROUTE_REGION, threshold = 40 )
 
     # The heads-up display names the layers the route is on and the router's mode, which starts as Shove
-    session.check_picture( 'hud_placed', session.region( 'pcbnew_hud' ) )
+    session.check_picture( 'hud_placed', session.region( 'pcb_hud' ) )
 
     session.carry( VIA_POINT, END_POINT )
     session.double_click( *END_POINT )
@@ -135,7 +135,7 @@ def case( session, arguments ):
 
 def run_idle_wheel( session ):
     """Ctrl+Shift+wheel with nothing running steps the active layer through the visible layers, and back."""
-    session.move( *session.position( 'pcbnew', 'canvas_center' ) )
+    session.move( *session.position( 'pcb', 'canvas_center' ) )
     session.wait_idle()
     before = session.capture( 'layer_before', LAYER_BOX )
     session.check_picture( 'layer_top', LAYER_BOX )

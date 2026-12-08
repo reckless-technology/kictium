@@ -34,32 +34,32 @@ STRIP_WIDTH = 360     # the tab and a little of the empty strip after it
 def strip_region( session ):
     """The strip: the rows of the window above the canvas, down from where the canvas began before there was a strip."""
     x, y, width, height = session.canvas_rectangle()
-    strip_height = session.canvas_shift( 'pcbnew' )
+    strip_height = session.canvas_shift( 'pcb' )
     return ( x, y - strip_height, STRIP_WIDTH, strip_height )
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
+    session.start_editor( 'pcb' )
     strip = strip_region( session )
 
     # The strip is always there, even for one document
     session.check_picture( 'strip', strip )
 
     # With one document, Ctrl+Tab changes nothing
-    before = session.capture( 'before_tab_key', session.region( 'pcbnew_board' ) )
+    before = session.capture( 'before_tab_key', session.region( 'pcb_board' ) )
     # (Ctrl is held past the Tab so the layer-preset switcher's key-state query sees it however late it runs: that
     # switcher must not take Ctrl+Tab from the document tabs, and the case does not depend on timing.)
     session.key_holding( [ 'ctrl' ], 'Tab' )
     session.wait_idle()
-    session.check( not session.pictures_differ( before, session.capture( 'after_tab_key', session.region( 'pcbnew_board' ) ) ),
+    session.check( not session.pictures_differ( before, session.capture( 'after_tab_key', session.region( 'pcb_board' ) ) ),
                    'Ctrl+Tab changed the view with one document open' )
     session.key_holding( [ 'ctrl', 'shift' ], 'Tab' )
     session.wait_idle()
-    session.check( not session.pictures_differ( before, session.capture( 'after_shift_tab_key', session.region( 'pcbnew_board' ) ) ),
+    session.check( not session.pictures_differ( before, session.capture( 'after_shift_tab_key', session.region( 'pcb_board' ) ) ),
                    'Ctrl+Shift+Tab changed the view with one document open' )
 
     # Editing the board puts the mark on its tab: a part is picked and nudged
-    session.click( *session.position( 'pcbnew', 'footprint_click' ) )
+    session.click( *session.position( 'pcb', 'footprint_click' ) )
     session.key( 'ctrl+Right' )
     session.wait_title( r'^\*', 15 )
     session.wait_idle( strip )

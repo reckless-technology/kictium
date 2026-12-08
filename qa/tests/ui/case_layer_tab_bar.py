@@ -31,14 +31,14 @@ LAYER_BOX_REGION = ( 706, 66, 190, 36 )
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
-    tab_bar_region = session.region( 'pcbnew_tab_bar' )
-    hud_region = session.region( 'pcbnew_hud' )
+    session.start_editor( 'pcb' )
+    tab_bar_region = session.region( 'pcb_tab_bar' )
+    hud_region = session.region( 'pcb_hud' )
     session.check_picture( 'tabs', tab_bar_region )
 
     # the B.Cu tab ("bottom_layer": the demo board names its copper layers)
-    session.click( *session.position( 'pcbnew', 'bottom_copper_tab' ) )
-    session.move( *session.position( 'pcbnew', 'canvas_center' ) )
+    session.click( *session.position( 'pcb', 'bottom_copper_tab' ) )
+    session.move( *session.position( 'pcb', 'canvas_center' ) )
     session.wait_idle()
     session.check_picture( 'tabs_bottom_active', tab_bar_region )
     session.check_picture( 'layer_box_bottom', LAYER_BOX_REGION )

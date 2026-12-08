@@ -29,14 +29,14 @@ import kicad_ui_harness as harness
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
-    box = session.region( 'pcbnew_search_box' )
-    units = session.region( 'pcbnew_units' )
+    session.start_editor( 'pcb' )
+    box = session.region( 'pcb_search_box' )
+    units = session.region( 'pcb_units' )
 
     session.key( 'shift+F12' )
     session.wait_idle( box )
-    session.click( *session.position( 'pcbnew', 'search_box' ) )
-    session.click( *session.position( 'pcbnew', 'canvas_center' ) )
+    session.click( *session.position( 'pcb', 'search_box' ) )
+    session.click( *session.position( 'pcb', 'canvas_center' ) )
     session.wait_idle( box )
     empty = session.capture( 'box_empty', box )
 

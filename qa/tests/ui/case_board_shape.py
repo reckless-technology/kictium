@@ -60,8 +60,8 @@ def save( session ):
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew', project_file = 'board_shape.kicad_pcb' )
-    session.check( session.read_editor_settings( 'pcbnew' ) is not None, 'no settings' )
+    session.start_editor( 'pcb', project_file = 'board_shape.kicad_pcb' )
+    session.check( session.read_editor_settings( 'pcb' ) is not None, 'no settings' )
 
     # Nothing selected: D S D says so, and the board is not modified
     session.key( 'd', 's', 'd' )

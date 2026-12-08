@@ -58,7 +58,7 @@ def open_page( editor, search ):
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
+    session.start_editor( 'pcb' )
 
     project_path = os.path.join( session.project_directory, 'pic_programmer.kicad_pro' )
 

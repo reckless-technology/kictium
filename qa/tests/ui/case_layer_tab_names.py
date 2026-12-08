@@ -16,10 +16,10 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """
 The layer tab menu's view entries (#221): Use Short, Medium and Long Layer Names and Show Layer Numbers change the
-tab bar's labels (captured each time, long names being what the bar always showed), the choice is kept in pcbnew's
-settings (`aui.layer_tab_name_length`, `aui.layer_tab_numbers`) when the editor closes, and Flipped puts the board in
-the flipped view exactly as View > Flip Board does (compared in the same run with the hotkey's picture) and takes it
-out again.
+tab bar's labels (captured each time, long names being what the bar always showed), the choice is kept in the PCB
+editor's settings (`aui.layer_tab_name_length`, `aui.layer_tab_numbers`) when the editor closes, and Flipped puts the
+board in the flipped view exactly as View > Flip Board does (compared in the same run with the hotkey's picture) and
+takes it out again.
 """
 
 import os
@@ -32,9 +32,9 @@ import layer_tab_menu_steps as steps
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
-    tab_bar = session.region( 'pcbnew_tab_bar' )
-    board = session.region( 'pcbnew_board_pours' )
+    session.start_editor( 'pcb' )
+    tab_bar = session.region( 'pcb_tab_bar' )
+    board = session.region( 'pcb_board_pours' )
 
     session.check_picture( 'long_names', tab_bar )
 
@@ -58,32 +58,32 @@ def case( session, arguments ):
     unflipped = session.capture( 'unflipped', board )
     steps.open_tab_menu( session )
     steps.choose( session, 'flipped' )
-    session.move( *session.position( 'pcbnew', 'canvas_center' ) )
+    session.move( *session.position( 'pcb', 'canvas_center' ) )
     session.wait_for_change( board, unflipped )
     flipped = session.capture( 'flipped_by_menu', board )
     session.check_picture( 'flipped', board )
 
     steps.open_tab_menu( session )
     steps.choose( session, 'flipped' )
-    session.move( *session.position( 'pcbnew', 'canvas_center' ) )
+    session.move( *session.position( 'pcb', 'canvas_center' ) )
     session.wait_idle()
     session.check( not session.pictures_differ( session.capture( 'unflipped_again', board ), unflipped, threshold = 100 ),
                    'Flipped chosen twice does not give the board back' )
 
     session.key( 'ctrl+f' )
-    session.move( *session.position( 'pcbnew', 'canvas_center' ) )
+    session.move( *session.position( 'pcb', 'canvas_center' ) )
     session.wait_for_change( board, unflipped )
     session.check( not session.pictures_differ( session.capture( 'flipped_by_key', board ), flipped, threshold = 100 ),
                    'the menu\'s Flipped and View > Flip Board give different pictures' )
     session.key( 'ctrl+f' )
     session.wait_idle()
 
-    # The choices are kept in pcbnew's settings, written when the editor closes
+    # The choices are kept in the PCB editor's settings, written when the editor closes
     steps.open_tab_menu( session )
     steps.choose( session, 'medium_names' )
     session.key( 'ctrl+shift+q' )
     harness.wait_for( lambda: session.editor.poll() is not None, 30, 'the editor to close' )
-    settings = session.read_editor_settings( 'pcbnew' )
+    settings = session.read_editor_settings( 'pcb' )
     session.check( settings['aui']['layer_tab_name_length'] == 1 and settings['aui']['layer_tab_numbers'] is True,
                    'the tab label settings were not kept: %r' % ( settings['aui'], ) )
 

@@ -21,8 +21,8 @@ The tab menu's "Layer Drawing Order..." opens Preferences > PCB Editor > Display
 classes are listed top first, with Promote, Demote and Default beside them. The list is captured as shipped (Altium's
 order) and after Top Overlay is demoted under the signal layers (four Demote clicks); OK redraws the board with the top
 silkscreen under the copper, Default and OK put it back (compared with the first picture of the same run), and the saved order is read from
-pcbnew's settings after the editor closes. The reordered view is also drawn with the other copper layer active, with
-the board flipped, and in high contrast mode, to see that the order holds there.
+the PCB editor's settings after the editor closes. The reordered view is also drawn with the other copper layer active,
+with the board flipped, and in high contrast mode, to see that the order holds there.
 
 Highlight is measured by luminance, which is what tells it apart for a viewer who cannot rely on hue: the luminance of
 the highlighted layer's pixels against the other layers' before and after.
@@ -85,12 +85,12 @@ def press_ok( session ):
     x, y, width, height = session.window_geometry( dialog )
     session.click( x + width - OK_FROM_RIGHT, y + height - OK_FROM_BOTTOM )
     harness.wait_for( lambda: not session.search_windows( r'Preferences' ), 30, 'Preferences to close' )
-    session.move( *session.position( 'pcbnew', 'canvas_center' ) )
+    session.move( *session.position( 'pcb', 'canvas_center' ) )
     session.wait_idle()
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
+    session.start_editor( 'pcb' )
     # The board's top left below the heads-up display (its last line names what is under the pointer, which the
     # captures need not share), following the canvas's top edge
     board = harness.CanvasTop( 60, 215, 500, 320 )
@@ -120,21 +120,21 @@ def case( session, arguments ):
 
     # The order holds with the other copper layer active, flipped, and in the highlight (high contrast) display
     before = session.capture( 'before_back_active', board )
-    session.click( *session.position( 'pcbnew', 'bottom_copper_tab' ) )
-    session.move( *session.position( 'pcbnew', 'canvas_center' ) )
+    session.click( *session.position( 'pcb', 'bottom_copper_tab' ) )
+    session.move( *session.position( 'pcb', 'canvas_center' ) )
     session.wait_for_change( board, before )
     session.check_picture( 'back_active', board )
 
     before = session.capture( 'before_flip', board )
     session.key( 'ctrl+f' )
-    session.move( *session.position( 'pcbnew', 'canvas_center' ) )
+    session.move( *session.position( 'pcb', 'canvas_center' ) )
     session.wait_for_change( board, before )
     session.check_picture( 'flipped_back_active', board )
 
     before = session.capture( 'before_highlight', board )
     steps.open_tab_menu( session, 'bottom_copper_tab' )
     steps.choose( session, 'highlight' )
-    session.move( *session.position( 'pcbnew', 'canvas_center' ) )
+    session.move( *session.position( 'pcb', 'canvas_center' ) )
     session.wait_for_change( board, before )
     session.check_picture( 'flipped_highlighted', board )
 
@@ -142,8 +142,8 @@ def case( session, arguments ):
     steps.open_tab_menu( session, 'bottom_copper_tab' )
     steps.choose( session, 'highlight' )
     session.key( 'ctrl+f' )
-    session.click( *session.position( 'pcbnew', 'front_copper_tab' ) )
-    session.move( *session.position( 'pcbnew', 'canvas_center' ) )
+    session.click( *session.position( 'pcb', 'front_copper_tab' ) )
+    session.move( *session.position( 'pcb', 'canvas_center' ) )
     session.wait_idle()
     session.check( session.pictures_differ( session.capture( 'reordered_again', board ), default_picture, threshold = 100 ),
                    'the reordered board draws as the shipped order does' )
@@ -157,7 +157,7 @@ def case( session, arguments ):
     session.check( not session.pictures_differ( session.capture( 'default_again', board ), default_picture, threshold = 100 ),
                    'Default does not draw the board as the shipped order did' )
 
-    # A reorder saved with OK is in pcbnew's settings after the editor closes
+    # A reorder saved with OK is in the PCB editor's settings after the editor closes
     open_preferences( session )
     select_row( session, TOP_OVERLAY )
 
@@ -169,7 +169,7 @@ def case( session, arguments ):
     press_ok( session )
     session.key( 'ctrl+shift+q' )
     harness.wait_for( lambda: session.editor.poll() is not None, 30, 'the editor to close' )
-    saved = session.read_editor_settings( 'pcbnew' )['display']['layer_drawing_order']
+    saved = session.read_editor_settings( 'pcb' )['display']['layer_drawing_order']
     session.check( saved[:7] == [ 'multi_layer', 'bottom_overlay', 'connect_layer', 'current_layer',
                                   'signal_layers', 'top_overlay', 'top_paste' ] and len( saved ) == 16,
                    'the saved order is not the reordered one: %r' % ( saved, ) )

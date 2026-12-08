@@ -38,7 +38,7 @@ HUD_MASK = ( 0, 0, 400, 130 )
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
+    session.start_editor( 'pcb' )
     # the heads-up display with its last row, which names the corner mode
     hud_region = ( 38, 108, 400, 120 )
 

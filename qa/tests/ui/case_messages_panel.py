@@ -29,7 +29,7 @@ import case_drc_dialog as checker
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew', extra_editor = checker.EDITOR_SETTINGS )
+    session.start_editor( 'pcb', extra_editor = checker.EDITOR_SETTINGS )
 
     # A rule no pair of pads on the demo board can meet, so the run reports clearance violations
     with open( os.path.join( session.project_directory, 'pic_programmer.kicad_dru' ), 'w' ) as rules:
@@ -39,8 +39,8 @@ def case( session, arguments ):
     checker.run_check( session )
     session.wait_idle( interval = 1.0, equal_captures = 3 )
 
-    board = session.region( 'pcbnew_board' )
-    messages = session.region( 'pcbnew_messages' )
+    board = session.region( 'pcb_board' )
+    messages = session.region( 'pcb_messages' )
     properties = session.region( 'properties' )
     # the Time column shows the clock
     time_column = [ ( 945, 0, 40, 300 ) ]
@@ -48,12 +48,12 @@ def case( session, arguments ):
 
     # A click selects a row and fills the detail pane; the board stays as it was
     before = session.capture( 'board_before', board )
-    session.click( *session.position( 'pcbnew', 'messages_first_row' ) )
+    session.click( *session.position( 'pcb', 'messages_first_row' ) )
     session.wait_idle( messages )
     session.check_picture( 'row_selected', messages, masks = time_column )
 
     # A double-click zooms in on the violation and selects its objects
-    session.double_click( *session.position( 'pcbnew', 'messages_first_row' ) )
+    session.double_click( *session.position( 'pcb', 'messages_first_row' ) )
     session.wait_idle( board )
     after = session.capture( 'board_after', board )
     session.check( session.pictures_differ( before, after ), 'a double-click on a row did not zoom the board' )

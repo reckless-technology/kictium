@@ -56,7 +56,7 @@ def contrast( first, second ):
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew', project_file = 'board_shape.kicad_pcb' )
+    session.start_editor( 'pcb', project_file = 'board_shape.kicad_pcb' )
     layout = session.capture( 'layout', BOARD_REGION )
     layout_tabs = session.capture( 'layout_tabs', TABS_REGION )
     layout_layer = session.capture( 'layout_layer', LAYER_BOX_REGION )

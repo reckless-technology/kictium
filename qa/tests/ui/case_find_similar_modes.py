@@ -15,8 +15,8 @@
 #
 # SPDX-License-Identifier: GPL-3.0-only
 """
-Find Similar Objects in pcbnew, beyond the first search (#265). The template is the first pad of R10 and the one row
-set to Same is its Net, so a few pads match and the rest of the board is what the display mode acts on. The editor
+Find Similar Objects in the PCB editor, beyond the first search (#265). The template is the first pad of R10 and the one
+row set to Same is its Net, so a few pads match and the rest of the board is what the display mode acts on. The editor
 starts with the remembered display mode set to Dim in its settings, and the dialog opens showing Dim (captured).
 
   - Normal, Apply, Cancel: the matches are selected and the board is drawn as it was. Its brightness is measured.
@@ -73,7 +73,7 @@ def mean_luminance( session, region ):
 def open_dialog( session ):
     """Shift+F, a click on the pad, and the dialog's window and geometry."""
     session.key( 'shift+f' )
-    session.wait_idle( session.region( 'pcbnew_tool_message' ) )
+    session.wait_idle( session.region( 'pcb_tool_message' ) )
     session.click( *PAD_CLICK )
     dialog = harness.wait_for( lambda: session.search_windows( DIALOG_TITLE ), 15, 'the Find Similar Objects dialog' )
     session.wait_idle( None )
@@ -108,8 +108,8 @@ def close_dialog( session, window ):
     session.wait_idle( None )
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew', extra_editor = { 'find_similar': { 'display_mode': DIM } } )
-    region = session.region( 'pcbnew_board_pours' )
+    session.start_editor( 'pcb', extra_editor = { 'find_similar': { 'display_mode': DIM } } )
+    region = session.region( 'pcb_board_pours' )
 
     # The dialog starts in the mode that was remembered, Dim, and Net becomes the one row set to Same
     window, geometry = open_dialog( session )
@@ -183,7 +183,7 @@ def case( session, arguments ):
     session.check_picture( 'zoomed', zoom_region )
 
     # Zoom to fit the whole board, and a new dialog's Apply zooms back to the same view
-    session.zoom_to_fit( 'pcbnew' )
+    session.zoom_to_fit( 'pcb' )
     session.wait_idle( zoom_region )
     fitted = session.capture( 'fitted', zoom_region )
     session.check( session.pictures_differ( first_zoom, fitted ), 'the view was zoomed out' )

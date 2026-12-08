@@ -527,8 +527,8 @@ if( NOT KICAD_BUILD_QA_TESTS )
     set_target_properties( qa_pcb PROPERTIES EXCLUDE_FROM_ALL TRUE )
 endif()
 
-# Helper to register one pcbnew test group
-function( add_pcbnew_test_group GROUP_NAME FILTER )
+# Helper to register one PCB editor test group
+function( add_pcb_test_group GROUP_NAME FILTER )
     set( TEST_NAME "qa_pcb_${GROUP_NAME}" )
     set( BOOST_PARAMS "" )
 
@@ -628,21 +628,21 @@ set( PCBNEW_DRC_SOLDER_MASK_TESTS
 :FootprintLevelSolderMaskExpansion\
 :SolderMaskExpansionPerformance" )
 
-add_pcbnew_test_group( zone "${PCBNEW_ZONE_TESTS}" )
-add_pcbnew_test_group( allegro "${PCBNEW_ALLEGRO_TESTS}" )
-add_pcbnew_test_group( creepage "${PCBNEW_CREEPAGE_TESTS}" )
-add_pcbnew_test_group( ipc2581 "${PCBNEW_IPC2581_TESTS}" )
-add_pcbnew_test_group( tracks_cleaner "${PCBNEW_TRACKS_CLEANER_TESTS}" )
-add_pcbnew_test_group( multichannel "${PCBNEW_MULTICHANNEL_TESTS}" )
-add_pcbnew_test_group( drc_regression "${PCBNEW_DRC_REGRESSION_TESTS}" )
-add_pcbnew_test_group( drc_solder_mask "${PCBNEW_DRC_SOLDER_MASK_TESTS}" )
-add_pcbnew_test_group( constraints "${PCBNEW_CONSTRAINTS_TESTS}" )
+add_pcb_test_group( zone "${PCBNEW_ZONE_TESTS}" )
+add_pcb_test_group( allegro "${PCBNEW_ALLEGRO_TESTS}" )
+add_pcb_test_group( creepage "${PCBNEW_CREEPAGE_TESTS}" )
+add_pcb_test_group( ipc2581 "${PCBNEW_IPC2581_TESTS}" )
+add_pcb_test_group( tracks_cleaner "${PCBNEW_TRACKS_CLEANER_TESTS}" )
+add_pcb_test_group( multichannel "${PCBNEW_MULTICHANNEL_TESTS}" )
+add_pcb_test_group( drc_regression "${PCBNEW_DRC_REGRESSION_TESTS}" )
+add_pcb_test_group( drc_solder_mask "${PCBNEW_DRC_SOLDER_MASK_TESTS}" )
+add_pcb_test_group( constraints "${PCBNEW_CONSTRAINTS_TESTS}" )
 
 # On-line DRC's check board compared with the board through every kind of edit, each with a full DRC of both
-add_pcbnew_test_group( drc_check_board "DRCCheckBoard" )
+add_pcb_test_group( drc_check_board "DRCCheckBoard" )
 
 # On-line DRC's worker thread: edits during runs, publishing, cancel, and destroying a worker on the largest demo
-add_pcbnew_test_group( drc_online_worker "DRCOnlineWorker" )
+add_pcb_test_group( drc_online_worker "DRCOnlineWorker" )
 
 # Catch-all for everything not in a named group.  New tests automatically
 # land here so they are never silently skipped.
@@ -716,7 +716,7 @@ set( PCBNEW_EXCLUDED_FROM_OTHER
 :!DRCCheckBoard\
 :!DRCOnlineWorker" )
 
-add_pcbnew_test_group( other "${PCBNEW_EXCLUDED_FROM_OTHER}" )
+add_pcb_test_group( other "${PCBNEW_EXCLUDED_FROM_OTHER}" )
 
 # The action names this executable links, for the Altium-style behavior's table check
 set_property( SOURCE ${CMAKE_SOURCE_DIR}/qa/tests/common/test_hotkey_defaults_actions.cpp APPEND PROPERTY

@@ -40,7 +40,7 @@ FOOTPRINT_PATTERN = re.compile( r'\(footprint\s+"([^"]+)"\s+\(layer\s+"[^"]+"\)\
                                 r'(?:\(at|\(transform\s+\(translate)\s+(-?[\d.]+)\s+(-?[\d.]+)' )
 
 # the step of one Ctrl+arrow in millimeters, the multiple one Ctrl+Shift+arrow makes of it, per editor
-STEP_MILLIMETERS = { 'eeschema': 1.27, 'pcbnew': 0.5 }
+STEP_MILLIMETERS = { 'sch': 1.27, 'pcb': 0.5 }
 FAST_MULTIPLE = 10
 # keys that must move nothing
 PLAIN_KEYS = ( 'Right', 'Left', 'Up', 'Down', 'shift+Right', 'shift+Left', 'shift+Up', 'shift+Down' )
@@ -51,7 +51,7 @@ def positions( path, editor ):
     with open( path, 'r' ) as handle:
         text = handle.read()
 
-    if editor == 'eeschema':
+    if editor == 'sch':
         parts = collections.Counter( ( name, float( x ), float( y ) ) for name, x, y, angle in SYMBOL_PATTERN.findall( text ) )
         wires = collections.Counter( tuple( float( value ) for value in wire ) for wire in WIRE_PATTERN.findall( text ) )
         return parts, wires
@@ -99,7 +99,7 @@ def case( session, arguments ):
                        ( label, dx, dy, expected_x, expected_y ) )
         return after
 
-    session.click( *session.position( editor, 'symbol_click' if editor == 'eeschema' else 'footprint_click' ) )
+    session.click( *session.position( editor, 'symbol_click' if editor == 'sch' else 'footprint_click' ) )
 
     # a plain arrow and Shift+arrow move nothing, and do not even mark the file as modified
     for key in PLAIN_KEYS:
@@ -111,7 +111,7 @@ def case( session, arguments ):
     session.key( 'ctrl+Right' )
     after_one = check_moved( 'Ctrl+Right', step, 0.0 )
 
-    if editor == 'eeschema':
+    if editor == 'sch':
         removed = state['saved'][1] - after_one[1]
         added = after_one[1] - state['saved'][1]
         session.check( removed and added, 'no wire followed the part after Ctrl+Right' )
@@ -151,7 +151,7 @@ def case( session, arguments ):
 
 
 def add_arguments( parser ):
-    parser.add_argument( '--editor', required = True, choices = ( 'eeschema', 'pcbnew' ) )
+    parser.add_argument( '--editor', required = True, choices = ( 'sch', 'pcb' ) )
 
 
 if __name__ == '__main__':

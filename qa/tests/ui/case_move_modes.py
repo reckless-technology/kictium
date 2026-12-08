@@ -59,7 +59,7 @@ def carry( session, start, end ):
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
+    session.start_editor( 'pcb' )
 
     # N cycles the net lines of a part being moved
     session.key( 'm', 'c' )

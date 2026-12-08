@@ -67,18 +67,18 @@ def case( session, arguments ):
     session.launch_pair()
 
     # PCB editor to schematic editor, on the board as it loads
-    session.activate( 'pcbnew' )
-    session.click( *session.position( 'pcbnew', 'canvas_center' ) )
-    press( session, 'pcbnew', 't', 'c' )
+    session.activate( 'pcb' )
+    session.click( *session.position( 'pcb', 'canvas_center' ) )
+    press( session, 'pcb', 't', 'c' )
     session.wait_idle( TOOL_MESSAGE )
     session.check_picture( 'pcb_prompt', TOOL_MESSAGE )
 
-    pick( session, 'pcbnew', 'footprint_click' )
+    pick( session, 'pcb', 'footprint_click' )
 
-    session.check( session.top_editor() == 'pcbnew', 'the PCB editor did not stay on top after its pick' )
+    session.check( session.top_editor() == 'pcb', 'the PCB editor did not stay on top after its pick' )
     session.check_picture( 'pcb_prompt_after_pick', TOOL_MESSAGE )
 
-    session.activate( 'eeschema' )
+    session.activate( 'sch' )
     session.move( *AWAY )
     session.wait_idle( None )
     session.check_picture( 'sch_probed', SCHEMATIC_CANVAS )
@@ -86,37 +86,37 @@ def case( session, arguments ):
     zoom_after_probe = session.grab( ZOOM_READOUT )
 
     # Shift+C clears the dim in the editor that is dimmed, and the zoom stays
-    press( session, 'eeschema', 'shift+c' )
+    press( session, 'sch', 'shift+c' )
     session.check_picture( 'sch_cleared', SCHEMATIC_CANVAS )
     session.check( session.grab( ZOOM_READOUT ) == zoom_after_probe, 'Shift+C changed the zoom' )
 
     # A right-click in the PCB editor ends its probe, and the next click only selects
-    session.activate( 'pcbnew' )
-    session.click( *session.position( 'pcbnew', 'canvas_center' ), button = 3 )
+    session.activate( 'pcb' )
+    session.click( *session.position( 'pcb', 'canvas_center' ), button = 3 )
     session.wait_idle( TOOL_MESSAGE )
     session.check_picture( 'pcb_prompt_ended', TOOL_MESSAGE )
-    pick( session, 'pcbnew', 'footprint_click' )
+    pick( session, 'pcb', 'footprint_click' )
 
-    session.activate( 'eeschema' )
+    session.activate( 'sch' )
     session.move( *AWAY )
     session.wait_idle( None )
     session.check_picture( 'sch_unprobed', SCHEMATIC_CANVAS )
 
     # Schematic editor to PCB editor: back to the loaded views first
-    press( session, 'eeschema', 'v', 'd' )
-    session.activate( 'pcbnew' )
-    press( session, 'pcbnew', 'Escape' )
-    press( session, 'pcbnew', 'shift+c' )
-    press( session, 'pcbnew', 'v', 'd' )
-    session.activate( 'eeschema' )
-    press( session, 'eeschema', 't', 'c' )
+    press( session, 'sch', 'v', 'd' )
+    session.activate( 'pcb' )
+    press( session, 'pcb', 'Escape' )
+    press( session, 'pcb', 'shift+c' )
+    press( session, 'pcb', 'v', 'd' )
+    session.activate( 'sch' )
+    press( session, 'sch', 't', 'c' )
     session.wait_idle( TOOL_MESSAGE )
     session.check_picture( 'sch_prompt', TOOL_MESSAGE )
 
-    pick( session, 'eeschema', 'symbol_click' )
-    session.check( session.top_editor() == 'eeschema', 'the schematic editor did not stay on top after its pick' )
+    pick( session, 'sch', 'symbol_click' )
+    session.check( session.top_editor() == 'sch', 'the schematic editor did not stay on top after its pick' )
 
-    session.activate( 'pcbnew' )
+    session.activate( 'pcb' )
     session.move( *AWAY )
     session.wait_idle( None )
     session.check_picture( 'pcb_probed', PCB_BOARD, masks = ( PCB_HUD, ) )
@@ -127,7 +127,7 @@ def case( session, arguments ):
     background = ( PCB_BOARD[0] + 300, PCB_BOARD[1] + 330 )
     dimmed_ratio = harness.contrast_ratio( session.pixel( *track ), session.pixel( *background ) )
 
-    press( session, 'pcbnew', 'shift+c' )
+    press( session, 'pcb', 'shift+c' )
     undimmed_ratio = harness.contrast_ratio( session.pixel( *track ), session.pixel( *background ) )
     drop = ( undimmed_ratio - 1.0 ) / ( dimmed_ratio - 1.0 )
     print( 'track against background: undimmed %.2f:1, dimmed %.2f:1 (%.1f times less contrast dimmed)'

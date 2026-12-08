@@ -35,7 +35,7 @@ OVERLAP_POINT = ( 600, 300 )
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
+    session.start_editor( 'pcb' )
     properties = session.region( 'properties' )
 
     def click_and_settle( point, modifier = None ):
@@ -43,8 +43,8 @@ def case( session, arguments ):
         session.wait_idle( properties )
 
     # B.Cu active: the pour (the active layer's item) first, then the part, then back to the pour
-    session.click( *session.position( 'pcbnew', 'bottom_copper_tab' ) )
-    session.move( *session.position( 'pcbnew', 'canvas_center' ) )
+    session.click( *session.position( 'pcb', 'bottom_copper_tab' ) )
+    session.move( *session.position( 'pcb', 'canvas_center' ) )
     session.wait_idle()
 
     click_and_settle( OVERLAP_POINT )
@@ -61,8 +61,8 @@ def case( session, arguments ):
     session.check( not session.pictures_differ( first, third ), 'the third click did not wrap back to the first item' )
 
     # F.Cu active: nothing there is on F.Cu, so the kinds decide and the part comes before the pour
-    session.click( *session.position( 'pcbnew', 'front_copper_tab' ) )
-    session.move( *session.position( 'pcbnew', 'canvas_center' ) )
+    session.click( *session.position( 'pcb', 'front_copper_tab' ) )
+    session.move( *session.position( 'pcb', 'canvas_center' ) )
     session.wait_idle()
 
     click_and_settle( OVERLAP_POINT )
@@ -79,7 +79,7 @@ def case( session, arguments ):
     session.check( not session.pictures_differ( top_first, toggled_back ), 'Shift+click did not toggle the item back in' )
 
     # Shift+click on a part adds it to the selection
-    click_and_settle( session.position( 'pcbnew', 'footprint_click' ), modifier = 'shift' )
+    click_and_settle( session.position( 'pcb', 'footprint_click' ), modifier = 'shift' )
     session.check_picture( 'shift_added', properties )
 
 

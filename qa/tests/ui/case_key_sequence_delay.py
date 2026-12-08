@@ -47,7 +47,7 @@ CANVAS_POINT = ( 500, 450 )
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
+    session.start_editor( 'pcb' )
 
     def stored_delay():
         return session.read_common_settings()[ 'input' ].get( 'key_sequence_hint_delay_ms' )

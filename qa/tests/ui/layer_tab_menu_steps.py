@@ -36,7 +36,7 @@ MENU_ENTRIES = [ 'hide', 'highlight', 'hide_layers', 'show_layers', 'layer_stack
 def open_tab_menu( session, tab = 'front_copper_tab' ):
     """Right-click a layer tab and return the geometry of the popup menu's window."""
     before = { window[0] for window in session.mapped_windows() }
-    session.click( *session.position( 'pcbnew', tab ), button = 3 )
+    session.click( *session.position( 'pcb', tab ), button = 3 )
 
     def menu_windows():
         return [ window for window in session.mapped_windows()

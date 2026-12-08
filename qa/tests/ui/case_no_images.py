@@ -16,10 +16,10 @@
 # SPDX-License-Identifier: GPL-3.0-only
 
 """
-Starting without the image archive: eeschema and pcbnew start from a build root that has no resources/images.tar.gz
-(issue 176), report it, and come up with placeholder icons.  Closing the window must then quit the program cleanly:
-it once crashed in the frame's destructor, which deregistered an API handler from a server the program had already
-torn down.
+Starting without the image archive: the schematic editor and the PCB editor start from a build root that has no
+resources/images.tar.gz (issue 176), report it, and come up with placeholder icons.  Closing the window must then quit
+the program cleanly: it once crashed in the frame's destructor, which deregistered an API handler from a server the
+program had already torn down.
 """
 
 import os
@@ -53,7 +53,7 @@ def case( session, arguments ):
 
 
 def add_arguments( parser ):
-    parser.add_argument( '--editor', required = True, choices = ( 'pcbnew', 'eeschema' ) )
+    parser.add_argument( '--editor', required = True, choices = ( 'pcb', 'sch' ) )
 
 
 if __name__ == '__main__':

@@ -15,12 +15,12 @@
 #
 # SPDX-License-Identifier: GPL-3.0-only
 """
-The Layer Stack Manager as the Stackup document tab (#247, part 1; #443, piece T3): a fast D then K in pcbnew opens the
-tab beside the board's on the demo board, a two-layer board with silkscreen, paste and mask on both sides. Captured:
-the Stackup page, whose rows are shaded by kind (the shades are read from the screen and must differ in luminance by at
-least 0.1 pairwise, so the kinds can be told apart without color); the same with a dielectric selected; the Impedance
-page; the Via Types page with a via selected and its barrel drawn; and the strip over each state, whose modified mark is
-the character after the title.
+The Layer Stack Manager as the Stackup document tab (#247, part 1; #443, piece T3): a fast D then K in the PCB editor
+opens the tab beside the board's on the demo board, a two-layer board with silkscreen, paste and mask on both sides.
+Captured: the Stackup page, whose rows are shaded by kind (the shades are read from the screen and must differ in
+luminance by at least 0.1 pairwise, so the kinds can be told apart without color); the same with a dielectric selected;
+the Impedance page; the Via Types page with a via selected and its barrel drawn; and the strip over each state, whose
+modified mark is the character after the title.
 
 An edit that is discarded changes nothing: the tab shows the mark, Ctrl+F4 asks, Discard closes the tab, and the board's
 title stays unmodified. An edit that is applied goes through: a copper pair is added from the Features menu (which opens
@@ -102,11 +102,11 @@ class Manager:
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
+    session.start_editor( 'pcb' )
 
     # The tabs' content area is where the canvas is while the board's tab is shown
     content = session.canvas_rectangle()
-    strip = ( content[ 0 ], content[ 1 ] - session.canvas_shift( 'pcbnew' ), STRIP_WIDTH, session.canvas_shift( 'pcbnew' ) )
+    strip = ( content[ 0 ], content[ 1 ] - session.canvas_shift( 'pcb' ), STRIP_WIDTH, session.canvas_shift( 'pcb' ) )
     board_tab = ( strip[ 0 ] + BOARD_TAB[ 0 ], strip[ 1 ] + BOARD_TAB[ 1 ] )
     board_path = os.path.join( session.project_directory, 'pic_programmer.kicad_pcb' )
 
@@ -200,7 +200,7 @@ def case( session, arguments ):
     # The board stays usable while the tab is open: its tab is clicked and a part is nudged
     session.click( *board_tab )
     session.wait_idle( content )
-    session.click( *session.position( 'pcbnew', 'footprint_click' ) )
+    session.click( *session.position( 'pcb', 'footprint_click' ) )
     session.key( 'ctrl+Right' )
     session.wait_idle()
     session.key( 'ctrl+s' )

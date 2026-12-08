@@ -15,8 +15,9 @@
 #
 # SPDX-License-Identifier: GPL-3.0-only
 """
-Nudge: in eeschema under the Altium-style profile, select a symbol and press Ctrl+Right. The Properties panel shows the
-position moved one grid step (50 mils), and the saved file has exactly one symbol changed, by 1.27 mm in X.
+Nudge: in the schematic editor under the Altium-style profile, select a symbol and press Ctrl+Right. The Properties
+panel shows the position moved one grid step (50 mils), and the saved file has exactly one symbol changed, by 1.27 mm in
+X.
 """
 
 import collections
@@ -40,14 +41,14 @@ def placed_symbols( path ):
 
 
 def case( session, arguments ):
-    session.start_editor( 'eeschema' )
+    session.start_editor( 'sch' )
     original = placed_symbols( session.project_path )
     session.check( original, 'found no placed symbols in the demo schematic' )
 
     properties_region = session.region( 'properties' )
 
     # the body of U2A, the first 74HC125 buffer, at the fixed zoom
-    session.click( *session.position( 'eeschema', 'symbol_click' ) )
+    session.click( *session.position( 'sch', 'symbol_click' ) )
     session.check_picture( 'selected', properties_region )
 
     session.key( 'ctrl+Right' )

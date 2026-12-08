@@ -16,9 +16,9 @@
 # SPDX-License-Identifier: GPL-3.0-only
 
 """
-Settings isolation: kicad-cli, and pcbnew started and quit, run under a scratch HOME and XDG directories with none of
-the KICAD_*_HOME overrides, traced with strace.  Every path they touch under the scratch tree must be a directory of
-the program's own (kictium), or an ancestor of one, or the
+Settings isolation: kicad-cli, and the PCB editor started and quit, run under a scratch HOME and XDG directories with
+none of the KICAD_*_HOME overrides, traced with strace.  Every path they touch under the scratch tree must be a
+directory of the program's own (kictium), or an ancestor of one, or the
 project copy, or something the toolkits (GTK, Mesa) keep that is named for none of them.  Nothing may be named for the
 other program, and nothing may be touched in the real user's directories for either.
 """
@@ -229,40 +229,40 @@ def case( session, arguments ):
     session.check( os.path.isdir( os.path.join( run.config, run.own, version ) ),
                    'kicad-cli did not make its settings directory %s/%s' % ( run.own, version ) )
 
-    # 2. pcbnew started and quit
-    session.write_settings( editor = 'pcbnew' )
+    # 2. the PCB editor started and quit
+    session.write_settings( editor = 'pcb' )
     session.check( session.settings_directory == os.path.join( run.config, run.own, version ),
                    'the settings were written to %s' % session.settings_directory )
 
-    executable = os.path.join( session.build_dir, 'pcbnew', harness.program_name( session.build_dir, 'pcbnew' ) )
+    executable = os.path.join( session.build_dir, 'pcb', harness.program_name( session.build_dir, 'pcb' ) )
 
     if not os.access( executable, os.X_OK ):
-        raise harness.Skip( 'pcbnew is not built in ' + session.build_dir )
+        raise harness.Skip( 'the PCB editor is not built in ' + session.build_dir )
 
     session.project_directory = os.path.join( run.project, session.demo )
     os.makedirs( run.project, exist_ok = True )
     shutil.copytree( os.path.join( session.source_dir, 'demos', session.demo ), session.project_directory )
     project_file = os.path.join( session.project_directory, 'pic_programmer.kicad_pcb' )
 
-    trace_file, command = run.trace( 'pcbnew', [ executable, project_file ] )
-    log = open( os.path.join( session.work_dir, 'pcbnew.log' ), 'wb' )
+    trace_file, command = run.trace( 'pcb', [ executable, project_file ] )
+    log = open( os.path.join( session.work_dir, 'pcb.log' ), 'wb' )
     session.editor = subprocess.Popen( command, env = session.env, stdin = subprocess.DEVNULL, stdout = log,
                                        stderr = subprocess.STDOUT, cwd = session.project_directory )
     session.editor_log = log.name
-    session.window_id = harness.wait_for( lambda: session._find_main_window( r'PCB Editor' ), 180, 'the pcbnew window' )
+    session.window_id = harness.wait_for( lambda: session._find_main_window( r'PCB Editor' ), 180, 'the PCB editor' )
     session.wait_idle()
 
     # close the old-format bar and put the pointer on the canvas, as the other cases do, so the key goes to the editor
-    session.close_infobar( 'pcbnew' )
-    session.move( *session.position( 'pcbnew', 'canvas_center' ) )
+    session.close_infobar( 'pcb' )
+    session.move( *session.position( 'pcb', 'canvas_center' ) )
     session.key( 'ctrl+shift+q' )
     try:
-        harness.wait_for( lambda: session.editor.poll() is not None, 90, 'pcbnew to quit' )
+        harness.wait_for( lambda: session.editor.poll() is not None, 90, 'the PCB editor to quit' )
     except harness.CaseFailure:
         print( 'windows: %r, title %r' % ( session.mapped_windows(), session.window_title() ) )
         session.capture( 'quit-timeout' )
         raise
-    run.check( trace_file, 'pcbnew' )
+    run.check( trace_file, 'pcb' )
     found = run.check_listing( 'the run' )
 
     session.check( os.path.join( run.config, run.own ) in found, 'no settings directory of its own was left' )

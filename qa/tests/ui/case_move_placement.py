@@ -59,7 +59,7 @@ def carry( session, start, end, steps = 6 ):
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
+    session.start_editor( 'pcb' )
     before = session.capture( 'before', COLUMN_REGION )
 
     # Pick R2 up and nudge it: pushing is ignored to begin with

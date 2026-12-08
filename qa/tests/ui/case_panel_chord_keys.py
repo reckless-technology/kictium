@@ -36,8 +36,8 @@ MESSAGE_LINE = [ ( 0, 0, 360, 25 ) ]
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
-    board = session.region( 'pcbnew_board_pours' )
+    session.start_editor( 'pcb' )
+    board = session.region( 'pcb_board_pours' )
 
     def board_picture( name ):
         session.wait_idle( board )
@@ -45,7 +45,7 @@ def case( session, arguments ):
 
     def board_picture_cleared( name ):
         # A click on a clear part of the canvas takes the selection off and gives the canvas the focus back
-        session.click( *session.position( 'pcbnew', 'canvas_center' ) )
+        session.click( *session.position( 'pcb', 'canvas_center' ) )
         return board_picture( name )
 
     def is_same( first, second ):
@@ -53,7 +53,7 @@ def case( session, arguments ):
 
     # From the canvas, where the keys have always worked: the board is selected, aligned left and put back by an undo.
     # That picture is what an undo from anywhere else must give.
-    session.click( *session.position( 'pcbnew', 'footprint_click' ) )
+    session.click( *session.position( 'pcb', 'footprint_click' ) )
     session.key( 'Escape' )
     session.key( 'ctrl+b' )
     selected = board_picture( 'selected' )
@@ -86,18 +86,18 @@ def case( session, arguments ):
 
     # A click on the document's tab, above the canvas, puts the focus on the strip, and Ctrl+Z from there undoes it
     x, y, width, height = session.canvas_rectangle()
-    session.click( x + 60, y - session.canvas_shift( 'pcbnew' ) // 2 )
+    session.click( x + 60, y - session.canvas_shift( 'pcb' ) // 2 )
     session.wait_idle( board )
     session.key( 'ctrl+z', refocus = False )
     session.wait_for_change( board, realigned )
     session.check( is_same( undone, board_picture_cleared( 'undone_from_tab' ) ), 'Ctrl+Z from the document tab did not undo the alignment' )
 
     # Typing into a text box is the box's: Q, which toggles the units on the canvas, fills the Search box instead
-    box = session.region( 'pcbnew_search_box' )
-    units = session.region( 'pcbnew_units' )
+    box = session.region( 'pcb_search_box' )
+    units = session.region( 'pcb_units' )
     session.key( 'shift+F12' )
     session.wait_idle( box )
-    session.click( *session.position( 'pcbnew', 'search_box' ) )
+    session.click( *session.position( 'pcb', 'search_box' ) )
     empty = session.capture( 'box_empty', box )
     before_units = session.capture( 'units_before', units )
     session.key( 'q', refocus = False )

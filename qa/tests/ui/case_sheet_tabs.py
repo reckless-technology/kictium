@@ -47,12 +47,12 @@ SYMBOL_POINT = ( 790, 620 )
 def strip_region( session ):
     """The strip: the rows of the window above the canvas, down from where the canvas began before there was a strip."""
     x, y, width, height = session.canvas_rectangle()
-    strip_height = session.canvas_shift( 'eeschema' )
+    strip_height = session.canvas_shift( 'sch' )
     return ( x, y - strip_height, STRIP_WIDTH, strip_height )
 
 
 def case( session, arguments ):
-    session.start_editor( 'eeschema', project_file = 'complex_hierarchy.kicad_sch' )
+    session.start_editor( 'sch', project_file = 'complex_hierarchy.kicad_sch' )
     strip = strip_region( session )
 
     # The root sheet alone

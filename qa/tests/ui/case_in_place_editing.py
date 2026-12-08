@@ -15,10 +15,10 @@
 #
 # SPDX-License-Identifier: GPL-3.0-only
 """
-In-place editing: in eeschema under the Altium-style profile, select the value of U2B ("74HC125", a field outside the
-symbol body), press F2, type a suffix and press Enter. The title shows the schematic modified and the saved file has
-the new value (on every unit of U2, which share it) and no other change. One undo restores the value (checked through
-a second save). F2 and then Esc leave the value unchanged.
+In-place editing: in the schematic editor under the Altium-style profile, select the value of U2B ("74HC125", a field
+outside the symbol body), press F2, type a suffix and press Enter. The title shows the schematic modified and the saved
+file has the new value (on every unit of U2, which share it) and no other change. One undo restores the value (checked
+through a second save). F2 and then Esc leave the value unchanged.
 """
 
 import collections
@@ -47,7 +47,7 @@ def select_value( session ):
     """Click the value of U2B and wait for its selection highlight to be drawn, so that F2 has something to edit."""
     region = VALUE_REGION
     before = session.capture( 'before_select', region )
-    session.click( *session.position( 'eeschema', 'value_click' ) )
+    session.click( *session.position( 'sch', 'value_click' ) )
     session.wait_for_change( region, before )
     session.wait_idle()
 
@@ -60,7 +60,7 @@ def save_and_read( session ):
 
 
 def case( session, arguments ):
-    session.start_editor( 'eeschema' )
+    session.start_editor( 'sch' )
     original = field_values( session.project_path )
     session.check( original[ORIGINAL_VALUE] >= 1, 'found no "%s" value in the demo schematic' % ORIGINAL_VALUE )
     edited_value = ORIGINAL_VALUE + SUFFIX

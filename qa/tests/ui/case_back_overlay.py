@@ -67,8 +67,8 @@ def overlay_over( under ):
 
 def case( session, arguments ):
     # The test board has no old-format bar to close
-    session.start_editor( 'pcbnew', is_infobar_shown = False, project_file = 'back_overlay.kicad_pcb' )
-    session.check( session.read_editor_settings( 'pcbnew' )['appearance']['color_theme'] == '_builtin_kictium_transparent_2d',
+    session.start_editor( 'pcb', is_infobar_shown = False, project_file = 'back_overlay.kicad_pcb' )
+    session.check( session.read_editor_settings( 'pcb' )['appearance']['color_theme'] == '_builtin_kictium_transparent_2d',
                    'the editor did not start in Kictium Transparent 2D' )
 
     picture = session.capture( 'overlay', ( 0, 0, 1600, 1000 ) )

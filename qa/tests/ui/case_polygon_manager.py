@@ -36,7 +36,7 @@ RESTORE = ( 370, 932 )
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
+    session.start_editor( 'pcb' )
     session.move( 500, 450 )
 
     session.key( 't', 'g', 'm' )

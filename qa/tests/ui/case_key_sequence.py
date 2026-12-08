@@ -15,7 +15,8 @@
 #
 # SPDX-License-Identifier: GPL-3.0-only
 """
-A key sequence: in pcbnew under the Altium-style profile a fast P then T starts Route Single Track, and Esc ends it.
+A key sequence: in the PCB editor under the Altium-style profile a fast P then T starts Route Single Track, and Esc ends
+it.
 
 The sequence is typed at 25 ms between keys, inside the sequence timer and before the key hint would pop up. The
 editor shows the running tool in the status bar's last field and, while routing, the routing settings in the message
@@ -34,7 +35,7 @@ STATUS_REGION = ( 0, 938, 1600, 62 )
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
+    session.start_editor( 'pcb' )
     idle = session.capture( 'idle', STATUS_REGION )
 
     session.key( 'p', 't' )

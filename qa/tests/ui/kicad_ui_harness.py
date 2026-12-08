@@ -114,30 +114,27 @@ def _stop_process( process, timeout = 5.0 ):
         pass
 
 
-# the short name of each program, which its Kictium name and its settings file are named for
-SHORT_NAMES = { 'eeschema': 'sch', 'pcbnew': 'pcb', 'gerbview': 'gbr', 'pl_editor': 'dws', 'pcb_calculator': 'calc',
-                'cvpcb': 'fp' }
-
-SETTINGS_FILE_NAMES = dict( SHORT_NAMES, symbol_editor = 'sch_symbol', fpedit = 'pcb_footprint',
-                            footprint_editor = 'pcb_footprint' )
+# the settings files that are not named for their program: the symbol editor's and the footprint editor's
+SETTINGS_FILE_NAMES = { 'symbol_editor': 'sch_symbol', 'fpedit': 'pcb_footprint', 'footprint_editor': 'pcb_footprint' }
 
 
-def program_name( build_dir, stock_name ):
+def program_name( build_dir, editor ):
     """
-    The file name of a program in this build tree, from its stock name (docs/reckless/kictium-release.md, decision 2):
-    kicad, kicad-cli, eeschema and the rest, becomes kictium, kictium-cli, kictium-sch and the rest (issue #450).
+    The file name of a program in this build tree, from its short name (docs/reckless/kictium-release.md, decision 2):
+    kicad becomes kictium, kicad-cli becomes kictium-cli, and sch, pcb and the rest become kictium-sch, kictium-pcb and
+    the rest (issue #450).
     """
-    if stock_name == 'kicad':
+    if editor == 'kicad':
         return 'kictium'
 
-    if stock_name == 'kicad-cli':
+    if editor == 'kicad-cli':
         return 'kictium-cli'
 
-    return 'kictium-' + SHORT_NAMES[ stock_name ]
+    return 'kictium-' + editor
 
 
 def settings_file_name( editor ):
-    """The name of an editor's settings file in the configuration directory, from its stock name."""
+    """The name of an editor's settings file in the configuration directory, from its short name."""
     return SETTINGS_FILE_NAMES.get( editor, editor ) + '.json'
 
 
@@ -160,8 +157,8 @@ class UiSession:
 
     # The editor name maps to the program, the window title that shows it is up, and the demo file it opens.
     EDITORS = {
-        'pcbnew': ( 'pcbnew', r'PCB Editor', 'pic_programmer.kicad_pcb' ),
-        'eeschema': ( 'eeschema', r'Schematic Editor', 'pic_programmer.kicad_sch' ),
+        'pcb': ( 'pcb', r'PCB Editor', 'pic_programmer.kicad_pcb' ),
+        'sch': ( 'sch', r'Schematic Editor', 'pic_programmer.kicad_sch' ),
     }
 
     def __init__( self, case_name, build_dir, source_dir, output_dir = None, demo = 'pic_programmer' ):
@@ -410,15 +407,15 @@ gtk-xft-dpi=98304
 
     # The one table of screen positions the cases depend on. It assumes the Altium-style layout of the 1600x1000 window
     # (docs/reckless/altium-style.md): the Properties panel docked on the right edge (and the Appearance panel
-    # beside it in pcbnew, the Schematic Hierarchy on the left in eeschema), the toolbars along the top, and the
-    # "created by an older version of KiCad" bar across the top of the canvas, because the demo files are in an older
-    # format. The child widgets are not X windows, so their geometry cannot be asked of the server; what can follow
-    # the layout does: a position given as an offset from the right or bottom edge is resolved against the window's
-    # real size by position(). A change of layout is a change to this table and nowhere else.
+    # beside it in the PCB editor, the Schematic Hierarchy on the left in the schematic editor), the toolbars along the
+    # top, and the "created by an older version of KiCad" bar across the top of the canvas, because the demo files are
+    # in an older format. The child widgets are not X windows, so their geometry cannot be asked of the server; what can
+    # follow the layout does: a position given as an offset from the right or bottom edge is resolved against the
+    # window's real size by position(). A change of layout is a change to this table and nowhere else.
     #
     # name: ( x, y ) from the left and top edge, or a negative x or y counted back from the right or bottom edge.
     POSITIONS = {
-        'pcbnew': {
+        'pcb': {
             'infobar_close': ( -590, 116 ),    # the red button at the right end of the bar
             'zoom_fit': ( 481, 45 ),           # the main toolbar's zoom-to-fit button
             'canvas_center': ( 800, 500 ),     # a point over the canvas, clear of the panels
@@ -431,7 +428,7 @@ gtk-xft-dpi=98304
             'menu_view': ( 103, 14 ),           # the View menu in the menu bar
             'menu_view_presets': ( 150, 585 ),  # the 2D View Presets entry of the View menu (Altium-style profile)
         },
-        'eeschema': {
+        'sch': {
             'infobar_close': ( -351, 77 ),
             'zoom_fit': ( 553, 45 ),
             'canvas_center': ( 800, 500 ),
@@ -446,20 +443,20 @@ gtk-xft-dpi=98304
     REGIONS = {
         'properties': ( -302, 66, 302, 215 ),   # the Properties panel's top, docked on the right
         'properties_panel_full': ( -542, 66, 542, 872 ),  # everything docked on the right, Properties included
-        'pcbnew_board': ( 35, 105, 985, 515 ),       # the canvas, with the Messages panel shown under it
-        'pcbnew_messages': ( 35, 625, 985, 300 ),    # the Messages panel, docked under the canvas
-        'pcbnew_hud': CanvasTop( 38, 110, 400, 100 ),     # the heads-up display, at the canvas's top left
-        'pcbnew_tab_bar': ( 36, 906, 984, 36 ),  # the layer tab bar under the canvas
-        'pcbnew_right_panels': ( 1058, 66, 542, 872 ),  # Properties, Appearance and the selection filter
-        'pcbnew_search_box': ( 35, 804, 955, 36 ),      # the Search panel's text box, docked under the canvas
-        'pcbnew_board_pours': ( 60, 215, 500, 320 ),    # the board's top left, where copper, pours and silkscreen meet
-        'pcbnew_view_presets_menu': ( 80, 550, 400, 80 ),  # the View menu's 2D View Presets entry and its submenu
-        'eeschema_symbol_value': ( 520, 270, 200, 60 ),   # the value "74HC125" of U2A, drawn inside its body
-        'eeschema_status_bar': ( 0, -24, 700, 24 ),       # the left of the status bar, where the messages are
-        'eeschema_tool_message': ( -400, -24, 400, 24 ),  # the right of the status bar, where a tool's prompt is
-        'pcbnew_tool_message': ( -400, -24, 400, 24 ),  # the right of the status bar, where a tool's prompt is
-        'pcbnew_units': ( -500, -24, 400, 24 ),         # the units in the status bar, bottom right
-        'pcbnew_tool_message': ( -420, -24, 420, 24 ),  # the tool message at the right end of the status bar
+        'pcb_board': ( 35, 105, 985, 515 ),       # the canvas, with the Messages panel shown under it
+        'pcb_messages': ( 35, 625, 985, 300 ),    # the Messages panel, docked under the canvas
+        'pcb_hud': CanvasTop( 38, 110, 400, 100 ),     # the heads-up display, at the canvas's top left
+        'pcb_tab_bar': ( 36, 906, 984, 36 ),  # the layer tab bar under the canvas
+        'pcb_right_panels': ( 1058, 66, 542, 872 ),  # Properties, Appearance and the selection filter
+        'pcb_search_box': ( 35, 804, 955, 36 ),      # the Search panel's text box, docked under the canvas
+        'pcb_board_pours': ( 60, 215, 500, 320 ),    # the board's top left, where copper, pours and silkscreen meet
+        'pcb_view_presets_menu': ( 80, 550, 400, 80 ),  # the View menu's 2D View Presets entry and its submenu
+        'sch_symbol_value': ( 520, 270, 200, 60 ),   # the value "74HC125" of U2A, drawn inside its body
+        'sch_status_bar': ( 0, -24, 700, 24 ),       # the left of the status bar, where the messages are
+        'sch_tool_message': ( -400, -24, 400, 24 ),  # the right of the status bar, where a tool's prompt is
+        'pcb_tool_message': ( -400, -24, 400, 24 ),  # the right of the status bar, where a tool's prompt is
+        'pcb_units': ( -500, -24, 400, 24 ),         # the units in the status bar, bottom right
+        'pcb_tool_message': ( -420, -24, 420, 24 ),  # the tool message at the right end of the status bar
     }
 
     # The top of the PCB editor's canvas when the positions above were measured, before the document tabs put a strip over
@@ -468,10 +465,10 @@ gtk-xft-dpi=98304
     PCBNEW_MEASURED_CANVAS_TOP = 104
 
     # The same for the schematic editor, whose canvas also lost its top rows to a strip, of sheet tabs
-    MEASURED_CANVAS_TOP = { 'pcbnew': PCBNEW_MEASURED_CANVAS_TOP, 'eeschema': 65 }
+    MEASURED_CANVAS_TOP = { 'pcb': PCBNEW_MEASURED_CANVAS_TOP, 'sch': 65 }
 
     # The positions that hang from the top edge of the canvas
-    CANVAS_TOP_ANCHORED = { ( 'pcbnew', 'infobar_close' ), ( 'eeschema', 'infobar_close' ) }
+    CANVAS_TOP_ANCHORED = { ( 'pcb', 'infobar_close' ), ( 'sch', 'infobar_close' ) }
 
     def canvas_rectangle( self, window = None ):
         """
@@ -560,7 +557,7 @@ gtk-xft-dpi=98304
             # every picture taken with the pointer at rest: it is off unless a case turns it on. Live net highlighting
             # dims the board while Shift is held over a net, and for most of a second after, so a case that clicks with
             # Shift would take its picture mid-ramp: it is off too, unless a case turns it on.
-            if editor in ( 'pcbnew', 'footprint_editor' ):
+            if editor in ( 'pcb', 'footprint_editor' ):
                 settings[ 'aui' ] = { 'hover_on': False, 'live_highlight_on': False }
 
             if extra_editor:
@@ -869,7 +866,7 @@ gtk-xft-dpi=98304
 
     # The launcher buttons of the project manager's window, which the update commands between the schematic and the PCB
     # editor need: they exist only when both editors run in the manager's process.
-    MANAGER_LAUNCHERS = { 'eeschema': ( 552, 60 ), 'pcbnew': ( 552, 176 ) }
+    MANAGER_LAUNCHERS = { 'sch': ( 552, 60 ), 'pcb': ( 552, 176 ) }
 
     def launch_in_manager( self, editor, mutate = None, extra_common = None ):
         """
@@ -954,25 +951,25 @@ gtk-xft-dpi=98304
         canvas. The PCB editor is on top, with the focus. Returns ( schematic window, PCB window ). activate() puts
         either one forward.
         """
-        schematic = self.launch_in_manager( 'eeschema', extra_common = extra_common )
-        self.close_infobar( 'eeschema' )
+        schematic = self.launch_in_manager( 'sch', extra_common = extra_common )
+        self.close_infobar( 'sch' )
 
         # The editor fitted the sheet when it opened under the strip of sheet tabs, which centers the drawing lower than
         # where the positions were measured; a click at a pin's measured position lands on the next pin otherwise
-        self.restore_measured_view( 'eeschema' )
+        self.restore_measured_view( 'sch' )
 
-        pcb = self.open_other_editor( 'pcbnew' )
+        pcb = self.open_other_editor( 'pcb' )
         self.window_id = pcb
-        self.editor_name = 'pcbnew'
-        self.close_infobar( 'pcbnew' )
+        self.editor_name = 'pcb'
+        self.close_infobar( 'pcb' )
 
         # The editor fitted the board when it opened; the drawing goes where the positions were measured
-        self.restore_measured_view( 'pcbnew' )
+        self.restore_measured_view( 'pcb' )
 
-        self.windows = { 'eeschema': schematic, 'pcbnew': pcb }
+        self.windows = { 'sch': schematic, 'pcb': pcb }
         self.menu_strips = {}
 
-        for editor in ( 'eeschema', 'pcbnew' ):
+        for editor in ( 'sch', 'pcb' ):
             self.activate( editor )
             self.menu_strips[editor] = self.grab( self.MENU_STRIP )
 
@@ -988,7 +985,7 @@ gtk-xft-dpi=98304
         self.wait_idle()
 
     def top_editor( self ):
-        """Which of the pair of editors is on top: 'eeschema' or 'pcbnew', told by the menu bar."""
+        """Which of the pair of editors is on top: 'sch' or 'pcb', told by the menu bar."""
         strip = self.grab( self.MENU_STRIP )
 
         for editor, known in self.menu_strips.items():

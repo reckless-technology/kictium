@@ -85,7 +85,7 @@ def case( session, arguments ):
         # the profile's first-run theme is only applied once, so mark it applied or it replaces the stock theme
         extra_editor = { 'appearance': { 'color_theme': '_builtin_default', 'altium_color_theme_applied': True } }
 
-    session.start_editor( 'pcbnew', is_infobar_shown = False, project_file = 'multi_layer.kicad_pcb',
+    session.start_editor( 'pcb', is_infobar_shown = False, project_file = 'multi_layer.kicad_pcb',
                           extra_editor = extra_editor )
     session.wait_idle()
     session.check_picture( 'board', BOARD_REGION )

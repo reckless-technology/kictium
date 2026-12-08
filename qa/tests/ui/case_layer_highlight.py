@@ -59,7 +59,7 @@ def mean_luminance( picture, mask ):
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
+    session.start_editor( 'pcb' )
     # below the heads-up display, which has a swatch of the active layer's color and a last line that names what is
     # under the pointer (so it is not part of a comparison); the region follows the canvas's top edge
     region = harness.CanvasTop( 35, 215, 985, 405 )
@@ -76,7 +76,7 @@ def case( session, arguments ):
         before = session.capture( 'before_' + name, region )
         steps.open_tab_menu( session, tab )
         steps.choose( session, 'highlight' )
-        session.move( *session.position( 'pcbnew', 'canvas_center' ) )
+        session.move( *session.position( 'pcb', 'canvas_center' ) )
         session.wait_for_change( region, before )
         return session.capture( name, region )
 
@@ -104,7 +104,7 @@ def case( session, arguments ):
     top = session.capture( 'top_state', region )
     steps.open_tab_menu( session, 'front_copper_tab' )
     steps.choose( session, 'highlight' )
-    session.move( *session.position( 'pcbnew', 'canvas_center' ) )
+    session.move( *session.position( 'pcb', 'canvas_center' ) )
     session.wait_for_change( region, top )
     restored = session.capture( 'restored', region )
     session.check( not session.pictures_differ( restored, baseline, threshold = 100 ),

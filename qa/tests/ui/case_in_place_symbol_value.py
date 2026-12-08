@@ -16,9 +16,9 @@
 # SPDX-License-Identifier: GPL-3.0-only
 #
 """
-F2 on a symbol: in eeschema under the Altium-style profile, a click on the body of op-amp U2A selects the symbol (its
-value, "74HC125", is drawn inside the body, so no click can select the field). F2 opens the in-place box over the
-value; a suffix and Enter change it on every unit of U2 and nothing else.
+F2 on a symbol: in the schematic editor under the Altium-style profile, a click on the body of op-amp U2A selects the
+symbol (its value, "74HC125", is drawn inside the body, so no click can select the field). F2 opens the in-place box
+over the value; a suffix and Enter change it on every unit of U2 and nothing else.
 
 With --value hidden the value field of U2A is hidden in the scratch copy of the demo, and F2 opens no box: the status
 bar says so, instead of nothing happening.
@@ -70,23 +70,23 @@ def case( session, arguments ):
 
         session.copy_demo = copy_demo_with_hidden_value
 
-    session.start_editor( 'eeschema' )
+    session.start_editor( 'sch' )
     original = editing.field_values( session.project_path )
 
     # Select the symbol by its body
-    session.click( *session.position( 'eeschema', 'symbol_click' ) )
+    session.click( *session.position( 'sch', 'symbol_click' ) )
     session.wait_idle()
     session.key( 'F2' )
 
     if is_hidden:
         session.wait_idle()
-        session.check_picture( 'status_message', session.region( 'eeschema_status_bar' ) )
+        session.check_picture( 'status_message', session.region( 'sch_status_bar' ) )
         session.check( not session.window_title().startswith( '*' ), 'F2 on a symbol with a hidden value changed the schematic' )
         return
 
     # The box is over the value, inside the symbol's body
     session.wait_idle()
-    session.check_picture( 'box', session.region( 'eeschema_symbol_value' ) )
+    session.check_picture( 'box', session.region( 'sch_symbol_value' ) )
 
     session.key( 'End', *editing.SUFFIX, 'Return', refocus = False )
     session.wait_title( r'^\*', 10 )

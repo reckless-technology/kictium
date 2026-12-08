@@ -51,10 +51,10 @@ FIRST_DIELECTRIC_Y = 131 + 4 * 31
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
+    session.start_editor( 'pcb' )
 
     content = session.canvas_rectangle()
-    strip_height = session.canvas_shift( 'pcbnew' )
+    strip_height = session.canvas_shift( 'pcb' )
     strip = ( content[ 0 ], content[ 1 ] - strip_height, STRIP_WIDTH, strip_height )
 
     def on_strip( point ):

@@ -15,11 +15,11 @@
 #
 # SPDX-License-Identifier: GPL-3.0-only
 """
-The rules editor (design section 4.1, piece R3): a fast D then R in pcbnew opens "PCB Rules and Constraints Editor"
-with the unit in its title. The demo is given a rules file with four rules: two clearance rules, a width rule and a
-disabled silk rule. The case captures the root table and the tree, a kind's table and a rule's selection, then edits
-through the table: a click on a check box disables a rule (gray and italic), a click on a selected name renames it in
-place (Esc cancels, Enter keeps), a priority is typed, Duplicate adds a rule next to its source, New Rule makes
+The rules editor (design section 4.1, piece R3): a fast D then R in the PCB editor opens "PCB Rules and Constraints
+Editor" with the unit in its title. The demo is given a rules file with four rules: two clearance rules, a width rule
+and a disabled silk rule. The case captures the root table and the tree, a kind's table and a rule's selection, then
+edits through the table: a click on a check box disables a rule (gray and italic), a click on a selected name renames it
+in place (Esc cancels, Enter keeps), a priority is typed, Duplicate adds a rule next to its source, New Rule makes
 `<Kind>_<n>`, and Delete asks first. Apply writes the rules file (checked as text, and that a stock reader would see
 the disabled rule as a comment), and the editor opened again shows what was saved.
 
@@ -346,7 +346,7 @@ def case( session, arguments ):
         return directory
 
     session.copy_demo = copy_with_rules
-    session.start_editor( 'pcbnew' )
+    session.start_editor( 'pcb' )
 
     rules_path = os.path.join( session.project_directory, 'pic_programmer.kicad_dru' )
     project_path = os.path.join( session.project_directory, 'pic_programmer.kicad_pro' )

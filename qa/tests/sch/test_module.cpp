@@ -70,7 +70,7 @@ bool init_unit_test()
 
 int main( int argc, char* argv[] )
 {
-    KI_TEST::SCOPED_PROCESS_TEMP_DIR scopedTempDir( "kicad_qa_eeschema" );
+    KI_TEST::SCOPED_PROCESS_TEMP_DIR scopedTempDir( "kicad_qa_sch" );
 
     int ret = boost::unit_test::unit_test_main( &init_unit_test, argc, argv );
 

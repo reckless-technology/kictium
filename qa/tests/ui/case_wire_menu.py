@@ -15,8 +15,8 @@
 #
 # SPDX-License-Identifier: GPL-3.0-only
 """
-The schematic wire right-click: in eeschema under the Altium-style profile, a right-click on a wire of pic_programmer
-selects it and shows a context menu with Wire Actions.
+The schematic wire right-click: in the schematic editor under the Altium-style profile, a right-click on a wire of
+pic_programmer selects it and shows a context menu with Wire Actions.
 
 The menu is a window of its own; it is found through the window list (a new top-level window at the pointer) as well as
 captured. The capture of a menu under Xvfb works because it is taken from the screen, not from the menu's own window.
@@ -32,11 +32,11 @@ import kicad_ui_harness as harness
 
 
 def case( session, arguments ):
-    session.start_editor( 'eeschema' )
+    session.start_editor( 'sch' )
     before = { window[0] for window in session.mapped_windows() }
 
     # a point on the long vertical wire that leaves the VPP_ON net, at the fixed zoom
-    wire_point = session.position( 'eeschema', 'wire_point' )
+    wire_point = session.position( 'sch', 'wire_point' )
     session.click( *wire_point, button = 3 )
 
     def menu_windows():

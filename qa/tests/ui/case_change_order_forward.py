@@ -78,7 +78,7 @@ def run_dialog( session, dialog, name ):
 
 
 def case( session, arguments ):
-    session.launch_in_manager( 'eeschema',
+    session.launch_in_manager( 'sch',
                                lambda directory: change_property( os.path.join( directory, 'pic_programmer.kicad_sch' ),
                                                                   'C1', 'Value', '47uF' ) )
     schematic = session.window_id

@@ -74,7 +74,7 @@ def board_state( session ):
 
 
 def tool_message( session, name ):
-    return session.capture( name, session.region( 'pcbnew_tool_message' ) )
+    return session.capture( name, session.region( 'pcb_tool_message' ) )
 
 
 def end_command( session, idle ):
@@ -125,7 +125,7 @@ def undo_and_redo( session, name, before, after ):
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew', project_file = 'undo_granularity.kicad_pcb' )
+    session.start_editor( 'pcb', project_file = 'undo_granularity.kicad_pcb' )
     start = board_state( session )
 
     # Re-annotation (Tools, Re-Annotate): numbered by position, J3 sits left of J2 and the two swap numbers

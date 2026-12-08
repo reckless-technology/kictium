@@ -45,7 +45,7 @@ HUD_ROWS = [ ( 0, 0, 200, 50 ) ]
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
+    session.start_editor( 'pcb' )
     session.move( *EMPTY_CANVAS )
     session.wait_idle()
     plain = session.capture( 'plain', TAG_REGION )
@@ -53,7 +53,7 @@ def case( session, arguments ):
     session.key( 'r', 'p' )
     session.wait_idle( HUD_REGION )
     session.check_picture( 'first_hud', HUD_REGION )
-    session.check_picture( 'first_status', session.region( 'pcbnew_tool_message' ) )
+    session.check_picture( 'first_status', session.region( 'pcb_tool_message' ) )
 
     # A click on nothing keeps asking for the first primitive
     session.click( *NOTHING )
@@ -63,7 +63,7 @@ def case( session, arguments ):
     session.click( *FIRST_PAD )
     session.wait_idle( HUD_REGION )
     session.check_picture( 'second_hud', HUD_REGION )
-    session.check_picture( 'second_status', session.region( 'pcbnew_tool_message' ) )
+    session.check_picture( 'second_status', session.region( 'pcb_tool_message' ) )
 
     session.click( *SECOND_PAD )
     box = session.wait_for_window( BOX_TITLE )

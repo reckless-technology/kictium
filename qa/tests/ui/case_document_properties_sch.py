@@ -15,8 +15,8 @@
 #
 # SPDX-License-Identifier: GPL-3.0-only
 """
-The Properties panel with nothing selected shows the document's own properties (#216): in the pcbnew editor, the
-captures show the panel as it opens, and an edit of the Selection Filter in one place shows in the other.
+The Properties panel with nothing selected shows the document's own properties (#216): in the schematic editor editor,
+the captures show the panel as it opens, and an edit of the Selection Filter in one place shows in the other.
 """
 
 import os
@@ -28,21 +28,21 @@ import kicad_ui_harness as harness
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
+    session.start_editor( 'sch' )
     session.wait_idle()
     panels = session.region( 'properties_panel_full' )
     session.check_picture( 'empty_selection', panels )
 
-    # Switch tracks off in the Properties panel: the Selection Filter pane follows, and All items goes off
-    session.click( panels[0] + 406, panels[1] + 188 )
+    # Switch wires off in the Properties panel: the Selection Filter pane follows, and All items goes off
+    session.click( panels[0] + 406, panels[1] + 189 )
     session.wait_idle( panels )
-    session.check_picture( 'tracks_off_in_properties', panels )
+    session.check_picture( 'wires_off_in_properties', panels )
 
     # And back on in the Selection Filter pane: the Properties panel follows
-    session.click( panels[0] + 18, panels[1] + 758 )
+    session.click( panels[0] + 257, panels[1] + 781 )
     session.wait_idle( panels )
-    session.check_picture( 'tracks_on_in_pane', panels )
+    session.check_picture( 'wires_on_in_pane', panels )
 
 
 if __name__ == '__main__':
-    sys.exit( harness.run_case( case, 'document_properties_pcbnew' ) )
+    sys.exit( harness.run_case( case, 'document_properties_sch' ) )

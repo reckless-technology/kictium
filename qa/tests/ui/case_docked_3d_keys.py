@@ -34,7 +34,7 @@ from case_panel_function_keys import TRACKS_CHECK_BOX
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew', project_file = 'net_color_override.kicad_pcb' )
+    session.start_editor( 'pcb', project_file = 'net_color_override.kicad_pcb' )
     canvas = session.canvas_rectangle()
     region = canvas
     x, y, width, height = canvas

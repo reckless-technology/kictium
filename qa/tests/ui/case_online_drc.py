@@ -292,9 +292,9 @@ def whole_board_case( session ):
 
     # Not start_editor(): its pan back to the measured view is a right-button drag, which this large a board can take
     # for a right click, and the case needs only the board fitted
-    session.launch( 'pcbnew', extra_editor = EDITOR_SETTINGS, project_file = LARGE_DEMO + '.kicad_pcb' )
-    session.close_infobar( 'pcbnew' )
-    session.click( *session.position( 'pcbnew', 'zoom_fit' ) )
+    session.launch( 'pcb', extra_editor = EDITOR_SETTINGS, project_file = LARGE_DEMO + '.kicad_pcb' )
+    session.close_infobar( 'pcb' )
+    session.click( *session.position( 'pcb', 'zoom_fit' ) )
 
     canvas_x, canvas_y, canvas_width, canvas_height = session.canvas_rectangle()
     center = ( canvas_x + canvas_width // 2, canvas_y + canvas_height // 2 )
@@ -410,7 +410,7 @@ def whole_board_case( session ):
 def drop_undo_case( session ):
     session.env['KICAD_ENABLE_WXTRACE'] = '1'
     session.env['WXTRACE'] = TRACE_MASKS
-    session.start_editor( 'pcbnew', extra_editor = EDITOR_SETTINGS )
+    session.start_editor( 'pcb', extra_editor = EDITOR_SETTINGS )
 
     session.move( *REST_POINT )
     session.wait_idle( BOARD_REGION )
@@ -477,7 +477,7 @@ def drop_undo_case( session ):
 
 
 def move_case( session ):
-    session.start_editor( 'pcbnew', extra_editor = EDITOR_SETTINGS, extra_common = COMMON_SETTINGS )
+    session.start_editor( 'pcb', extra_editor = EDITOR_SETTINGS, extra_common = COMMON_SETTINGS )
 
     session.move( *REST_POINT )
     session.wait_idle( BOARD_REGION )

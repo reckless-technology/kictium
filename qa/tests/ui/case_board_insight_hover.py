@@ -40,7 +40,7 @@ EMPTY = ( 760, 330 )
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew', extra_editor = { 'aui': { 'hover_on': True, 'hover_delay_ms': 4000,
+    session.start_editor( 'pcb', extra_editor = { 'aui': { 'hover_on': True, 'hover_delay_ms': 4000,
                                                                'hover_opacity_percent': 75 } } )
 
     for _ in range( 3 ):

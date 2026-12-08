@@ -98,61 +98,61 @@ def case( session, arguments ):
 
     session.launch_pair( extra_common = { 'navigation': { 'cross_select': cross_select } } )
 
-    session.activate( 'pcbnew' )
+    session.activate( 'pcb' )
     zoom = session.grab( ZOOM_READOUT )
     undimmed_ratio = contrast( session )
-    session.check( session.top_editor() == 'pcbnew', 'the PCB editor is not on top' )
+    session.check( session.top_editor() == 'pcb', 'the PCB editor is not on top' )
 
     if arguments.option == 'nets':
-        click( session, 'eeschema', session.position( 'eeschema', 'symbol_click' ) )
-        properties( session, 'pcbnew', 'pcb_symbol_mirrors_nothing' )
-        press( session, 'eeschema', 'Escape' )
-        click( session, 'eeschema', session.position( 'eeschema', 'wire_point' ) )
-        properties( session, 'pcbnew', 'pcb_net_selected' )
+        click( session, 'sch', session.position( 'sch', 'symbol_click' ) )
+        properties( session, 'pcb', 'pcb_symbol_mirrors_nothing' )
+        press( session, 'sch', 'Escape' )
+        click( session, 'sch', session.position( 'sch', 'wire_point' ) )
+        properties( session, 'pcb', 'pcb_net_selected' )
         session.check_picture( 'pcb_net_selected_board', PCB_BOARD, masks = ( PCB_HUD, ) )
         return
 
     if arguments.option == 'pins':
-        click( session, 'eeschema', session.position( 'eeschema', 'symbol_click' ) )
-        properties( session, 'pcbnew', 'pcb_symbol_mirrors_nothing' )
-        press( session, 'eeschema', 'Escape' )
-        click( session, 'eeschema', SCHEMATIC_PIN )
-        properties( session, 'pcbnew', 'pcb_pad_selected' )
+        click( session, 'sch', session.position( 'sch', 'symbol_click' ) )
+        properties( session, 'pcb', 'pcb_symbol_mirrors_nothing' )
+        press( session, 'sch', 'Escape' )
+        click( session, 'sch', SCHEMATIC_PIN )
+        properties( session, 'pcb', 'pcb_pad_selected' )
         return
 
     if arguments.option == 'reposition':
-        click( session, 'eeschema', session.position( 'eeschema', 'symbol_click' ) )
-        session.activate( 'pcbnew' )
+        click( session, 'sch', session.position( 'sch', 'symbol_click' ) )
+        session.activate( 'pcb' )
         session.move( *AWAY )
         session.wait_idle( None )
         session.check_picture( 'pcb_reposition_off', PCB_BOARD, masks = ( PCB_HUD, ) )
 
-        session.activate( 'eeschema' )
-        press( session, 'eeschema', 'ctrl+shift+y' )
+        session.activate( 'sch' )
+        press( session, 'sch', 'ctrl+shift+y' )
         harness.wait_for( lambda: session.read_common_settings()['navigation']['cross_select']['reposition'] or None,
                           15, 'Reposition to be saved on' )
-        press( session, 'eeschema', 'Escape' )
-        click( session, 'eeschema', SCHEMATIC_U3 )
+        press( session, 'sch', 'Escape' )
+        click( session, 'sch', SCHEMATIC_U3 )
 
-        session.activate( 'pcbnew' )
+        session.activate( 'pcb' )
         session.move( *AWAY )
         session.wait_idle( None )
         session.check_picture( 'pcb_reposition_on', PCB_BOARD, masks = ( PCB_HUD, ) )
         session.check( session.grab( ZOOM_READOUT ) == zoom, 'Reposition changed the zoom' )
         return
 
-    click( session, 'eeschema', session.position( 'eeschema', 'symbol_click' ) )
+    click( session, 'sch', session.position( 'sch', 'symbol_click' ) )
 
     if arguments.option == 'focus':
-        session.check( session.top_editor() == 'pcbnew', 'the PCB editor did not come to the top' )
-        properties( session, 'pcbnew', 'pcb_focused' )
+        session.check( session.top_editor() == 'pcb', 'the PCB editor did not come to the top' )
+        properties( session, 'pcb', 'pcb_focused' )
         return
 
-    session.check( session.top_editor() == 'eeschema', 'the schematic editor lost the top' )
-    session.activate( 'pcbnew' )
+    session.check( session.top_editor() == 'sch', 'the schematic editor lost the top' )
+    session.activate( 'pcb' )
     session.move( *AWAY )
     session.wait_idle( None )
-    properties( session, 'pcbnew', 'pcb_selected' )
+    properties( session, 'pcb', 'pcb_selected' )
 
     if arguments.option == 'dimming':
         session.check_picture( 'pcb_dimmed', PCB_BOARD, masks = ( PCB_HUD, ) )

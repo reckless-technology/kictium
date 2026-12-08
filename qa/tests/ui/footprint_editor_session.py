@@ -45,7 +45,7 @@ FIRST_PRIMITIVE_ROW = ( 60, 771 )
 
 def open_footprint_editor( session ):
     """Start the PCB editor, open the footprint editor from Tools, and make its window the case's."""
-    session.start_editor( 'pcbnew' )
+    session.start_editor( 'pcb' )
     session.key( 't', 'f' )
 
     window = session.wait_for_window( r'Footprint Editor', 90 )

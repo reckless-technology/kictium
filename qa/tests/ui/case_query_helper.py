@@ -135,7 +135,7 @@ def case( session, arguments ):
         return directory
 
     session.copy_demo = copy_with_rules
-    session.start_editor( 'pcbnew' )
+    session.start_editor( 'pcb' )
 
     session.key( 'd', 'r' )
     editor = Editor( session )

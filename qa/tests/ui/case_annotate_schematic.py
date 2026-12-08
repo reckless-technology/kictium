@@ -15,9 +15,9 @@
 #
 # SPDX-License-Identifier: GPL-3.0-only
 """
-Altium-style schematic annotation: in eeschema T A R (Tools > Annotation > Reset Schematic Designators) asks and
-clears every designator, T A A opens the Annotate dialog with its four processing orders and the proposed change list
-(captured), and Accept Changes opens the Engineering Change Order with the designator rows. Closing both leaves the
+Altium-style schematic annotation: in the schematic editor T A R (Tools > Annotation > Reset Schematic Designators) asks
+and clears every designator, T A A opens the Annotate dialog with its four processing orders and the proposed change
+list (captured), and Accept Changes opens the Engineering Change Order with the designator rows. Closing both leaves the
 schematic modified, and T A U (Annotate Schematics Quietly) numbers everything again without a dialog.
 """
 
@@ -34,7 +34,7 @@ ORDER_TITLE = r'^Engineering Change Order'
 
 
 def case( session, arguments ):
-    session.start_editor( 'eeschema' )
+    session.start_editor( 'sch' )
     session.check( '*' not in session.window_title(), 'the schematic starts modified' )
 
     # Reset: a question first, answered yes

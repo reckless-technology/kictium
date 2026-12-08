@@ -29,16 +29,16 @@ import kicad_ui_harness as harness
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
-    board_region = session.region( 'pcbnew_board_pours' )
+    session.start_editor( 'pcb' )
+    board_region = session.region( 'pcb_board_pours' )
 
     # (a) from above, F.Cu active: the front layers over the back ones
     session.check_picture( 'top_front_active', board_region )
 
     # (c) the B.Cu tab: the active layer comes to the top of the stack
     baseline = session.capture( 'before_back_active', board_region )
-    session.click( *session.position( 'pcbnew', 'bottom_copper_tab' ) )
-    session.move( *session.position( 'pcbnew', 'canvas_center' ) )
+    session.click( *session.position( 'pcb', 'bottom_copper_tab' ) )
+    session.move( *session.position( 'pcb', 'canvas_center' ) )
     session.wait_idle()
     session.wait_for_change( board_region, baseline )
     session.check_picture( 'top_back_active', board_region )
@@ -46,15 +46,15 @@ def case( session, arguments ):
     # (b) View > Flip Board (its hotkey under the profile), B.Cu still active: the bottom side's order
     baseline = session.capture( 'before_flip', board_region )
     session.key( 'ctrl+f' )
-    session.move( *session.position( 'pcbnew', 'canvas_center' ) )
+    session.move( *session.position( 'pcb', 'canvas_center' ) )
     session.wait_idle()
     session.wait_for_change( board_region, baseline )
     session.check_picture( 'flipped_back_active', board_region )
 
     # the front copper active again, flipped: it comes to the top over the back layers
     baseline = session.capture( 'before_front_active', board_region )
-    session.click( *session.position( 'pcbnew', 'front_copper_tab' ) )
-    session.move( *session.position( 'pcbnew', 'canvas_center' ) )
+    session.click( *session.position( 'pcb', 'front_copper_tab' ) )
+    session.move( *session.position( 'pcb', 'canvas_center' ) )
     session.wait_idle()
     session.wait_for_change( board_region, baseline )
     session.check_picture( 'flipped_front_active', board_region )

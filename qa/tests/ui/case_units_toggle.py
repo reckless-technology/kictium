@@ -39,7 +39,7 @@ EMPTY_CANVAS = ( 900, 850 )
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
+    session.start_editor( 'pcb' )
     session.move( *EMPTY_CANVAS )
     session.wait_idle()
 

@@ -34,13 +34,13 @@ DELAY_SECONDS = 0.5
 
 
 def case( session, arguments ):
-    canvas_center = session.position( 'pcbnew', 'canvas_center' )
+    canvas_center = session.position( 'pcb', 'canvas_center' )
     region = ( canvas_center[0] - 250, canvas_center[1] - 150, 500, 300 )
     corner = ( 0, 0, 1280, 800 )
 
     # The pointer is over the canvas when the window opens, and no motion event follows
     session.move( *canvas_center )
-    session.launch( 'pcbnew', extra_editor = { 'aui': { 'hover_on': True, 'hover_delay_ms': 500 } } )
+    session.launch( 'pcb', extra_editor = { 'aui': { 'hover_on': True, 'hover_delay_ms': 500 } } )
     session.wait_idle( None )
 
     before = session.capture( 'no_motion_before', corner )

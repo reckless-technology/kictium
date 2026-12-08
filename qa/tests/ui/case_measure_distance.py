@@ -101,7 +101,7 @@ def close_box( session ):
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
+    session.start_editor( 'pcb' )
     session.move( *EMPTY_CANVAS )
     session.wait_idle()
     canvas_color = session.pixel( *EMPTY_CANVAS )
@@ -111,13 +111,13 @@ def case( session, arguments ):
     session.key( 'ctrl+m' )
     session.wait_idle( HUD_REGION )
     session.check_picture( 'prompt_hud', HUD_REGION )
-    session.check_picture( 'prompt_status', session.region( 'pcbnew_tool_message' ) )
+    session.check_picture( 'prompt_status', session.region( 'pcb_tool_message' ) )
 
     # The first click asks for the end point, and the display adds the distance while it moves
     session.click( *START )
     session.carry( START, MIDWAY )
     session.check_picture( 'moving_hud', HUD_REGION )
-    session.check_picture( 'moving_status', session.region( 'pcbnew_tool_message' ) )
+    session.check_picture( 'moving_status', session.region( 'pcb_tool_message' ) )
 
     # Q changes the unit the distance is said in first, and back
     session.key( 'q' )

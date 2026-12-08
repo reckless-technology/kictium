@@ -39,9 +39,9 @@ OK_BUTTON_FROM_RIGHT = ( 60, 21 )     # the OK button, counted back from the dia
 
 def case( session, arguments ):
     # auto pan is the shipped default, which the harness turns off for every other case
-    session.start_editor( 'eeschema', extra_common = { 'input': { 'auto_pan': True } } )
+    session.start_editor( 'sch', extra_common = { 'input': { 'auto_pan': True } } )
 
-    session.click( *session.position( 'eeschema', 'canvas_center' ) )
+    session.click( *session.position( 'sch', 'canvas_center' ) )
     session.key( 't', 'p' )
     dialog = session.wait_for_window( r'^Preferences' )
     session.wait_idle( None )

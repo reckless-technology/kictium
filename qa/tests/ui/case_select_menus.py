@@ -15,14 +15,14 @@
 #
 # SPDX-License-Identifier: GPL-3.0-only
 """
-Edit > Select and Edit > DeSelect in pcbnew (#237). The S and X keys open the two menus at the pointer after the hint
-delay (both popups are captured). On the demo board, E S Y selects everything on the active layer and E E A (Altium's
-path to DeSelect All) clears it; E S F selects the free objects and E S G the pads off the grid. With everything selected,
-E E O followed by two clicks deselects what lies outside the rectangle between them, E E I what is inside one and X E
-what is inside a lasso dragged with the button down; E S L and two clicks select what the line touches. Ctrl+H prompts
-for an object, a click selects the copper connected to it, a second click adds to it, and Esc (or a right click) ends
-the command with the selection kept; the next click selects as usual. What is compared is the Messages panel's list of
-what is selected, and the Properties panel.
+Edit > Select and Edit > DeSelect in the PCB editor (#237). The S and X keys open the two menus at the pointer after the
+hint delay (both popups are captured). On the demo board, E S Y selects everything on the active layer and E E A
+(Altium's path to DeSelect All) clears it; E S F selects the free objects and E S G the pads off the grid. With
+everything selected, E E O followed by two clicks deselects what lies outside the rectangle between them, E E I what is
+inside one and X E what is inside a lasso dragged with the button down; E S L and two clicks select what the line
+touches. Ctrl+H prompts for an object, a click selects the copper connected to it, a second click adds to it, and Esc
+(or a right click) ends the command with the selection kept; the next click selects as usual. What is compared is the
+Messages panel's list of what is selected, and the Properties panel.
 """
 
 import os
@@ -43,13 +43,13 @@ POUR_POINT = ( 500, 740 )
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
-    session.move( *session.position( 'pcbnew', 'canvas_center' ) )
+    session.start_editor( 'pcb' )
+    session.move( *session.position( 'pcb', 'canvas_center' ) )
     session.wait_idle()
 
     idle = session.capture( 'idle', SUMMARY )
     properties = session.region( 'properties' )
-    tool_message = session.region( 'pcbnew_tool_message' )
+    tool_message = session.region( 'pcb_tool_message' )
 
     def popup_of( key, name ):
         """Type one key, wait for the menu it opens at the pointer to be drawn, capture it, and close it."""

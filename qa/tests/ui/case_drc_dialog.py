@@ -15,11 +15,11 @@
 #
 # SPDX-License-Identifier: GPL-3.0-only
 """
-The Design Rule Checker (design section 5.1, piece C6): a fast T then D in pcbnew opens "Design Rule Checker" with the
-unit in its title. Captured: Report Options, and the Electrical page of Rules To Check, a row for each kind of rule with
-Online, Batch and Severity (Online is a dash for a kind that cannot run on-line yet, and ticked for every one that
-can). The Batch box of Un-Routed Net is unticked and the Online box of Clearance unticked; OK keeps them, and after a
-save the project holds them (the severity of unconnected items as ignore, `rule_online.Clearance` as false) and the
+The Design Rule Checker (design section 5.1, piece C6): a fast T then D in the PCB editor opens "Design Rule Checker"
+with the unit in its title. Captured: Report Options, and the Electrical page of Rules To Check, a row for each kind of
+rule with Online, Batch and Severity (Online is a dash for a kind that cannot run on-line yet, and ticked for every one
+that can). The Batch box of Un-Routed Net is unticked and the Online box of Clearance unticked; OK keeps them, and after
+a save the project holds them (the severity of unconnected items as ignore, `rule_online.Clearance` as false) and the
 dialog opened again shows them.
 
 Run Design Rule Check... closes the dialog and runs the batch against a 100 mil clearance rule around one resistor, and
@@ -111,7 +111,7 @@ def project_settings( session ):
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
+    session.start_editor( 'pcb' )
     write_rules( session )
 
     session.key( 't', 'd' )
@@ -151,7 +151,7 @@ def case( session, arguments ):
     harness.wait_for( lambda: not session.search_windows( DIALOG_TITLE ), 20, 'the checker to close' )
     session.wait_idle( None, timeout = 240, interval = 1.0, equal_captures = 5 )
 
-    messages = session.region( 'pcbnew_messages' )
+    messages = session.region( 'pcb_messages' )
     time_column = [ ( 945, 0, 40, 300 ) ]
     session.check_picture( 'messages', messages, masks = time_column )
     first = session.capture( 'first_run', messages )

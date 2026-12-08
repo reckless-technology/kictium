@@ -52,10 +52,10 @@ def pale( color, copper ):
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew', project_file = 'net_color_override.kicad_pcb' )
+    session.start_editor( 'pcb', project_file = 'net_color_override.kicad_pcb' )
 
     # Override off to begin with: SIG draws in the copper color like OTHER
-    session.move( *session.position( 'pcbnew', 'canvas_center' ) )
+    session.move( *session.position( 'pcb', 'canvas_center' ) )
     session.wait_idle()
     copper = session.pixel( *OTHER_TRACK )
     session.check( session.pixel( *SIG_TRACK ) == copper, 'SIG does not draw in the copper color before F5' )
@@ -75,7 +75,7 @@ def case( session, arguments ):
 
     # Ctrl+click highlights the net and dims the rest, and the heads-up display says what it is
     session.click( *SIG_TRACK, modifier = 'ctrl' )
-    session.move( *session.position( 'pcbnew', 'canvas_center' ) )
+    session.move( *session.position( 'pcb', 'canvas_center' ) )
     session.wait_idle()
     dimmed = session.pixel( *OTHER_TRACK )
     session.check( luminance( dimmed ) < luminance( copper ) - 10, 'the other net did not dim: %s against %s' % ( dimmed, copper ) )

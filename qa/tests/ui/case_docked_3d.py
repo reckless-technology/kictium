@@ -77,7 +77,7 @@ def changed_box( session, first, second ):
 def park_pointer( session, canvas ):
     """Put the pointer on the empty end of the tab strip, off both canvases, so neither draws a hover or a cursor."""
     x, y, width, height = canvas
-    session.move( x + width - 40, y - session.canvas_shift( 'pcbnew' ) // 2 )
+    session.move( x + width - 40, y - session.canvas_shift( 'pcb' ) // 2 )
 
 
 def switch( session, key, region, baseline, description ):
@@ -96,7 +96,7 @@ def switch( session, key, region, baseline, description ):
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
+    session.start_editor( 'pcb' )
     title = session.window_title()
     canvas = session.canvas_rectangle()
     region = canvas
@@ -197,7 +197,7 @@ def case( session, arguments ):
 
     # An edit made while the 2D canvas is shown reaches the 3D view when it is next shown: U3 is deleted
     switch( session, '2', region, shown_again, 'back to 2D for the edit' )
-    session.click( *session.position( 'pcbnew', 'footprint_click' ) )
+    session.click( *session.position( 'pcb', 'footprint_click' ) )
     session.wait_idle( region )
     session.key( 'Delete' )
     session.wait_title( r'^\*', 15 )

@@ -32,7 +32,7 @@ import layer_tab_menu_steps as steps
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
+    session.start_editor( 'pcb' )
 
     popup = steps.open_tab_menu( session )
     region = steps.menu_region( popup )

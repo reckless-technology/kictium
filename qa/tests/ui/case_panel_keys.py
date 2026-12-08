@@ -28,8 +28,8 @@ import kicad_ui_harness as harness
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
-    panels = session.region( 'pcbnew_right_panels' )
+    session.start_editor( 'pcb' )
+    panels = session.region( 'pcb_right_panels' )
     session.check_picture( 'all_shown', panels )
 
     session.key( 'F12' )

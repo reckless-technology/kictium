@@ -101,7 +101,7 @@ def saved_pose( session ):
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
+    session.start_editor( 'pcb' )
     before = session.capture( 'before', PART_REGION )
 
     def select_part():

@@ -15,11 +15,11 @@
 #
 # SPDX-License-Identifier: GPL-3.0-only
 """
-Selection memories in pcbnew: a click inside footprint U3 selects it, Ctrl+1 stores the selection in memory 1 and Escape
-clears it (the Properties panel is captured). Alt+1 recalls it: the Properties panel and the board show the same
-selection as before. Ctrl+Q opens the Selection Memory panel, which is captured with memory 1 holding one object and
-the other seven empty. Mask on and Recall on memory 1 dim everything that is not in the memory (the canvas is captured),
-and Escape closes the panel.
+Selection memories in the schematic editor: a click on the op-amp U2A selects it, Ctrl+1 stores the selection in memory
+1 and Escape clears it (the Properties panel is captured). Alt+1 recalls it: the Properties panel and the sheet show the
+same selection as before. Ctrl+Q opens the Selection Memory panel, which is captured with memory 1 holding one object
+and the other seven empty. Mask on and Recall on memory 1 dim everything that is not in the memory (the canvas is
+captured), and Escape closes the panel.
 """
 
 import os
@@ -37,13 +37,13 @@ RECALL_ONE = ( 342, 27 )
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
+    session.start_editor( 'sch' )
 
-    # inside the body of U3, clear of its pads and its text
-    session.click( *session.position( 'pcbnew', 'footprint_click' ) )
+    # on the body of op-amp U2A
+    session.click( *session.position( 'sch', 'symbol_click' ) )
     session.wait_idle( session.region( 'properties' ) )
     session.check_picture( 'selected', session.region( 'properties' ) )
-    session.check_picture( 'canvas_selected', session.region( 'pcbnew_board_pours' ) )
+    session.check_picture( 'canvas_selected', ( 430, 230, 420, 300 ) )
 
     # Ctrl+1 stores the selection in memory 1, Escape clears the selection
     session.key( 'ctrl+1' )
@@ -55,7 +55,7 @@ def case( session, arguments ):
     session.key( 'alt+1' )
     session.wait_idle( session.region( 'properties' ) )
     session.check_picture( 'recalled', session.region( 'properties' ) )
-    session.check_picture( 'canvas_recalled', session.region( 'pcbnew_board_pours' ) )
+    session.check_picture( 'canvas_recalled', ( 430, 230, 420, 300 ) )
 
     # Ctrl+Q opens the Selection Memory panel: memory 1 holds what was stored, the others are empty
     session.key( 'ctrl+q' )
@@ -73,9 +73,9 @@ def case( session, arguments ):
     # Escape closes the panel; the mask stays, and the editor still has its selection
     session.key( 'Escape', window = panel[0] )
     harness.wait_for( lambda: not session.search_windows( PANEL_TITLE ), 10, 'the panel to close' )
-    session.wait_idle( session.region( 'pcbnew_board_pours' ) )
-    session.check_picture( 'canvas_masked', session.region( 'pcbnew_board_pours' ) )
+    session.wait_idle( ( 430, 230, 420, 300 ) )
+    session.check_picture( 'canvas_masked', ( 430, 230, 420, 300 ) )
 
 
 if __name__ == '__main__':
-    sys.exit( harness.run_case( case, 'selection_memory_pcbnew' ) )
+    sys.exit( harness.run_case( case, 'selection_memory_sch' ) )

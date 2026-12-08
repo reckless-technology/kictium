@@ -15,11 +15,11 @@
 #
 # SPDX-License-Identifier: GPL-3.0-only
 """
-Find Similar Objects in pcbnew: under the Altium-style profile a click inside footprint U3 selects it, and Shift+F
-prompts for a template object (the right of the status bar is captured). A click on U3 chooses it and the Find Similar
-Objects dialog opens, which is captured. OK selects every footprint (the Object Kind row is preset to Same, the others
-to Any): the Properties panel is captured with the count in its header and the board's top left with the selected
-footprints drawn selected. The dialog is gone.
+Find Similar Objects in the schematic editor: under the Altium-style profile a click on the body of op-amp U2A selects
+the symbol, and Shift+F prompts for a template object (the right of the status bar is captured). A click on U2A chooses
+it and the Find Similar Objects dialog opens, which is captured. OK selects every symbol (the Object Kind row is preset
+to Same, the others to Any): the Properties panel is captured with the whole selection in it, and so is a part of the
+sheet, where the selected symbols lose their yellow fill. The dialog is gone.
 """
 
 import os
@@ -33,32 +33,30 @@ DIALOG_TITLE = r'^Find Similar Objects'
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
+    session.start_editor( 'sch' )
 
-    # inside the body of U3, clear of its pads and its text
-    session.click( *session.position( 'pcbnew', 'footprint_click' ) )
+    session.click( *session.position( 'sch', 'symbol_click' ) )
     session.wait_idle( session.region( 'properties' ) )
     session.check_picture( 'selected', session.region( 'properties' ) )
-    session.check_picture( 'board_one', session.region( 'pcbnew_board_pours' ) )
+    session.check_picture( 'canvas_one', ( 430, 230, 420, 300 ) )
 
     # Shift+F asks for a template object, and the next click on one chooses it
     session.key( 'shift+f' )
-    session.wait_idle( session.region( 'pcbnew_tool_message' ) )
-    session.check_picture( 'prompt', session.region( 'pcbnew_tool_message' ) )
-    session.click( *session.position( 'pcbnew', 'footprint_click' ) )
-
+    session.wait_idle( session.region( 'sch_tool_message' ) )
+    session.check_picture( 'prompt', session.region( 'sch_tool_message' ) )
+    session.click( *session.position( 'sch', 'symbol_click' ) )
     dialog = harness.wait_for( lambda: session.search_windows( DIALOG_TITLE ), 15, 'the Find Similar Objects dialog' )
     session.wait_idle( None )
     geometry = [ entry for entry in session.mapped_windows() if entry[0] == dialog[0] ][0]
     session.check_picture( 'dialog', geometry[2:6] )
 
-    # OK: every footprint is a match, the dialog closes and the Properties panel names the whole selection
+    # OK: every symbol is a match, the dialog closes and the Properties panel names the whole selection
     session.key( 'Return', window = dialog[0] )
     harness.wait_for( lambda: not session.search_windows( DIALOG_TITLE ), 10, 'the dialog to close' )
     session.wait_idle( None )
     session.check_picture( 'matches', session.region( 'properties' ) )
-    session.check_picture( 'board_all', session.region( 'pcbnew_board_pours' ) )
+    session.check_picture( 'canvas_all', ( 430, 230, 420, 300 ) )
 
 
 if __name__ == '__main__':
-    sys.exit( harness.run_case( case, 'find_similar_pcbnew' ) )
+    sys.exit( harness.run_case( case, 'find_similar_sch' ) )

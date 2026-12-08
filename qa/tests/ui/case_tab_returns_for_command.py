@@ -32,14 +32,14 @@ STATUS_REGION = ( 0, 938, 1600, 62 )
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
+    session.start_editor( 'pcb' )
     content = session.canvas_rectangle()
-    strip_height = session.canvas_shift( 'pcbnew' )
+    strip_height = session.canvas_shift( 'pcb' )
     strip = ( content[ 0 ], content[ 1 ] - strip_height, 700, strip_height )
     idle = session.capture( 'idle', STATUS_REGION )
 
     # A part is nudged first, so that an undo has something to take back
-    session.click( *session.position( 'pcbnew', 'footprint_click' ) )
+    session.click( *session.position( 'pcb', 'footprint_click' ) )
     session.key( 'ctrl+Right' )
     session.wait_title( r'^\*', 15 )
 

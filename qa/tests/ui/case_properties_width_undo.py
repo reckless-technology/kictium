@@ -47,8 +47,8 @@ def saved_widths( session ):
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew', project_file = 'multi_edit.kicad_pcb' )
-    session.zoom_to_fit( 'pcbnew' )
+    session.start_editor( 'pcb', project_file = 'multi_edit.kicad_pcb' )
+    session.zoom_to_fit( 'pcb' )
     session.wait_idle()
     original = saved_widths( session )
     session.check( original == [ 0.25, 0.5 ], 'the test board does not start with a 0.25 mm and a 0.5 mm track' )

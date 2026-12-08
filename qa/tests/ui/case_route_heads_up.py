@@ -66,9 +66,9 @@ def read_segments( session ):
 def start_tool( session ):
     """Route Single Track, waiting for the tool's prompt."""
     session.wait_idle()
-    idle = session.capture( 'idle', session.region( 'pcbnew_tool_message' ) )
+    idle = session.capture( 'idle', session.region( 'pcb_tool_message' ) )
     session.key( 'p', 't' )
-    session.wait_for_change( session.region( 'pcbnew_tool_message' ), idle )
+    session.wait_for_change( session.region( 'pcb_tool_message' ), idle )
     session.wait_idle()
 
 
@@ -85,7 +85,7 @@ def start_route( session, is_tool_started = False ):
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
+    session.start_editor( 'pcb' )
 
     if arguments.scenario == 'accordion':
         # The demo is in an older format and is converted when it is saved: save it first, so that what is read later

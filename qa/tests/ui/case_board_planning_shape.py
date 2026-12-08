@@ -70,7 +70,7 @@ def save( session ):
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew', project_file = 'board_shape.kicad_pcb' )
+    session.start_editor( 'pcb', project_file = 'board_shape.kicad_pcb' )
 
     original = edge_cuts( session )
     session.check( [ kind for kind, points in original ] == [ 'gr_rect' ], 'the demo board has not got its one rectangle on Edge.Cuts: %r' % ( original, ) )

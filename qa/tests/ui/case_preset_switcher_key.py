@@ -36,7 +36,7 @@ EMPTY_POINT = ( 500, 850 )         # canvas below the board
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
+    session.start_editor( 'pcb' )
     # Below the heads-up display, whose coordinates follow the pointer
     board = ( 35, 260, 985, 360 )
 

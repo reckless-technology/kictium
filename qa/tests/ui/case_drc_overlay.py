@@ -46,7 +46,7 @@ def zoom_in( session, times ):
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
+    session.start_editor( 'pcb' )
 
     # The rule is read when the check runs, so it can be written after the editor has started
     checker.write_rules( session )

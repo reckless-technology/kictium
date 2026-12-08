@@ -55,7 +55,7 @@ EDITOR_CANCEL_BUTTON = ( 1306, 946 )
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
+    session.start_editor( 'pcb' )
 
     # The rule names one resistor's neighborhood, as in the overlay case
     checker.write_rules( session )

@@ -49,7 +49,7 @@ GRID_REGION = ( 60, 700, 400, 190 )   # a stretch of the canvas below the dialog
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew', project_file = 'board_shape.kicad_pcb' )
+    session.start_editor( 'pcb', project_file = 'board_shape.kicad_pcb' )
     session.move( 500, 450 )
     session.wait_idle( HUD_REGION )
     start_hud = session.capture( 'start_hud', HUD_REGION )

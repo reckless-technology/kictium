@@ -32,14 +32,14 @@ STATUS_REGION = ( 0, 938, 1600, 62 )
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
+    session.start_editor( 'pcb' )
 
     # The panel starts hidden: the key shows it
-    before = session.capture( 'before', session.region( 'pcbnew_messages' ) )
+    before = session.capture( 'before', session.region( 'pcb_messages' ) )
     session.key( 'shift+v' )
-    session.wait_for_change( session.region( 'pcbnew_messages' ), before )
-    session.wait_idle( session.region( 'pcbnew_messages' ), interval = 1.0, equal_captures = 3 )
-    session.check_picture( 'messages_shown', session.region( 'pcbnew_messages' ) )
+    session.wait_for_change( session.region( 'pcb_messages' ), before )
+    session.wait_idle( session.region( 'pcb_messages' ), interval = 1.0, equal_captures = 3 )
+    session.check_picture( 'messages_shown', session.region( 'pcb_messages' ) )
 
     # With a route running, the key is the router's: a popup at the pointer lists the via sizes
     idle = session.capture( 'idle', STATUS_REGION )

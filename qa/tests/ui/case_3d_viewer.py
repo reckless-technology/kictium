@@ -15,9 +15,9 @@
 #
 # SPDX-License-Identifier: GPL-3.0-only
 """
-The separate 3D viewer: in pcbnew View > 3D Viewer (V W) opens it, an orbit drag (Shift and the right button) changes
-the 3D picture, 2 returns to the editor and hides the viewer, and V W shows it again with the camera as it was left. 3 in
-the editor shows the board in 3D in its own tab instead (case_docked_3d.py).
+The separate 3D viewer: in the PCB editor View > 3D Viewer (V W) opens it, an orbit drag (Shift and the right button)
+changes the 3D picture, 2 returns to the editor and hides the viewer, and V W shows it again with the camera as it was
+left. 3 in the editor shows the board in 3D in its own tab instead (case_docked_3d.py).
 
 The viewer is software-rendered here, and a picture of it is only compared with another taken in the same run, never
 with a stored one, so a different Mesa cannot fail the case.
@@ -43,7 +43,7 @@ def show_viewer( session ):
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
+    session.start_editor( 'pcb' )
     session.check( not session.search_windows( '3D Viewer' ), 'the 3D Viewer is open before View > 3D Viewer' )
 
     viewer = show_viewer( session )

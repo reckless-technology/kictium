@@ -34,7 +34,7 @@ READOUT_POINT = ( 400, 500 )
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew', project_file = 'board_shape.kicad_pcb' )
+    session.start_editor( 'pcb', project_file = 'board_shape.kicad_pcb' )
     session.move( *READOUT_POINT )
     session.wait_idle( HUD_REGION )
     absolute = session.capture( 'absolute_hud', HUD_REGION )

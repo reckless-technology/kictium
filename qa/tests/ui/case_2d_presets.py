@@ -54,9 +54,9 @@ def opacities( session ):
 
 def open_view_presets_menu( session ):
     """Open View > 2D View Presets; the submenu opens beside the entry."""
-    session.click( *session.position( 'pcbnew', 'menu_view' ) )
+    session.click( *session.position( 'pcb', 'menu_view' ) )
     session.wait_idle()
-    session.click( *session.position( 'pcbnew', 'menu_view_presets' ) )
+    session.click( *session.position( 'pcb', 'menu_view_presets' ) )
     session.key( 'Right', refocus = False )
     session.wait_idle()
 
@@ -69,25 +69,25 @@ def close_menus( session ):
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
-    BOARD_REGION = session.region( 'pcbnew_board_pours' )
+    session.start_editor( 'pcb' )
+    BOARD_REGION = session.region( 'pcb_board_pours' )
 
     # Compare nothing until the track is see-through: that is the preset's opacities having reached the canvas
     session.wait_for_pixel( *TRACK_PIXEL, TRACK_COLOR_TRANSPARENT, 'the track opacity to reach the canvas' )
 
     # The default under the profile
-    session.check( session.read_editor_settings( 'pcbnew' )['appearance']['color_theme'] == '_builtin_kictium_transparent_2d',
+    session.check( session.read_editor_settings( 'pcb' )['appearance']['color_theme'] == '_builtin_kictium_transparent_2d',
                    'a new profile did not start in Kictium Transparent 2D' )
     session.check_picture( 'transparent', BOARD_REGION )
 
     # The View menu checks the active preset
     open_view_presets_menu( session )
-    session.check_picture( 'menu_transparent', session.region( 'pcbnew_view_presets_menu' ) )
+    session.check_picture( 'menu_transparent', session.region( 'pcb_view_presets_menu' ) )
     close_menus( session )
 
     # The View selector: open its list and take the entry above the current one (the first)
     baseline = session.capture( 'before_switch', BOARD_REGION )
-    session.click( *session.position( 'pcbnew', 'view_selector' ) )
+    session.click( *session.position( 'pcb', 'view_selector' ) )
     session.wait_idle()
     session.key( 'Up' )
     session.key( 'Return' )
@@ -95,12 +95,12 @@ def case( session, arguments ):
     session.wait_for_pixel( *TRACK_PIXEL, TRACK_COLOR_STANDARD, 'the tracks to be drawn opaque' )
     session.check_picture( 'standard', BOARD_REGION )
 
-    session.check( session.read_editor_settings( 'pcbnew' )['appearance']['color_theme'] == '_builtin_kictium_standard_2d',
+    session.check( session.read_editor_settings( 'pcb' )['appearance']['color_theme'] == '_builtin_kictium_standard_2d',
                    'the settings file does not name Kictium Standard 2D after the switch' )
 
     # The change was made in the panel, and the menu follows it
     open_view_presets_menu( session )
-    session.check_picture( 'menu_standard', session.region( 'pcbnew_view_presets_menu' ) )
+    session.check_picture( 'menu_standard', session.region( 'pcb_view_presets_menu' ) )
     close_menus( session )
 
     # Closing the editor writes the project's local settings

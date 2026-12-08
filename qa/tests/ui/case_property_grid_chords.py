@@ -36,8 +36,8 @@ MESSAGE_LINE = [ ( 0, 0, 360, 25 ) ]
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
-    board = session.region( 'pcbnew_board_pours' )
+    session.start_editor( 'pcb' )
+    board = session.region( 'pcb_board_pours' )
 
     def board_picture( name ):
         session.wait_idle( board )
@@ -45,14 +45,14 @@ def case( session, arguments ):
 
     def board_picture_cleared( name ):
         # A click on a clear part of the canvas takes the selection off and gives the canvas the focus back
-        session.click( *session.position( 'pcbnew', 'canvas_center' ) )
+        session.click( *session.position( 'pcb', 'canvas_center' ) )
         return board_picture( name )
 
     def is_same( first, second ):
         return not session.pictures_differ( first, second, masks = MESSAGE_LINE, threshold = 30 )
 
     def rotate_footprint():
-        session.click( *session.position( 'pcbnew', 'footprint_click' ) )
+        session.click( *session.position( 'pcb', 'footprint_click' ) )
         session.key( 'shift+r' )
         return board_picture( 'rotated' )
 

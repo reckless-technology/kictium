@@ -85,25 +85,25 @@ def case( session, arguments ):
 
     # Off by default: nothing follows a selection in the schematic editor
     session.check( not is_enabled( session ), 'Cross Select Mode is not off by default' )
-    session.activate( 'pcbnew' )
+    session.activate( 'pcb' )
     zoom = session.grab( ZOOM_READOUT )
 
-    select( session, 'eeschema', 'symbol_click' )
-    properties( session, 'pcbnew', 'pcb_none_while_off' )
+    select( session, 'sch', 'symbol_click' )
+    properties( session, 'pcb', 'pcb_none_while_off' )
 
     # Shift+Ctrl+X turns it on, and the Tools menu has no check mark on or off
-    toggle( session, 'eeschema', True )
+    toggle( session, 'sch', True )
     menus = []
 
     # The first time GTK opens a menu it lays it out narrower than it does afterwards, so open and close it once
-    session.activate( 'eeschema' )
+    session.activate( 'sch' )
     session.click( *TOOLS_MENU )
     session.wait_idle( TOOLS_MENU_REGION )
     session.key( 'Escape' )
     session.wait_idle( None )
 
     for state in ( 'on', 'off' ):
-        session.activate( 'eeschema' )
+        session.activate( 'sch' )
         session.click( *TOOLS_MENU )
         session.wait_idle( TOOLS_MENU_REGION )
         menus.append( session.capture( 'tools_menu_' + state, TOOLS_MENU_REGION ) )
@@ -115,41 +115,41 @@ def case( session, arguments ):
         session.wait_idle( None )
 
         if state == 'on':
-            toggle( session, 'eeschema', False )
+            toggle( session, 'sch', False )
 
     session.check( session.compare_files( menus[0], menus[1] ) == 0, 'the Tools menu differs between on and off' )
-    toggle( session, 'eeschema', True )
+    toggle( session, 'sch', True )
 
     # On: a symbol selected in the schematic editor is selected in the PCB editor at once
-    session.activate( 'eeschema' )
-    press( session, 'eeschema', 'Escape' )
-    select( session, 'eeschema', 'symbol_click' )
-    session.check( session.top_editor() == 'eeschema', 'the schematic editor lost the top to the PCB editor' )
+    session.activate( 'sch' )
+    press( session, 'sch', 'Escape' )
+    select( session, 'sch', 'symbol_click' )
+    session.check( session.top_editor() == 'sch', 'the schematic editor lost the top to the PCB editor' )
 
-    properties( session, 'pcbnew', 'pcb_selected' )
+    properties( session, 'pcb', 'pcb_selected' )
     session.check_picture( 'pcb_selected_board', PCB_BOARD, masks = ( PCB_HUD, ) )
     session.check( session.grab( ZOOM_READOUT ) == zoom, 'the PCB editor zoomed' )
 
     # Clearing the selection is mirrored
-    session.activate( 'eeschema' )
-    press( session, 'eeschema', 'Escape' )
-    properties( session, 'pcbnew', 'pcb_cleared' )
+    session.activate( 'sch' )
+    press( session, 'sch', 'Escape' )
+    properties( session, 'pcb', 'pcb_cleared' )
 
     # And the other way: a footprint selected in the PCB editor selects its symbol
-    session.activate( 'eeschema' )
+    session.activate( 'sch' )
     zoom_schematic = session.grab( ZOOM_READOUT )
-    select( session, 'pcbnew', 'footprint_click' )
-    session.check( session.top_editor() == 'pcbnew', 'the PCB editor lost the top to the schematic editor' )
-    properties( session, 'eeschema', 'sch_selected' )
+    select( session, 'pcb', 'footprint_click' )
+    session.check( session.top_editor() == 'pcb', 'the PCB editor lost the top to the schematic editor' )
+    properties( session, 'sch', 'sch_selected' )
     session.check( session.grab( ZOOM_READOUT ) == zoom_schematic, 'the schematic editor zoomed' )
 
     # A footprint on the sheet that is not shown clears the selection, and the sheet stays
-    session.activate( 'pcbnew' )
+    session.activate( 'pcb' )
     session.click( *OTHER_SHEET_FOOTPRINT )
     session.move( *AWAY )
     session.wait_idle( None )
-    properties( session, 'pcbnew', 'pcb_other_sheet_selected' )
-    properties( session, 'eeschema', 'sch_cleared_other_sheet' )
+    properties( session, 'pcb', 'pcb_other_sheet_selected' )
+    properties( session, 'sch', 'sch_cleared_other_sheet' )
     session.check_picture( 'sch_hierarchy', SCHEMATIC_HIERARCHY )
 
 

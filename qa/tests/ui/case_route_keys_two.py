@@ -53,14 +53,14 @@ TUNER_REGION = ( 140, 700, 720, 200 )
 def start_tool( session, keys ):
     """Start a routing tool by its key sequence, waiting for the tool's prompt."""
     session.wait_idle()
-    idle = session.capture( 'idle', session.region( 'pcbnew_tool_message' ) )
+    idle = session.capture( 'idle', session.region( 'pcb_tool_message' ) )
     session.key( *keys )
-    session.wait_for_change( session.region( 'pcbnew_tool_message' ), idle )
+    session.wait_for_change( session.region( 'pcb_tool_message' ), idle )
     session.wait_idle()
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew', project_file = 'route_keys_two.kicad_pcb' )
+    session.start_editor( 'pcb', project_file = 'route_keys_two.kicad_pcb' )
 
     if arguments.scenario == 'subnet':
         subnet( session )

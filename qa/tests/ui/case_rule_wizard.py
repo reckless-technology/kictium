@@ -77,7 +77,7 @@ def case( session, arguments ):
         return directory
 
     session.copy_demo = copy_with_rules
-    session.start_editor( 'pcbnew' )
+    session.start_editor( 'pcb' )
 
     rules_path = os.path.join( session.project_directory, 'pic_programmer.kicad_dru' )
 

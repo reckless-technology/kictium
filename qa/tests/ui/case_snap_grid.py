@@ -35,7 +35,7 @@ MENU_POINT = ( 500, 300 )
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew', project_file = 'board_shape.kicad_pcb' )
+    session.start_editor( 'pcb', project_file = 'board_shape.kicad_pcb' )
     session.move( *MENU_POINT )
     session.wait_idle( HUD_REGION )
     start_hud = session.capture( 'start_hud', HUD_REGION )

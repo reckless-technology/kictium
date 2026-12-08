@@ -33,7 +33,7 @@ TRACKS_CHECK_BOX = ( 1070, 825 )    # "Tracks" in the selection filter, a contro
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew', project_file = 'net_color_override.kicad_pcb' )
+    session.start_editor( 'pcb', project_file = 'net_color_override.kicad_pcb' )
     copper = session.pixel( *OTHER_TRACK )
     session.check( session.pixel( *SIG_TRACK ) == copper, 'SIG does not draw in the copper color before F5' )
     session.check( abs( luminance( NET_COLOR ) - luminance( copper ) ) > 40, 'the test colors do not differ in luminance' )
@@ -51,12 +51,12 @@ def case( session, arguments ):
     harness.wait_for( lambda: session.pixel( *SIG_TRACK ) == copper, 15, 'the second F5 to take the color off' )
 
     # Typing in a text box is the box's: Q would toggle the units on the canvas
-    box = session.region( 'pcbnew_search_box' )
-    units = session.region( 'pcbnew_units' )
+    box = session.region( 'pcb_search_box' )
+    units = session.region( 'pcb_units' )
 
     session.key( 'shift+F12' )
     session.wait_idle( box )
-    session.click( *session.position( 'pcbnew', 'search_box' ) )
+    session.click( *session.position( 'pcb', 'search_box' ) )
     empty = session.capture( 'box_empty', box )
     before_units = session.capture( 'units_before', units )
 

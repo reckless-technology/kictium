@@ -57,7 +57,7 @@ def pick_up_and_carry( session ):
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
+    session.start_editor( 'pcb' )
     before = session.capture( 'before', PART_REGION )
     hud_idle = session.capture( 'hud_idle', HUD_REGION )
 
@@ -65,7 +65,7 @@ def case( session, arguments ):
     session.key( 'm', 'c' )
     session.wait_for_change( HUD_REGION, hud_idle )
     session.check_picture( 'prompt_hud', HUD_REGION )
-    session.check_picture( 'prompt_status', session.region( 'pcbnew_tool_message' ) )
+    session.check_picture( 'prompt_status', session.region( 'pcb_tool_message' ) )
 
     # A click picks R10 up where it was clicked: it follows the pointer, which has not moved relative to it
     session.click( *R10_POINT )

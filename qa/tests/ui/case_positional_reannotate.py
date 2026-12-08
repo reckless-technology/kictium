@@ -15,9 +15,9 @@
 #
 # SPDX-License-Identifier: GPL-3.0-only
 """
-Positional Re-Annotate: in pcbnew under the Altium-style profile a fast T then N (Tools > Re-Annotate) opens the dialog,
-which is captured, and Esc closes it again. A second T N and Enter run it with its defaults: the board is modified
-and a record file named like Altium's (`<board> MM-DD-YYYY HH-MM-SS AM.WAS`) appears beside the board.
+Positional Re-Annotate: in the PCB editor under the Altium-style profile a fast T then N (Tools > Re-Annotate) opens the
+dialog, which is captured, and Esc closes it again. A second T N and Enter run it with its defaults: the board is
+modified and a record file named like Altium's (`<board> MM-DD-YYYY HH-MM-SS AM.WAS`) appears beside the board.
 
 The dialog is a window of its own, found as a new top-level window by its title, which carries the units in brackets.
 The capture is taken from the screen, so the pictures of the five processing orders are in it.
@@ -36,7 +36,7 @@ DIALOG_TITLE = r'^Positional Re-Annotate \('
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
+    session.start_editor( 'pcb' )
 
     session.key( 't', 'n' )
     dialog = harness.wait_for( lambda: session.search_windows( DIALOG_TITLE ), 15, 'the Positional Re-Annotate dialog' )

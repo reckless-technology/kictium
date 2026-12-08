@@ -63,7 +63,7 @@ def toggle_and_check( session, editor ):
     session.wait_idle( None )
 
     # A click and Escape give the canvas the focus
-    session.click( *session.position( editor, 'footprint_click' if editor == 'pcbnew' else 'symbol_click' ) )
+    session.click( *session.position( editor, 'footprint_click' if editor == 'pcb' else 'symbol_click' ) )
     session.key( 'Escape' )
     session.wait_idle( None )
 
@@ -71,7 +71,7 @@ def toggle_and_check( session, editor ):
     press_until( session, window, SCREEN, '%s to go full screen' % editor )
     session.wait_idle( None )
     # the version string in the sheet's title block changes with every commit
-    masks = [ ( 845, 740, 360, 72 ) ] if editor == 'eeschema' else []
+    masks = [ ( 845, 740, 360, 72 ) ] if editor == 'sch' else []
     session.check_picture( '%s_full_screen' % editor, None, masks = masks )
 
     # Alt+F5 again: the size it had
@@ -79,7 +79,7 @@ def toggle_and_check( session, editor ):
 
 
 def extra_arguments( parser ):
-    parser.add_argument( '--editor', choices = [ 'pcbnew', 'eeschema' ], required = True )
+    parser.add_argument( '--editor', choices = [ 'pcb', 'sch' ], required = True )
 
 
 def case( session, arguments ):

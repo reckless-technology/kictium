@@ -84,9 +84,9 @@ def case( session, arguments ):
     extra = { 'aui': { 'live_highlight_on': arguments.scenario != 'off',
                        'live_highlight_shift_only': arguments.scenario != 'always' } }
 
-    session.start_editor( 'pcbnew', project_file = 'net_color_override.kicad_pcb', extra_editor = extra )
+    session.start_editor( 'pcb', project_file = 'net_color_override.kicad_pcb', extra_editor = extra )
 
-    session.move( *session.position( 'pcbnew', 'canvas_center' ) )
+    session.move( *session.position( 'pcb', 'canvas_center' ) )
     session.wait_idle()
     copper = session.pixel( *OTHER_TRACK )
     session.check_picture( 'start', BOARD_REGION )
@@ -101,7 +101,7 @@ def case( session, arguments ):
         session.check( 0.45 < luminance( dimmed ) / luminance( copper ) < 0.75,
                        'the dim is not about 60 %%: %s against %s' % ( dimmed, copper ) )
 
-        session.move( *session.position( 'pcbnew', 'canvas_center' ) )
+        session.move( *session.position( 'pcb', 'canvas_center' ) )
         wait_until_copper( session, copper, 'moving off the net to ramp the highlight away' )
         session.wait_idle()
         session.check_picture( 'start', BOARD_REGION )
@@ -122,7 +122,7 @@ def case( session, arguments ):
         finally:
             session._run( [ 'xdotool', 'keyup', 'shift' ] )
 
-        session.move( *session.position( 'pcbnew', 'canvas_center' ) )
+        session.move( *session.position( 'pcb', 'canvas_center' ) )
         session.wait_idle()
         session.check_picture( 'start', BOARD_REGION )
         return
@@ -164,7 +164,7 @@ def case( session, arguments ):
                    'the ramp out took %.2f s, over %.2f s plus a margin' % ( total, RAMP_OUT_SECONDS ) )
 
     # And the board is as it began, with the pointer where it began
-    session.move( *session.position( 'pcbnew', 'canvas_center' ) )
+    session.move( *session.position( 'pcb', 'canvas_center' ) )
     session.wait_idle()
     session.check_picture( 'start', BOARD_REGION )
 

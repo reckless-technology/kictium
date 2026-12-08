@@ -16,8 +16,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
 
 """
-Startup and toolbars: pcbnew and eeschema each start on the demo project, and the menu bar, toolbars and panels match
-their reference pictures.
+Startup and toolbars: the PCB editor and the schematic editor each start on the demo project, and the menu bar, toolbars
+and panels match their reference pictures.
 """
 
 import os
@@ -31,9 +31,9 @@ import kicad_ui_harness as harness
 # the menu bar with the toolbars along the top, then the toolbar columns down each side, per editor, and the panels
 # (Properties, Appearance, the selection filter, the schematic hierarchy)
 REGIONS = {
-    'pcbnew': { 'top': ( 0, 0, 1600, 104 ), 'left': ( 0, 104, 36, 640 ), 'right': ( 1020, 104, 38, 830 ),
+    'pcb': { 'top': ( 0, 0, 1600, 104 ), 'left': ( 0, 104, 36, 640 ), 'right': ( 1020, 104, 38, 830 ),
                 'panels': ( 1058, 66, 542, 872 ) },
-    'eeschema': { 'top': ( 0, 0, 1600, 66 ), 'left': ( 206, 66, 38, 330 ), 'right': ( 1260, 66, 36, 640 ),
+    'sch': { 'top': ( 0, 0, 1600, 66 ), 'left': ( 206, 66, 38, 330 ), 'right': ( 1260, 66, 36, 640 ),
                   'hierarchy': ( 0, 66, 204, 872 ), 'panels': ( 1296, 66, 304, 872 ) },
 }
 
@@ -50,7 +50,7 @@ def case( session, arguments ):
 
 
 def add_arguments( parser ):
-    parser.add_argument( '--editor', required = True, choices = ( 'pcbnew', 'eeschema' ) )
+    parser.add_argument( '--editor', required = True, choices = ( 'pcb', 'sch' ) )
 
 
 if __name__ == '__main__':

@@ -48,7 +48,7 @@ def show_menu( session, name, baseline ):
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
+    session.start_editor( 'pcb' )
 
     session.move( *POINTER )
     session.wait_idle( BOARD_REGION )

@@ -60,7 +60,7 @@ def show_report( session, checklist, name ):
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
+    session.start_editor( 'pcb' )
     session.move( *EMPTY_CANVAS )
 
     # Every item is off to begin with, and Report cannot be pressed

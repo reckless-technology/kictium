@@ -36,7 +36,7 @@ HEADS_UP_DISPLAY = [ ( 0, 0, 400, 100 ) ]
 
 
 def case( session, arguments ):
-    session.start_editor( 'pcbnew' )
+    session.start_editor( 'pcb' )
     content = session.canvas_rectangle()
     board_path = os.path.join( session.project_directory, 'pic_programmer.kicad_pcb' )
 
