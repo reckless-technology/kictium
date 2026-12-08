@@ -66,6 +66,12 @@ public:
     bool StageEditedDefaults();
 
     /**
+     * Whether a field holds a value that is not the one the page read, whether or not the field has been left: a
+     * value still being typed counts (#494).  The check does not depend on an event having told anyone.
+     */
+    bool HasPendingEdits() const;
+
+    /**
      * Each field left untouched here whose staged value another page has changed, as the text it
      * shows paired with the text it will show once read again.
      */
