@@ -65,9 +65,26 @@ jobs:
         timeout-minutes: 320
         run: cmake --build build
 
+      # paths-ignore does not apply to a traced build, so the vendored code's results are dropped from the SARIF before
+      # the upload instead (#321): upstream's copies are not patched here, and their alerts would come back every week.
       - name: Analyze
         uses: github/codeql-action/analyze@v3
         with:
+          category: /language:c-cpp
+          upload: never
+          output: sarif-results
+
+      - name: Drop the vendored code's results
+        run: |
+          mkdir -p sarif-filtered
+          for file in sarif-results/*.sarif; do
+            python3 .github/scripts/filter-sarif.py "$file" "sarif-filtered/$(basename "$file")" thirdparty
+          done
+
+      - name: Upload the results
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: sarif-filtered
           category: /language:c-cpp
 
   gcc:
