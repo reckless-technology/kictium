@@ -687,6 +687,42 @@ LIBEVAL::FUNC_CALL_REF PCBEXPR_UCODE::CreateFuncCall( const wxString& aName )
 }
 
 
+namespace
+{
+
+/// True for a property whose value is a measure of the item, such as a coordinate, a size or an angle, as opposed to
+/// a name, a choice or a flag.
+bool isMeasuredProperty( const PROPERTY_BASE* aProperty, PCBEXPR_PROPERTY_KIND aKind )
+{
+    switch( aProperty->Display() )
+    {
+    case PT_SIZE:
+    case PT_AREA:
+    case PT_COORD:
+    case PT_DEGREE:
+    case PT_DECIDEGREE:
+    case PT_RATIO:
+    case PT_TIME: return true;
+    case PT_DEFAULT:
+    case PT_NET: break;
+    }
+
+    switch( aKind )
+    {
+    case PCBEXPR_PROPERTY_KIND::INT_KIND:
+    case PCBEXPR_PROPERTY_KIND::OPTIONAL_INT:
+    case PCBEXPR_PROPERTY_KIND::UNSIGNED:
+    case PCBEXPR_PROPERTY_KIND::LONG_LONG:
+    case PCBEXPR_PROPERTY_KIND::DOUBLE:
+    case PCBEXPR_PROPERTY_KIND::OPTIONAL_DOUBLE:
+    case PCBEXPR_PROPERTY_KIND::ANGLE: return true;
+    default: return false;
+    }
+}
+
+} // namespace
+
+
 std::unique_ptr<LIBEVAL::VAR_REF> PCBEXPR_UCODE::CreateVarRef( const wxString& aVar,
                                                                const wxString& aField )
 {
@@ -828,6 +864,9 @@ std::unique_ptr<LIBEVAL::VAR_REF> PCBEXPR_UCODE::CreateVarRef( const wxString& a
 
                 vref->AddAllowedClass( cls.type, prop, kind );
                 vref->SetType( expressionType );
+
+                if( isMeasuredProperty( prop, kind ) )
+                    m_readsMeasuredProperties = true;
             }
         }
     }

@@ -160,6 +160,12 @@ bool DRC_RULE_CONDITION::HasGeometryDependentFunctions() const
 }
 
 
+bool DRC_RULE_CONDITION::ReadsMeasuredProperties() const
+{
+    return m_ucode && m_ucode->ReadsMeasuredProperties();
+}
+
+
 bool DRC_RULE_CONDITION::RequiresPairItems() const
 {
     return m_ucode && m_ucode->RequiresPairItems();

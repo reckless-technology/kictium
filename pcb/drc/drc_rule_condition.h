@@ -43,6 +43,10 @@ public:
     wxString GetExpression() const { return m_expression; }
 
     bool HasGeometryDependentFunctions() const;
+
+    /// True if the condition reads a measured property of an item, such as a coordinate, a size or an angle.
+    bool ReadsMeasuredProperties() const;
+
     bool RequiresPairItems() const;
     bool ReferencesItemB() const;
 
