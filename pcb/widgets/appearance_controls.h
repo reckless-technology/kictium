@@ -216,8 +216,12 @@ public:
 
     wxSize GetBestSize() const;
 
-    /// Update the panel contents from the application and board models.
-    void OnBoardChanged();
+    /**
+     * Update the panel contents from the application and board models.
+     *
+     * @param aHasNetListChanged is false when the nets and net classes are as they were, so the nets tab is kept.
+     */
+    void OnBoardChanged( bool aHasNetListChanged = true );
 
     void OnBoardNetSettingsChanged( BOARD& aBoard ) override;
     void OnBoardItemAdded( BOARD& aBoard, BOARD_ITEM* aItem ) override;
