@@ -132,7 +132,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Test
-        run: xvfb-run -a ctest --test-dir build -R '^(qa_common|qa_sch|qa_pcb)$' -j "$(nproc)" --timeout 1800 --output-on-failure --output-log build/ctest.log
+        run: xvfb-run -a ctest --test-dir build -R '^(qa_common|qa_sch|qa_pcb_[a-z0-9_]+)$' -j "$(nproc)" --timeout 1800 --output-on-failure --output-log build/ctest.log
 
       - name: Upload test logs
         if: always()
@@ -197,7 +197,7 @@ jobs:
       - name: Unit tests
         continue-on-error: true
         run: |
-          xvfb-run -a ctest --test-dir build -R '^(qa_common|qa_kimath|qa_sexpr|qa_sch|qa_pcb)$' \
+          xvfb-run -a ctest --test-dir build -R '^(qa_common|qa_kimath|qa_sexpr|qa_sch|qa_pcb_[a-z0-9_]+)$' \
             --timeout 3600 --output-on-failure --output-log build/ctest.log
 
       # Report only, as in ci.yml: the editors start sanitized, so their start-up paths run
@@ -254,7 +254,7 @@ jobs:
       - name: Unit tests
         continue-on-error: true
         run: |
-          xvfb-run -a ctest --test-dir build -R '^(qa_common|qa_pcb|qa_sch)$' \
+          xvfb-run -a ctest --test-dir build -R '^(qa_common|qa_pcb_[a-z0-9_]+|qa_sch)$' \
             --timeout 7200 --output-on-failure --output-log build/ctest.log
 
       - name: Upload sanitizer logs
