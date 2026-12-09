@@ -23,7 +23,9 @@ GitLab CI pipeline status can be viewed for Linux and Windows builds of the late
 ## Files
 * [AUTHORS.txt](AUTHORS.txt) - The authors, contributors, document writers and translators list
 * [CMakeLists.txt](CMakeLists.txt) - Main CMAKE build tool script
-* [copyright.h](copyright.h) - A very short copy of the GNU General Public License to be included in new source files
+* [copyright.h](copyright.h) - KiCad's short copy of the GNU General Public License ("version 3 or later"), the
+  header of the files that come from KiCad. A file written for Kictium carries the GPLv3-only header instead: copy it
+  from an existing Kictium file, such as [kicad/cli/command_export_altium.cpp](kicad/cli/command_export_altium.cpp)
 * [Doxyfile](Doxyfile) - Doxygen config file for KiCad
 * [INSTALL.txt](INSTALL.txt) - The release (binary) installation instructions
 * [uncrustify.cfg](uncrustify.cfg) - Uncrustify config file for uncrustify sources formatting tool
