@@ -32,6 +32,28 @@ import sys
 
 REQUIRED_COMPONENTS = ( 'wxWidgets', 'Boost', 'OpenCascade' )
 
+# License files under thirdparty/ whose names the generator once got wrong (#568), and what each must read: a GPLv2
+# text quotes the LGPL's name and the MPL 2.0 text names the GPL and "version 3", so a phrase test misreads them.
+EXPECTED_LICENSE_NAMES = {
+    'dxflib_qcad/LICENSE.GPLv2': 'GPL-2.0',
+    'potrace/LICENSE.GPLv2': 'GPL-2.0',
+    'libemf2svg/LICENSE': 'GPL-2.0',
+    'libwmf/COPYING': 'LGPL-2.1',
+    'rtree/LICENSE.GPLv3': 'GPL-3.0',
+    'zint/LICENSE.GPLv3': 'GPL-3.0',
+    'eigen/COPYING.MPL2': 'MPL-2.0',
+    'expected/COPYING': 'CC0-1.0',
+    'libwmf/fonts/LICENSE-SourceSans.txt': 'OFL-1.1',
+    'libwmf/fonts/LICENSE-Carlito.txt': 'OFL-1.1',
+    'libwmf/fonts/LICENSE-KiCadOrCADElephant.txt': 'OFL-1.1',
+    'nanosvg/LICENSE.zlib': 'Zlib',
+    'markdown2html/html_formatter/LICENSE.txt': 'ISC',
+    'gzip-hpp/LICENSE.BSD2': 'BSD-2-Clause',
+    'rapidcsv/LICENSE.BSD3': 'BSD-3-Clause',
+    'pegtl/LICENSE_1_0.txt': 'BSL-1.0',
+    'nlohmann_json/LICENSE.MIT': 'MIT',
+}
+
 
 def read( directory, name, failures ):
     path = os.path.join( directory, name )
@@ -42,6 +64,37 @@ def read( directory, name, failures ):
 
     with open( path, encoding = 'utf-8' ) as handle:
         return handle.read()
+
+
+def entries( text ):
+    """Each entry of the list as ( heading, license, license text ), from its three lines."""
+    found = []
+
+    for block in re.split( r'\n\s*\n', text ):
+        lines = block.strip( '\n' ).split( '\n' )
+
+        if len( lines ) >= 3 and lines[1].startswith( '    License: ' ) \
+                and lines[2].startswith( '    License text: ' ):
+            found.append( ( lines[0], lines[1][len( '    License: ' ):], lines[2][len( '    License text: ' ):] ) )
+
+    return found
+
+
+def check_license_names( text ):
+    failures = []
+    by_text = { license_text.split( ',' )[0]: license for _, license, license_text in entries( text ) }
+
+    for relative, expected in EXPECTED_LICENSE_NAMES.items():
+        found = by_text.get( 'third-party/' + relative )
+
+        if found != expected:
+            failures.append( 'thirdparty/%s reads as %s, not %s' % ( relative, found, expected ) )
+
+    for heading, license, license_text in entries( text ):
+        if license == 'see the file':
+            failures.append( '%s (%s) has no license name' % ( heading, license_text ) )
+
+    return failures
 
 
 def check_third_party( text, source ):
@@ -122,6 +175,7 @@ def main():
 
     if third_party:
         failures += check_third_party( third_party, arguments.source )
+        failures += check_license_names( third_party )
 
     if offer:
         if '@' in offer:
