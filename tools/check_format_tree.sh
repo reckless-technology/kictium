@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+#
+# This program source code file is part of Kictium, a free EDA CAD application derived from KiCad.
+#
+# Copyright Reckless Technology.
+#
+# This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
+# License as published by the Free Software Foundation, version 3 of the License.
+#
+# This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+# warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+# details.
+#
+# You should have received a copy of the GNU General Public License along with this program.  If not, see
+# <https://www.gnu.org/licenses/>.
+#
+# SPDX-License-Identifier: GPL-3.0-only
+#
+# Check that whole files are formatted as the tree's _clang-format says, with the one pinned clang-format: every file
+# .gitattributes marks format.clang-format-kicad, or with --staged the staged version of each staged one (the
+# pre-commit hook). Whole files, not changed lines: formatting a range that covers part of an aligned block can come out
+# aligned differently from the whole file, so a changed-lines check and a whole-tree check would disagree (#567).
+#
+# Usage: tools/check_format_tree.sh [--staged]
+# Exits 0 when every file is formatted, 1 when one is not (each is listed), 2 on the wrong clang-format.
+
+set -euo pipefail
+
+readonly pinned_version=23.1.5
+readonly format_attribute=format.clang-format-kicad
+
+is_staged=false
+case "${1:-}" in
+    "") ;;
+    --staged) is_staged=true ;;
+    *) echo "usage: $0 [--staged]" >&2; exit 2 ;;
+esac
+
+cd "$(git rev-parse --show-toplevel)"
+
+version="$(clang-format --version 2>/dev/null || true)"
+if [[ "${version}" != *"clang-format version ${pinned_version}"* ]]; then
+    echo "error: the format check needs clang-format ${pinned_version} (pip install clang-format==${pinned_version});" \
+         "found: ${version:-none}" >&2
+    exit 2
+fi
+
+# The files the attribute selects, NUL-separated
+list_files() {
+    if [[ "${is_staged}" == true ]]; then
+        git diff --cached --name-only --diff-filter=ACM -z
+    else
+        git ls-files -z
+    fi |
+        git check-attr -z --stdin "${format_attribute}" |
+        while IFS= read -r -d '' path && IFS= read -r -d '' attribute && IFS= read -r -d '' value; do
+            if [[ "${value}" == set ]]; then
+                printf '%s\0' "${path}"
+            fi
+        done
+}
+
+# A file is formatted when clang-format gives it back unchanged. A file clang-format refuses to read gives back nothing,
+# so it is listed too, beside clang-format's own message: the check is never silent about a file it could not check.
+check_file() {
+    local path=$1
+    if [[ "${is_staged}" == true ]]; then
+        cmp -s <(git show ":${path}" | clang-format --style=file --assume-filename="${path}") <(git show ":${path}")
+    else
+        cmp -s <(clang-format --style=file "${path}") "${path}"
+    fi
+}
+export -f check_file
+export is_staged
+
+unformatted=()
+while IFS= read -r path; do
+    unformatted+=( "${path}" )
+done < <(list_files |
+             xargs -0 -r -n 50 -P "$(nproc)" bash -c 'for path; do check_file "${path}" || echo "${path}"; done' check |
+             sort)
+
+if (( ${#unformatted[@]} == 0 )); then
+    exit 0
+fi
+
+echo "error: ${#unformatted[@]} file(s) not formatted with clang-format ${pinned_version} and the tree's _clang-format:"
+printf '    %s\n' "${unformatted[@]}"
+echo "Format each whole file: clang-format -i --style=file <file>..."
+exit 1

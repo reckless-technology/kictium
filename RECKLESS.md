@@ -299,12 +299,27 @@ The opt-in tools are inside the checks too (#78). `KICAD_BUILD_PNS_DEBUG_TOOL` (
 Linux build turns them on with `-DKICAD_BUILD_PNS_DEBUG_TOOL=ON -DKICAD_BUILD_PEGTL_DEBUG_TOOL=ON`, so a warning in
 their code fails that build like any other, on MSVC as well as clang.
 
+## Formatting
+
+The whole tree is formatted, not only changed lines (#567): every file `.gitattributes` marks
+`format.clang-format-kicad` (C, C++ and Objective-C++; not `thirdparty/`, not generated files), with clang-format
+23.1.5, the one pinned version, and the tree's `_clang-format`.
+
+- **The check is whole files**: `tools/check_format_tree.sh` checks the tree (CI's `checks`, on every event), and
+  `--staged` checks the staged versions (the pre-commit hook). A changed-lines check would disagree with it: formatting
+  a range that covers part of an aligned block can come out aligned differently from the whole file.
+- **Format whole files**: `clang-format -i --style=file <file>...` on each file a change touches.
+- **A branch from before the reformat** crosses it in three steps: format the files it changes with the same binary and
+  commit that alone, rebase onto the reformat, and the formatting commit falls away where it matches. A reformat of
+  another tree, such as an upstream tip before a rebase onto it, is checked with `tools/reckless/check_format_only.py
+  <before> <after>`, which finds any file whose tokens changed.
+
 ## CI
 
 Hosted runners only: `.github/workflows/ci.yml` and `weekly.yml`. Medians measured 2026-12-03 from the Actions run
 history (`gh run view --json jobs`, job start to completion).
 
-- **Every pull request:** `checks` (source checks, formatting of the changed lines, metadata) and `linux` (build with
+- **Every pull request:** `checks` (source checks, formatting of the whole tree, metadata) and `linux` (build with
   warnings as errors, every ctest test except the UI suite, then the UI smoke suite under Xvfb).
 - **Every push to `reckless/main`, and by hand:** those two plus `windows` and `macos`. Neither of the last two runs on
   a pull request, so a Windows or macOS break shows after the merge.

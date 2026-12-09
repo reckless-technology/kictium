@@ -108,15 +108,14 @@ jobs:
         if: steps.base.outputs.sha != ''
         run: ./tools/check_wxassert_null.sh "${{ steps.base.outputs.sha }}" HEAD
 
-      # Changed lines only, with the house clang-format
-      - name: Formatting of the changed lines
-        if: github.event_name == 'pull_request' && steps.base.outputs.sha != ''
+      # The whole tree, whole files, with the house clang-format (#567): on every event, so a branch whose hook is off
+      # or out of date cannot land unformatted code
+      - name: Formatting of the whole tree
         run: |
           python3 -m venv "$RUNNER_TEMP/format"
           "$RUNNER_TEMP/format/bin/pip" install clang-format==23.1.5
           export PATH="$RUNNER_TEMP/format/bin:$PATH"
-          clang-format --version
-          ./tools/check_coding.sh --diff --ci --commit "${{ steps.base.outputs.sha }}"
+          ./tools/check_format_tree.sh
 
       - name: Install dependencies
         uses: ./.github/actions/linux-dependencies
