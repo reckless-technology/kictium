@@ -327,6 +327,20 @@ kictium_report_source_notice( "earcut, in libs/kimath/include/geometry/polygon_t
 kictium_report_source_notice( "the IBIS parser and model, sch/sim/kibis/" "Copyright (C) 2022 Fabien Corona"
     "BSD-3-Clause" "LICENSE.3-CLAUSE-BSD, installed beside this list" )
 
+# The bitmap font compiled into the OpenGL canvas (common/gal/opengl/gl_resources.cpp): an atlas of Monaspace Xenon in
+# a build with the house fonts, of Ubuntu Mono otherwise.  Its license text is installed beside this list, below.
+if( KICAD_HOUSE_FONTS )
+    set( _kictium_gal_font_license common/gal/opengl/monaspace-xenon-ofl.txt )
+    kictium_report_source_notice( "Monaspace Xenon, as the bitmap font of the OpenGL canvas (common/gal/opengl)"
+        "Copyright (c) 2023, GitHub" "OFL-1.1"
+        "third-party/gal-bitmap-font/monaspace-xenon-ofl.txt, installed beside this list" )
+else()
+    set( _kictium_gal_font_license common/gal/opengl/ubuntu-font-licence-1.0.txt )
+    kictium_report_source_notice( "Ubuntu Mono, as the bitmap font of the OpenGL canvas (common/gal/opengl)"
+        "none stated in the tree; Ubuntu Mono is a font of the Ubuntu font family" "Ubuntu Font Licence 1.0"
+        "third-party/gal-bitmap-font/ubuntu-font-licence-1.0.txt, installed beside this list" )
+endif()
+
 string( CONCAT _kictium_header
     "Kictium ${KICTIUM_VERSION}: third-party components and their licenses\n\n"
     "Kictium as a whole is under the GNU General Public License, version 3 only (LICENSE.GPLv3), and is a\n"
@@ -444,6 +458,9 @@ foreach( _relative ${_kictium_thirdparty_files} )
     install( FILES ${PROJECT_SOURCE_DIR}/${_relative}
              DESTINATION ${_kictium_notices_destination}/third-party/${_directory} COMPONENT resources )
 endforeach()
+
+install( FILES ${PROJECT_SOURCE_DIR}/${_kictium_gal_font_license}
+         DESTINATION ${_kictium_notices_destination}/third-party/gal-bitmap-font COMPONENT resources )
 
 foreach( _file ${_kictium_vcpkg_files} )
     get_filename_component( _port_directory ${_file} DIRECTORY )
