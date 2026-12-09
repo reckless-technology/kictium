@@ -522,6 +522,7 @@ set( PCBNEW_CLASS_SRCS
     pcb_design_block_utils.cpp
     pcb_layer_box_selector.cpp
     pcb_edit_frame.cpp
+    pad_via_drawing_key.cpp
     pcb_plotter.cpp
     pcbnew_config.cpp
     altium_export.cpp

@@ -85,6 +85,7 @@
 #include <dialogs/dialog_table_properties.h>
 #include <gal/graphics_abstraction_layer.h>
 #include <pad.h>
+#include <pad_via_drawing_key.h>
 #include <pcb_target.h>
 #include <pcb_point.h>
 #include <pcb_track.h>
@@ -2273,6 +2274,16 @@ void PCB_EDIT_FRAME::RefreshProjectSettings()
     PCBNEW_SETTINGS* settings = GetPcbNewSettings();
     static LSET      maskAndPasteLayers = LSET( { F_Mask, F_Paste, B_Mask, B_Paste } );
 
+    // Rebuilding every pad and via takes a noticeable part of an OK in the rules editor on a large board (#491), and it
+    // is needed only when a setting their mask or paste drawing reads has changed
+    std::optional<std::string> padViaDrawingKey = PadViaDrawingKey( *GetBoard() );
+    const bool                 hasPadViaDrawingChanged = !padViaDrawingKey || !m_padViaDrawingKey
+                                                         || *padViaDrawingKey != *m_padViaDrawingKey
+                                                         || GetBoard()->m_Uuid != m_padViaDrawingBoard;
+
+    m_padViaDrawingKey = std::move( padViaDrawingKey );
+    m_padViaDrawingBoard = GetBoard()->m_Uuid;
+
     GetCanvas()->GetView()->UpdateAllItemsConditionally(
             [&]( KIGFX::VIEW_ITEM* aItem ) -> int
             {
@@ -2288,7 +2299,7 @@ void PCB_EDIT_FRAME::RefreshProjectSettings()
                     // Note: KIGFX::REPAINT isn't enough for things that go from invisible
                     // to visible as they won't be found in the view layer's itemset for
                     // re-painting.
-                    if( ( GetBoard()->GetVisibleLayers() & maskAndPasteLayers ).any() )
+                    if( hasPadViaDrawingChanged && ( GetBoard()->GetVisibleLayers() & maskAndPasteLayers ).any() )
                         flags |= KIGFX::ALL;
                 }
 
