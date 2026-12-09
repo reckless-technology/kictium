@@ -1,6 +1,6 @@
 
 # Custom attribute to mark source files using KiCad C++ formatting
-[attr]kicad-cpp-source text=auto whitepace=tab-in-indent format.clang-format-kicad
+[attr]kicad-cpp-source text=auto whitespace=tab-in-indent format.clang-format-kicad
 
 # Custom attribute to mark KiCad's own CMake files
 [attr]kicad-cmake-source text=auto whitespace=tab-in-indent
@@ -15,6 +15,9 @@
 *.c         kicad-cpp-source
 *.cpp       kicad-cpp-source
 *.h         kicad-cpp-source
+*.hpp       kicad-cpp-source
+*.m         kicad-cpp-source
+*.mm        kicad-cpp-source
 
 *.cmake     kicad-cmake-source
 *.txt       kicad-cmake-source
