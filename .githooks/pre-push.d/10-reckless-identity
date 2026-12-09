@@ -1,5 +1,22 @@
 #!/usr/bin/env bash
 #
+# This program source code file is part of Kictium, a free EDA CAD application derived from KiCad.
+#
+# Copyright Reckless Technology.
+#
+# This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
+# License as published by the Free Software Foundation, version 3 of the License.
+#
+# This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+# warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+# details.
+#
+# You should have received a copy of the GNU General Public License along with this program.  If not, see
+# <https://www.gnu.org/licenses/>.
+#
+# SPDX-License-Identifier: GPL-3.0-only
+#
+
 # Reckless build: refuses a push that carries a new commit whose author or committer is not the
 # fork's one identity. A rebase or cherry-pick runs no pre-commit hook, so this is the check that
 # catches those. A commit already on any remote-tracking branch (upstream KiCad's included) is
