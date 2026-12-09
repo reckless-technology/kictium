@@ -128,7 +128,22 @@ public:
      */
     bool GetAutoConstraints() const;
 
+    /**
+     * Mark the next MODEL_RELOAD reset as following a change to the design rules alone, with every board item as it
+     * was (#491). A tool that keeps its own copy of the board, such as a router's world, may keep it and take only the
+     * new rules; any other tool resets as usual. The tool's Reset() takes the mark with takeRulesOnlyReload().
+     */
+    void SetRulesOnlyReload( bool aIsRulesOnly ) { m_isRulesOnlyReload = aIsRulesOnly; }
+
 protected:
+    /// Whether this reset follows a change to the design rules alone; clears the mark either way.
+    bool takeRulesOnlyReload( RESET_REASON aReason )
+    {
+        const bool isRulesOnly = m_isRulesOnlyReload && aReason == MODEL_RELOAD;
+        m_isRulesOnlyReload = false;
+        return isRulesOnly;
+    }
+
     /**
      * Options for placing items interactively.
      */
@@ -202,6 +217,9 @@ protected:
 protected:
     bool m_isFootprintEditor;
     bool m_isBoardEditor;
+
+private:
+    bool m_isRulesOnlyReload = false; ///< See SetRulesOnlyReload()
 };
 
 #endif
