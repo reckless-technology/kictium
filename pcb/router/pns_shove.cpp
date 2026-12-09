@@ -341,6 +341,11 @@ bool SHOVE::shoveLineToHullSet( const LINE& aCurLine, const LINE& aObstacleLine,
 
     for( attempt = 0; attempt < 4; attempt++ )
     {
+        // Out of time for the router step: the line is not shoved, as when every attempt fails, and so the shove
+        // fails as at its own limit
+        if( MOVE_DEADLINE::IsCurrentExpired() )
+            break;
+
         bool invertTraversal = ( attempt >= 2 );
         bool clockwise = attempt % 2;
         int vFirst = -1, vLast = -1;
@@ -409,6 +414,12 @@ bool SHOVE::shoveLineToHullSet( const LINE& aCurLine, const LINE& aObstacleLine,
 
         for( int i = 0; i < (int) aHulls.size(); i++ )
         {
+            if( MOVE_DEADLINE::IsCurrentExpired() )
+            {
+                failWalk = true;
+                break;
+            }
+
             const SHAPE_LINE_CHAIN& hull = aHulls[invertTraversal ? aHulls.size() - 1 - i : i];
 
             PNS_DBG( Dbg(), AddShape, &hull, YELLOW, 10000, wxString::Format( "hull[%d]", i ) );
@@ -838,6 +849,10 @@ SHOVE::SHOVE_STATUS SHOVE::onCollidingSolid( LINE& aCurrent, ITEM* aObstacle, OB
             nextRank = currentRank + 10000;
 
     	WALKAROUND::RESULT status = walkaround.Route( aCurrent );
+
+        // Out of time for the router step: the shove fails as at its own limit
+        if( MOVE_DEADLINE::IsCurrentExpired() )
+            break;
 
         if( status.status[ WALKAROUND::WP_SHORTEST ] != WALKAROUND::ST_DONE )//fixme policies!
             continue;
