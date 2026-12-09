@@ -24,6 +24,7 @@
 #include <drc/drc_rule_condition.h>
 #include <find_similar.h>
 #include <footprint.h>
+#include <inspectable_impl.h>
 #include <lset.h>
 #include <pad.h>
 #include <pcb_field.h>

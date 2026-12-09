@@ -115,9 +115,16 @@ jobs:
           CCACHE_DIR: ${{ github.workspace }}/.ccache
           CCACHE_BASEDIR: ${{ github.workspace }}
           CCACHE_MAXSIZE: 1G
+        # A failed build must fail this step. GitHub's default run shell is `bash -e {0}`, with no pipefail, so the
+        # status of `cmake ... | tee` was tee's and a build that failed to link passed. The log is kept and the ccache
+        # statistics still print; the warnings summary and the log upload run regardless (if: always()).
+        shell: bash
         run: |
-          cmake --build build -- -k 0 2>&1 | tee build/build.log
+          set -o pipefail
+          status=0
+          cmake --build build -- -k 0 2>&1 | tee build/build.log || status=$?
           ccache --show-stats
+          exit "$status"
 
       # Warnings are reported, not fatal, so that the tests still run: each distinct one, with its count
       - name: GCC warnings
@@ -141,6 +148,7 @@ jobs:
           name: gcc-test-logs
           if-no-files-found: ignore
           path: |
+            build/build.log
             build/ctest.log
             build/Testing/Temporary/LastTest.log
 
