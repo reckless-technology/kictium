@@ -2259,6 +2259,9 @@ void PCB_EDIT_FRAME::RefreshProjectSettings()
     // Text variables resolve through the board's own copy of them before the project's
     GetBoard()->SynchronizeProperties();
 
+    // One compile of the rules, before anything below reads them: the view, the router and the on-line check (#491)
+    recompileDesignRules();
+
     Prj().IncrementTextVarsTicker();
     Prj().IncrementNetclassesTicker();
 
@@ -2318,8 +2321,6 @@ void PCB_EDIT_FRAME::RefreshProjectSettings()
 
     UpdateUserInterface();
     ReCreateAuxiliaryToolbar();
-    // Before the model change, which makes the router reload its rules from the engine
-    recompileDesignRules();
     m_toolManager->ResetTools( TOOL_BASE::MODEL_RELOAD );
 
     //this event causes the routing tool to reload its design rules information
