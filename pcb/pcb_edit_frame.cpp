@@ -2349,7 +2349,8 @@ void PCB_EDIT_FRAME::RefreshProjectSettings( bool aIsRulesOnlyChange )
                 return flags;
             } );
 
-    GetCanvas()->Refresh();
+    // Painted at the next idle, once: the caller, such as the rules editor, may paint on its own straight after (#491)
+    GetCanvas()->RequestRefresh();
 
     UpdateUserInterface( hasNetListChanged );
     ReCreateAuxiliaryToolbar();
