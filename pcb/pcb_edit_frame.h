@@ -272,7 +272,8 @@ public:
      * Update what depends on the board's project settings after they changed in memory.
      *
      * @param aIsRulesOnlyChange is true when only the design rules and the settings the rules editor holds changed, and
-     *                           no board item: the router's tools keep their world (#491).
+     *                           no board item: text keeps its variables' values unless a net class changed, and the
+     *                           router's tools keep their world (#491).
      */
     void RefreshProjectSettings( bool aIsRulesOnlyChange = false );
 
