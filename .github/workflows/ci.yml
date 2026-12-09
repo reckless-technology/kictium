@@ -76,7 +76,7 @@ jobs:
         if: github.event_name == 'pull_request' && steps.base.outputs.sha != ''
         run: |
           python3 -m venv "$RUNNER_TEMP/format"
-          "$RUNNER_TEMP/format/bin/pip" install clang-format==22.1.8
+          "$RUNNER_TEMP/format/bin/pip" install clang-format==23.1.5
           export PATH="$RUNNER_TEMP/format/bin:$PATH"
           clang-format --version
           ./tools/check_coding.sh --diff --ci --commit "${{ steps.base.outputs.sha }}"
