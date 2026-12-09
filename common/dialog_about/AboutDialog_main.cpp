@@ -1142,7 +1142,7 @@ static void buildKicadAboutBanner( EDA_BASE_FRAME* aParent, ABOUT_APP_INFO& aInf
     wxString license;
     license << wxT( "<div align='center'>" ) << HtmlNewline( 4 )
             << _PRODUCT( "The complete {product} EDA Suite is released under the" ) << HtmlNewline( 2 )
-            << HtmlHyperlink( wxS( "http://www.gnu.org/licenses" ),
+            << HtmlHyperlink( wxS( "https://www.gnu.org/licenses/gpl-3.0.html" ),
                               _( "GNU General Public License (GPL), version 3 only" ) )
             << wxT( "</div>" );
 
