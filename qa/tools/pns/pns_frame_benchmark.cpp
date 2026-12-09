@@ -61,10 +61,11 @@
  * router's proposed result (the items it would add and remove, and the head traces), writes it to the CSV file and
  * folds it into one checksum per scenario, printed at the end. Two builds that print the same checksum for a scenario
  * proposed the same board change at every move of it. The router has three wall-clock limits, so a result can depend
- * on the machine's speed: the shove time limit (a routing setting, 1 s), the walk-around's per-cluster timeout and
- * the topology's branch-following timeout (advanced settings, 100 ms and 500 ms). To compare results, lift all three:
- * `--no-time-limits` lifts the first, and a `kicad_advanced` file in the version directory (`10.99/`) of a settings
- * directory named by `KICAD_CONFIG_HOME` raises the others to their maximums:
+ * on the machine's speed: the time budget of a whole move (the routing setting `shove_time_limit`, 1 s), the
+ * walk-around's per-cluster timeout and the topology's branch-following timeout (advanced settings, 100 ms and
+ * 500 ms). A move that ran out of its budget is marked in the CSV file (`hit_deadline`) and counted at the end. To
+ * compare results, lift all three: `--no-time-limits` lifts the first, and a `kicad_advanced` file in the version
+ * directory (`10.99/`) of a settings directory named by `KICAD_CONFIG_HOME` raises the others to their maximums:
  *
  *     PNSProcessClusterTimeout=10000
  *     FollowBranchTimeoutMs=5000
@@ -190,7 +191,7 @@ struct OPTIONS
     int                      m_repetitions = 4;
     int                      m_onlyRoute = -1; ///< replay only this counted route, and no warm-up (for profiling)
     bool                     m_listPaths = false;
-    bool                     m_noTimeLimits = false; ///< lift the shove time limit, for comparing results
+    bool                     m_noTimeLimits = false; ///< lift the move's time budget, for comparing results
 };
 
 
@@ -200,6 +201,7 @@ struct SCENARIO_RESULT
     std::vector<double> m_repetitionMedians;
     int                 m_refusedStarts = 0;
     int                 m_refusedMoves = 0;
+    int                 m_deadlineMoves = 0; ///< moves that ran out of the router's time budget
     int                 m_startedPaths = 0;
     uint64_t            m_resultChecksum = 0xCBF29CE484222325ULL; ///< every move's result fingerprint, in order
 };
@@ -533,11 +535,12 @@ void printUsage()
             "  --only-route N       replay only counted route N (from 0) and skip the warm-up, for profiling; the\n"
             "                       paths stay those of the full run\n"
             "  --list-paths         print where each route and drag starts\n"
-            "  --no-time-limits     lift the shove time limit (see below), so results do not depend on speed\n"
+            "  --no-time-limits     lift the move's time budget (see below), so results do not depend on speed\n"
             "  --csv FILE           write one line per move: scenario,repetition,route,move,milliseconds,x,y,\n"
-            "                       did_move,result,head_length,added_length (x, y and lengths in nanometers; result\n"
-            "                       is a fingerprint of the result, head_length the length of the head traces and\n"
-            "                       added_length that of every segment and arc the result would add)\n" );
+            "                       did_move,result,head_length,added_length,hit_deadline (x, y and lengths in\n"
+            "                       nanometers; result is a fingerprint of the result, head_length the length of\n"
+            "                       the head traces, added_length that of every segment and arc the result would\n"
+            "                       add, and hit_deadline 1 when the move ran out of its time budget)\n" );
 }
 
 
@@ -804,7 +807,8 @@ int main( int aArgc, char** aArgv )
         if( !options.m_csvPath.empty() )
         {
             csv.open( options.m_csvPath );
-            csv << "scenario,repetition,route,move,milliseconds,x,y,did_move,result,head_length,added_length\n";
+            csv << "scenario,repetition,route,move,milliseconds,x,y,did_move,result,head_length,added_length,"
+                   "hit_deadline\n";
         }
 
         std::vector<SCENARIO_RESULT> results( scenarios.size() );
@@ -857,8 +861,13 @@ int main( int aArgc, char** aArgv )
                 aOut->m_allMilliseconds.push_back( milliseconds );
                 aRepetitionTimes->push_back( milliseconds );
 
+                bool hitDeadline = router.StepDeadline().WasReached();
+
                 if( !didMove )
                     ++aOut->m_refusedMoves;
+
+                if( hitDeadline )
+                    ++aOut->m_deadlineMoves;
 
                 if( csv.is_open() )
                 {
@@ -868,7 +877,7 @@ int main( int aArgc, char** aArgv )
                     csv << scenarios[aScenarioIndex].m_name << ',' << aRepetition << ',' << aRoute << ',' << moveIndex
                         << ',' << milliseconds << ',' << aPath.m_moves[moveIndex].x << ',' << aPath.m_moves[moveIndex].y
                         << ',' << ( didMove ? 1 : 0 ) << ',' << resultText << ',' << lengths.m_headLength << ','
-                        << lengths.m_addedLength << '\n';
+                        << lengths.m_addedLength << ',' << ( hitDeadline ? 1 : 0 ) << '\n';
                 }
             }
 
@@ -912,8 +921,8 @@ int main( int aArgc, char** aArgv )
             std::fprintf( stderr, "repetition %d of %d done\n", repetition + 1, options.m_repetitions );
         }
 
-        std::printf( "\n%-18s %7s %9s %9s %9s %9s %9s %9s %9s  %s\n", "scenario", "moves", "median", "p95", "worst",
-                     "rep-min", "rep-max", "frame>", "refused", "(milliseconds)" );
+        std::printf( "\n%-18s %7s %9s %9s %9s %9s %9s %9s %9s %8s  %s\n", "scenario", "moves", "median", "p95", "worst",
+                     "rep-min", "rep-max", "frame>", "refused", "deadline", "(milliseconds)" );
 
         for( size_t scenarioIndex = 0; scenarioIndex < scenarios.size(); ++scenarioIndex )
         {
@@ -937,22 +946,23 @@ int main( int aArgc, char** aArgv )
             double maximumMedian =
                     *std::max_element( result.m_repetitionMedians.begin(), result.m_repetitionMedians.end() );
 
-            std::printf( "%-18s %7zu %9.3f %9.3f %9.3f %9.3f %9.3f %8.1f%% %4d/%-4d\n",
+            std::printf( "%-18s %7zu %9.3f %9.3f %9.3f %9.3f %9.3f %8.1f%% %4d/%-4d %8d\n",
                          scenarios[scenarioIndex].m_name.c_str(), result.m_allMilliseconds.size(),
                          percentile( result.m_allMilliseconds, 0.5 ), percentile( result.m_allMilliseconds, 0.95 ),
                          *std::max_element( result.m_allMilliseconds.begin(), result.m_allMilliseconds.end() ),
                          minimumMedian, maximumMedian,
                          100.0 * static_cast<double>( overFrame )
                                  / static_cast<double>( result.m_allMilliseconds.size() ),
-                         result.m_refusedStarts, result.m_refusedMoves );
+                         result.m_refusedStarts, result.m_refusedMoves, result.m_deadlineMoves );
         }
 
         std::printf( "\nframe> is the share of moves slower than one 60 Hz frame (%.1f ms). refused is "
-                     "starts refused / moves the router reported as failed.\n",
+                     "starts refused / moves the router reported as failed. deadline is the moves that ran out of "
+                     "the router's time budget.\n",
                      ONE_FRAME_MILLISECONDS );
 
         // The fingerprint of every move's proposed result, in order: two builds that print the same line for a
-        // scenario proposed the same board change at every move of it (unless a shove ran into its time limit,
+        // scenario proposed the same board change at every move of it (unless a move ran out of its time budget,
         // which makes a result depend on the machine's speed).
         std::printf( "\nresult checksums:" );
 
