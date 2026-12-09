@@ -707,6 +707,89 @@ now 183 to 189 ms in every run. Two figures are worse, both in the tail and both
 What makes the same moves slower after the earlier scenarios have run, with the same results, is not yet found; the
 state those scenarios leave (memory, caches) is the place to look.
 
+#### R13 after #549: one time budget for the whole move
+
+**The change.** The routing setting `shove_time_limit` (1 s by default, the name kept) is now the budget of a whole
+step of the router: a mouse move, or a click, key or change of size that routes again. The router starts one deadline
+when the step starts, and every stage reads it: the walk around the solids before a shove and its optimizer, the
+shove, the walk around the router falls back to when the shove fails, and the optimizer passes after them. A stage
+that finds the deadline passed ends as it ends at its own limit:
+
+- the shove fails as when it runs out of iterations (checked before each iteration, and inside one before each
+  attempt to shove a line round the head and each hull it walks round), and leaves the world as it was;
+- a walk around stops as at its iteration limit, or in the middle of a cluster as at the cluster's timeout, with the
+  path it has walked;
+- assembling a cluster of obstacles stops with the cluster it has;
+- an optimizer pass stops with the line as far as it has improved it; every change it kept was checked.
+
+No stage looks at the clock except to stop, so a move that finishes inside the budget gives the result it gave before.
+The stages share the budget in the order they run, and none keeps time back for a later one: a shove that uses the
+whole budget leaves the fallback walk none, and the move returns what the walk has at once (a shorter head, or the
+route where the move found it). Keeping a share of the budget for the fallback is the alternative; it would cut the
+shove short on moves where it would have succeeded.
+
+A second change made the time after the deadline short. The rule resolver cleared a removed item's entries from its
+clearance and hull caches by scanning both caches whole, 2 to 8 ms a scan on the large board, three scans or more a
+move; deleting the branch of a shove that ran out of time took up to 48 ms. Each entry is now also listed under its
+items, and only those entries are removed (in every call on one run of each board, a full scan after the removal
+found nothing left).
+
+**Method.** As for #548: each binary ran one repetition of every scenario (900 timed moves a scenario), in three rounds
+with the router before (after #548) and after alternating, the order reversed in the middle round, with the normal
+limits. A Linux machine with an i9-13900HX, RelWithDebInfo, 2026-12-08; no build or test running at the start or end
+of any run, load average 0.9 to 2.3 (a run that broke that rule was run again). Each cell is the lowest and highest of
+the three runs, before and after; the last column counts the moves that ran out of the budget, the same in each run
+after.
+
+| Board | Scenario | Median | 95th percentile | Worst | Over a frame | Out of budget |
+|---|---|---|---|---|---|---|
+| Jetson | route, shove | 3.61-3.91 → 1.76-1.94 | 184-207 → 149-159 | 1,467-1,476 → 1,009-1,023 | 26-28% → 21% | 15 |
+| | route, walk around | 1.27-1.32 → 1.15 | 43.4-44.1 → 43.8-44.9 | 395-446 → 414-446 | 17% → 17-18% | 0 |
+| | route, highlight collisions | 0.072-0.084 → 0.085-0.110 | 0.19-0.21 → 0.19-0.24 | 0.28-0.46 → 0.27-0.35 | 0% | 0 |
+| | drag, shove | 16.7-20.7 → 13.3-15.7 | 108-135 → 114-129 | 315-350 → 361-386 | 50-55% → 47-50% | 0 |
+| | drag, walk around | 3.71-6.33 → 4.25-7.07 | 384-406 → 386-416 | 403-429 → 398-464 | 47% | 0 |
+| | drag, highlight collisions | 0.116-0.121 → 0.117-0.119 | 10.2-10.6 → 10.2-10.4 | 23.1-24.8 → 23.1-23.6 | 0% | 0 |
+| Video | route, shove | 1.37-1.42 → 1.20-1.27 | 49.9-51.1 → 48.9-52.1 | 181-194 → 183-192 | 13% | 0 |
+| | route, walk around | 2.04-2.10 → 2.02-2.10 | 35.1-35.8 → 34.9-35.5 | 81.2-81.5 → 79.4-81.1 | 17-18% → 17-19% | 0 |
+| | route, highlight collisions | 0.028-0.029 → 0.029-0.035 | 0.16-0.17 | 0.32-0.50 → 0.28-0.33 | 0% | 0 |
+| | drag, shove | 2.69-2.80 → 2.70-2.72 | 47.4-50.6 → 38.8-39.7 | 468-483 → 468-472 | 24% → 23-24% | 0 |
+| | drag, walk around | 0.393-0.397 → 0.385-0.398 | 5.02-5.05 → 4.95-4.96 | 121-132 → 122-142 | 2% | 0 |
+| | drag, highlight collisions | 0.066-0.067 → 0.065-0.067 | 0.131 → 0.127-0.128 | 0.37-0.41 → 0.37-0.40 | 0% | 0 |
+
+The worst route-shove move on the Jetson board falls from 1.47 s to the budget. Its median and 95th percentile fall
+too: that is the caches, which every move scanned. The drag scenarios' worst moves on the Jetson board are within the
+spread of earlier sets of rounds (drag-shove's worst was 346-381 → 343-375 in a first set, the same binaries but for
+the shove's checks inside an iteration); no move of theirs comes near the budget.
+
+**How long after the deadline a move ends.** The moves that run out of the budget are 15 moves of route 4 on the
+Jetson board, the same moves in every run. They end 0.6 to 11.6 ms after the deadline, with one exception: move 70
+ended 23.3 ms after it in one run of the three, and 9.4 to 11.6 ms after it in eight other runs (two in the rounds, six
+of route 4 alone). The rest after a deadline is rolling the failed shove back (5 to 11 ms on this board), which the
+move cannot skip: it puts the world back as the move found it. So the budget plus one frame holds in 8 of 9 runs of
+the move; the one run over it is not explained.
+
+**What they returned.** Every one of the 15 moves returned a route; none failed, before or after. Before, each ran its
+shove to the 1 s limit (or, in two, past it) and then ran the fallback walk outside any limit:
+
+- *Moves 27 to 74 (13 moves).* Before: 1.04 to 1.23 s, the walk's head 1.9 to 2.1 mm. After: 1.000 to 1.011 s, the
+  head 0 to 0.97 mm (the walk had little or no time left), the shoved tracks the same (30.6 mm).
+- *Move 96.* Before: 1.47 s, a head of 18.7 mm and 11.31 mm of tracks shoved. After: 1.001 s, no head (the route
+  where the move found it) and 11.52 mm shoved.
+- *Move 107.* Before: 1.45 s, the shove succeeding late, a head of 17.9 mm and 11.31 mm shoved. After: 1.001 s, the
+  shove failing at the deadline, and the walk's head of 17.3 mm with nothing shoved.
+
+The moves of route 4 after the first of these (moves 27 to 149) start from a different route, so their results
+differ too (52 of the 108 that did not run out of budget). The route ends where it ended before, with the same 14.45 mm
+head, but now walked round the tracks the router used to shove (11.31 mm of them), as at move 107.
+
+**The check.** Every move that finished inside the budget before, and was not in a route after a move that ran out of
+it, gives the same fingerprint after, in all six scenarios on both boards, in all three rounds (777 moves of the
+Jetson board's route-shove, 900 of every other scenario). With the limits lifted (`--no-time-limits` and the advanced
+timeouts raised), every move of every scenario on both boards gives the same fingerprint before and after. The router
+regression suite and the PNS unit tests pass; four new tests show a stage starting after the deadline does not run:
+the optimizer leaves the line as it was, the walk around stops without walking, the shove fails and leaves the world
+as it was, and a step started inside another keeps the outer step's deadline.
+
 **R20. `Tab` widens a selected track to its run, then its net.** *Done when:* the key is in the profile with a key
 test and a selection test.
 
