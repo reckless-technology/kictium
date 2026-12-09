@@ -29,6 +29,8 @@
 #include <navigation.h>
 #include <settings/app_settings.h>
 #include <memory>
+#include <optional>
+#include <string>
 #include <variant>
 
 class PCB_SCREEN;
@@ -968,6 +970,11 @@ private:
 
     /// The center of the editor: the document tabs and the active document's content.
     PCB_DOCUMENT_HOST* m_documentHost = nullptr;
+
+    /// The settings pads and vias drew with at the last RefreshProjectSettings (PadViaDrawingKey) and the board they
+    /// were taken from; nothing when they could not be compared.
+    std::optional<std::string> m_padViaDrawingKey;
+    KIID                       m_padViaDrawingBoard = niluuid;
 
     /// The Board tab's 3D view, made on the first 3D Layout Mode and owned by the document host as its child.
     PCB_3D_VIEW* m_board3DView = nullptr;
