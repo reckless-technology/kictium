@@ -270,7 +270,7 @@ bool WALKAROUND::singleStep()
         auto st_cw = processCluster( pendingClusters[WP_SHORTEST], path_cw, true );
         auto st_ccw = processCluster( pendingClusters[WP_SHORTEST], path_ccw, false );
 
-        // Out of time: keep the line as it was before this step, still in progress
+        // Out of time, here or in the checks below: keep the line as it was before this step, still in progress
         if( isOutOfTime )
             return ST_IN_PROGRESS;
 
@@ -278,6 +278,9 @@ bool WALKAROUND::singleStep()
 
         bool cw_coll = st_cw ? m_world->CheckColliding( &path_cw, opts ).has_value() : false;
         bool ccw_coll = st_ccw ? m_world->CheckColliding( &path_ccw, opts ).has_value() : false;
+
+        if( MOVE_DEADLINE::IsCurrentExpired() )
+            return ST_IN_PROGRESS;
 
         double lengthFactorCw = (double) path_cw.CLine().Length() / (double) m_initialLength;
         double lengthFactorCcw = (double) path_ccw.CLine().Length() / (double) m_initialLength;
@@ -324,6 +327,9 @@ bool WALKAROUND::singleStep()
 
             for( auto& item : m_processedItems )
             {
+                if( MOVE_DEADLINE::IsCurrentExpired() )
+                    return ST_IN_PROGRESS;
+
                 std::set<PNS::OBSTACLE> obstacles;
                 PNS::COLLISION_SEARCH_CONTEXT ctx( obstacles, opts );
                 if( shortest->Collide( item, m_world, shortest->Layer(), &ctx ) )
