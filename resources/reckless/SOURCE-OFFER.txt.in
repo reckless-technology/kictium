@@ -1,14 +1,14 @@
-Kictium @KICTIUM_VERSION@: offer of the Corresponding Source
+Kictium @KICTIUM_VERSION@: where to get the Corresponding Source
 
 Kictium is a modified version of KiCad (https://www.kicad.org). It is free software: you can redistribute it and
 modify it under the terms of the GNU General Public License, version 3 only.
 It comes with no warranty, to the extent the law allows. See NOTICE for what was modified and when, and
 LICENSE.GPLv3 for the license.
 
-WRITTEN OFFER (GNU General Public License, version 3, section 6(d))
+ACCESS TO THE CORRESPONDING SOURCE (GNU General Public License, version 3, section 6(d))
 
 The complete Corresponding Source of this version of Kictium, with the scripts that control its build and
-installation and the files that name the exact third-party versions needed to rebuild it, is offered to you from
+installation and the files that name the exact third-party versions needed to rebuild it, is available to you from
 the place you got this program, at no charge:
 
     Source archive:           @KICTIUM_SOURCE_ARCHIVE_URL@

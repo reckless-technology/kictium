@@ -645,8 +645,9 @@ touched under the scratch tree is checked against the program's own directories.
 
 ### 9.6 As built (GPL notices, #228)
 
-Three files are in every package, from one place each. **`SOURCE-OFFER.txt`** is the written offer under GPLv3 section
-6(d), made from `resources/reckless/SOURCE-OFFER.txt.in` by `cmake/KictiumSourceReference.cmake`: a build exactly on a
+Three files are in every package, from one place each. **`SOURCE-OFFER.txt`** says where the Corresponding Source is:
+access from a designated place, under GPLv3 section 6(d) (a written offer is section 6(b), and this is not one). It is
+made from `resources/reckless/SOURCE-OFFER.txt.in` by `cmake/KictiumSourceReference.cmake`: a build exactly on a
 release tag (`vX.Y.Z`) names that tag, any other build names its full commit, with the source archive and tree on
 `github.com/reckless-technology/kictium`; no URL carries the build's version, for no tag of it exists.
 **`THIRD-PARTY-LICENSES.txt`** is written by `cmake/KictiumNotices.cmake` at the end of the configure (a deferred

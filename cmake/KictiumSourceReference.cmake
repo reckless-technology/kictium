@@ -16,7 +16,7 @@
 #  SPDX-License-Identifier: GPL-3.0-only
 #
 
-# Where the Corresponding Source of this build is, for the written offer (GPLv3 section 6(d)): a URL that exists for
+# Where the Corresponding Source of this build is, for SOURCE-OFFER.txt (GPLv3 section 6(d)): a URL that exists for
 # every build.  A build that sits exactly on a release tag (vMAJOR.MINOR.BUILD, which the release workflow adds) names
 # that tag.  Any other build, including one that is some commits after a mark (v0.1 and a build number), names its
 # exact commit, since no tag of its own version exists.  The word "untagged" never appears in a URL.
