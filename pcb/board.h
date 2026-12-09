@@ -1450,8 +1450,14 @@ public:
      * Must be called after a Design Rules edit, or after reading a netlist (or editing
      * the list of nets)  Also this function removes the non existing nets in netclasses
      * and add net nets in default netclass (this happens after reading a netlist)
+     *
+     * @param aNotifyListeners is false when the caller tells the listeners itself, with NotifyNetSettingsChanged(),
+     *                         and only when what they show has changed (#491).
      */
-    void SynchronizeNetsAndNetClasses( bool aResetTrackAndViaSizes );
+    void SynchronizeNetsAndNetClasses( bool aResetTrackAndViaSizes, bool aNotifyListeners = true );
+
+    /// Tell the board's listeners that its nets or net classes changed (BOARD_LISTENER::OnBoardNetSettingsChanged).
+    void NotifyNetSettingsChanged();
 
     /**
      * Expand the project's chain-to-netclass assignments into per-net pattern assignments,

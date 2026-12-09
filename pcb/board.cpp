@@ -3455,7 +3455,7 @@ void BOARD::ApplyNetChainNetclasses()
 }
 
 
-void BOARD::SynchronizeNetsAndNetClasses( bool aResetTrackAndViaSizes )
+void BOARD::SynchronizeNetsAndNetClasses( bool aResetTrackAndViaSizes, bool aNotifyListeners )
 {
     if( !m_project )
         return;
@@ -3495,6 +3495,13 @@ void BOARD::SynchronizeNetsAndNetClasses( bool aResetTrackAndViaSizes )
             bds.SetCustomDiffPairViaGap( bds.GetCustomDiffPairGap() );
     }
 
+    if( aNotifyListeners )
+        NotifyNetSettingsChanged();
+}
+
+
+void BOARD::NotifyNetSettingsChanged()
+{
     InvokeListeners( &BOARD_LISTENER::OnBoardNetSettingsChanged, *this );
 }
 

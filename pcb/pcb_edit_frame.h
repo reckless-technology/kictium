@@ -111,8 +111,11 @@ public:
     /**
      * Update the layer manager and other widgets from the board setup
      * (layer and items visibility, colors ...)
+     *
+     * @param aHasNetListChanged is false when the nets and net classes are as they were, so the connectivity and the
+     *                           lists of nets need no rebuild (#491).
      */
-    void UpdateUserInterface();
+    void UpdateUserInterface( bool aHasNetListChanged = true );
 
     void HardRedraw() override;
 
@@ -975,6 +978,10 @@ private:
     /// were taken from; nothing when they could not be compared.
     std::optional<std::string> m_padViaDrawingKey;
     KIID                       m_padViaDrawingBoard = niluuid;
+
+    /// What the lists of nets showed at the last RefreshProjectSettings (NetListKey) and the board it was taken from.
+    std::optional<std::string> m_netListKey;
+    KIID                       m_netListBoard = niluuid;
 
     /// The Board tab's 3D view, made on the first 3D Layout Mode and owned by the document host as its child.
     PCB_3D_VIEW* m_board3DView = nullptr;
