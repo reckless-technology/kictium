@@ -503,27 +503,25 @@ void BOARD::incrementTimeStamp( bool aKeepDrcTrees )
         m_DeflatedZoneOutlineCache.clear();
 
         m_ZoneBBoxCache.clear();
-
-        if( !aKeepDrcTrees )
-        {
-            m_CopperItemRTreeCache = nullptr;
-            m_DRCCoveredHoles.clear();
-        }
-
-        // These are always regenerated before use, but still probably safer to clear them
-        // while we're here.
-        m_DRCMaxClearance = 0;
-        m_DRCMaxPhysicalClearance = 0;
-        m_DRCZones.clear();
-        m_DRCCopperZones.clear();
-        m_DRCCopperZonesByLayer.clear();
-        m_ZoneIsolatedIslandsMap.clear();
-
-        if( !aKeepDrcTrees )
-            m_CopperZoneRTreeCache.clear();
-
         m_maxClearanceValue.reset();
     }
+
+    // Not behind the test above, which looks only at the caches: a DRC run stopped after it listed the zones and before
+    // it filled any of them leaves its lists here, and the edit that follows may free a zone they hold.  A run appends
+    // to these lists and grows these clearances from what it finds, so they must start out empty (#575).
+    if( !aKeepDrcTrees )
+    {
+        m_CopperItemRTreeCache = nullptr;
+        m_DRCCoveredHoles.clear();
+        m_CopperZoneRTreeCache.clear();
+    }
+
+    m_DRCMaxClearance = 0;
+    m_DRCMaxPhysicalClearance = 0;
+    m_DRCZones.clear();
+    m_DRCCopperZones.clear();
+    m_DRCCopperZonesByLayer.clear();
+    m_ZoneIsolatedIslandsMap.clear();
 }
 
 
