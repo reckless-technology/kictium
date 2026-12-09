@@ -1,3 +1,21 @@
+#
+#  This program source code file is part of Kictium, a free EDA CAD application derived from KiCad.
+#
+#  Copyright Reckless Technology.
+#
+#  This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
+#  License as published by the Free Software Foundation, version 3 of the License.
+#
+#  This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+#  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+#  details.
+#
+#  You should have received a copy of the GNU General Public License along with this program.  If not, see
+#  <https://www.gnu.org/licenses/>.
+#
+#  SPDX-License-Identifier: GPL-3.0-only
+#
+
 # CMake script file to turn a text file into a C/C++ string literal, one literal per line, for an #include inside an
 # initializer. It reads the file whole, so brackets and semicolons in the text (which file(STRINGS) and CMake lists
 # treat specially) come through unchanged, and it escapes backslashes and double quotes.
