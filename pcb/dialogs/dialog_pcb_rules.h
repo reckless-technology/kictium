@@ -178,9 +178,6 @@ private:
     /// Put the board's limits and defaults back as they were when the editor opened
     void revertSettings();
 
-    /// The engine reads its implicit rules from the board's limits, so it starts again after they change
-    void restartEngine();
-
     /**
      * Write the page's edits to the document. Returns false, with the problem in the message line, when the page holds
      * something that cannot be written; nothing is written then.

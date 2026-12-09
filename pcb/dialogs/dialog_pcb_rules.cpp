@@ -958,24 +958,6 @@ void DIALOG_PCB_RULES::revertSettings()
 }
 
 
-void DIALOG_PCB_RULES::restartEngine()
-{
-    BOARD_DESIGN_SETTINGS& boardSettings = m_frame->GetBoard()->GetDesignSettings();
-
-    if( m_frame->GetBoard()->GetDesignRulesPath().IsEmpty() )
-        return;
-
-    try
-    {
-        boardSettings.m_DRCEngine->InitEngine( m_frame->GetBoard()->GetDesignRulesPath() );
-    }
-    catch( PARSE_ERROR& )
-    {
-        // DRC reports any compile problem when it runs
-    }
-}
-
-
 bool DIALOG_PCB_RULES::ShowSettingsPage( const wxString& aTitle )
 {
     for( const auto& [page, title] : SettingsPages() )
@@ -1900,9 +1882,10 @@ bool DIALOG_PCB_RULES::TransferDataFromWindow()
 
     if( m_settingsChanged )
     {
-        restartEngine();
-        m_frame->OnModify();
+        // The rules editor changes rules and the settings it shows, never a board item; the refresh compiles the
+        // rules once, before the view and the router read them, so it comes before anything OnModify() updates (#491)
         m_frame->RefreshProjectSettings();
+        m_frame->OnModify();
         m_settingsChanged = false;
     }
 
