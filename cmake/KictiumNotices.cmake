@@ -161,33 +161,105 @@ file( GLOB_RECURSE _kictium_thirdparty_files RELATIVE ${PROJECT_SOURCE_DIR}
 list( SORT _kictium_thirdparty_files )
 list( FILTER _kictium_thirdparty_files EXCLUDE REGEX "\\.(cmake|txt\\.in|c|h|cpp|py)$" )
 
+# A license is known by its title line, or for the short permissive licenses by their grant, tested most specific
+# first.  A phrase from the body of a license is never enough: the GPLv2 text recommends "the GNU Lesser General Public
+# License", and the MPL 2.0 text names the GPL and "version 3", so neither may be read as the license it mentions.
+# The text is read with its white space folded to single spaces; titles are matched in capitals, as the license texts
+# print them, so a mention in a sentence does not match.
 function( kictium_license_name aFile aResultName )
     file( READ ${aFile} text LIMIT 6000 )
-    string( TOLOWER "${text}" text )
+    string( REGEX REPLACE "[ \t\r\n]+" " " text "${text}" )
+    string( TOLOWER "${text}" lower )
     set( name "see the file" )
 
-    if( text MATCHES "gnu lesser general public" )
-        set( name "LGPL" )
-    elseif( text MATCHES "gnu general public license" AND text MATCHES "version 3" )
-        set( name "GPL-3.0" )
-    elseif( text MATCHES "gnu general public license" )
-        set( name "GPL-2.0" )
-    elseif( text MATCHES "mozilla public license" )
+    # The GNU licenses, from the title at the head of the text: "GNU LESSER GENERAL PUBLIC LICENSE Version 2.1".
+    string( REGEX MATCH "^ ?GNU (LESSER |LIBRARY |AFFERO )?GENERAL PUBLIC LICENSE Version ([0-9.]+)" gnu "${text}" )
+
+    if( gnu )
+        set( version "${CMAKE_MATCH_2}" )
+
+        if( CMAKE_MATCH_1 STREQUAL "AFFERO " )
+            set( name "AGPL-${version}" )
+        elseif( CMAKE_MATCH_1 )
+            set( name "LGPL-${version}" )
+        else()
+            set( name "GPL-${version}" )
+        endif()
+
+        if( NOT name MATCHES "\\." )
+            set( name "${name}.0" )
+        endif()
+    elseif( text MATCHES "^ ?Mozilla Public License Version 2\\.0" )
         set( name "MPL-2.0" )
-    elseif( text MATCHES "boost software license" )
-        set( name "BSL-1.0" )
-    elseif( text MATCHES "apache license" )
+    elseif( text MATCHES "SIL OPEN FONT LICENSE Version 1\\.1"
+            OR text MATCHES "licensed under the SIL Open Font License, Version 1\\.1" )
+        set( name "OFL-1.1" )
+    elseif( text MATCHES "^ ?APPLE PUBLIC SOURCE LICENSE Version 2\\.0" )
+        set( name "APSL-2.0" )
+    elseif( text MATCHES "The \"Clarified Artistic License\"" )
+        set( name "Clarified Artistic License" )
+    elseif( text MATCHES "Apache License v2\\.0 with LLVM Exceptions" )
+        set( name "Apache-2.0 WITH LLVM-exception" )
+    elseif( text MATCHES "^ ?Apache License,? Version 2\\.0"
+            OR text MATCHES "Apache License Version 2\\.0, January 2004" )
         set( name "Apache-2.0" )
-    elseif( text MATCHES "creative commons" OR text MATCHES "cc0" )
-        set( name "Creative Commons" )
-    elseif( text MATCHES "permission to use, copy, modify, and/or distribute" )
-        set( name "ISC" )
-    elseif( text MATCHES "permission is hereby granted, free of charge" )
-        set( name "MIT" )
-    elseif( text MATCHES "redistribution and use in source and binary forms" )
-        set( name "BSD" )
-    elseif( text MATCHES "zlib" )
-        set( name "zlib" )
+    elseif( lower MATCHES "^ ?boost software license - version 1\\.0"
+            OR lower MATCHES "boost software license, version 1\\.0" )
+        set( name "BSL-1.0" )
+    elseif( text MATCHES "CC0 1\\.0 Universal" )
+        set( name "CC0-1.0" )
+    elseif( text MATCHES "^ ?% Fonts contributed by: % URW\\+\\+" )
+        set( name "GPL, as the URW++ fonts' notice in the file states" )
+    elseif( text MATCHES "^ ?Eigen is primarily MPL2 licensed" )
+        set( name "MPL-2.0, with the parts under the BSD and LGPL licenses that the file names" )
+    elseif( text MATCHES "^ ?Minpack Copyright Notice" )
+        set( name "Minpack license (BSD-style)" )
+    elseif( text MATCHES "^ ?COPYRIGHT AND PERMISSION NOTICE Copyright \\(c\\) [0-9 -]+, Daniel Stenberg" )
+        set( name "curl license (MIT-style)" )
+    elseif( text MATCHES "are hereby placed in the public domain" )
+        set( name "public domain" )
+    elseif( text MATCHES "^ ?COPYRIGHT AND PERMISSION NOTICE \\(ICU" )
+        set( name "ICU license (Unicode, MIT-style)" )
+    else()
+        # The short permissive licenses, by their grants.  A file that holds several texts one after another is named
+        # by the first, and says that others follow.
+        set( grants
+            "ISC|permission to use, copy, modify, and/or distribute this software for any purpose with or without fee"
+            "ISC|permission to use, copy, modify, and distribute this software for any purpose with or without fee"
+            "MIT|permission is hereby granted, free of charge"
+            "Zlib|permission is granted to anyone to use this software for any purpose, including commercial"
+            "BSD|redistribution and use in source and binary forms" )
+        set( first_position -1 )
+        set( found_count 0 )
+
+        foreach( grant ${grants} )
+            string( FIND "${grant}" "|" bar )
+            string( SUBSTRING "${grant}" 0 ${bar} grant_name )
+            math( EXPR bar "${bar} + 1" )
+            string( SUBSTRING "${grant}" ${bar} -1 grant_text )
+            string( FIND "${lower}" "${grant_text}" position )
+
+            if( position GREATER -1 )
+                math( EXPR found_count "${found_count} + 1" )
+
+                if( first_position EQUAL -1 OR position LESS first_position )
+                    set( first_position ${position} )
+                    set( name "${grant_name}" )
+                endif()
+            endif()
+        endforeach()
+
+        if( name STREQUAL "BSD" )
+            if( lower MATCHES "neither the name" OR lower MATCHES "endorse or promote" )
+                set( name "BSD-3-Clause" )
+            else()
+                set( name "BSD-2-Clause" )
+            endif()
+        endif()
+
+        if( found_count GREATER 1 )
+            set( name "${name}, followed by other licenses the file names" )
+        endif()
     endif()
 
     set( ${aResultName} "${name}" PARENT_SCOPE )
