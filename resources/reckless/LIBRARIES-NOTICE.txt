@@ -18,4 +18,4 @@ distribute the libraries themselves, or a modified version of them, you must kee
 license. The full text of the license is in LICENSE.CC-BY-SA-4.0, installed with this file and with the program's
 documentation, and the exact wording of the exception is in the license file of each library repository.
 
-KiCad is a registered mark of the KiCad project. The KiCad project does not endorse Kictium.
+"KiCad" is the name of the KiCad project. The KiCad project does not endorse Kictium.
