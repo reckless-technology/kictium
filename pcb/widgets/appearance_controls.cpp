@@ -1201,7 +1201,7 @@ void APPEARANCE_CONTROLS::CommonSettingsChanged( int aFlags )
         rebuildLayers();
 }
 
-void APPEARANCE_CONTROLS::OnBoardChanged()
+void APPEARANCE_CONTROLS::OnBoardChanged( bool aHasNetListChanged )
 {
     if( !m_frame->GetBoard() )
         return;
@@ -1213,7 +1213,10 @@ void APPEARANCE_CONTROLS::OnBoardChanged()
     rebuildLayerContextMenu();
     syncColorsAndVisibility();
     syncObjectSettings();
-    rebuildNets();
+
+    if( aHasNetListChanged )
+        rebuildNets();
+
     rebuildLayerPresetsWidget( true );
     syncLayerPresetSelection();
     rebuildViewportsWidget();

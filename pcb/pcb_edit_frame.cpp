@@ -85,6 +85,7 @@
 #include <dialogs/dialog_table_properties.h>
 #include <gal/graphics_abstraction_layer.h>
 #include <pad.h>
+#include <net_list_key.h>
 #include <pad_via_drawing_key.h>
 #include <pcb_target.h>
 #include <pcb_point.h>
@@ -2247,7 +2248,20 @@ void PCB_EDIT_FRAME::RefreshProjectSettings()
     // Note: We must synchronise time domain properties before nets and classes, otherwise the updates
     // called by the board listener events are using stale data
     GetBoard()->SynchronizeTuningProfileProperties();
-    GetBoard()->SynchronizeNetsAndNetClasses( true );
+
+    // The lists of nets are told below, and only when what they show has changed (#491)
+    GetBoard()->SynchronizeNetsAndNetClasses( true, false );
+
+    const KIGFX::PCB_RENDER_SETTINGS* renderSettings =
+            static_cast<KIGFX::PCB_RENDER_SETTINGS*>( GetCanvas()->GetView()->GetPainter()->GetSettings() );
+    const std::string netListKey = NetListKey( *GetBoard(), renderSettings->GetHiddenNets() );
+    const bool hasNetListChanged = !m_netListKey || *m_netListKey != netListKey || GetBoard()->m_Uuid != m_netListBoard;
+
+    m_netListKey = netListKey;
+    m_netListBoard = GetBoard()->m_Uuid;
+
+    if( hasNetListChanged )
+        GetBoard()->NotifyNetSettingsChanged();
 
     if( !GetBoard()->SynchronizeComponentClasses( std::unordered_set<wxString>() ) )
     {
@@ -2330,7 +2344,7 @@ void PCB_EDIT_FRAME::RefreshProjectSettings()
 
     GetCanvas()->Refresh();
 
-    UpdateUserInterface();
+    UpdateUserInterface( hasNetListChanged );
     ReCreateAuxiliaryToolbar();
     m_toolManager->ResetTools( TOOL_BASE::MODEL_RELOAD );
 
@@ -3077,13 +3091,14 @@ void PCB_EDIT_FRAME::onDocumentTabKey( wxKeyEvent& aEvent )
 }
 
 
-void PCB_EDIT_FRAME::UpdateUserInterface()
+void PCB_EDIT_FRAME::UpdateUserInterface( bool aHasNetListChanged )
 {
     // Update the layer manager and other widgets from the board setup
     // (layer and items visibility, colors ...)
 
     // Rebuild list of nets (full ratsnest rebuild)
-    GetBoard()->BuildConnectivity();
+    if( aHasNetListChanged )
+        GetBoard()->BuildConnectivity();
 
     // Update info shown by the horizontal toolbars
     ReCreateLayerBox();
@@ -3120,8 +3135,11 @@ void PCB_EDIT_FRAME::UpdateUserInterface()
         GetCanvas()->GetView()->SetLayerVisible( layer, GetBoard()->IsLayerVisible( layer ) );
 
     // Stackup and/or color theme may have changed
-    m_appearancePanel->OnBoardChanged();
-    m_netInspectorPanel->OnParentSetupChanged();
+    m_appearancePanel->OnBoardChanged( aHasNetListChanged );
+
+    // The Net Inspector shows nets and a column per copper layer, both in the key that decides aHasNetListChanged
+    if( aHasNetListChanged )
+        m_netInspectorPanel->OnParentSetupChanged();
 }
 
 
