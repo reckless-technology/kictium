@@ -308,6 +308,14 @@ history (`gh run view --json jobs`, job start to completion).
   warnings as errors, every ctest test except the UI suite, then the UI smoke suite under Xvfb).
 - **Every push to `reckless/main`, and by hand:** those two plus `windows` and `macos`. Neither of the last two runs on
   a pull request, so a Windows or macOS break shows after the merge.
+- **Documentation or whitespace alone builds nothing** (#563). A first job, `changes`, classifies the change with
+  `.github/scripts/classify-changes.py`; when every file is documentation or a whitespace-only edit, `linux`, `windows`
+  and `macos` are skipped, which counts as passed. Documentation is `docs/`, Markdown outside `calc/`, `pcb/` and `sch/`
+  (whose help text is compiled into headers); not `NOTICE` or `LICENSE*`, which the configure reads into the installer's
+  license text. A whitespace-only edit is a C, C++, Objective-C++ or CMake file whose change is only the amount of
+  whitespace and blank lines, with no quote or backslash on a changed line and no raw string in the file. Python, YAML
+  and data files are always code. `checks` runs every time, and a run by hand builds everything. The script's docstring
+  has the rules, and `.github/scripts/test_classify_changes.py` tests them.
 - **Weekly** (Saturday 03:17 UTC, and by hand): CodeQL, a build with the newest GCC, AddressSanitizer with
   UndefinedBehaviorSanitizer, ThreadSanitizer and valgrind. Report only.
 
