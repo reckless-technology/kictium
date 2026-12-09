@@ -211,7 +211,8 @@ bool PCB_IO_ALLEGRO::LoadBoardFromData( const uint8_t* aData, size_t aSize, BOAR
     }
 
     wxLogTrace( wxT( "KICAD_ALLEGRO" ), "Board construction completed successfully" );
-    wxLogTrace( traceAllegroPerf, wxT( "LoadBoard total (Phase 1 + Phase 2): %.3f ms" ), totalTimer.msecs() ); //format:allow
+    wxLogTrace( traceAllegroPerf, wxT( "LoadBoard total (Phase 1 + Phase 2): %.3f ms" ), //format:allow
+                totalTimer.msecs() );
 
     aBoard.m_LegacyNetclassesLoaded = true;
     aBoard.m_LegacyDesignSettingsLoaded = true;
