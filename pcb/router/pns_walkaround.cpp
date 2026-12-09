@@ -27,6 +27,7 @@
 #include <geometry/shape_line_chain.h>
 
 #include "pns_walkaround.h"
+#include "pns_move_deadline.h"
 #include "pns_optimizer.h"
 #include "pns_router.h"
 #include "pns_debug_decorator.h"
@@ -166,6 +167,10 @@ bool WALKAROUND::singleStep()
 
     DIRECTION_45::CORNER_MODE cornerMode = Settings().GetCornerMode();
 
+    // Set when the router step runs out of time in a cluster: the line keeps the hulls it has walked round, and its
+    // walk stays in progress, so Route() ends it as at the iteration limit instead of as stuck
+    bool isOutOfTime = false;
+
     auto processCluster = [ & ] ( TOPOLOGY::CLUSTER& aCluster, LINE& aLine, bool aCw ) -> bool
     {
         using namespace std::chrono;
@@ -188,6 +193,14 @@ bool WALKAROUND::singleStep()
             {
                 PNS_DBG( Dbg(), Message, wxString::Format( "processCluster timeout after %d ms", timeout_ms ) );
                 PNS_DBGN( Dbg(), EndGroup );
+                return false;
+            }
+
+            if( MOVE_DEADLINE::IsCurrentExpired() )
+            {
+                PNS_DBG( Dbg(), Message, wxT( "processCluster: the router step is out of time" ) );
+                PNS_DBGN( Dbg(), EndGroup );
+                isOutOfTime = true;
                 return false;
             }
 
@@ -238,14 +251,14 @@ bool WALKAROUND::singleStep()
     if ( m_enabledPolicies[WP_CW] )
     {
         bool stat = processCluster( pendingClusters[ WP_CW ], m_currentResult.lines[ WP_CW ], true );
-        if( !stat )
+        if( !stat && !isOutOfTime )
             m_currentResult.status[ WP_CW ] = ST_STUCK;
     }
 
     if ( m_enabledPolicies[WP_CCW] )
     {
         bool stat = processCluster( pendingClusters[ WP_CCW ], m_currentResult.lines[ WP_CCW ], false );
-        if( !stat )
+        if( !stat && !isOutOfTime )
             m_currentResult.status[ WP_CCW ] = ST_STUCK;
     }
 
@@ -256,6 +269,10 @@ bool WALKAROUND::singleStep()
 
         auto st_cw = processCluster( pendingClusters[WP_SHORTEST], path_cw, true );
         auto st_ccw = processCluster( pendingClusters[WP_SHORTEST], path_ccw, false );
+
+        // Out of time: keep the line as it was before this step, still in progress
+        if( isOutOfTime )
+            return ST_IN_PROGRESS;
 
         opts.m_filter = m_collisionFilter;
 
@@ -371,6 +388,10 @@ const WALKAROUND::RESULT WALKAROUND::Route( const LINE& aInitialPath )
 
     while( m_iteration < m_iterationLimit )
     {
+        // Out of time for this step of the router: stop as at the iteration limit, with the paths walked so far
+        if( MOVE_DEADLINE::IsCurrentExpired() )
+            break;
+
         bool finished = false;
         singleStep();
 

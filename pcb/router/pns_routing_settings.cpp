@@ -41,7 +41,7 @@ ROUTING_SETTINGS::ROUTING_SETTINGS( JSON_SETTINGS* aParent, const std::string& a
     m_followMouse = true;
     m_startDiagonal = false;
     m_shoveIterationLimit = 250;
-    m_shoveTimeLimit = 1000;
+    m_moveTimeLimit = 1000;
     m_walkaroundIterationLimit = 40;
     m_jumpOverObstacles = false;
     m_smoothDraggedSegments = true;
@@ -77,17 +77,9 @@ ROUTING_SETTINGS::ROUTING_SETTINGS( JSON_SETTINGS* aParent, const std::string& a
     m_params.emplace_back( new PARAM<int>( "shove_iteration_limit", &m_shoveIterationLimit, 250 ) );
     m_params.emplace_back( new PARAM<int>( "via_force_prop_iteration_limit", &m_viaForcePropIterationLimit, 40 ) );
     m_params.emplace_back( new PARAM<int>( "spread_tracks_distance", &m_spreadTracksDistance, 0 ) );
-    
-    m_params.emplace_back( new PARAM_LAMBDA<int>( "shove_time_limit",
-            [this] () -> int
-            {
-                return m_shoveTimeLimit.Get();
-            },
-            [this] ( int aVal )
-            {
-                m_shoveTimeLimit.Set( aVal );
-            },
-            1000 ) );
+
+    // The time budget of a whole step of the router, under the name it had when it bounded only the shove
+    m_params.emplace_back( new PARAM<int>( "shove_time_limit", &m_moveTimeLimit, 1000 ) );
 
     m_params.emplace_back( new PARAM<int>( "walkaround_iteration_limit", &m_walkaroundIterationLimit, 40 ) );
     m_params.emplace_back( new PARAM<bool>( "jump_over_obstacles",       &m_jumpOverObstacles, false ) );
@@ -123,12 +115,6 @@ const DIRECTION_45 ROUTING_SETTINGS::InitialDirection() const
         return DIRECTION_45( DIRECTION_45::NE );
     else
         return DIRECTION_45( DIRECTION_45::N );
-}
-
-
-TIME_LIMIT ROUTING_SETTINGS::ShoveTimeLimit() const
-{
-    return TIME_LIMIT ( m_shoveTimeLimit );
 }
 
 

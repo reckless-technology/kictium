@@ -41,7 +41,9 @@
 #include <router/pns_line.h>
 #include <router/pns_item.h>
 #include <router/pns_kicad_iface.h>
+#include <router/pns_move_deadline.h>
 #include <router/pns_node.h>
+#include <router/pns_optimizer.h>
 #include <router/pns_router.h>
 #include <router/pns_segment.h>
 #include <router/pns_shove.h>
@@ -49,6 +51,7 @@
 #include <router/pns_solid.h>
 #include <router/pns_topology.h>
 #include <router/pns_via.h>
+#include <router/pns_walkaround.h>
 
 static bool isCopper( const PNS::ITEM* aItem )
 {
@@ -2559,4 +2562,176 @@ BOOST_AUTO_TEST_CASE( PNSNodeFreesHolesOfItsViasAndSolids )
     }
 
     BOOST_CHECK_EQUAL( holesAlive, 0 );
+}
+
+
+// The time budget of a router step covers the whole step (#549): every stage reads the one deadline. A stage that
+// starts after it has passed ends as at its own limit, and with time left it does all its work.
+
+static PNS::LINE makeDeadlineTestLine( const std::vector<VECTOR2I>& aPoints )
+{
+    PNS::LINE line;
+    line.SetLayers( PNS_LAYER_RANGE( F_Cu ) );
+    line.SetNet( reinterpret_cast<PNS::NET_HANDLE>( 1 ) );
+    line.SetWidth( 250000 );
+
+    for( const VECTOR2I& point : aPoints )
+        line.Line().Append( point );
+
+    return line;
+}
+
+
+BOOST_AUTO_TEST_CASE( PNSMoveDeadlineInsideAnotherStepKeepsTheOuterDeadline )
+{
+    PNS::MOVE_DEADLINE outer;
+    PNS::MOVE_DEADLINE inner;
+
+    BOOST_CHECK( !PNS::MOVE_DEADLINE::IsCurrentExpired() );
+
+    {
+        PNS::MOVE_DEADLINE::SCOPE outerStep( outer, 0 );
+
+        {
+            PNS::MOVE_DEADLINE::SCOPE innerStep( inner, 60000 );
+            BOOST_CHECK( PNS::MOVE_DEADLINE::IsCurrentExpired() );
+        }
+
+        BOOST_CHECK( PNS::MOVE_DEADLINE::IsCurrentExpired() );
+    }
+
+    // No step in progress: nothing is out of time, and the outer step's deadline is known to have been reached
+    BOOST_CHECK( !PNS::MOVE_DEADLINE::IsCurrentExpired() );
+    BOOST_CHECK( outer.WasReached() );
+    BOOST_CHECK( !inner.WasReached() );
+}
+
+
+BOOST_FIXTURE_TEST_CASE( PNSMoveDeadlineStopsTheOptimizer, PNS_TEST_FIXTURE )
+{
+    PNS::ROUTING_SETTINGS settings( nullptr, "" );
+    m_router->LoadSettings( &settings );
+
+    PNS::NODE world;
+    world.SetMaxClearance( 10000000 );
+    world.SetRuleResolver( &m_ruleResolver );
+
+    // A staircase in free space: merging its segments takes corners out of it
+    std::vector<VECTOR2I> points;
+
+    for( int step = 0; step < 6; ++step )
+    {
+        points.emplace_back( step * 1000000, step * 1000000 );
+        points.emplace_back( ( step + 1 ) * 1000000, step * 1000000 );
+    }
+
+    const PNS::LINE    staircase = makeDeadlineTestLine( points );
+    PNS::MOVE_DEADLINE deadline;
+
+    {
+        PNS::MOVE_DEADLINE::SCOPE step( deadline, 0 );
+        PNS::LINE                 line( staircase );
+
+        BOOST_CHECK( !PNS::OPTIMIZER::Optimize( &line, PNS::OPTIMIZER::MERGE_SEGMENTS, &world ) );
+        BOOST_CHECK( line.CLine().CompareGeometry( staircase.CLine() ) );
+        BOOST_CHECK( deadline.WasReached() );
+    }
+
+    {
+        PNS::MOVE_DEADLINE::SCOPE step( deadline, 60000 );
+        PNS::LINE                 line( staircase );
+
+        BOOST_CHECK( PNS::OPTIMIZER::Optimize( &line, PNS::OPTIMIZER::MERGE_SEGMENTS, &world ) );
+        BOOST_CHECK_LT( line.SegmentCount(), staircase.SegmentCount() );
+        BOOST_CHECK( !deadline.WasReached() );
+    }
+}
+
+
+BOOST_FIXTURE_TEST_CASE( PNSMoveDeadlineStopsTheWalkaround, PNS_TEST_FIXTURE )
+{
+    PNS::ROUTING_SETTINGS settings( nullptr, "" );
+    m_router->LoadSettings( &settings );
+
+    PNS::NODE world;
+    world.SetMaxClearance( 10000000 );
+    world.SetRuleResolver( &m_ruleResolver );
+
+    // A short track of another net across the path
+    PNS::SEGMENT* track = new PNS::SEGMENT( SEG( VECTOR2I( 5000000, -1000000 ), VECTOR2I( 5000000, 1000000 ) ),
+                                            reinterpret_cast<PNS::NET_HANDLE>( 2 ) );
+    track->SetWidth( 250000 );
+    track->SetLayers( PNS_LAYER_RANGE( F_Cu ) );
+    world.AddRaw( track );
+
+    const PNS::LINE    path = makeDeadlineTestLine( { VECTOR2I( 0, 0 ), VECTOR2I( 10000000, 0 ) } );
+    PNS::MOVE_DEADLINE deadline;
+
+    {
+        PNS::MOVE_DEADLINE::SCOPE step( deadline, 0 );
+        PNS::WALKAROUND           walkaround( &world, m_router );
+        walkaround.SetAllowedPolicies( { PNS::WALKAROUND::WP_CW, PNS::WALKAROUND::WP_CCW } );
+
+        // Stopped before its first step, as at its iteration limit: the path is the one it was given
+        PNS::WALKAROUND::RESULT result = walkaround.Route( path );
+        BOOST_CHECK( result.status[PNS::WALKAROUND::WP_CW] != PNS::WALKAROUND::ST_DONE );
+        BOOST_CHECK( result.lines[PNS::WALKAROUND::WP_CW].CLine().CompareGeometry( path.CLine() ) );
+        BOOST_CHECK( deadline.WasReached() );
+    }
+
+    {
+        PNS::MOVE_DEADLINE::SCOPE step( deadline, 60000 );
+        PNS::WALKAROUND           walkaround( &world, m_router );
+        walkaround.SetAllowedPolicies( { PNS::WALKAROUND::WP_CW, PNS::WALKAROUND::WP_CCW } );
+
+        PNS::WALKAROUND::RESULT result = walkaround.Route( path );
+        BOOST_CHECK( result.status[PNS::WALKAROUND::WP_CW] == PNS::WALKAROUND::ST_DONE );
+        BOOST_CHECK( !deadline.WasReached() );
+    }
+}
+
+
+BOOST_FIXTURE_TEST_CASE( PNSMoveDeadlineStopsTheShove, PNS_TEST_FIXTURE )
+{
+    PNS::ROUTING_SETTINGS settings( nullptr, "" );
+    m_router->LoadSettings( &settings );
+
+    std::unique_ptr<PNS::NODE> world = std::make_unique<PNS::NODE>();
+    world->SetMaxClearance( 10000000 );
+    world->SetRuleResolver( &m_ruleResolver );
+
+    // A track of another net beside the head and too close to it, free to move
+    PNS::SEGMENT* track = new PNS::SEGMENT( SEG( VECTOR2I( 2000000, 300000 ), VECTOR2I( 8000000, 300000 ) ),
+                                            reinterpret_cast<PNS::NET_HANDLE>( 2 ) );
+    track->SetWidth( 250000 );
+    track->SetLayers( PNS_LAYER_RANGE( F_Cu ) );
+    world->AddRaw( track );
+
+    const PNS::LINE    head = makeDeadlineTestLine( { VECTOR2I( 0, 0 ), VECTOR2I( 10000000, 0 ) } );
+    PNS::MOVE_DEADLINE deadline;
+
+    {
+        PNS::MOVE_DEADLINE::SCOPE step( deadline, 0 );
+        PNS::SHOVE                shove( world->Branch(), m_router );
+        PNS::NODE*                before = shove.CurrentNode();
+
+        // Out of time before its first iteration: it fails, as when out of iterations, and the world is as it was
+        shove.AddHeads( head, PNS::SHOVE::SHP_SHOVE );
+        BOOST_CHECK_EQUAL( shove.Run(), PNS::SHOVE::SH_INCOMPLETE );
+        BOOST_CHECK_EQUAL( shove.CurrentNode(), before );
+        BOOST_CHECK( deadline.WasReached() );
+    }
+
+    world->KillChildren();
+
+    {
+        PNS::MOVE_DEADLINE::SCOPE step( deadline, 60000 );
+        PNS::SHOVE                shove( world->Branch(), m_router );
+
+        shove.AddHeads( head, PNS::SHOVE::SHP_SHOVE );
+        BOOST_CHECK_EQUAL( shove.Run(), PNS::SHOVE::SH_OK );
+        BOOST_CHECK( !deadline.WasReached() );
+    }
+
+    world->KillChildren();
 }

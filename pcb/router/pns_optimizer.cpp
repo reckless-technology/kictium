@@ -34,11 +34,22 @@
 #include "pns_optimizer.h"
 
 #include "pns_utils.h"
+#include "pns_move_deadline.h"
 #include "pns_router.h"
 #include "pns_debug_decorator.h"
 
 
 namespace PNS {
+
+
+/**
+ * True when the router step this optimizer runs in is out of time. Every change a pass keeps is checked against the
+ * world, so a pass can stop between two changes and leave a valid line, as far as it has improved it.
+ */
+static bool isOutOfTime()
+{
+    return MOVE_DEADLINE::IsCurrentExpired();
+}
 
 
 int COST_ESTIMATOR::CornerCost( const SEG& aA, const SEG& aB )
@@ -554,7 +565,7 @@ bool OPTIMIZER::mergeObtuse( LINE* aLine )
         if( step > max_step )
             step = max_step;
 
-        if( step < 2 )
+        if( step < 2 || isOutOfTime() )
         {
             line = std::move( current_path );
             return line.SegmentCount() < segs_pre;
@@ -633,7 +644,7 @@ bool OPTIMIZER::mergeFull( LINE* aLine )
         if( step > max_step )
             step = max_step;
 
-        if( step < 1 )
+        if( step < 1 || isOutOfTime() )
             break;
 
         bool found_anything = mergeStep( aLine, current_path, step );
@@ -739,26 +750,27 @@ bool OPTIMIZER::Optimize( const LINE* aLine, LINE* aResult, LINE* aRoot )
         addConstraint( c );
     }
 
-    if( m_effortLevel & REQUIRE_OBTUSE_ANGLES )
+    // A pass that would start after the router step has run out of time does not start
+    if( m_effortLevel & REQUIRE_OBTUSE_ANGLES && !isOutOfTime() )
         rv |= dragFixCorners( aResult );
 
     // TODO: Fix for arcs
-    if( !hasArcs && m_effortLevel & MERGE_SEGMENTS )
+    if( !hasArcs && m_effortLevel & MERGE_SEGMENTS && !isOutOfTime() )
         rv |= mergeFull( aResult );
 
     // TODO: Fix for arcs
-    if( !hasArcs && m_effortLevel & MERGE_OBTUSE )
+    if( !hasArcs && m_effortLevel & MERGE_OBTUSE && !isOutOfTime() )
         rv |= mergeObtuse( aResult );
 
-    if( m_effortLevel & MERGE_COLINEAR )
+    if( m_effortLevel & MERGE_COLINEAR && !isOutOfTime() )
         rv |= mergeColinear( aResult );
 
     // TODO: Fix for arcs
-    if( !hasArcs && m_effortLevel & SMART_PADS )
+    if( !hasArcs && m_effortLevel & SMART_PADS && !isOutOfTime() )
         rv |= runSmartPads( aResult );
 
     // TODO: Fix for arcs
-    if( !hasArcs && m_effortLevel & FANOUT_CLEANUP )
+    if( !hasArcs && m_effortLevel & FANOUT_CLEANUP && !isOutOfTime() )
         rv |= fanoutCleanup( aResult );
 
     return rv;
@@ -901,6 +913,10 @@ bool OPTIMIZER::mergeStep( LINE* aLine, SHAPE_LINE_CHAIN& aCurrentPath, int step
 
     for( int n = 0; n < n_segs - step; n++ )
     {
+        // Out of time: found nothing more, so mergeFull() stops with the path as it is
+        if( isOutOfTime() )
+            return false;
+
         // Do not attempt to merge false segments that are part of an arc
         if( aCurrentPath.IsArcSegment( n )
             || aCurrentPath.IsArcSegment( static_cast<std::size_t>( n ) + step ) )
@@ -1554,7 +1570,7 @@ bool OPTIMIZER::mergeDpSegments( DIFF_PAIR* aPair )
         if( step_n > max_step_n )
             step_n = max_step_n;
 
-        if( step_p < 1 && step_n < 1 )
+        if( ( step_p < 1 && step_n < 1 ) || isOutOfTime() )
             break;
 
         bool found_anything_p = false;
