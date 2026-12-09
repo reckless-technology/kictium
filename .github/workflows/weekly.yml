@@ -117,7 +117,7 @@ jobs:
           CCACHE_MAXSIZE: 1G
         # A failed build must fail this step. GitHub's default run shell is `bash -e {0}`, with no pipefail, so the
         # status of `cmake ... | tee` was tee's and a build that failed to link passed. The log is kept and the ccache
-        # statistics still print; the warnings summary and the log upload run regardless (if: always()).
+        # statistics still print; the warnings summary, the tests and the log upload still run after it.
         shell: bash
         run: |
           set -o pipefail
@@ -138,7 +138,10 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # Still runs after a failed build (the build keeps going with -k 0): every test program that did link is run,
+      # and the job fails on the Build step either way
       - name: Test
+        if: ${{ !cancelled() }}
         run: xvfb-run -a ctest --test-dir build -R '^(qa_common|qa_sch|qa_pcb)$' -j "$(nproc)" --timeout 1800 --output-on-failure --output-log build/ctest.log
 
       - name: Upload test logs
