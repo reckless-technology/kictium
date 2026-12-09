@@ -2278,12 +2278,18 @@ void PCB_EDIT_FRAME::RefreshProjectSettings( bool aIsRulesOnlyChange )
     // One compile of the rules, before anything below reads them: the view, the router and the on-line check (#491)
     recompileDesignRules();
 
-    Prj().IncrementTextVarsTicker();
+    // Of everything a text variable or expression can read, a change to the rules alone can change only the net
+    // classes (${NET_CLASS}), which the net list key covers: otherwise every text keeps its value and drawing (#491)
+    const bool mayTextVarsHaveChanged = !aIsRulesOnlyChange || hasNetListChanged;
+
+    if( mayTextVarsHaveChanged )
+        Prj().IncrementTextVarsTicker();
+
     Prj().IncrementNetclassesTicker();
 
     // CROSS_REF keys deliberately excluded — those are driven by per-item
     // BOARD_COMMIT changes.
-    if( BOARD_TEXT_VAR_ADAPTER* adapter = GetBoard()->GetTextVarAdapter() )
+    if( BOARD_TEXT_VAR_ADAPTER* adapter = GetBoard()->GetTextVarAdapter(); adapter && mayTextVarsHaveChanged )
         adapter->Tracker().InvalidateProjectScoped();
 
     PCBNEW_SETTINGS* settings = GetPcbNewSettings();
@@ -2330,7 +2336,7 @@ void PCB_EDIT_FRAME::RefreshProjectSettings( bool aIsRulesOnlyChange )
                         flags |= KIGFX::REPAINT;
                 }
 
-                if( EDA_TEXT* text = dynamic_cast<EDA_TEXT*>( aItem ) )
+                if( EDA_TEXT* text = dynamic_cast<EDA_TEXT*>( aItem ); text && mayTextVarsHaveChanged )
                 {
                     if( text->HasTextVars() )
                     {
