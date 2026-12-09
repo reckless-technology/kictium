@@ -370,6 +370,12 @@ private:
     std::unordered_map<CLEARANCE_CACHE_KEY, int> m_clearanceCache;
     std::unordered_map<TEMP_CLEARANCE_CACHE_KEY, int>    m_tempClearanceCache;
     std::unordered_map<HULL_CACHE_KEY, SHAPE_LINE_CHAIN> m_hullCache;
+
+    // The entries of the long-lived caches each item is in, so that ClearCacheForItems() finds them without scanning
+    // the caches: a router step removes items several times, and the caches grow with the routing session. An entry
+    // of the clearance cache is listed under both its items, and taken out of both lists when it goes.
+    std::unordered_map<const PNS::ITEM*, std::unordered_set<CLEARANCE_CACHE_KEY>> m_clearanceKeysByItem;
+    std::unordered_map<const PNS::ITEM*, std::vector<HULL_CACHE_KEY>>             m_hullKeysByItem;
 };
 
 
@@ -864,19 +870,41 @@ void PNS_PCBNEW_RULE_RESOLVER::ClearCacheForItems( std::vector<const PNS::ITEM*>
     if( aItems.empty() )
         return;
 
-    std::unordered_set<const PNS::ITEM*> dirtyItems( aItems.begin(), aItems.end() );
+    for( const PNS::ITEM* item : aItems )
+    {
+        auto clearanceKeys = m_clearanceKeysByItem.find( item );
 
-    std::erase_if( m_clearanceCache,
-                   [&dirtyItems]( const auto& entry )
-                   {
-                       return dirtyItems.contains( entry.first.A ) || dirtyItems.contains( entry.first.B );
-                   } );
+        if( clearanceKeys != m_clearanceKeysByItem.end() )
+        {
+            for( const CLEARANCE_CACHE_KEY& key : clearanceKeys->second )
+            {
+                m_clearanceCache.erase( key );
 
-    std::erase_if( m_hullCache,
-                   [&dirtyItems]( const auto& entry )
-                   {
-                       return dirtyItems.contains( entry.first.item );
-                   } );
+                // The entry is listed under its other item too
+                const PNS::ITEM* other = key.A == item ? key.B : key.A;
+
+                if( other != item )
+                {
+                    auto otherKeys = m_clearanceKeysByItem.find( other );
+
+                    if( otherKeys != m_clearanceKeysByItem.end() )
+                        otherKeys->second.erase( key );
+                }
+            }
+
+            m_clearanceKeysByItem.erase( clearanceKeys );
+        }
+
+        auto hullKeys = m_hullKeysByItem.find( item );
+
+        if( hullKeys != m_hullKeysByItem.end() )
+        {
+            for( const HULL_CACHE_KEY& key : hullKeys->second )
+                m_hullCache.erase( key );
+
+            m_hullKeysByItem.erase( hullKeys );
+        }
+    }
 }
 
 
@@ -885,6 +913,8 @@ void PNS_PCBNEW_RULE_RESOLVER::ClearCaches()
     m_clearanceCache.clear();
     m_tempClearanceCache.clear();
     m_hullCache.clear();
+    m_clearanceKeysByItem.clear();
+    m_hullKeysByItem.clear();
     m_hasUserPhysicalConstraint.reset();
     m_hasGeometryDependentRules.reset();
     m_doClearanceRulesReadGeometry.reset();
@@ -911,6 +941,7 @@ const SHAPE_LINE_CHAIN& PNS_PCBNEW_RULE_RESOLVER::HullCache( const PNS::ITEM* aI
 
     SHAPE_LINE_CHAIN hull = aItem->Hull( aClearance, aWalkaroundThickness, aLayer );
     auto result = m_hullCache.emplace( key, std::move( hull ) );
+    m_hullKeysByItem[aItem].push_back( key );
 
     return result.first->second;
 }
@@ -1113,7 +1144,15 @@ int PNS_PCBNEW_RULE_RESOLVER::Clearance( const PNS::ITEM* aA, const PNS::ITEM* a
     // cache. Temporary items the router creates while routing go in a separate cache we can
     // clear on their own.
     if( doBothLiveInNode )
-        m_clearanceCache[CLEARANCE_CACHE_KEY( aA, aB, aUseClearanceEpsilon )] = rv;
+    {
+        CLEARANCE_CACHE_KEY key( aA, aB, aUseClearanceEpsilon );
+
+        if( m_clearanceCache.insert_or_assign( key, rv ).second )
+        {
+            m_clearanceKeysByItem[key.A].insert( key );
+            m_clearanceKeysByItem[key.B].insert( key );
+        }
+    }
     else if( aA && aB && !isUncacheable )
         m_tempClearanceCache[TEMP_CLEARANCE_CACHE_KEY( aA, aB, aUseClearanceEpsilon, isGeometryKeyed )] = rv;
 
