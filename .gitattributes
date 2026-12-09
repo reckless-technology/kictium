@@ -16,6 +16,8 @@
 *.cpp       kicad-cpp-source
 *.h         kicad-cpp-source
 *.hpp       kicad-cpp-source
+*.m         kicad-cpp-source
+*.mm        kicad-cpp-source
 
 *.cmake     kicad-cmake-source
 *.txt       kicad-cmake-source
@@ -46,6 +48,9 @@ common/libeval/grammar.h    generated
 # msdf-atlasgen bitmap font atlas
 common/gal/opengl/bitmap_font_desc.c    generated
 common/gal/opengl/bitmap_font_img.c     generated
+
+# Vendored code keeps its own formatting: the house format applies to none of thirdparty/
+thirdparty/**    -format.clang-format-kicad
 
 # Vendored Eigen headers are upstream sources and must not be reformatted
 thirdparty/eigen/**    -format.clang-format-kicad -whitespace

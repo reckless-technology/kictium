@@ -1,4 +1,6 @@
 # minimum clang-format 10
+# No Language key: these settings apply to C, C++ and Objective-C++ alike (a Language: Cpp document refuses .mm files
+# and the Objective-C headers)
 BasedOnStyle: LLVM
 AccessModifierOffset: -4
 AlignAfterOpenBracket: Align
@@ -34,7 +36,6 @@ IndentCaseLabels: false
 IndentWidth: 4
 IndentWrappedFunctionNames: false
 KeepEmptyLinesAtTheStartOfBlocks: false
-Language: Cpp
 MaxEmptyLinesToKeep: 2
 NamespaceIndentation: Inner
 PackConstructorInitializers: Never
@@ -50,6 +51,6 @@ SpacesInAngles: false
 SpacesInCStyleCastParentheses: false
 SpacesInParentheses: true
 SpacesInSquareBrackets: false
-Standard: c++11
+Standard: c++20
 TabWidth: 4
 UseTab: Never
