@@ -308,13 +308,17 @@ void API_PLUGIN_MANAGER::ReloadPlugins( std::optional<wxString> aDirectoryToScan
             thirdParty.Traverse( loader );
         }
 
-        wxDir userPluginsDir( PATHS::GetUserPluginsPath() );
-
-        if( userPluginsDir.IsOpened() )
+        // A missing folder is not opened: it is under the documents, which macOS asks before opening (#550)
+        if( wxFileName::DirExists( PATHS::GetUserPluginsPath() ) )
         {
-            wxLogTrace( traceApi, wxString::Format( "Manager: scanning user path (%s) for plugins...",
-                                                    userPluginsDir.GetName() ) );
-            userPluginsDir.Traverse( loader );
+            wxDir userPluginsDir( PATHS::GetUserPluginsPath() );
+
+            if( userPluginsDir.IsOpened() )
+            {
+                wxLogTrace( traceApi, wxString::Format( "Manager: scanning user path (%s) for plugins...",
+                                                        userPluginsDir.GetName() ) );
+                userPluginsDir.Traverse( loader );
+            }
         }
     }
 

@@ -254,6 +254,38 @@ BOOST_AUTO_TEST_CASE( AUserFolderIsMadeAtItsFirstUse )
 }
 
 
+/**
+ * The PCM's packages are data the program manages: on macOS their default folder is under Application Support, which
+ * asks no permission to read, never under the documents (#550); elsewhere it stays under the documents.
+ */
+BOOST_AUTO_TEST_CASE( ThirdPartyDefaultIsOutsideTheDocumentsOnMacOS )
+{
+    SCRATCH_DIRECTORY scratch( "kictium_paths_3rdparty" );
+
+    SCOPED_ENV noKictiumDocuments( wxS( "KICTIUM_DOCUMENTS_HOME" ), std::nullopt );
+    SCOPED_ENV documents( wxS( "KICAD_DOCUMENTS_HOME" ), scratch.Dir( "documents" ) );
+
+    const wxString thirdParty = wxFileName::DirName( PATHS::GetDefault3rdPartyPath() ).GetPath();
+    const wxString documentsPath = wxFileName::DirName( scratch.Dir( "documents" ) ).GetPath();
+
+    BOOST_CHECK_EQUAL( lastDirectory( wxFileName::DirName( thirdParty ) ), wxS( "3rdparty" ) );
+
+#ifdef __WXMAC__
+    wxFileName expected;
+    expected.AssignDir( wxGetHomeDir() );
+    expected.AppendDir( wxS( "Library" ) );
+    expected.AppendDir( wxS( "Application Support" ) );
+    expected.AppendDir( EXPECTED_CONFIG_DIR );
+    expected.AppendDir( GetMajorMinorVersion() );
+    expected.AppendDir( wxS( "3rdparty" ) );
+    BOOST_CHECK_EQUAL( thirdParty, expected.GetPath() );
+    BOOST_CHECK( !thirdParty.StartsWith( documentsPath ) );
+#else
+    BOOST_CHECK( thirdParty.StartsWith( documentsPath ) );
+#endif
+}
+
+
 BOOST_AUTO_TEST_CASE( LocationOverrideOrder )
 {
     SCOPED_ENV kictium( wxS( "KICTIUM_CONFIG_HOME" ), wxString( wxS( "/kictium-config" ) ) );
